@@ -1,0 +1,7 @@
+Package {
+    name: "windows_result_tests"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../../libs/result" } }
+    ]
+}

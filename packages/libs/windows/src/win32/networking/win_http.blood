@@ -1,0 +1,237 @@
+namespace windows.win32.networking.win_http
+
+/// Owned WinHTTP handle (`HINTERNET`) for sessions, connections, and requests.
+pub struct WinHttpHandle {
+    pub raw: u64
+}
+
+pub fn WinHttpHandle.is_null(h: WinHttpHandle) -> bool {
+    h.raw == 0
+}
+
+priv fn to_ptr(h: WinHttpHandle) -> Option<std.ffi.MutPtr<u8>> needs { std.Unsafe } {
+    if h.raw == 0 {
+        .None
+    } else {
+        .Some(std.ffi.MutPtr.from_raw<u8>(h.raw))
+    }
+}
+
+pub fn WinHttpHandle.close(h: WinHttpHandle) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if h.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpCloseHandle" }
+    }
+    let ok: i32 = windows_sys.win32.networking.win_http.win_http_close_handle(to_ptr(h))
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("WinHttpCloseHandle")
+    }
+}
+
+pub fn open_session(
+    user_agent: str,
+    access_type: u32,
+) -> WinHttpHandle needs { windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let agent_w: Vec<u16> = windows_strings.wide.encode_checked(user_agent)?
+    let h: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.networking.win_http.win_http_open(
+        .Some(agent_w.view_of()),
+        access_type,
+        .None,
+        .None,
+        0,
+    )
+    match h {
+        .Some(ptr) => WinHttpHandle { raw: ptr.raw() },
+        .None => fail windows.win32.foundation.last_error("WinHttpOpen"),
+    }
+}
+
+pub fn connect(
+    session: WinHttpHandle,
+    host: str,
+    port: u16,
+) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    if session.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpConnect" }
+    }
+    let host_w: Vec<u16> = windows_strings.wide.encode_checked(host)?
+    let h: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.networking.win_http.win_http_connect(
+        to_ptr(session),
+        host_w.view_of(),
+        port,
+        0,
+    )
+    match h {
+        .Some(ptr) => WinHttpHandle { raw: ptr.raw() },
+        .None => fail windows.win32.foundation.last_error("WinHttpConnect"),
+    }
+}
+
+pub fn open_request(
+    conn: WinHttpHandle,
+    verb: str,
+    path: str,
+    secure: bool,
+) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    if conn.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpOpenRequest" }
+    }
+    let verb_w: Vec<u16> = windows_strings.wide.encode_checked(verb)?
+    let path_w: Vec<u16> = windows_strings.wide.encode_checked(path)?
+    let empty_w: Vec<u16> = [0]
+    let flags: u32 = if secure {
+        windows_sys.win32.networking.win_http.WINHTTP_FLAG_SECURE
+    } else {
+        0
+    }
+    let h: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.networking.win_http.win_http_open_request(
+        to_ptr(conn),
+        verb_w.view_of(),
+        path_w.view_of(),
+        empty_w.view_of(),
+        empty_w.view_of(),
+        .None,
+        flags,
+    )
+    match h {
+        .Some(ptr) => WinHttpHandle { raw: ptr.raw() },
+        .None => fail windows.win32.foundation.last_error("WinHttpOpenRequest"),
+    }
+}
+
+pub fn send_request(
+    req: WinHttpHandle,
+    headers: str,
+) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    if req.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpSendRequest" }
+    }
+    let ok: i32 = if headers.len() == 0 {
+        windows_sys.win32.networking.win_http.win_http_send_request(
+            to_ptr(req),
+            .None,
+            0,
+            .None,
+            0,
+            0,
+            0,
+        )
+    } else {
+        let headers_w: Vec<u16> = windows_strings.wide.encode_checked(headers)?
+        let hdr_len: u32 = if headers_w.len() > 0 {
+            (headers_w.len() - 1).to_u32()
+        } else {
+            0
+        }
+        windows_sys.win32.networking.win_http.win_http_send_request(
+            to_ptr(req),
+            .Some(headers_w.view_of()),
+            hdr_len,
+            .None,
+            0,
+            0,
+            0,
+        )
+    }
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("WinHttpSendRequest")
+    }
+}
+
+pub fn receive_response(
+    req: WinHttpHandle,
+) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if req.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpReceiveResponse" }
+    }
+    let ok: i32 = windows_sys.win32.networking.win_http.win_http_receive_response(
+        to_ptr(req),
+        .None,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("WinHttpReceiveResponse")
+    }
+}
+
+pub fn query_status_code(
+    req: WinHttpHandle,
+) -> u32 needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if req.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpQueryHeaders" }
+    }
+    let buf: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        4,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer {
+        let _ = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+
+    let empty_w: Vec<u16> = [0]
+    let buf_len: u32 = 4
+    let index: u32 = 0
+    let info_level: u32 = windows_sys.win32.networking.win_http.WINHTTP_QUERY_STATUS_CODE
+        | windows_sys.win32.networking.win_http.WINHTTP_QUERY_FLAG_NUMBER
+    let ok: i32 = windows_sys.win32.networking.win_http.win_http_query_headers(
+        to_ptr(req),
+        info_level,
+        empty_w.view_of(),
+        .Some(std.ffi.Ptr.as_const<u8>(buf)),
+        mut buf_len,
+        mut index,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("WinHttpQueryHeaders")
+    }
+    std.ffi.MutPtr.from_raw<u32>(buf.raw()).read()
+}
+
+pub fn read_available(
+    req: WinHttpHandle,
+) -> Vec<u8> needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if req.raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpReadData" }
+    }
+    let out: Vec<u8> = []
+    loop {
+        let avail: u32 = 0
+        let q_ok: i32 = windows_sys.win32.networking.win_http.win_http_query_data_available(
+            to_ptr(req),
+            mut avail,
+        )
+        if !windows_core.is_true(q_ok) {
+            fail windows.win32.foundation.last_error("WinHttpQueryDataAvailable")
+        }
+        if avail == 0 {
+            break
+        }
+        let chunk: Vec<u8> = Vec.filled(avail.to_u64(), 0)
+        let bytes_read: u32 = 0
+        let r_ok: i32 = windows_sys.win32.networking.win_http.win_http_read_data(
+            to_ptr(req),
+            mut chunk.slice_mut(0, avail.to_u64()),
+            avail,
+            mut bytes_read,
+        )
+        if !windows_core.is_true(r_ok) {
+            fail windows.win32.foundation.last_error("WinHttpReadData")
+        }
+        if bytes_read == 0 {
+            break
+        }
+        loop (i: u64 = 0) {
+            if i >= bytes_read.to_u64() { break }
+            out.push(chunk[i])
+            continue(i + 1)
+        }
+    }
+    out
+}

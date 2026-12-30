@@ -1,0 +1,237 @@
+namespace windows.win32.system.memory
+
+pub fn virtual_alloc(
+    address: Option<std.ffi.Ptr<u8>>,
+    size: u64,
+    allocation_type: u32,
+    protect: u32,
+) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    match windows_sys.win32.system.memory.virtual_alloc(address, size, allocation_type, protect) {
+        .Some(ptr) => ptr,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+}
+
+pub fn virtual_free(
+    address: std.ffi.MutPtr<u8>,
+    size: u64,
+    free_type: u32,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if address.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualFree" }
+    }
+    if windows_sys.win32.system.memory.virtual_free(.Some(address), size, free_type) == 0 {
+        fail windows.win32.foundation.last_error("VirtualFree")
+    }
+}
+
+pub fn virtual_protect(
+    address: std.ffi.Ptr<u8>,
+    size: u64,
+    new_protect: u32,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if address.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualProtect" }
+    }
+    let old_protect: u32 = 0
+    if windows_sys.win32.system.memory.virtual_protect(.Some(address), size, new_protect, mut old_protect) == 0 {
+        fail windows.win32.foundation.last_error("VirtualProtect")
+    }
+    old_protect
+}
+
+pub fn virtual_query(
+    address: std.ffi.Ptr<u8>,
+) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let info: windows_sys.win32.system.memory.MemoryBasicInformation =
+        windows_sys.win32.system.memory.MemoryBasicInformation {}
+    let mbi_size: u64 = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
+    let ret: u64 = windows_sys.win32.system.memory.virtual_query(.Some(address), mut info, mbi_size)
+    if ret == 0 {
+        fail windows.win32.foundation.last_error("VirtualQuery")
+    }
+    info
+}
+
+pub fn virtual_alloc_ex(
+    process: windows_core.Handle,
+    address: Option<std.ffi.Ptr<u8>>,
+    size: u64,
+    allocation_type: u32,
+    protect: u32,
+) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "VirtualAllocEx" }
+    }
+    match windows_sys.win32.system.memory.virtual_alloc_ex(process, address, size, allocation_type, protect) {
+        .Some(ptr) => ptr,
+        .None => fail windows.win32.foundation.last_error("VirtualAllocEx"),
+    }
+}
+
+pub fn virtual_free_ex(
+    process: windows_core.Handle,
+    address: std.ffi.MutPtr<u8>,
+    size: u64,
+    free_type: u32,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() || address.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualFreeEx" }
+    }
+    if windows_sys.win32.system.memory.virtual_free_ex(process, .Some(address), size, free_type) == 0 {
+        fail windows.win32.foundation.last_error("VirtualFreeEx")
+    }
+}
+
+pub fn virtual_protect_ex(
+    process: windows_core.Handle,
+    address: std.ffi.Ptr<u8>,
+    size: u64,
+    new_protect: u32,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() || address.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualProtectEx" }
+    }
+    let old_protect: u32 = 0
+    if windows_sys.win32.system.memory.virtual_protect_ex(process, .Some(address), size, new_protect, mut old_protect) == 0 {
+        fail windows.win32.foundation.last_error("VirtualProtectEx")
+    }
+    old_protect
+}
+
+pub fn virtual_query_ex(
+    process: windows_core.Handle,
+    address: std.ffi.Ptr<u8>,
+) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "VirtualQueryEx" }
+    }
+    let info: windows_sys.win32.system.memory.MemoryBasicInformation =
+        windows_sys.win32.system.memory.MemoryBasicInformation {}
+    let mbi_size: u64 = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
+    let ret: u64 = windows_sys.win32.system.memory.virtual_query_ex(process, .Some(address), mut info, mbi_size)
+    if ret == 0 {
+        fail windows.win32.foundation.last_error("VirtualQueryEx")
+    }
+    info
+}
+
+/// Mapped view of a file mapping object returned by `FileMapping.map_view`.
+pub struct MappedView {
+    pub ptr: std.ffi.MutPtr<u8>
+    pub len: u64
+}
+
+pub fn MappedView.flush(
+    view: MappedView,
+    len: u64,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if view.ptr.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "FlushViewOfFile" }
+    }
+    let ok: i32 = windows_sys.win32.system.memory.flush_view_of_file(
+        .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
+        len,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("FlushViewOfFile")
+    }
+}
+
+pub fn MappedView.unmap(
+    view: MappedView,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if view.ptr.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "UnmapViewOfFile" }
+    }
+    let ok: i32 = windows_sys.win32.system.memory.unmap_view_of_file(
+        .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("UnmapViewOfFile")
+    }
+}
+
+/// Owned file mapping section handle (`CreateFileMappingW` / `OpenFileMappingW`).
+pub struct FileMapping {
+    pub handle: windows_core.Handle
+}
+
+pub fn FileMapping.create(
+    size: u64,
+    protect: u32,
+    name: Option<str>,
+) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let high: u32 = (size >> 32).to_u32()
+    let low: u32 = (size & 0xFFFFFFFF).to_u32()
+    let handle: windows_core.Handle = match name {
+        .Some(n) => {
+            let name_w: Vec<u16> = windows_strings.wide.encode_checked(n)?
+            windows_sys.win32.system.memory.create_file_mapping_w(
+                windows_core.Handle.invalid(),
+                .None,
+                protect,
+                high,
+                low,
+                .Some(name_w.view_of()),
+            )
+        }
+        .None => {
+            windows_sys.win32.system.memory.create_file_mapping_w(
+                windows_core.Handle.invalid(),
+                .None,
+                protect,
+                high,
+                low,
+                .None,
+            )
+        }
+    }
+    if !handle.is_valid() {
+        fail windows.win32.foundation.last_error("CreateFileMappingW")
+    }
+    FileMapping { handle }
+}
+
+pub fn FileMapping.open(
+    access: u32,
+    name: str,
+) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let name_w: Vec<u16> = windows_strings.wide.encode_checked(name)?
+    let handle: windows_core.Handle = windows_sys.win32.system.memory.open_file_mapping_w(
+        access,
+        0,
+        name_w.view_of(),
+    )
+    if !handle.is_valid() {
+        fail windows.win32.foundation.last_error("OpenFileMappingW")
+    }
+    FileMapping { handle }
+}
+
+pub fn FileMapping.map_view(
+    mapping: FileMapping,
+    access: u32,
+    offset: u64,
+    bytes: u64,
+) -> MappedView needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !mapping.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "MapViewOfFile" }
+    }
+    let off_high: u32 = (offset >> 32).to_u32()
+    let off_low: u32 = (offset & 0xFFFFFFFF).to_u32()
+    match windows_sys.win32.system.memory.map_view_of_file(
+        mapping.handle,
+        access,
+        off_high,
+        off_low,
+        bytes,
+    ) {
+        .Some(ptr) => MappedView { ptr, len: bytes },
+        .None => fail windows.win32.foundation.last_error("MapViewOfFile"),
+    }
+}
+
+pub fn FileMapping.close(mapping: FileMapping) needs { windows_sys.Kernel32 } {
+    windows.win32.foundation.close_handle_quiet(mapping.handle)
+}

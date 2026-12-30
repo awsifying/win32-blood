@@ -1,0 +1,11 @@
+/// Safe Windows registry access built on advapi32 Reg*W APIs.
+Package {
+    name: "windows_registry"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../strings" } },
+        Dep { name: "windows_core", source: .Path { path: "../core" } },
+        Dep { name: "windows_sys", source: .Path { path: "../sys" }, allow_ffi: true }
+    ]
+}

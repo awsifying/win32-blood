@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  win32-verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup MSVC / Windows SDK (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Blood (0.0.28)
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "install-blood.ps1"
+          Invoke-WebRequest -Uri "https://blood-lang.org/install.ps1" -OutFile $installer
+          $installRoot = Join-Path $env:LOCALAPPDATA "Programs\Blood"
+          & $installer -Version 0.0.28 -ExpectedSha256 096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b -InstallRoot $installRoot -NoPathUpdate
+          $bloodBin = Join-Path $installRoot "bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $bloodBin
+          & (Join-Path $bloodBin "blood.exe") --version
+
+      - name: Run Verification Gate
+        shell: pwsh
+        run: pwsh -File scripts/verify.ps1

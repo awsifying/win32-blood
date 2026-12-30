@@ -1,0 +1,1892 @@
+{
+  "metadata": {
+    "arch": "X64",
+    "submodule": "vendor/win32json"
+  },
+  "modules": {
+    "Win32.Foundation": {
+      "namespace": "windows_sys.win32.foundation",
+      "output": "packages/libs/sys/src/win32/foundation.blood",
+      "api": "Foundation.json",
+      "structs": [
+        "POINT",
+        "RECT",
+        "SIZE",
+        "FILETIME",
+        "SYSTEMTIME",
+        "LUID"
+      ],
+      "constants": [
+        "MAX_PATH",
+        "INVALID_HANDLE_VALUE"
+      ],
+      "enum_values": {
+        "WIN32_ERROR": [
+          "ERROR_SUCCESS",
+          "ERROR_FILE_NOT_FOUND",
+          "ERROR_PATH_NOT_FOUND",
+          "ERROR_ACCESS_DENIED",
+          "ERROR_INVALID_HANDLE",
+          "ERROR_NOT_ENOUGH_MEMORY",
+          "ERROR_INVALID_PARAMETER",
+          "ERROR_INSUFFICIENT_BUFFER",
+          "ERROR_MOD_NOT_FOUND",
+          "ERROR_PROC_NOT_FOUND",
+          "ERROR_NO_MORE_FILES",
+          "ERROR_PARTIAL_COPY",
+          "ERROR_MORE_DATA",
+          "ERROR_NO_MORE_ITEMS",
+          "WAIT_TIMEOUT"
+        ]
+      },
+      "functions": [
+        "CloseHandle",
+        "DuplicateHandle",
+        "GetLastError",
+        "SetLastError"
+      ]
+    },
+    "Win32.Security": {
+      "namespace": "windows_sys.win32.security",
+      "output": "packages/libs/sys/src/win32/security.blood",
+      "api": "Security.json",
+      "structs": [
+        "SECURITY_ATTRIBUTES",
+        "LUID_AND_ATTRIBUTES",
+        "TOKEN_PRIVILEGES"
+      ],
+      "enum_values": {
+        "TOKEN_ACCESS_MASK": [
+          "TOKEN_QUERY",
+          "TOKEN_ADJUST_PRIVILEGES"
+        ],
+        "TOKEN_PRIVILEGES_ATTRIBUTES": [
+          "SE_PRIVILEGE_ENABLED"
+        ]
+      },
+      "functions": [
+        "LookupPrivilegeValueW",
+        "AdjustTokenPrivileges",
+        "GetTokenInformation"
+      ]
+    },
+    "Win32.Graphics.Direct2D.Common": {
+      "namespace": "windows_sys.win32.graphics.direct2d.common",
+      "output": "packages/libs/sys/src/win32/graphics/direct2d/common.blood",
+      "api": "Graphics.Direct2D.Common.json",
+      "structs": [
+        "D2D1_PIXEL_FORMAT",
+        "D2D_SIZE_U",
+        "D2D_SIZE_F",
+        "D2D_POINT_2F",
+        "D2D_RECT_F",
+        "D2D1_COLOR_F",
+        "D2D_MATRIX_3X2_F"
+      ],
+      "enum_values": {
+        "D2D1_ALPHA_MODE": [
+          "D2D1_ALPHA_MODE_UNKNOWN",
+          "D2D1_ALPHA_MODE_PREMULTIPLIED",
+          "D2D1_ALPHA_MODE_STRAIGHT",
+          "D2D1_ALPHA_MODE_IGNORE"
+        ],
+        "D2D1_FIGURE_BEGIN": [
+          "D2D1_FIGURE_BEGIN_FILLED",
+          "D2D1_FIGURE_BEGIN_HOLLOW"
+        ],
+        "D2D1_FIGURE_END": [
+          "D2D1_FIGURE_END_OPEN",
+          "D2D1_FIGURE_END_CLOSED"
+        ],
+        "D2D1_FILL_MODE": [
+          "D2D1_FILL_MODE_ALTERNATE",
+          "D2D1_FILL_MODE_WINDING"
+        ]
+      },
+      "com_interfaces": {
+        "ID2D1SimplifiedGeometrySink": [
+          "SetFillMode",
+          "BeginFigure",
+          "AddLines",
+          "EndFigure",
+          "Close"
+        ]
+      }
+    },
+    "Win32.Graphics.Direct2D": {
+      "namespace": "windows_sys.win32.graphics.direct2d",
+      "output": "packages/libs/sys/src/win32/graphics/direct2d.blood",
+      "api": "Graphics.Direct2D.json",
+      "structs": [
+        "D2D1_FACTORY_OPTIONS",
+        "D2D1_RENDER_TARGET_PROPERTIES",
+        "D2D1_HWND_RENDER_TARGET_PROPERTIES",
+        "D2D1_BRUSH_PROPERTIES",
+        "D2D1_ELLIPSE",
+        "D2D1_ROUNDED_RECT",
+        "D2D1_GRADIENT_STOP",
+        "D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES",
+        "D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES",
+        "D2D1_BITMAP_PROPERTIES",
+        "D2D1_LAYER_PARAMETERS"
+      ],
+      "enum_values": {
+        "D2D1_FACTORY_TYPE": [
+          "D2D1_FACTORY_TYPE_SINGLE_THREADED",
+          "D2D1_FACTORY_TYPE_MULTI_THREADED"
+        ],
+        "D2D1_DEBUG_LEVEL": [
+          "D2D1_DEBUG_LEVEL_NONE"
+        ],
+        "D2D1_RENDER_TARGET_TYPE": [
+          "D2D1_RENDER_TARGET_TYPE_DEFAULT",
+          "D2D1_RENDER_TARGET_TYPE_SOFTWARE",
+          "D2D1_RENDER_TARGET_TYPE_HARDWARE"
+        ],
+        "D2D1_RENDER_TARGET_USAGE": [
+          "D2D1_RENDER_TARGET_USAGE_NONE",
+          "D2D1_RENDER_TARGET_USAGE_GDI_COMPATIBLE"
+        ],
+        "D2D1_FEATURE_LEVEL": [
+          "D2D1_FEATURE_LEVEL_DEFAULT",
+          "D2D1_FEATURE_LEVEL_9",
+          "D2D1_FEATURE_LEVEL_10"
+        ],
+        "D2D1_PRESENT_OPTIONS": [
+          "D2D1_PRESENT_OPTIONS_NONE",
+          "D2D1_PRESENT_OPTIONS_RETAIN_CONTENTS",
+          "D2D1_PRESENT_OPTIONS_IMMEDIATELY"
+        ],
+        "D2D1_DRAW_TEXT_OPTIONS": [
+          "D2D1_DRAW_TEXT_OPTIONS_NONE",
+          "D2D1_DRAW_TEXT_OPTIONS_NO_SNAP",
+          "D2D1_DRAW_TEXT_OPTIONS_CLIP"
+        ],
+        "D2D1_EXTEND_MODE": [
+          "D2D1_EXTEND_MODE_CLAMP",
+          "D2D1_EXTEND_MODE_WRAP",
+          "D2D1_EXTEND_MODE_MIRROR"
+        ],
+        "D2D1_GAMMA": [
+          "D2D1_GAMMA_2_2",
+          "D2D1_GAMMA_1_0"
+        ],
+        "D2D1_ANTIALIAS_MODE": [
+          "D2D1_ANTIALIAS_MODE_PER_PRIMITIVE",
+          "D2D1_ANTIALIAS_MODE_ALIASED"
+        ],
+        "D2D1_BITMAP_INTERPOLATION_MODE": [
+          "D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR",
+          "D2D1_BITMAP_INTERPOLATION_MODE_LINEAR"
+        ],
+        "D2D1_LAYER_OPTIONS": [
+          "D2D1_LAYER_OPTIONS_NONE",
+          "D2D1_LAYER_OPTIONS_INITIALIZE_FOR_CLEARTYPE"
+        ]
+      },
+      "com_interfaces": {
+        "ID2D1Factory": [
+          "CreatePathGeometry",
+          "ReloadSystemMetrics",
+          "GetDesktopDpi",
+          "CreateHwndRenderTarget"
+        ],
+        "ID2D1RenderTarget": [
+          "CreateBitmap",
+          "CreateBitmapFromWicBitmap",
+          "CreateSolidColorBrush",
+          "CreateGradientStopCollection",
+          "CreateLinearGradientBrush",
+          "CreateRadialGradientBrush",
+          "CreateLayer",
+          "DrawLine",
+          "DrawRectangle",
+          "FillRectangle",
+          "DrawRoundedRectangle",
+          "FillRoundedRectangle",
+          "DrawEllipse",
+          "FillEllipse",
+          "DrawGeometry",
+          "FillGeometry",
+          "DrawBitmap",
+          "DrawText",
+          "DrawTextLayout",
+          "SetTransform",
+          "PushLayer",
+          "PopLayer",
+          "PushAxisAlignedClip",
+          "PopAxisAlignedClip",
+          "Clear",
+          "BeginDraw",
+          "EndDraw",
+          "GetSize",
+          "GetPixelSize"
+        ],
+        "ID2D1HwndRenderTarget": [
+          "Resize",
+          "GetHwnd"
+        ],
+        "ID2D1SolidColorBrush": [
+          "SetColor",
+          "GetColor"
+        ],
+        "ID2D1PathGeometry": [
+          "Open",
+          "GetSegmentCount",
+          "GetFigureCount"
+        ],
+        "ID2D1GeometrySink": [
+          "AddLine"
+        ],
+        "ID2D1Bitmap": [
+          "GetSize",
+          "GetPixelSize",
+          "CopyFromMemory"
+        ],
+        "ID2D1GradientStopCollection": [
+          "GetGradientStopCount"
+        ],
+        "ID2D1LinearGradientBrush": [
+          "SetStartPoint",
+          "SetEndPoint"
+        ],
+        "ID2D1RadialGradientBrush": [
+          "SetCenter",
+          "SetRadiusX",
+          "SetRadiusY"
+        ],
+        "ID2D1Layer": [
+          "GetSize"
+        ]
+      },
+      "functions": [
+        "D2D1CreateFactory"
+      ]
+    },
+    "Win32.Graphics.DirectWrite": {
+      "namespace": "windows_sys.win32.graphics.direct_write",
+      "output": "packages/libs/sys/src/win32/graphics/direct_write.blood",
+      "api": "Graphics.DirectWrite.json",
+      "structs": [
+        "DWRITE_TEXT_METRICS"
+      ],
+      "enum_values": {
+        "DWRITE_FACTORY_TYPE": [
+          "DWRITE_FACTORY_TYPE_SHARED",
+          "DWRITE_FACTORY_TYPE_ISOLATED"
+        ],
+        "DWRITE_FONT_WEIGHT": [
+          "DWRITE_FONT_WEIGHT_THIN",
+          "DWRITE_FONT_WEIGHT_LIGHT",
+          "DWRITE_FONT_WEIGHT_NORMAL",
+          "DWRITE_FONT_WEIGHT_MEDIUM",
+          "DWRITE_FONT_WEIGHT_SEMI_BOLD",
+          "DWRITE_FONT_WEIGHT_BOLD"
+        ],
+        "DWRITE_FONT_STYLE": [
+          "DWRITE_FONT_STYLE_NORMAL",
+          "DWRITE_FONT_STYLE_OBLIQUE",
+          "DWRITE_FONT_STYLE_ITALIC"
+        ],
+        "DWRITE_FONT_STRETCH": [
+          "DWRITE_FONT_STRETCH_NORMAL",
+          "DWRITE_FONT_STRETCH_CONDENSED",
+          "DWRITE_FONT_STRETCH_EXPANDED"
+        ],
+        "DWRITE_TEXT_ALIGNMENT": [
+          "DWRITE_TEXT_ALIGNMENT_LEADING",
+          "DWRITE_TEXT_ALIGNMENT_TRAILING",
+          "DWRITE_TEXT_ALIGNMENT_CENTER",
+          "DWRITE_TEXT_ALIGNMENT_JUSTIFIED"
+        ],
+        "DWRITE_PARAGRAPH_ALIGNMENT": [
+          "DWRITE_PARAGRAPH_ALIGNMENT_NEAR",
+          "DWRITE_PARAGRAPH_ALIGNMENT_FAR",
+          "DWRITE_PARAGRAPH_ALIGNMENT_CENTER"
+        ],
+        "DWRITE_MEASURING_MODE": [
+          "DWRITE_MEASURING_MODE_NATURAL",
+          "DWRITE_MEASURING_MODE_GDI_CLASSIC",
+          "DWRITE_MEASURING_MODE_GDI_NATURAL"
+        ],
+        "DWRITE_WORD_WRAPPING": [
+          "DWRITE_WORD_WRAPPING_WRAP",
+          "DWRITE_WORD_WRAPPING_NO_WRAP",
+          "DWRITE_WORD_WRAPPING_EMERGENCY_BREAK",
+          "DWRITE_WORD_WRAPPING_WHOLE_WORD",
+          "DWRITE_WORD_WRAPPING_CHARACTER"
+        ]
+      },
+      "com_interfaces": {
+        "IDWriteFactory": [
+          "GetSystemFontCollection",
+          "CreateTextFormat",
+          "CreateTextLayout"
+        ],
+        "IDWriteTextFormat": [
+          "SetTextAlignment",
+          "SetParagraphAlignment",
+          "SetWordWrapping",
+          "GetFontSize"
+        ],
+        "IDWriteTextLayout": [
+          "SetMaxWidth",
+          "SetMaxHeight",
+          "GetMaxWidth",
+          "GetMaxHeight",
+          "GetMetrics"
+        ]
+      },
+      "functions": [
+        "DWriteCreateFactory"
+      ]
+    },
+    "Win32.Graphics.Imaging": {
+      "namespace": "windows_sys.win32.graphics.imaging",
+      "output": "packages/libs/sys/src/win32/graphics/imaging.blood",
+      "api": "Graphics.Imaging.json",
+      "structs": [
+        "WICRect"
+      ],
+      "constants": [
+        "CLSID_WICImagingFactory",
+        "GUID_WICPixelFormat32bppPBGRA",
+        "GUID_WICPixelFormat32bppRGBA"
+      ],
+      "enum_values": {
+        "WICDecodeOptions": [
+          "WICDecodeMetadataCacheOnDemand",
+          "WICDecodeMetadataCacheOnLoad"
+        ],
+        "WICBitmapDitherType": [
+          "WICBitmapDitherTypeNone"
+        ],
+        "WICBitmapPaletteType": [
+          "WICBitmapPaletteTypeCustom"
+        ]
+      },
+      "com_interfaces": {
+        "IWICImagingFactory": [
+          "CreateDecoderFromFilename",
+          "CreateFormatConverter",
+          "CreateBitmapFromMemory"
+        ],
+        "IWICBitmapDecoder": [
+          "GetFrameCount",
+          "GetFrame"
+        ],
+        "IWICBitmapSource": [
+          "GetSize",
+          "CopyPixels"
+        ],
+        "IWICFormatConverter": [
+          "Initialize"
+        ]
+      }
+    },
+    "Win32.Graphics.Dwm": {
+      "namespace": "windows_sys.win32.graphics.dwm",
+      "output": "packages/libs/sys/src/win32/graphics/dwm.blood",
+      "api": "Graphics.Dwm.json",
+      "functions": [
+        "DwmExtendFrameIntoClientArea",
+        "DwmIsCompositionEnabled"
+      ]
+    },
+    "Win32.Graphics.Direct3D": {
+      "namespace": "windows_sys.win32.graphics.direct3d",
+      "output": "packages/libs/sys/src/win32/graphics/direct3d.blood",
+      "api": "Graphics.Direct3D.json",
+      "enum_values": {
+        "D3D_DRIVER_TYPE": [
+          "D3D_DRIVER_TYPE_UNKNOWN",
+          "D3D_DRIVER_TYPE_HARDWARE",
+          "D3D_DRIVER_TYPE_REFERENCE",
+          "D3D_DRIVER_TYPE_WARP"
+        ],
+        "D3D_FEATURE_LEVEL": [
+          "D3D_FEATURE_LEVEL_10_0",
+          "D3D_FEATURE_LEVEL_10_1",
+          "D3D_FEATURE_LEVEL_11_0",
+          "D3D_FEATURE_LEVEL_11_1"
+        ],
+        "D3D_PRIMITIVE_TOPOLOGY": [
+          "D3D_PRIMITIVE_TOPOLOGY_POINTLIST",
+          "D3D_PRIMITIVE_TOPOLOGY_LINELIST",
+          "D3D_PRIMITIVE_TOPOLOGY_LINESTRIP",
+          "D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST",
+          "D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP"
+        ]
+      },
+      "com_interfaces": {
+        "ID3DBlob": [
+          "GetBufferPointer",
+          "GetBufferSize"
+        ]
+      }
+    },
+    "Win32.Graphics.Direct3D.Fxc": {
+      "namespace": "windows_sys.win32.graphics.direct3d.fxc",
+      "output": "packages/libs/sys/src/win32/graphics/direct3d/fxc.blood",
+      "api": "Graphics.Direct3D.Fxc.json",
+      "functions": [
+        "D3DCompile"
+      ]
+    },
+    "Win32.Graphics.Dxgi.Common": {
+      "namespace": "windows_sys.win32.graphics.dxgi.common",
+      "output": "packages/libs/sys/src/win32/graphics/dxgi/common.blood",
+      "api": "Graphics.Dxgi.Common.json",
+      "structs": [
+        "DXGI_RATIONAL",
+        "DXGI_MODE_DESC",
+        "DXGI_SAMPLE_DESC"
+      ],
+      "enum_values": {
+        "DXGI_FORMAT": [
+          "DXGI_FORMAT_UNKNOWN",
+          "DXGI_FORMAT_R32G32B32A32_FLOAT",
+          "DXGI_FORMAT_R32G32B32_FLOAT",
+          "DXGI_FORMAT_R32G32_FLOAT",
+          "DXGI_FORMAT_R8G8B8A8_UNORM",
+          "DXGI_FORMAT_B8G8R8A8_UNORM",
+          "DXGI_FORMAT_D24_UNORM_S8_UINT",
+          "DXGI_FORMAT_R16_UINT",
+          "DXGI_FORMAT_R32_UINT"
+        ],
+        "DXGI_MODE_SCANLINE_ORDER": [
+          "DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED",
+          "DXGI_MODE_SCANLINE_ORDER_PROGRESSIVE"
+        ],
+        "DXGI_MODE_SCALING": [
+          "DXGI_MODE_SCALING_UNSPECIFIED",
+          "DXGI_MODE_SCALING_CENTERED",
+          "DXGI_MODE_SCALING_STRETCHED"
+        ],
+        "DXGI_ALPHA_MODE": [
+          "DXGI_ALPHA_MODE_UNSPECIFIED",
+          "DXGI_ALPHA_MODE_PREMULTIPLIED",
+          "DXGI_ALPHA_MODE_IGNORE"
+        ]
+      }
+    },
+    "Win32.Graphics.Dxgi": {
+      "namespace": "windows_sys.win32.graphics.dxgi",
+      "output": "packages/libs/sys/src/win32/graphics/dxgi.blood",
+      "api": "Graphics.Dxgi.json",
+      "structs": [
+        "DXGI_ADAPTER_DESC",
+        "DXGI_SWAP_CHAIN_DESC",
+        "DXGI_SWAP_CHAIN_DESC1"
+      ],
+      "constants": [
+        "DXGI_USAGE_RENDER_TARGET_OUTPUT",
+        "DXGI_USAGE_SHADER_INPUT"
+      ],
+      "enum_values": {
+        "DXGI_SWAP_EFFECT": [
+          "DXGI_SWAP_EFFECT_DISCARD",
+          "DXGI_SWAP_EFFECT_SEQUENTIAL",
+          "DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL",
+          "DXGI_SWAP_EFFECT_FLIP_DISCARD"
+        ],
+        "DXGI_SCALING": [
+          "DXGI_SCALING_STRETCH",
+          "DXGI_SCALING_NONE"
+        ]
+      },
+      "com_interfaces": {
+        "IDXGIObject": [
+          "GetParent"
+        ],
+        "IDXGIFactory": [
+          "EnumAdapters"
+        ],
+        "IDXGIAdapter": [
+          "GetDesc"
+        ],
+        "IDXGISwapChain": [
+          "Present",
+          "GetBuffer",
+          "GetDesc",
+          "ResizeBuffers"
+        ],
+        "IDXGIFactory2": [
+          "CreateSwapChainForHwnd"
+        ],
+        "IDXGIFactory4": [],
+        "IDXGISwapChain1": [],
+        "IDXGISwapChain3": [
+          "GetCurrentBackBufferIndex"
+        ]
+      },
+      "functions": [
+        "CreateDXGIFactory",
+        "CreateDXGIFactory2"
+      ]
+    },
+    "Win32.Graphics.Direct3D11": {
+      "namespace": "windows_sys.win32.graphics.direct3d11",
+      "output": "packages/libs/sys/src/win32/graphics/direct3d11.blood",
+      "api": "Graphics.Direct3D11.json",
+      "structs": [
+        "D3D11_BUFFER_DESC",
+        "D3D11_SUBRESOURCE_DATA",
+        "D3D11_VIEWPORT",
+        "D3D11_INPUT_ELEMENT_DESC",
+        "D3D11_TEXTURE2D_DESC",
+        "D3D11_SAMPLER_DESC",
+        "D3D11_MAPPED_SUBRESOURCE"
+      ],
+      "constants": [
+        "D3D11_SDK_VERSION",
+        "D3D11_APPEND_ALIGNED_ELEMENT"
+      ],
+      "enum_values": {
+        "D3D11_CREATE_DEVICE_FLAG": [
+          "D3D11_CREATE_DEVICE_SINGLETHREADED",
+          "D3D11_CREATE_DEVICE_DEBUG",
+          "D3D11_CREATE_DEVICE_BGRA_SUPPORT"
+        ],
+        "D3D11_USAGE": [
+          "D3D11_USAGE_DEFAULT",
+          "D3D11_USAGE_IMMUTABLE",
+          "D3D11_USAGE_DYNAMIC",
+          "D3D11_USAGE_STAGING"
+        ],
+        "D3D11_BIND_FLAG": [
+          "D3D11_BIND_VERTEX_BUFFER",
+          "D3D11_BIND_INDEX_BUFFER",
+          "D3D11_BIND_CONSTANT_BUFFER",
+          "D3D11_BIND_SHADER_RESOURCE",
+          "D3D11_BIND_RENDER_TARGET",
+          "D3D11_BIND_DEPTH_STENCIL"
+        ],
+        "D3D11_CPU_ACCESS_FLAG": [
+          "D3D11_CPU_ACCESS_WRITE",
+          "D3D11_CPU_ACCESS_READ"
+        ],
+        "D3D11_INPUT_CLASSIFICATION": [
+          "D3D11_INPUT_PER_VERTEX_DATA",
+          "D3D11_INPUT_PER_INSTANCE_DATA"
+        ],
+        "D3D11_FILTER": [
+          "D3D11_FILTER_MIN_MAG_MIP_POINT",
+          "D3D11_FILTER_MIN_MAG_MIP_LINEAR"
+        ],
+        "D3D11_TEXTURE_ADDRESS_MODE": [
+          "D3D11_TEXTURE_ADDRESS_WRAP",
+          "D3D11_TEXTURE_ADDRESS_MIRROR",
+          "D3D11_TEXTURE_ADDRESS_CLAMP"
+        ],
+        "D3D11_COMPARISON_FUNC": [
+          "D3D11_COMPARISON_NEVER",
+          "D3D11_COMPARISON_LESS",
+          "D3D11_COMPARISON_EQUAL",
+          "D3D11_COMPARISON_LESS_EQUAL",
+          "D3D11_COMPARISON_ALWAYS"
+        ],
+        "D3D11_MAP": [
+          "D3D11_MAP_READ",
+          "D3D11_MAP_WRITE",
+          "D3D11_MAP_READ_WRITE",
+          "D3D11_MAP_WRITE_DISCARD",
+          "D3D11_MAP_WRITE_NO_OVERWRITE"
+        ],
+        "D3D11_CLEAR_FLAG": [
+          "D3D11_CLEAR_DEPTH",
+          "D3D11_CLEAR_STENCIL"
+        ]
+      },
+      "com_interfaces": {
+        "ID3D11Device": [
+          "CreateBuffer",
+          "CreateTexture2D",
+          "CreateShaderResourceView",
+          "CreateRenderTargetView",
+          "CreateDepthStencilView",
+          "CreateInputLayout",
+          "CreateVertexShader",
+          "CreatePixelShader",
+          "CreateSamplerState"
+        ],
+        "ID3D11DeviceContext": [
+          "VSSetConstantBuffers",
+          "PSSetShaderResources",
+          "PSSetShader",
+          "PSSetSamplers",
+          "VSSetShader",
+          "DrawIndexed",
+          "Draw",
+          "Map",
+          "Unmap",
+          "IASetInputLayout",
+          "IASetVertexBuffers",
+          "IASetIndexBuffer",
+          "IASetPrimitiveTopology",
+          "OMSetRenderTargets",
+          "RSSetViewports",
+          "ClearRenderTargetView",
+          "ClearDepthStencilView",
+          "Flush",
+          "PSSetConstantBuffers"
+        ],
+        "ID3D11Buffer": [],
+        "ID3D11Texture2D": [
+          "GetDesc"
+        ],
+        "ID3D11RenderTargetView": [],
+        "ID3D11DepthStencilView": [],
+        "ID3D11ShaderResourceView": [],
+        "ID3D11InputLayout": [],
+        "ID3D11VertexShader": [],
+        "ID3D11PixelShader": [],
+        "ID3D11SamplerState": []
+      },
+      "functions": [
+        "D3D11CreateDevice",
+        "D3D11CreateDeviceAndSwapChain"
+      ]
+    },
+    "Win32.Graphics.Direct3D12": {
+      "namespace": "windows_sys.win32.graphics.direct3d12",
+      "output": "packages/libs/sys/src/win32/graphics/direct3d12.blood",
+      "api": "Graphics.Direct3D12.json",
+      "structs": [
+        "D3D12_COMMAND_QUEUE_DESC",
+        "D3D12_DESCRIPTOR_HEAP_DESC",
+        "D3D12_CPU_DESCRIPTOR_HANDLE",
+        "D3D12_VIEWPORT"
+      ],
+      "enum_values": {
+        "D3D12_COMMAND_LIST_TYPE": [
+          "D3D12_COMMAND_LIST_TYPE_DIRECT",
+          "D3D12_COMMAND_LIST_TYPE_BUNDLE",
+          "D3D12_COMMAND_LIST_TYPE_COMPUTE",
+          "D3D12_COMMAND_LIST_TYPE_COPY"
+        ],
+        "D3D12_COMMAND_QUEUE_FLAGS": [
+          "D3D12_COMMAND_QUEUE_FLAG_NONE",
+          "D3D12_COMMAND_QUEUE_FLAG_DISABLE_GPU_TIMEOUT"
+        ],
+        "D3D12_FENCE_FLAGS": [
+          "D3D12_FENCE_FLAG_NONE",
+          "D3D12_FENCE_FLAG_SHARED"
+        ],
+        "D3D12_DESCRIPTOR_HEAP_TYPE": [
+          "D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV",
+          "D3D12_DESCRIPTOR_HEAP_TYPE_RTV",
+          "D3D12_DESCRIPTOR_HEAP_TYPE_DSV"
+        ],
+        "D3D12_DESCRIPTOR_HEAP_FLAGS": [
+          "D3D12_DESCRIPTOR_HEAP_FLAG_NONE",
+          "D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE"
+        ]
+      },
+      "com_interfaces": {
+        "ID3D12Device": [
+          "GetNodeCount",
+          "CreateCommandQueue",
+          "CreateCommandAllocator",
+          "CreateFence",
+          "CreateCommandList",
+          "CreateDescriptorHeap",
+          "GetDescriptorHandleIncrementSize",
+          "CreateRenderTargetView"
+        ],
+        "ID3D12CommandQueue": [
+          "Signal",
+          "ExecuteCommandLists"
+        ],
+        "ID3D12CommandAllocator": [
+          "Reset"
+        ],
+        "ID3D12Fence": [
+          "GetCompletedValue",
+          "SetEventOnCompletion"
+        ],
+        "ID3D12GraphicsCommandList": [
+          "Close",
+          "Reset",
+          "ClearRenderTargetView",
+          "RSSetViewports",
+          "OMSetRenderTargets"
+        ],
+        "ID3D12DescriptorHeap": [
+          "GetCPUDescriptorHandleForHeapStart"
+        ],
+        "ID3D12Resource": []
+      },
+      "functions": [
+        "D3D12CreateDevice"
+      ]
+    },
+    "Win32.Graphics.OpenGL": {
+      "namespace": "windows_sys.win32.graphics.open_gl",
+      "output": "packages/libs/sys/src/win32/graphics/open_gl.blood",
+      "api": "Graphics.OpenGL.json",
+      "structs": [
+        "PIXELFORMATDESCRIPTOR"
+      ],
+      "constants": [
+        "GL_COLOR_BUFFER_BIT",
+        "GL_DEPTH_BUFFER_BIT",
+        "GL_VENDOR",
+        "GL_RENDERER",
+        "GL_VERSION",
+        "GL_NO_ERROR"
+      ],
+      "enum_values": {
+        "PFD_FLAGS": [
+          "PFD_DOUBLEBUFFER",
+          "PFD_DRAW_TO_WINDOW",
+          "PFD_SUPPORT_OPENGL"
+        ],
+        "PFD_PIXEL_TYPE": [
+          "PFD_TYPE_RGBA"
+        ],
+        "PFD_LAYER_TYPE": [
+          "PFD_MAIN_PLANE"
+        ]
+      },
+      "functions": [
+        "ChoosePixelFormat",
+        "SetPixelFormat",
+        "SwapBuffers",
+        "wglCreateContext",
+        "wglDeleteContext",
+        "wglMakeCurrent",
+        "wglGetProcAddress",
+        "glViewport",
+        "glClearColor",
+        "glClear",
+        "glFlush",
+        "glFinish",
+        "glGetError",
+        "glGetString"
+      ]
+    },
+    "Win32.UI.Controls": {
+      "namespace": "windows_sys.win32.ui.controls",
+      "output": "packages/libs/sys/src/win32/ui/controls.blood",
+      "api": "UI.Controls.json",
+      "structs": [
+        "MARGINS"
+      ]
+    },
+    "Win32.Graphics.Gdi": {
+      "namespace": "windows_sys.win32.graphics.gdi",
+      "output": "packages/libs/sys/src/win32/graphics/gdi.blood",
+      "api": "Graphics.Gdi.json",
+      "structs": [
+        "BITMAPFILEHEADER",
+        "BITMAPINFOHEADER",
+        "PAINTSTRUCT"
+      ],
+      "enum_values": {
+        "GET_STOCK_OBJECT_FLAGS": [
+          "WHITE_BRUSH",
+          "BLACK_BRUSH",
+          "NULL_BRUSH",
+          "DEFAULT_GUI_FONT"
+        ],
+        "ROP_CODE": [
+          "SRCCOPY",
+          "BLACKNESS",
+          "WHITENESS",
+          "PATCOPY"
+        ],
+        "BACKGROUND_MODE": [
+          "TRANSPARENT",
+          "OPAQUE"
+        ]
+      },
+      "functions": [
+        "GetDC",
+        "ReleaseDC",
+        "CreateCompatibleDC",
+        "DeleteDC",
+        "CreateCompatibleBitmap",
+        "SelectObject",
+        "DeleteObject",
+        "GetStockObject",
+        "BeginPaint",
+        "EndPaint",
+        "BitBlt",
+        "FillRect",
+        "TextOutW",
+        "CreateSolidBrush",
+        "SetBkMode",
+        "SetTextColor",
+        "GetPixel",
+        "SetPixel"
+      ]
+    },
+    "Win32.Networking.WinSock": {
+      "namespace": "windows_sys.win32.networking.win_sock",
+      "output": "packages/libs/sys/src/win32/networking/win_sock.blood",
+      "api": "Networking.WinSock.json",
+      "structs": [
+        "WSAData",
+        "SOCKADDR",
+        "SOCKADDR_IN",
+        "ADDRINFOA",
+        "ADDRINFOW",
+        "WSAPOLLFD"
+      ],
+      "constants": [
+        "INVALID_SOCKET",
+        "SOCKET_ERROR",
+        "SOCK_STREAM",
+        "SOCK_DGRAM",
+        "SOL_SOCKET",
+        "SO_REUSEADDR",
+        "FIONBIO",
+        "POLLRDNORM",
+        "POLLWRNORM",
+        "POLLIN",
+        "POLLOUT"
+      ],
+      "enum_values": {
+        "ADDRESS_FAMILY": [
+          "AF_INET",
+          "AF_INET6"
+        ],
+        "IPPROTO": [
+          "IPPROTO_TCP",
+          "IPPROTO_UDP"
+        ]
+      },
+      "functions": [
+        "WSAStartup",
+        "WSACleanup",
+        "WSAGetLastError",
+        "socket",
+        "closesocket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "send",
+        "recv",
+        "getaddrinfo",
+        "freeaddrinfo",
+        "GetAddrInfoW",
+        "FreeAddrInfoW",
+        "getsockname",
+        "setsockopt",
+        "htons",
+        "htonl",
+        "ntohs",
+        "ntohl",
+        "ioctlsocket",
+        "WSAPoll",
+        "sendto",
+        "recvfrom",
+        "getsockopt"
+      ]
+    },
+    "Win32.Storage.FileSystem": {
+      "namespace": "windows_sys.win32.storage.file_system",
+      "output": "packages/libs/sys/src/win32/storage/file_system.blood",
+      "api": "Storage.FileSystem.json",
+      "structs": [
+        "WIN32_FIND_DATAW"
+      ],
+      "enum_values": {
+        "FILE_ACCESS_FLAGS": [
+          "FILE_GENERIC_READ",
+          "FILE_GENERIC_WRITE",
+          "FILE_READ_DATA",
+          "FILE_WRITE_DATA"
+        ],
+        "FILE_SHARE_MODE": [
+          "FILE_SHARE_NONE",
+          "FILE_SHARE_READ",
+          "FILE_SHARE_WRITE",
+          "FILE_SHARE_DELETE"
+        ],
+        "FILE_CREATION_DISPOSITION": [
+          "CREATE_NEW",
+          "CREATE_ALWAYS",
+          "OPEN_EXISTING",
+          "OPEN_ALWAYS",
+          "TRUNCATE_EXISTING"
+        ],
+        "FILE_FLAGS_AND_ATTRIBUTES": [
+          "FILE_ATTRIBUTE_NORMAL",
+          "FILE_ATTRIBUTE_DIRECTORY",
+          "FILE_ATTRIBUTE_READONLY",
+          "FILE_ATTRIBUTE_HIDDEN",
+          "PIPE_ACCESS_DUPLEX"
+        ],
+        "SET_FILE_POINTER_MOVE_METHOD": [
+          "FILE_BEGIN",
+          "FILE_CURRENT",
+          "FILE_END"
+        ]
+      },
+      "functions": [
+        "CreateFileW",
+        "ReadFile",
+        "WriteFile",
+        "GetFileSizeEx",
+        "SetFilePointerEx",
+        "DeleteFileW",
+        "GetFileAttributesW",
+        "FindFirstFileW",
+        "FindNextFileW",
+        "FindClose"
+      ]
+    },
+    "Win32.System.Com": {
+      "namespace": "windows_sys.win32.system.com",
+      "output": "packages/libs/sys/src/win32/system/com.blood",
+      "api": "System.Com.json",
+      "enum_values": {
+        "COINIT": [
+          "COINIT_APARTMENTTHREADED",
+          "COINIT_MULTITHREADED",
+          "COINIT_DISABLE_OLE1DDE",
+          "COINIT_SPEED_OVER_MEMORY"
+        ],
+        "CLSCTX": [
+          "CLSCTX_INPROC_SERVER",
+          "CLSCTX_INPROC_HANDLER",
+          "CLSCTX_LOCAL_SERVER",
+          "CLSCTX_ALL"
+        ]
+      },
+      "com_interfaces": {
+        "IUnknown": [
+          "QueryInterface",
+          "AddRef",
+          "Release"
+        ]
+      },
+      "functions": [
+        "CoInitializeEx",
+        "CoUninitialize",
+        "CoTaskMemFree",
+        "CoCreateInstance"
+      ]
+    },
+    "Win32.System.DataExchange": {
+      "namespace": "windows_sys.win32.system.data_exchange",
+      "output": "packages/libs/sys/src/win32/system/data_exchange.blood",
+      "api": "System.DataExchange.json",
+      "functions": [
+        "OpenClipboard",
+        "CloseClipboard",
+        "EmptyClipboard",
+        "GetClipboardData",
+        "SetClipboardData",
+        "IsClipboardFormatAvailable"
+      ]
+    },
+    "Win32.System.Console": {
+      "namespace": "windows_sys.win32.system.console",
+      "output": "packages/libs/sys/src/win32/system/console.blood",
+      "api": "System.Console.json",
+      "enum_values": {
+        "STD_HANDLE": [
+          "STD_INPUT_HANDLE",
+          "STD_OUTPUT_HANDLE",
+          "STD_ERROR_HANDLE"
+        ]
+      },
+      "functions": [
+        "AllocConsole",
+        "FreeConsole",
+        "GetStdHandle",
+        "SetConsoleTitleW"
+      ]
+    },
+    "Win32.System.Diagnostics.Debug": {
+      "namespace": "windows_sys.win32.system.diagnostics.debug",
+      "output": "packages/libs/sys/src/win32/system/diagnostics/debug.blood",
+      "api": "System.Diagnostics.Debug.json",
+      "enum_values": {
+        "FORMAT_MESSAGE_OPTIONS": [
+          "FORMAT_MESSAGE_FROM_SYSTEM",
+          "FORMAT_MESSAGE_IGNORE_INSERTS"
+        ]
+      },
+      "functions": [
+        "FormatMessageW",
+        "ReadProcessMemory",
+        "WriteProcessMemory",
+        "IsDebuggerPresent",
+        "CheckRemoteDebuggerPresent",
+        "OutputDebugStringW",
+        "FlushInstructionCache"
+      ]
+    },
+    "Win32.System.Diagnostics.ToolHelp": {
+      "namespace": "windows_sys.win32.system.diagnostics.tool_help",
+      "output": "packages/libs/sys/src/win32/system/diagnostics/tool_help.blood",
+      "api": "System.Diagnostics.ToolHelp.json",
+      "structs": [
+        "PROCESSENTRY32W",
+        "MODULEENTRY32W",
+        "THREADENTRY32"
+      ],
+      "enum_values": {
+        "CREATE_TOOLHELP_SNAPSHOT_FLAGS": [
+          "TH32CS_SNAPPROCESS",
+          "TH32CS_SNAPMODULE",
+          "TH32CS_SNAPMODULE32",
+          "TH32CS_SNAPTHREAD",
+          "TH32CS_SNAPALL"
+        ]
+      },
+      "functions": [
+        "CreateToolhelp32Snapshot",
+        "Process32FirstW",
+        "Process32NextW",
+        "Module32FirstW",
+        "Module32NextW",
+        "Thread32First",
+        "Thread32Next"
+      ]
+    },
+    "Win32.System.LibraryLoader": {
+      "namespace": "windows_sys.win32.system.library_loader",
+      "output": "packages/libs/sys/src/win32/system/library_loader.blood",
+      "api": "System.LibraryLoader.json",
+      "functions": [
+        "GetModuleHandleW",
+        "LoadLibraryW",
+        "FreeLibrary",
+        "GetProcAddress",
+        "GetModuleFileNameW"
+      ]
+    },
+    "Win32.System.Memory": {
+      "namespace": "windows_sys.win32.system.memory",
+      "output": "packages/libs/sys/src/win32/system/memory.blood",
+      "api": "System.Memory.json",
+      "structs": [
+        "MEMORY_BASIC_INFORMATION"
+      ],
+      "enum_values": {
+        "VIRTUAL_ALLOCATION_TYPE": [
+          "MEM_COMMIT",
+          "MEM_RESERVE",
+          "MEM_RESET"
+        ],
+        "VIRTUAL_FREE_TYPE": [
+          "MEM_RELEASE",
+          "MEM_DECOMMIT"
+        ],
+        "PAGE_PROTECTION_FLAGS": [
+          "PAGE_NOACCESS",
+          "PAGE_READONLY",
+          "PAGE_READWRITE",
+          "PAGE_EXECUTE",
+          "PAGE_EXECUTE_READ",
+          "PAGE_EXECUTE_READWRITE",
+          "PAGE_GUARD"
+        ],
+        "GLOBAL_ALLOC_FLAGS": [
+          "GMEM_FIXED",
+          "GMEM_MOVEABLE",
+          "GMEM_ZEROINIT",
+          "GHND",
+          "GPTR"
+        ],
+        "FILE_MAP": [
+          "FILE_MAP_ALL_ACCESS",
+          "FILE_MAP_READ",
+          "FILE_MAP_WRITE"
+        ]
+      },
+      "functions": [
+        "VirtualAlloc",
+        "VirtualFree",
+        "VirtualProtect",
+        "VirtualQuery",
+        "VirtualAllocEx",
+        "VirtualFreeEx",
+        "VirtualProtectEx",
+        "VirtualQueryEx",
+        "GlobalAlloc",
+        "GlobalLock",
+        "GlobalUnlock",
+        "GlobalFree",
+        "GlobalSize",
+        "CreateFileMappingW",
+        "OpenFileMappingW",
+        "MapViewOfFile",
+        "UnmapViewOfFile",
+        "FlushViewOfFile"
+      ]
+    },
+    "Win32.System.Performance": {
+      "namespace": "windows_sys.win32.system.performance",
+      "output": "packages/libs/sys/src/win32/system/performance.blood",
+      "api": "System.Performance.json",
+      "functions": [
+        "QueryPerformanceCounter",
+        "QueryPerformanceFrequency"
+      ]
+    },
+    "Win32.System.Registry": {
+      "namespace": "windows_sys.win32.system.registry",
+      "output": "packages/libs/sys/src/win32/system/registry.blood",
+      "api": "System.Registry.json",
+      "constants": [
+        "HKEY_CLASSES_ROOT",
+        "HKEY_CURRENT_USER",
+        "HKEY_LOCAL_MACHINE",
+        "HKEY_USERS",
+        "HKEY_CURRENT_CONFIG"
+      ],
+      "enum_values": {
+        "REG_SAM_FLAGS": [
+          "KEY_READ",
+          "KEY_WRITE",
+          "KEY_ALL_ACCESS",
+          "KEY_QUERY_VALUE",
+          "KEY_SET_VALUE",
+          "KEY_CREATE_SUB_KEY",
+          "KEY_ENUMERATE_SUB_KEYS",
+          "KEY_WOW64_64KEY",
+          "KEY_WOW64_32KEY"
+        ],
+        "REG_VALUE_TYPE": [
+          "REG_NONE",
+          "REG_SZ",
+          "REG_EXPAND_SZ",
+          "REG_BINARY",
+          "REG_DWORD",
+          "REG_MULTI_SZ",
+          "REG_QWORD"
+        ],
+        "REG_OPEN_CREATE_OPTIONS": [
+          "REG_OPTION_NON_VOLATILE",
+          "REG_OPTION_VOLATILE"
+        ],
+        "REG_CREATE_KEY_DISPOSITION": [
+          "REG_CREATED_NEW_KEY",
+          "REG_OPENED_EXISTING_KEY"
+        ]
+      },
+      "functions": [
+        "RegOpenKeyExW",
+        "RegCreateKeyExW",
+        "RegCloseKey",
+        "RegQueryValueExW",
+        "RegSetValueExW",
+        "RegDeleteValueW",
+        "RegDeleteTreeW",
+        "RegEnumKeyExW",
+        "RegEnumValueW"
+      ]
+    },
+    "Win32.System.Services": {
+      "namespace": "windows_sys.win32.system.services",
+      "output": "packages/libs/sys/src/win32/system/services.blood",
+      "api": "System.Services.json",
+      "structs": [
+        "SERVICE_STATUS",
+        "SERVICE_TABLE_ENTRYW"
+      ],
+      "constants": [
+        "SC_MANAGER_CONNECT",
+        "SC_MANAGER_CREATE_SERVICE",
+        "SC_MANAGER_ENUMERATE_SERVICE",
+        "SC_MANAGER_ALL_ACCESS",
+        "SERVICE_QUERY_STATUS",
+        "SERVICE_QUERY_CONFIG",
+        "SERVICE_START",
+        "SERVICE_STOP",
+        "SERVICE_ALL_ACCESS",
+        "SERVICE_ACCEPT_STOP",
+        "SERVICE_ACCEPT_SHUTDOWN",
+        "SERVICE_ACCEPT_PAUSE_CONTINUE"
+      ],
+      "enum_values": {
+        "ENUM_SERVICE_TYPE": [
+          "SERVICE_WIN32_OWN_PROCESS",
+          "SERVICE_WIN32_SHARE_PROCESS",
+          "SERVICE_KERNEL_DRIVER",
+          "SERVICE_FILE_SYSTEM_DRIVER"
+        ],
+        "SERVICE_STATUS_CURRENT_STATE": [
+          "SERVICE_STOPPED",
+          "SERVICE_START_PENDING",
+          "SERVICE_STOP_PENDING",
+          "SERVICE_RUNNING",
+          "SERVICE_CONTINUE_PENDING",
+          "SERVICE_PAUSE_PENDING",
+          "SERVICE_PAUSED"
+        ]
+      },
+      "functions": [
+        "OpenSCManagerW",
+        "OpenServiceW",
+        "CloseServiceHandle",
+        "QueryServiceStatus",
+        "SetServiceStatus"
+      ]
+    },
+    "Win32.System.SystemInformation": {
+      "namespace": "windows_sys.win32.system.system_information",
+      "output": "packages/libs/sys/src/win32/system/system_information.blood",
+      "api": "System.SystemInformation.json",
+      "structs": [
+        "SYSTEM_INFO",
+        "OSVERSIONINFOEXW"
+      ],
+      "functions": [
+        "GetSystemInfo",
+        "GetTickCount64",
+        "GetSystemTimeAsFileTime",
+        "GetSystemTimePreciseAsFileTime"
+      ]
+    },
+    "Win32.System.SystemServices": {
+      "namespace": "windows_sys.win32.system.system_services",
+      "output": "packages/libs/sys/src/win32/system/system_services.blood",
+      "api": "System.SystemServices.json",
+      "constants": [
+        "VER_NT_WORKSTATION",
+        "VER_NT_DOMAIN_CONTROLLER",
+        "VER_NT_SERVER",
+        "SE_DEBUG_NAME"
+      ],
+      "enum_values": {
+        "CLIPBOARD_FORMATS": [
+          "CF_UNICODETEXT",
+          "CF_TEXT"
+        ]
+      }
+    },
+    "Win32.System.Threading": {
+      "namespace": "windows_sys.win32.system.threading",
+      "output": "packages/libs/sys/src/win32/system/threading.blood",
+      "api": "System.Threading.json",
+      "structs": [
+        "STARTUPINFOW",
+        "PROCESS_INFORMATION"
+      ],
+      "enum_values": {
+        "PROCESS_ACCESS_RIGHTS": [
+          "PROCESS_ALL_ACCESS",
+          "PROCESS_VM_READ",
+          "PROCESS_VM_WRITE",
+          "PROCESS_VM_OPERATION",
+          "PROCESS_QUERY_INFORMATION",
+          "PROCESS_QUERY_LIMITED_INFORMATION",
+          "PROCESS_TERMINATE",
+          "PROCESS_CREATE_THREAD",
+          "PROCESS_SYNCHRONIZE"
+        ],
+        "THREAD_ACCESS_RIGHTS": [
+          "THREAD_ALL_ACCESS",
+          "THREAD_SUSPEND_RESUME",
+          "THREAD_GET_CONTEXT",
+          "THREAD_SET_CONTEXT",
+          "THREAD_QUERY_INFORMATION",
+          "THREAD_TERMINATE"
+        ],
+        "PROCESS_CREATION_FLAGS": [
+          "CREATE_SUSPENDED",
+          "DETACHED_PROCESS",
+          "CREATE_NEW_CONSOLE",
+          "CREATE_NO_WINDOW",
+          "CREATE_NEW_PROCESS_GROUP"
+        ]
+      },
+      "functions": [
+        "GetCurrentProcess",
+        "GetCurrentProcessId",
+        "GetCurrentThread",
+        "GetCurrentThreadId",
+        "OpenProcess",
+        "CreateProcessW",
+        "TerminateProcess",
+        "GetExitCodeProcess",
+        "WaitForSingleObject",
+        "Sleep",
+        "CreateEventW",
+        "SetEvent",
+        "ResetEvent",
+        "CreateMutexW",
+        "ReleaseMutex",
+        "CreateThreadpool",
+        "CloseThreadpool",
+        "SetThreadpoolThreadMinimum",
+        "SetThreadpoolThreadMaximum",
+        "CreateThreadpoolWork",
+        "SubmitThreadpoolWork",
+        "WaitForThreadpoolWorkCallbacks",
+        "CloseThreadpoolWork",
+        "CreateRemoteThread",
+        "SuspendThread",
+        "ResumeThread",
+        "OpenThread",
+        "OpenProcessToken"
+      ]
+    },
+    "Win32.System.Time": {
+      "namespace": "windows_sys.win32.system.time",
+      "output": "packages/libs/sys/src/win32/system/time.blood",
+      "api": "System.Time.json",
+      "functions": [
+        "FileTimeToSystemTime",
+        "SystemTimeToFileTime"
+      ]
+    },
+    "Win32.System.WindowsProgramming": {
+      "namespace": "windows_sys.win32.system.windows_programming",
+      "output": "packages/libs/sys/src/win32/system/windows_programming.blood",
+      "api": "System.WindowsProgramming.json",
+      "constants": [
+        "INFINITE"
+      ]
+    },
+    "Win32.UI.Controls.Dialogs": {
+      "namespace": "windows_sys.win32.ui.controls.dialogs",
+      "output": "packages/libs/sys/src/win32/ui/controls/dialogs.blood",
+      "api": "UI.Controls.Dialogs.json",
+      "structs": [
+        "OPENFILENAMEW"
+      ],
+      "enum_values": {
+        "OPEN_FILENAME_FLAGS": [
+          "OFN_READONLY",
+          "OFN_OVERWRITEPROMPT",
+          "OFN_HIDEREADONLY",
+          "OFN_NOCHANGEDIR",
+          "OFN_ALLOWMULTISELECT",
+          "OFN_PATHMUSTEXIST",
+          "OFN_FILEMUSTEXIST",
+          "OFN_EXPLORER"
+        ]
+      },
+      "functions": [
+        "GetOpenFileNameW",
+        "GetSaveFileNameW",
+        "CommDlgExtendedError"
+      ]
+    },
+    "Win32.UI.Input": {
+      "namespace": "windows_sys.win32.ui.input",
+      "output": "packages/libs/sys/src/win32/ui/input.blood",
+      "api": "UI.Input.json",
+      "structs": [
+        "RAWINPUTDEVICELIST",
+        "RAWINPUTDEVICE",
+        "RAWINPUTHEADER"
+      ],
+      "enum_values": {
+        "RID_DEVICE_INFO_TYPE": [
+          "RIM_TYPEMOUSE",
+          "RIM_TYPEKEYBOARD",
+          "RIM_TYPEHID"
+        ],
+        "RAW_INPUT_DATA_COMMAND_FLAGS": [
+          "RID_INPUT",
+          "RID_HEADER"
+        ]
+      },
+      "functions": [
+        "GetRawInputDeviceList",
+        "RegisterRawInputDevices",
+        "GetRawInputData"
+      ]
+    },
+    "Win32.UI.Input.KeyboardAndMouse": {
+      "namespace": "windows_sys.win32.ui.input.keyboard_and_mouse",
+      "output": "packages/libs/sys/src/win32/ui/input/keyboard_and_mouse.blood",
+      "api": "UI.Input.KeyboardAndMouse.json",
+      "structs": [
+        "MOUSEINPUT",
+        "KEYBDINPUT",
+        "HARDWAREINPUT",
+        "INPUT"
+      ],
+      "enum_values": {
+        "INPUT_TYPE": [
+          "INPUT_MOUSE",
+          "INPUT_KEYBOARD",
+          "INPUT_HARDWARE"
+        ],
+        "KEYBD_EVENT_FLAGS": [
+          "KEYEVENTF_EXTENDEDKEY",
+          "KEYEVENTF_KEYUP",
+          "KEYEVENTF_UNICODE",
+          "KEYEVENTF_SCANCODE"
+        ],
+        "MOUSE_EVENT_FLAGS": [
+          "MOUSEEVENTF_MOVE",
+          "MOUSEEVENTF_LEFTDOWN",
+          "MOUSEEVENTF_LEFTUP",
+          "MOUSEEVENTF_RIGHTDOWN",
+          "MOUSEEVENTF_RIGHTUP",
+          "MOUSEEVENTF_ABSOLUTE"
+        ],
+        "HOT_KEY_MODIFIERS": [
+          "MOD_ALT",
+          "MOD_CONTROL",
+          "MOD_SHIFT",
+          "MOD_WIN",
+          "MOD_NOREPEAT"
+        ],
+        "VIRTUAL_KEY": [
+          "VK_LBUTTON",
+          "VK_RBUTTON",
+          "VK_ESCAPE",
+          "VK_RETURN",
+          "VK_SPACE",
+          "VK_INSERT",
+          "VK_DELETE",
+          "VK_END",
+          "VK_HOME",
+          "VK_F1",
+          "VK_F2",
+          "VK_F3",
+          "VK_F4",
+          "VK_F5",
+          "VK_F6",
+          "VK_F7",
+          "VK_F8",
+          "VK_F9",
+          "VK_F10",
+          "VK_F11",
+          "VK_F12",
+          "VK_SHIFT",
+          "VK_CONTROL",
+          "VK_MENU"
+        ]
+      },
+      "functions": [
+        "GetAsyncKeyState",
+        "GetKeyState",
+        "RegisterHotKey",
+        "UnregisterHotKey",
+        "SendInput"
+      ]
+    },
+    "Win32.UI.Shell": {
+      "namespace": "windows_sys.win32.ui.shell",
+      "output": "packages/libs/sys/src/win32/ui/shell.blood",
+      "api": "UI.Shell.json",
+      "com_classes": [
+        "FileOpenDialog",
+        "FileSaveDialog"
+      ],
+      "enum_values": {
+        "FILEOPENDIALOGOPTIONS": [
+          "FOS_OVERWRITEPROMPT",
+          "FOS_NOCHANGEDIR",
+          "FOS_PICKFOLDERS",
+          "FOS_FORCEFILESYSTEM",
+          "FOS_PATHMUSTEXIST",
+          "FOS_FILEMUSTEXIST"
+        ],
+        "NOTIFY_ICON_MESSAGE": [
+          "NIM_ADD",
+          "NIM_MODIFY",
+          "NIM_DELETE"
+        ],
+        "NOTIFY_ICON_DATA_FLAGS": [
+          "NIF_MESSAGE",
+          "NIF_ICON",
+          "NIF_TIP"
+        ],
+        "SIGDN": [
+          "SIGDN_FILESYSPATH"
+        ]
+      },
+      "com_interfaces": {
+        "IModalWindow": [
+          "Show"
+        ],
+        "IFileDialog": [
+          "SetOptions",
+          "GetOptions",
+          "SetTitle",
+          "GetResult",
+          "Advise",
+          "Unadvise"
+        ],
+        "IFileOpenDialog": [
+          "GetResults"
+        ],
+        "IFileSaveDialog": [],
+        "IShellItem": [
+          "GetDisplayName"
+        ],
+        "IFileDialogEvents": []
+      },
+      "functions": [
+        "ShellExecuteW",
+        "Shell_NotifyIconW"
+      ],
+      "structs": [
+        "NOTIFYICONDATAW"
+      ]
+    },
+    "Win32.UI.WindowsAndMessaging": {
+      "namespace": "windows_sys.win32.ui.windows_and_messaging",
+      "output": "packages/libs/sys/src/win32/ui/windows_and_messaging.blood",
+      "api": "UI.WindowsAndMessaging.json",
+      "structs": [
+        "MSG",
+        "WNDCLASSEXW"
+      ],
+      "constants": [
+        "HWND_MESSAGE",
+        "CW_USEDEFAULT",
+        "WM_CREATE",
+        "WM_DESTROY",
+        "WM_SIZE",
+        "WM_PAINT",
+        "WM_CLOSE",
+        "WM_QUIT",
+        "WM_KEYDOWN",
+        "WM_KEYUP",
+        "WM_HOTKEY",
+        "WM_COMMAND",
+        "WM_USER"
+      ],
+      "enum_values": {
+        "MESSAGEBOX_STYLE": [
+          "MB_OK",
+          "MB_OKCANCEL",
+          "MB_YESNO",
+          "MB_YESNOCANCEL",
+          "MB_ICONERROR",
+          "MB_ICONWARNING",
+          "MB_ICONINFORMATION",
+          "MB_ICONQUESTION",
+          "MB_TOPMOST"
+        ],
+        "MESSAGEBOX_RESULT": [
+          "IDOK",
+          "IDCANCEL",
+          "IDYES",
+          "IDNO"
+        ],
+        "SHOW_WINDOW_CMD": [
+          "SW_HIDE",
+          "SW_SHOWNORMAL",
+          "SW_SHOWMINIMIZED",
+          "SW_SHOWMAXIMIZED",
+          "SW_SHOW",
+          "SW_RESTORE"
+        ],
+        "SYSTEM_METRICS_INDEX": [
+          "SM_CXSCREEN",
+          "SM_CYSCREEN",
+          "SM_CXVIRTUALSCREEN",
+          "SM_CYVIRTUALSCREEN"
+        ],
+        "PEEK_MESSAGE_REMOVE_TYPE": [
+          "PM_NOREMOVE",
+          "PM_REMOVE"
+        ],
+        "WNDCLASS_STYLES": [
+          "CS_VREDRAW",
+          "CS_HREDRAW",
+          "CS_DBLCLKS",
+          "CS_OWNDC"
+        ],
+        "WINDOW_STYLE": [
+          "WS_OVERLAPPED",
+          "WS_POPUP",
+          "WS_CHILD",
+          "WS_VISIBLE",
+          "WS_CAPTION",
+          "WS_SYSMENU",
+          "WS_THICKFRAME",
+          "WS_MINIMIZEBOX",
+          "WS_MAXIMIZEBOX",
+          "WS_OVERLAPPEDWINDOW"
+        ],
+        "WINDOW_EX_STYLE": [
+          "WS_EX_TOPMOST",
+          "WS_EX_TOOLWINDOW",
+          "WS_EX_APPWINDOW",
+          "WS_EX_LAYERED",
+          "WS_EX_TRANSPARENT",
+          "WS_EX_NOACTIVATE"
+        ],
+        "SET_WINDOW_POS_FLAGS": [
+          "SWP_NOSIZE",
+          "SWP_NOMOVE",
+          "SWP_NOZORDER",
+          "SWP_NOACTIVATE",
+          "SWP_SHOWWINDOW",
+          "SWP_HIDEWINDOW"
+        ],
+        "LAYERED_WINDOW_ATTRIBUTES_FLAGS": [
+          "LWA_ALPHA",
+          "LWA_COLORKEY"
+        ]
+      },
+      "functions": [
+        "MessageBoxW",
+        "FindWindowW",
+        "GetForegroundWindow",
+        "IsWindow",
+        "IsWindowVisible",
+        "GetWindowTextW",
+        "GetWindowTextLengthW",
+        "GetClassNameW",
+        "GetWindowRect",
+        "GetClientRect",
+        "GetWindowThreadProcessId",
+        "SetWindowTextW",
+        "ShowWindow",
+        "GetSystemMetrics",
+        "PeekMessageW",
+        "GetMessageW",
+        "TranslateMessage",
+        "DispatchMessageW",
+        "PostQuitMessage",
+        "SendMessageW",
+        "PostMessageW",
+        "RegisterClassExW",
+        "UnregisterClassW",
+        "CreateWindowExW",
+        "DestroyWindow",
+        "DefWindowProcW",
+        "AdjustWindowRectEx",
+        "SetWindowPos",
+        "MoveWindow",
+        "LoadCursorW",
+        "SetLayeredWindowAttributes"
+      ]
+    },
+    "Win32.Graphics.DirectComposition": {
+      "namespace": "windows_sys.win32.graphics.direct_composition",
+      "output": "packages/libs/sys/src/win32/graphics/direct_composition.blood",
+      "api": "Graphics.DirectComposition.json",
+      "functions": [
+        "DCompositionCreateDevice"
+      ],
+      "com_interfaces": {
+        "IDCompositionDevice": [
+          "Commit",
+          "CreateTargetForHwnd",
+          "CreateVisual"
+        ],
+        "IDCompositionTarget": [
+          "SetRoot"
+        ],
+        "IDCompositionVisual": [
+          "SetOffsetX",
+          "SetOffsetY",
+          "SetContent",
+          "AddVisual",
+          "RemoveAllVisuals"
+        ]
+      }
+    },
+    "Win32.Security.Cryptography": {
+      "namespace": "windows_sys.win32.security.cryptography",
+      "output": "packages/libs/sys/src/win32/security/cryptography.blood",
+      "api": "Security.Cryptography.json",
+      "constants": [
+        "BCRYPT_SHA256_ALGORITHM",
+        "BCRYPT_SHA512_ALGORITHM",
+        "BCRYPT_AES_ALGORITHM",
+        "BCRYPT_CHAINING_MODE",
+        "BCRYPT_CHAIN_MODE_GCM",
+        "BCRYPT_OBJECT_LENGTH",
+        "BCRYPT_HASH_LENGTH",
+        "BCRYPT_USE_SYSTEM_PREFERRED_RNG",
+        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION"
+      ],
+      "enum_values": {
+        "BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS": [
+          "BCRYPT_ALG_HANDLE_HMAC_FLAG"
+        ]
+      },
+      "structs": [
+        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO"
+      ],
+      "functions": [
+        "BCryptGenRandom",
+        "BCryptOpenAlgorithmProvider",
+        "BCryptCloseAlgorithmProvider",
+        "BCryptGetProperty",
+        "BCryptSetProperty",
+        "BCryptCreateHash",
+        "BCryptHashData",
+        "BCryptFinishHash",
+        "BCryptDestroyHash",
+        "BCryptGenerateSymmetricKey",
+        "BCryptEncrypt",
+        "BCryptDecrypt",
+        "BCryptDestroyKey"
+      ]
+    },
+    "Win32.Networking.WinHttp": {
+      "namespace": "windows_sys.win32.networking.win_http",
+      "output": "packages/libs/sys/src/win32/networking/win_http.blood",
+      "api": "Networking.WinHttp.json",
+      "constants": [
+        "WINHTTP_QUERY_STATUS_CODE",
+        "WINHTTP_QUERY_FLAG_NUMBER"
+      ],
+      "enum_values": {
+        "WINHTTP_ACCESS_TYPE": [
+          "WINHTTP_ACCESS_TYPE_DEFAULT_PROXY",
+          "WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY"
+        ],
+        "WINHTTP_OPEN_REQUEST_FLAGS": [
+          "WINHTTP_FLAG_SECURE"
+        ],
+        "INTERNET_PORT": [
+          "INTERNET_DEFAULT_HTTP_PORT",
+          "INTERNET_DEFAULT_HTTPS_PORT"
+        ]
+      },
+      "functions": [
+        "WinHttpOpen",
+        "WinHttpConnect",
+        "WinHttpOpenRequest",
+        "WinHttpSendRequest",
+        "WinHttpReceiveResponse",
+        "WinHttpQueryDataAvailable",
+        "WinHttpReadData",
+        "WinHttpQueryHeaders",
+        "WinHttpCloseHandle"
+      ]
+    },
+    "Win32.System.Pipes": {
+      "namespace": "windows_sys.win32.system.pipes",
+      "output": "packages/libs/sys/src/win32/system/pipes.blood",
+      "api": "System.Pipes.json",
+      "constants": [
+        "PIPE_UNLIMITED_INSTANCES"
+      ],
+      "enum_values": {
+        "NAMED_PIPE_MODE": [
+          "PIPE_TYPE_BYTE",
+          "PIPE_TYPE_MESSAGE",
+          "PIPE_READMODE_BYTE",
+          "PIPE_WAIT"
+        ]
+      },
+      "functions": [
+        "CreateNamedPipeW",
+        "ConnectNamedPipe",
+        "DisconnectNamedPipe",
+        "WaitNamedPipeW",
+        "CreatePipe"
+      ]
+    },
+    "Win32.System.IO": {
+      "namespace": "windows_sys.win32.system.io",
+      "output": "packages/libs/sys/src/win32/system/io.blood",
+      "api": "System.IO.json",
+      "structs": [
+        "OVERLAPPED"
+      ],
+      "functions": [
+        "CreateIoCompletionPort",
+        "GetQueuedCompletionStatus",
+        "PostQueuedCompletionStatus",
+        "GetOverlappedResult",
+        "CancelIoEx"
+      ]
+    },
+    "Win32.UI.HiDpi": {
+      "namespace": "windows_sys.win32.ui.hi_dpi",
+      "output": "packages/libs/sys/src/win32/ui/hi_dpi.blood",
+      "api": "UI.HiDpi.json",
+      "constants": [
+        "DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2"
+      ],
+      "functions": [
+        "SetProcessDpiAwarenessContext",
+        "GetDpiForWindow",
+        "GetDpiForSystem"
+      ]
+    },
+    "Win32.Media.Audio": {
+      "namespace": "windows_sys.win32.media.audio",
+      "output": "packages/libs/sys/src/win32/media/audio.blood",
+      "api": "Media.Audio.json",
+      "constants": [
+        "DEVICE_STATE_ACTIVE"
+      ],
+      "structs": [
+        "WAVEFORMATEX"
+      ],
+      "enum_values": {
+        "EDataFlow": [
+          "eRender",
+          "eCapture",
+          "eAll"
+        ],
+        "ERole": [
+          "eConsole",
+          "eMultimedia",
+          "eCommunications"
+        ],
+        "AUDCLNT_SHAREMODE": [
+          "AUDCLNT_SHAREMODE_SHARED",
+          "AUDCLNT_SHAREMODE_EXCLUSIVE"
+        ]
+      },
+      "com_classes": [
+        "MMDeviceEnumerator"
+      ],
+      "com_interfaces": {
+        "IMMDeviceEnumerator": [
+          "GetDefaultAudioEndpoint"
+        ],
+        "IMMDevice": [
+          "Activate",
+          "GetState"
+        ],
+        "IAudioClient": [
+          "Initialize",
+          "GetBufferSize",
+          "GetMixFormat",
+          "Start",
+          "Stop"
+        ],
+        "IAudioRenderClient": [
+          "GetBuffer",
+          "ReleaseBuffer"
+        ],
+        "IAudioCaptureClient": [
+          "ReleaseBuffer",
+          "GetNextPacketSize"
+        ]
+      }
+    },
+    "Win32.UI.Input.XboxController": {
+      "namespace": "windows_sys.win32.ui.input.xbox_controller",
+      "output": "packages/libs/sys/src/win32/ui/input/xbox_controller.blood",
+      "api": "UI.Input.XboxController.json",
+      "constants": [
+        "XUSER_MAX_COUNT"
+      ],
+      "enum_values": {
+        "XINPUT_FLAG": [
+          "XINPUT_FLAG_GAMEPAD"
+        ]
+      },
+      "structs": [
+        "XINPUT_GAMEPAD",
+        "XINPUT_STATE",
+        "XINPUT_VIBRATION",
+        "XINPUT_CAPABILITIES"
+      ],
+      "functions": [
+        "XInputGetState",
+        "XInputSetState",
+        "XInputGetCapabilities"
+      ]
+    }
+  }
+}

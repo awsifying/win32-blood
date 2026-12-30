@@ -1,0 +1,22 @@
+/// Safe wrappers over Win32 events, mutexes, and the Windows thread pool.
+Package {
+    name: "windows_threading"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_core", source: .Path { path: "../core" } },
+        Dep { name: "windows_sys", source: .Path { path: "../sys" }, allow_ffi: true }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "wb_tp_work_cb",
+            "wb_tp_work_cb_addr",
+            "wb_tp_counter_reset",
+            "wb_tp_counter_inc",
+            "wb_tp_counter_get",
+        ]
+        windows: Link {
+            c_sources: ["src/native/threading_shim.c"]
+        }
+    }
+}

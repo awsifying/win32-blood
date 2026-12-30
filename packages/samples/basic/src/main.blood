@@ -1,0 +1,33 @@
+namespace win32_sample_basic
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error } {
+    provide { std.sys.Host, windows_link.LinkLoader, windows_version.NtDll, windows_sys.Kernel32, windows_sys.User32 } {
+        let ver: windows_version.OsVersion = windows_version.OsVersion.current()?
+        let now: windows_time.DateTime = windows_time.DateTime.now()
+        std.sys.Stdio.write_out("Windows version: $ver\nUTC: $now\n")?
+
+        let pid: u32 = windows.win32.system.threading.current_process_id()
+        let width: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+            windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
+        )
+        let height: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+            windows_sys.win32.ui.windows_and_messaging.SM_CYSCREEN,
+        )
+        std.sys.Stdio.write_out("Current PID: $pid\nScreen: ${width}x${height}\n")?
+
+        let procs: Vec<windows.win32.system.diagnostics.tool_help.ProcessInfo> =
+            windows.win32.system.diagnostics.tool_help.list_processes()?
+        std.sys.Stdio.write_out("Processes visible: ${procs.len()}\n")?
+
+        let addr: u64 = windows_link.resolve("kernel32.dll", "GetCurrentProcessId")?
+        assert addr != 0
+        std.sys.Stdio.write_out("Resolved GetCurrentProcessId: $addr\n")?
+
+        if windows.win32.ui.windows_and_messaging.find_window(.None, .Some("Program Manager")) is .Some(hwnd) {
+            let rect: windows_sys.win32.foundation.Rect =
+                windows.win32.ui.windows_and_messaging.window_rect(hwnd)?
+            std.sys.Stdio.write_out("Desktop rect: ${rect.left},${rect.top} -> ${rect.right},${rect.bottom}\n")?
+        }
+        0
+    }
+}

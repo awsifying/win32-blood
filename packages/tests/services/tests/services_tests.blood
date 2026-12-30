@@ -1,0 +1,24 @@
+namespace windows_services_tests.services_tests
+
+test "ServiceState decoding matches Win32 constants" {
+    assert windows_services.ServiceState.from_raw(windows_sys.win32.system.services.SERVICE_STOPPED) == .Stopped
+    assert windows_services.ServiceState.from_raw(windows_sys.win32.system.services.SERVICE_RUNNING) == .Running
+    assert windows_services.ServiceState.from_raw(windows_sys.win32.system.services.SERVICE_PAUSED) == .Paused
+    assert windows_services.ServiceState.from_raw(999) == .Unknown
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "query live EventLog service status from local SCM" {
+    provide { windows_sys.Advapi32, windows_sys.Kernel32 } {
+        let scm: windows_services.ServiceManager = windows_services.ServiceManager.connect()?
+        let svc: windows_services.Service = scm.open_service(
+            "EventLog",
+            windows_sys.win32.system.services.SERVICE_QUERY_STATUS,
+        )?
+        let status: windows_services.ServiceStatusInfo = svc.query_status()?
+        assert status.state == .Running
+        svc.close()?
+        scm.close()?
+    }
+}

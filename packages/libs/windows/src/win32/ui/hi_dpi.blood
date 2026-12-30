@@ -1,0 +1,20 @@
+namespace windows.win32.ui.hi_dpi
+
+/// Enables per-monitor DPI awareness v2 for the current process.
+/// Returns `true` if `SetProcessDpiAwarenessContext` succeeded.
+pub fn set_per_monitor_v2_dpi_awareness() -> bool needs { windows_sys.User32 } {
+    let ok: i32 = windows_sys.win32.ui.hi_dpi.set_process_dpi_awareness_context(
+        windows_sys.win32.ui.hi_dpi.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+    )
+    windows_core.is_true(ok)
+}
+
+/// Returns the DPI value for the specified window handle.
+pub fn dpi_for_window(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.User32 } {
+    windows_sys.win32.ui.hi_dpi.get_dpi_for_window(hwnd)
+}
+
+/// Returns the system DPI value.
+pub fn dpi_for_system() -> u32 needs { windows_sys.User32 } {
+    windows_sys.win32.ui.hi_dpi.get_dpi_for_system()
+}

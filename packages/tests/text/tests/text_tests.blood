@@ -1,0 +1,59 @@
+namespace windows_text_tests.text_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "DirectWrite IDWriteFactory creates and fetches system font collection" {
+    provide { std.Unsafe, windows_sys.DWrite, windows_sys.ComVtbl, windows_core.ComUnknown } {
+        let factory: windows_text.Factory = windows_text.Factory.create_shared()?
+        assert !factory.raw().is_null()
+        let fonts: windows_core.IUnknown = factory.system_font_collection(false)?
+        assert !fonts.is_null()
+        let _r1: u32 = fonts.release()
+        factory.close()
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DirectWrite IDWriteTextFormat creates, sets alignment, queries size, and closes" {
+    provide { std.Unsafe, windows_sys.DWrite, windows_sys.ComVtbl, windows_core.ComUnknown } {
+        let factory: windows_text.Factory = windows_text.Factory.create_shared()?
+        let tf: windows_text.TextFormat = factory.create_simple_text_format("Segoe UI", 16.0)?
+        assert !tf.raw().is_null()
+        let sz: f32 = tf.font_size()?
+        assert sz == 16.0
+        tf.set_text_alignment(windows_sys.win32.graphics.direct_write.DWRITE_TEXT_ALIGNMENT_CENTER)?
+        tf.set_paragraph_alignment(windows_sys.win32.graphics.direct_write.DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?
+        tf.close()
+        factory.close()
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DirectWrite IDWriteTextLayout measures text metrics and word wrapping" {
+    provide { std.Unsafe, windows_sys.DWrite, windows_sys.ComVtbl, windows_core.ComUnknown } {
+        let factory: windows_text.Factory = windows_text.Factory.create_shared()?
+        let tf: windows_text.TextFormat = factory.create_simple_text_format("Segoe UI", 16.0)?
+        tf.set_word_wrapping(windows_sys.win32.graphics.direct_write.DWRITE_WORD_WRAPPING_WRAP)?
+
+        let layout: windows_text.TextLayout = factory.create_text_layout(
+            "Hello win32-blood DirectWrite text layout measurement!",
+            tf,
+            120.0,
+            200.0,
+        )?
+        assert layout.max_width()? == 120.0
+        assert layout.max_height()? == 200.0
+        let m: windows_sys.win32.graphics.direct_write.DwriteTextMetrics = layout.metrics()?
+        assert m.width > 0.0
+        assert m.height > 0.0
+        assert m.line_count >= 2
+
+        layout.set_max_width(400.0)?
+        assert layout.max_width()? == 400.0
+        layout.close()
+        tf.close()
+        factory.close()
+    }
+}

@@ -1,0 +1,51 @@
+namespace windows_registry_tests.registry_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "read Windows CurrentVersion from HKLM" {
+    provide { windows_sys.Advapi32 } {
+        let key: windows_registry.Key = windows_registry.local_machine().open(
+            "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+        )?
+        let build: str = key.get_string("CurrentBuild")?
+        let product: str = key.get_string("ProductName")?
+        assert build.len() > 0
+        assert product.len() > 0
+        key.close()?
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "HKCU create, write, read, enumerate, and delete round-trip" {
+    provide { windows_sys.Advapi32, windows_sys.Kernel32 } {
+        let pid: u32 = windows_sys.win32.system.threading.get_current_process_id()
+        let path: str = "Software\\win32_blood_test_$pid"
+        let hkcu: windows_registry.Key = windows_registry.current_user()
+        assert hkcu.is_predefined()
+
+        let key: windows_registry.Key = hkcu.create(path)?
+        key.set_u32("dword_val", 0x12345678)?
+        key.set_u64("qword_val", 0x0102030405060708)?
+        key.set_string("str_val", "привет windows_registry")?
+        key.set_bytes("bin_val", windows_sys.win32.system.registry.REG_BINARY, [1, 2, 3, 4])?
+
+        assert key.get_u32("dword_val")? == 0x12345678
+        assert key.get_u64("qword_val")? == 0x0102030405060708
+        assert key.get_string("str_val")? == "привет windows_registry"
+        let raw: Vec<u8> = key.get_bytes("bin_val")?
+        assert raw.len() == 4 && raw[0] == 1 && raw[3] == 4
+
+        let names: Vec<str> = key.value_names()?
+        assert names.len() == 4
+
+        let sub: windows_registry.Key = key.create("child")?
+        sub.close()?
+        let children: Vec<str> = key.subkeys()?
+        assert children.len() == 1 && children[0] == "child"
+
+        key.remove_value("bin_val")?
+        key.close()?
+        hkcu.remove_tree(path)?
+    }
+}

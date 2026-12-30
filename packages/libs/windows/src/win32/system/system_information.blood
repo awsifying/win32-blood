@@ -1,0 +1,5 @@
+namespace windows.win32.system.system_information
+
+pub fn tick_count_ms() -> u64 needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.system_information.get_tick_count64()
+}

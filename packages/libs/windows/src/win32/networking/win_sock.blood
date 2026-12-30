@@ -1,0 +1,363 @@
+namespace windows.win32.networking.win_sock
+
+/// Pure helper constructing a network-byte-order IPv4 `in_addr` (`S_addr`) from octets.
+pub fn ipv4_addr(a: u8, b: u8, c: u8, d: u8) -> u32 {
+    a.to_u32() | (b.to_u32() << 8) | (c.to_u32() << 16) | (d.to_u32() << 24)
+}
+
+/// Converts a `SockAddrIn` (16 bytes) into a generic `SockAddr` (16 bytes).
+pub fn sockaddr_in_to_sockaddr(
+    addr: windows_sys.win32.networking.win_sock.SockAddrIn,
+) -> windows_sys.win32.networking.win_sock.SockAddr {
+    let p0: u8 = (addr.sin_port & 0xFF).to_u8()
+    let p1: u8 = ((addr.sin_port >> 8) & 0xFF).to_u8()
+    let a0: u8 = (addr.sin_addr & 0xFF).to_u8()
+    let a1: u8 = ((addr.sin_addr >> 8) & 0xFF).to_u8()
+    let a2: u8 = ((addr.sin_addr >> 16) & 0xFF).to_u8()
+    let a3: u8 = ((addr.sin_addr >> 24) & 0xFF).to_u8()
+    windows_sys.win32.networking.win_sock.SockAddr {
+        sa_family: addr.sin_family,
+        sa_data: [p0, p1, a0, a1, a2, a3, 0, 0, 0, 0, 0, 0, 0, 0],
+    }
+}
+
+/// Converts a generic `SockAddr` (16 bytes) into a `SockAddrIn` (16 bytes).
+pub fn sockaddr_to_sockaddr_in(
+    addr: windows_sys.win32.networking.win_sock.SockAddr,
+) -> windows_sys.win32.networking.win_sock.SockAddrIn {
+    let sin_port: u16 = addr.sa_data[0].to_u16() | (addr.sa_data[1].to_u16() << 8)
+    let sin_addr: u32 = addr.sa_data[2].to_u32()
+        | (addr.sa_data[3].to_u32() << 8)
+        | (addr.sa_data[4].to_u32() << 16)
+        | (addr.sa_data[5].to_u32() << 24)
+    windows_sys.win32.networking.win_sock.SockAddrIn {
+        sin_family: addr.sa_family,
+        sin_port,
+        sin_addr,
+        sin_zero: [0; 8],
+    }
+}
+
+priv fn wsa_error(api: str) -> windows_result.Error needs { windows_sys.Ws2_32 } {
+    windows_result.Error {
+        code: windows_sys.win32.networking.win_sock.wsa_get_last_error().to_u32(),
+        api: api.clone(),
+    }
+}
+
+pub fn wsa_startup() -> windows_sys.win32.networking.win_sock.WsaData needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let data: windows_sys.win32.networking.win_sock.WsaData =
+        windows_sys.win32.networking.win_sock.WsaData {}
+    let rc: i32 = windows_sys.win32.networking.win_sock.wsa_startup(0x0202, mut data)
+    if rc != 0 {
+        fail windows_result.Error { code: rc.to_u32(), api: "WSAStartup" }
+    }
+    data
+}
+
+pub fn wsa_cleanup() needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if windows_sys.win32.networking.win_sock.wsa_cleanup() != 0 {
+        fail wsa_error("WSACleanup")
+    }
+}
+
+pub fn socket_tcp_v4() -> windows_core.Socket needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let s: windows_core.Socket = windows_sys.win32.networking.win_sock.socket(
+        windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
+        windows_sys.win32.networking.win_sock.SOCK_STREAM.to_i32(),
+        windows_sys.win32.networking.win_sock.IPPROTO_TCP,
+    )
+    if !s.is_valid() {
+        fail wsa_error("socket")
+    }
+    s
+}
+
+pub fn socket_udp_v4() -> windows_core.Socket needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let s: windows_core.Socket = windows_sys.win32.networking.win_sock.socket(
+        windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
+        windows_sys.win32.networking.win_sock.SOCK_DGRAM.to_i32(),
+        windows_sys.win32.networking.win_sock.IPPROTO_UDP,
+    )
+    if !s.is_valid() {
+        fail wsa_error("socket")
+    }
+    s
+}
+
+pub fn close_socket(s: windows_core.Socket) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "closesocket" }
+    }
+    if windows_sys.win32.networking.win_sock.closesocket(s) != 0 {
+        fail wsa_error("closesocket")
+    }
+}
+
+pub fn bind_v4(
+    s: windows_core.Socket,
+    addr: windows_sys.win32.networking.win_sock.SockAddrIn,
+) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let sa: windows_sys.win32.networking.win_sock.SockAddr = sockaddr_in_to_sockaddr(addr)
+    if windows_sys.win32.networking.win_sock.bind(s, sa, 16) != 0 {
+        fail wsa_error("bind")
+    }
+}
+
+pub fn listen(s: windows_core.Socket, backlog: i32) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if windows_sys.win32.networking.win_sock.listen(s, backlog) != 0 {
+        fail wsa_error("listen")
+    }
+}
+
+pub fn accept_v4(
+    s: windows_core.Socket,
+) -> (windows_core.Socket, windows_sys.win32.networking.win_sock.SockAddrIn) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let sa: windows_sys.win32.networking.win_sock.SockAddr =
+        windows_sys.win32.networking.win_sock.SockAddr {}
+    let len: i32 = 16
+    let client: windows_core.Socket = windows_sys.win32.networking.win_sock.accept(s, mut sa, mut len)
+    if !client.is_valid() {
+        fail wsa_error("accept")
+    }
+    (client, sockaddr_to_sockaddr_in(sa))
+}
+
+pub fn connect_v4(
+    s: windows_core.Socket,
+    addr: windows_sys.win32.networking.win_sock.SockAddrIn,
+) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let sa: windows_sys.win32.networking.win_sock.SockAddr = sockaddr_in_to_sockaddr(addr)
+    if windows_sys.win32.networking.win_sock.connect(s, sa, 16) != 0 {
+        fail wsa_error("connect")
+    }
+}
+
+pub fn local_addr_v4(
+    s: windows_core.Socket,
+) -> windows_sys.win32.networking.win_sock.SockAddrIn needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let sa: windows_sys.win32.networking.win_sock.SockAddr =
+        windows_sys.win32.networking.win_sock.SockAddr {}
+    let len: i32 = 16
+    if windows_sys.win32.networking.win_sock.getsockname(s, mut sa, mut len) != 0 {
+        fail wsa_error("getsockname")
+    }
+    sockaddr_to_sockaddr_in(sa)
+}
+
+pub fn send(
+    s: windows_core.Socket,
+    data: [u8],
+    flags: i32,
+) -> u32 needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let n: i32 = windows_sys.win32.networking.win_sock.send(s, data, data.len().to_i32(), flags)
+    if n < 0 {
+        fail wsa_error("send")
+    }
+    n.to_u32()
+}
+
+pub fn recv(
+    s: windows_core.Socket,
+    mut buf: [u8],
+    flags: i32,
+) -> u32 needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    let n: i32 = windows_sys.win32.networking.win_sock.recv(s, mut buf, buf.len().to_i32(), flags)
+    if n < 0 {
+        fail wsa_error("recv")
+    }
+    n.to_u32()
+}
+
+pub fn resolve_v4(
+    host: str,
+    port: str,
+) -> Vec<windows_sys.win32.networking.win_sock.SockAddrIn> needs { std.Unsafe, windows_sys.Ws2_32 } fails { windows_result.Error, std.Malformed } {
+    let host_w: Vec<u16> = windows_strings.wide.encode_checked(host)?
+    let port_w: Vec<u16> = windows_strings.wide.encode_checked(port)?
+    let hints: windows_sys.win32.networking.win_sock.AddrInfoW =
+        windows_sys.win32.networking.win_sock.AddrInfoW {
+            ai_family: windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
+            ai_socktype: windows_sys.win32.networking.win_sock.SOCK_STREAM.to_i32(),
+            ai_protocol: windows_sys.win32.networking.win_sock.IPPROTO_TCP,
+        }
+    let result_raw: u64 = 0
+    let rc: i32 = windows_sys.win32.networking.win_sock.get_addr_info_w(
+        .Some(host_w.view_of()),
+        .Some(port_w.view_of()),
+        hints,
+        mut result_raw,
+    )
+    if rc != 0 {
+        fail windows_result.Error { code: rc.to_u32(), api: "GetAddrInfoW" }
+    }
+    let out: Vec<windows_sys.win32.networking.win_sock.SockAddrIn> = Vec.new()
+    let cur_raw: u64 = result_raw
+    loop {
+        if cur_raw == 0 {
+            break
+        }
+        let p: std.ffi.Ptr<windows_sys.win32.networking.win_sock.AddrInfoW> =
+            std.ffi.Ptr.from_raw<windows_sys.win32.networking.win_sock.AddrInfoW>(cur_raw)
+        let info: windows_sys.win32.networking.win_sock.AddrInfoW = p.read()
+        if info.ai_family == windows_sys.win32.networking.win_sock.AF_INET.to_i32()
+            && info.ai_addr != 0
+            && info.ai_addrlen >= 16
+        {
+            let sp: std.ffi.Ptr<windows_sys.win32.networking.win_sock.SockAddrIn> =
+                std.ffi.Ptr.from_raw<windows_sys.win32.networking.win_sock.SockAddrIn>(info.ai_addr)
+            out.push(sp.read())
+        }
+        cur_raw = info.ai_next
+    }
+    if result_raw != 0 {
+        let head: std.ffi.MutPtr<windows_sys.win32.networking.win_sock.AddrInfoW> =
+            std.ffi.MutPtr.from_raw<windows_sys.win32.networking.win_sock.AddrInfoW>(result_raw)
+        windows_sys.win32.networking.win_sock.free_addr_info_w(.Some(head))
+    }
+    out
+}
+
+pub fn set_nonblocking(
+    s: windows_core.Socket,
+    enabled: bool,
+) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "ioctlsocket" }
+    }
+    let mode: u32 = if enabled { 1 } else { 0 }
+    if windows_sys.win32.networking.win_sock.ioctlsocket(
+        s,
+        windows_sys.win32.networking.win_sock.FIONBIO,
+        mut mode,
+    ) != 0 {
+        fail wsa_error("ioctlsocket")
+    }
+}
+
+/// Polls a socket descriptor slice. Note: the generated `wsa_poll` binding takes a single
+/// `mut WsaPollFd` rather than a slice, so `fds.len() > 1` is rejected with `ERROR_INVALID_PARAMETER`.
+pub fn poll(
+    mut fds: [windows_sys.win32.networking.win_sock.WsaPollFd],
+    timeout_ms: i32,
+) -> i32 needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if fds.len() == 0 {
+        return 0
+    }
+    if fds.len() > 1 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "WSAPoll" }
+    }
+    let entry: windows_sys.win32.networking.win_sock.WsaPollFd = fds[0]
+    let rc: i32 = windows_sys.win32.networking.win_sock.wsa_poll(mut entry, 1, timeout_ms)
+    if rc == windows_sys.win32.networking.win_sock.SOCKET_ERROR {
+        fail wsa_error("WSAPoll")
+    }
+    fds[0] = entry
+    rc
+}
+
+pub fn send_to(
+    s: windows_core.Socket,
+    data: [u8],
+    addr: windows_sys.win32.networking.win_sock.SockAddrIn,
+) -> i32 needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "sendto" }
+    }
+    let sa: windows_sys.win32.networking.win_sock.SockAddr = sockaddr_in_to_sockaddr(addr)
+    let n: i32 = windows_sys.win32.networking.win_sock.sendto(s, data, data.len().to_i32(), 0, sa, 16)
+    if n < 0 {
+        fail wsa_error("sendto")
+    }
+    n
+}
+
+pub fn recv_from(
+    s: windows_core.Socket,
+    mut buf: [u8],
+) -> (i32, windows_sys.win32.networking.win_sock.SockAddr) needs { std.Unsafe, windows_sys.Ws2_32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "recvfrom" }
+    }
+    let sa_size: u64 = std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>()
+    let scratch: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        sa_size + 4,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer {
+        let _ = windows_sys.win32.system.memory.virtual_free(
+            .Some(scratch),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let from_ptr: std.ffi.MutPtr<windows_sys.win32.networking.win_sock.SockAddr> =
+        std.ffi.MutPtr.from_raw<windows_sys.win32.networking.win_sock.SockAddr>(scratch.raw())
+    let len_ptr: std.ffi.MutPtr<i32> =
+        std.ffi.MutPtr.from_raw<i32>(scratch.byte_add(sa_size).raw())
+    len_ptr.write(sa_size.to_i32())
+
+    let n: i32 = windows_sys.win32.networking.win_sock.recvfrom(
+        s,
+        mut buf,
+        buf.len().to_i32(),
+        0,
+        .Some(from_ptr),
+        .Some(len_ptr),
+    )
+    if n < 0 {
+        fail wsa_error("recvfrom")
+    }
+    (n, from_ptr.read())
+}
+
+pub fn set_reuse_addr(
+    s: windows_core.Socket,
+    enabled: bool,
+) needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "setsockopt" }
+    }
+    let b0: u8 = if enabled { 1 } else { 0 }
+    let opt: Vec<u8> = [b0, 0, 0, 0]
+    if windows_sys.win32.networking.win_sock.setsockopt(
+        s,
+        windows_sys.win32.networking.win_sock.SOL_SOCKET.to_i32(),
+        windows_sys.win32.networking.win_sock.SO_REUSEADDR.to_i32(),
+        opt.view_of(),
+        4,
+    ) != 0 {
+        fail wsa_error("setsockopt")
+    }
+}
+
+pub fn get_sock_opt_i32(
+    s: windows_core.Socket,
+    level: i32,
+    optname: i32,
+) -> i32 needs { windows_sys.Ws2_32 } fails { windows_result.Error } {
+    if !s.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "getsockopt" }
+    }
+    let opt: Vec<u8> = [0, 0, 0, 0]
+    let optlen: i32 = 4
+    if windows_sys.win32.networking.win_sock.getsockopt(
+        s,
+        level,
+        optname,
+        mut opt.slice_mut(0, 4),
+        mut optlen,
+    ) != 0 {
+        fail wsa_error("getsockopt")
+    }
+    let raw: u32 = opt[0].to_u32()
+        | (opt[1].to_u32() << 8)
+        | (opt[2].to_u32() << 16)
+        | (opt[3].to_u32() << 24)
+    raw.to_i32()
+}

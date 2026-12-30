@@ -1,0 +1,103 @@
+namespace windows.win32.system.pipes
+
+const ERROR_PIPE_CONNECTED: u32 = 535
+
+/// Owned anonymous pipe pair (`read` and `write` ends).
+pub struct AnonymousPipe {
+    pub read: windows_core.Handle
+    pub write: windows_core.Handle
+}
+
+pub fn create_anonymous_pipe(
+    buffer_size: u32,
+) -> AnonymousPipe needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let read_h: windows_core.Handle = windows_core.Handle.null()
+    let write_h: windows_core.Handle = windows_core.Handle.null()
+    let ok: i32 = windows_sys.win32.system.pipes.create_pipe(
+        mut read_h,
+        mut write_h,
+        .None,
+        buffer_size,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("CreatePipe")
+    }
+    AnonymousPipe {
+        read: read_h,
+        write: write_h,
+    }
+}
+
+pub fn AnonymousPipe.close(pipe: AnonymousPipe) needs { windows_sys.Kernel32 } {
+    windows.win32.foundation.close_handle_quiet(pipe.read)
+    windows.win32.foundation.close_handle_quiet(pipe.write)
+}
+
+/// Owned named pipe server instance handle.
+pub struct NamedPipeServer {
+    pub handle: windows_core.Handle
+}
+
+pub fn NamedPipeServer.create(
+    name: str,
+    out_buf: u32,
+    in_buf: u32,
+) -> NamedPipeServer needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let name_w: Vec<u16> = windows_strings.wide.encode_checked(name)?
+    let handle: windows_core.Handle = windows_sys.win32.system.pipes.create_named_pipe_w(
+        name_w.view_of(),
+        windows_sys.win32.storage.file_system.PIPE_ACCESS_DUPLEX,
+        windows_sys.win32.system.pipes.PIPE_TYPE_BYTE
+            | windows_sys.win32.system.pipes.PIPE_READMODE_BYTE
+            | windows_sys.win32.system.pipes.PIPE_WAIT,
+        windows_sys.win32.system.pipes.PIPE_UNLIMITED_INSTANCES,
+        out_buf,
+        in_buf,
+        0,
+        .None,
+    )
+    if !handle.is_valid() {
+        fail windows.win32.foundation.last_error("CreateNamedPipeW")
+    }
+    NamedPipeServer { handle }
+}
+
+pub fn NamedPipeServer.connect(
+    server: NamedPipeServer,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !server.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "ConnectNamedPipe" }
+    }
+    let ok: i32 = windows_sys.win32.system.pipes.connect_named_pipe(server.handle, .None)
+    if !windows_core.is_true(ok) {
+        let err: windows_result.Error = windows.win32.foundation.last_error("ConnectNamedPipe")
+        if err.code != ERROR_PIPE_CONNECTED {
+            fail err
+        }
+    }
+}
+
+pub fn NamedPipeServer.disconnect(
+    server: NamedPipeServer,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !server.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DisconnectNamedPipe" }
+    }
+    let ok: i32 = windows_sys.win32.system.pipes.disconnect_named_pipe(server.handle)
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("DisconnectNamedPipe")
+    }
+}
+
+pub fn NamedPipeServer.close(server: NamedPipeServer) needs { windows_sys.Kernel32 } {
+    windows.win32.foundation.close_handle_quiet(server.handle)
+}
+
+pub fn wait_named_pipe(
+    name: str,
+    timeout_ms: u32,
+) -> bool needs { windows_sys.Kernel32 } fails { std.Malformed } {
+    let name_w: Vec<u16> = windows_strings.wide.encode_checked(name)?
+    let ok: i32 = windows_sys.win32.system.pipes.wait_named_pipe_w(name_w.view_of(), timeout_ms)
+    windows_core.is_true(ok)
+}

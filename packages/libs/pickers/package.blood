@@ -1,0 +1,18 @@
+/// Windows Open/Save common file dialogs built on comdlg32.dll.
+Package {
+    name: "windows_pickers"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../strings" } },
+        Dep { name: "windows_core", source: .Path { path: "../core" }, allow_ffi: true },
+        Dep { name: "windows_sys", source: .Path { path: "../sys" }, allow_ffi: true }
+    ]
+    ffi: Ffi {
+        symbols: ["wb_get_open_file_name_w", "wb_get_save_file_name_w"]
+        windows: Link {
+            c_sources: ["src/native/pickers_shim.c"]
+            libs: ["comdlg32"]
+        }
+    }
+}

@@ -1,0 +1,9 @@
+/// Windows DateTime and TimeSpan types with FILETIME, SYSTEMTIME, and Unix epoch conversions.
+Package {
+    name: "windows_time"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_sys", source: .Path { path: "../sys" }, allow_ffi: true }
+    ]
+}

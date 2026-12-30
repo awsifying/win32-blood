@@ -1,0 +1,95 @@
+namespace windows.win32.system.threading
+
+pub fn open_process(
+    access: u32,
+    inherit_handles: bool,
+    pid: u32,
+) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let inherit_flag: i32 = windows_core.to_bool_i32(inherit_handles)
+    let handle: windows_core.Handle = windows_sys.win32.system.threading.open_process(access, inherit_flag, pid)
+    if !handle.is_valid() {
+        fail windows.win32.foundation.last_error("OpenProcess")
+    }
+    handle
+}
+
+pub fn current_process_id() -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.get_current_process_id()
+}
+
+pub fn current_thread_id() -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.get_current_thread_id()
+}
+
+pub fn sleep_ms(ms: u32) needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.sleep(ms)
+}
+
+/// Process and primary thread handles returned by `create_process`.
+pub struct ProcessHandles {
+    pub process: windows_core.Handle
+    pub thread: windows_core.Handle
+    pub process_id: u32
+    pub thread_id: u32
+}
+
+pub fn create_process(
+    command_line: str,
+    creation_flags: u32,
+) -> ProcessHandles needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let cmd_w: Vec<u16> = windows_strings.wide.encode_checked(command_line)?
+    let si: windows_sys.win32.system.threading.StartupInfoW =
+        windows_sys.win32.system.threading.StartupInfoW {
+            cb: std.mem.size_of<windows_sys.win32.system.threading.StartupInfoW>().to_u32(),
+        }
+    let pi: windows_sys.win32.system.threading.ProcessInformation =
+        windows_sys.win32.system.threading.ProcessInformation {}
+    let ok: i32 = windows_sys.win32.system.threading.create_process_w(
+        .None,
+        mut cmd_w.slice_mut(0, cmd_w.len()),
+        .None,
+        .None,
+        0,
+        creation_flags,
+        .None,
+        .None,
+        si,
+        mut pi,
+    )
+    if ok == 0 {
+        fail windows.win32.foundation.last_error("CreateProcessW")
+    }
+    ProcessHandles {
+        process: pi.h_process,
+        thread: pi.h_thread,
+        process_id: pi.dw_process_id,
+        thread_id: pi.dw_thread_id,
+    }
+}
+
+pub fn wait_for_single_object(
+    handle: windows_core.Handle,
+    timeout_ms: u32,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WaitForSingleObject" }
+    }
+    let rc: u32 = windows_sys.win32.system.threading.wait_for_single_object(handle, timeout_ms)
+    if rc == 0xFFFFFFFF {
+        fail windows.win32.foundation.last_error("WaitForSingleObject")
+    }
+    rc
+}
+
+pub fn exit_code_process(
+    process: windows_core.Handle,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !process.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetExitCodeProcess" }
+    }
+    let code: u32 = 0
+    if windows_sys.win32.system.threading.get_exit_code_process(process, mut code) == 0 {
+        fail windows.win32.foundation.last_error("GetExitCodeProcess")
+    }
+    code
+}

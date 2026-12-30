@@ -1,0 +1,6 @@
+namespace windows.win32.ui.controls.dialogs
+
+/// Returns a common dialog box error code from the last `comdlg32` dialog call.
+pub fn extended_error() -> u32 needs { windows_sys.Comdlg32 } {
+    windows_sys.win32.ui.controls.dialogs.comm_dlg_extended_error()
+}

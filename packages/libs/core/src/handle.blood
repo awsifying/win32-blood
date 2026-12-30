@@ -1,0 +1,273 @@
+namespace windows_core
+
+pub const INVALID_HANDLE_VALUE: u64 = 0xFFFFFFFFFFFFFFFF
+pub const INVALID_SOCKET: u64 = 0xFFFFFFFFFFFFFFFF
+
+/// Opaque Win32 kernel handle (`HANDLE`). Zero represents NULL; `INVALID_HANDLE_VALUE` is `!0`.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Handle {
+    pub raw: u64
+}
+
+/// Window handle (`HWND`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hwnd {
+    pub raw: u64
+}
+
+/// Module/instance handle (`HINSTANCE` / `HMODULE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hinstance {
+    pub raw: u64
+}
+
+/// Icon handle (`HICON`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hicon {
+    pub raw: u64
+}
+
+/// Cursor handle (`HCURSOR`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hcursor {
+    pub raw: u64
+}
+
+/// Brush handle (`HBRUSH`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hbrush {
+    pub raw: u64
+}
+
+/// Device context handle (`HDC`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hdc {
+    pub raw: u64
+}
+
+/// Menu handle (`HMENU`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hmenu {
+    pub raw: u64
+}
+
+/// GDI object handle (`HGDIOBJ`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hgdiobj {
+    pub raw: u64
+}
+
+/// Registry key handle (`HKEY`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hkey {
+    pub raw: u64
+}
+
+/// Service control manager or service handle (`SC_HANDLE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct ScHandle {
+    pub raw: u64
+}
+
+/// Service status handle (`SERVICE_STATUS_HANDLE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct ServiceStatusHandle {
+    pub raw: u64
+}
+
+/// Thread pool handle (`PTP_POOL`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct PtpPool {
+    pub raw: u64
+}
+
+/// Thread pool work item handle (`PTP_WORK` / `TP_WORK*`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct PtpWork {
+    pub raw: u64
+}
+
+/// WinSock socket handle (`SOCKET`). `INVALID_SOCKET` is `!0`.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Socket {
+    pub raw: u64
+}
+
+/// GDI bitmap handle (`HBITMAP`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hbitmap {
+    pub raw: u64
+}
+
+/// File search handle (`FindFirstFileW`). `INVALID_HANDLE_VALUE` is `!0`.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct FindFileHandle {
+    pub raw: u64
+}
+
+/// OpenGL rendering context handle (`HGLRC`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hglrc {
+    pub raw: u64
+}
+
+/// CNG algorithm provider handle (`BCRYPT_ALG_HANDLE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct BcryptAlgHandle {
+    pub raw: u64
+}
+
+/// CNG hash handle (`BCRYPT_HASH_HANDLE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct BcryptHashHandle {
+    pub raw: u64
+}
+
+/// CNG key handle (`BCRYPT_KEY_HANDLE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct BcryptKeyHandle {
+    pub raw: u64
+}
+
+/// HiDPI awareness context handle (`DPI_AWARENESS_CONTEXT`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct DpiAwarenessContext {
+    pub raw: u64
+}
+
+pub fn Handle.null() -> Handle { Handle { raw: 0 } }
+pub fn Handle.invalid() -> Handle { Handle { raw: INVALID_HANDLE_VALUE } }
+pub fn Handle.from_raw(raw: u64) -> Handle { Handle { raw } }
+pub fn Handle.raw(h: Handle) -> u64 { h.raw }
+pub fn Handle.is_null(h: Handle) -> bool { h.raw == 0 }
+pub fn Handle.is_invalid(h: Handle) -> bool { h.raw == INVALID_HANDLE_VALUE }
+pub fn Handle.is_valid(h: Handle) -> bool { h.raw != 0 && h.raw != INVALID_HANDLE_VALUE }
+
+pub fn Hwnd.null() -> Hwnd { Hwnd { raw: 0 } }
+pub fn Hwnd.from_raw(raw: u64) -> Hwnd { Hwnd { raw } }
+pub fn Hwnd.raw(h: Hwnd) -> u64 { h.raw }
+pub fn Hwnd.is_null(h: Hwnd) -> bool { h.raw == 0 }
+
+pub fn Hinstance.null() -> Hinstance { Hinstance { raw: 0 } }
+pub fn Hinstance.from_raw(raw: u64) -> Hinstance { Hinstance { raw } }
+pub fn Hinstance.raw(h: Hinstance) -> u64 { h.raw }
+pub fn Hinstance.is_null(h: Hinstance) -> bool { h.raw == 0 }
+
+pub fn Hicon.null() -> Hicon { Hicon { raw: 0 } }
+pub fn Hicon.from_raw(raw: u64) -> Hicon { Hicon { raw } }
+pub fn Hicon.raw(h: Hicon) -> u64 { h.raw }
+pub fn Hicon.is_null(h: Hicon) -> bool { h.raw == 0 }
+
+pub fn Hcursor.null() -> Hcursor { Hcursor { raw: 0 } }
+pub fn Hcursor.from_raw(raw: u64) -> Hcursor { Hcursor { raw } }
+pub fn Hcursor.raw(h: Hcursor) -> u64 { h.raw }
+pub fn Hcursor.is_null(h: Hcursor) -> bool { h.raw == 0 }
+
+pub fn Hbrush.null() -> Hbrush { Hbrush { raw: 0 } }
+pub fn Hbrush.from_raw(raw: u64) -> Hbrush { Hbrush { raw } }
+pub fn Hbrush.raw(h: Hbrush) -> u64 { h.raw }
+pub fn Hbrush.is_null(h: Hbrush) -> bool { h.raw == 0 }
+
+pub fn Hdc.null() -> Hdc { Hdc { raw: 0 } }
+pub fn Hdc.from_raw(raw: u64) -> Hdc { Hdc { raw } }
+pub fn Hdc.raw(h: Hdc) -> u64 { h.raw }
+pub fn Hdc.is_null(h: Hdc) -> bool { h.raw == 0 }
+
+pub fn Hmenu.null() -> Hmenu { Hmenu { raw: 0 } }
+pub fn Hmenu.from_raw(raw: u64) -> Hmenu { Hmenu { raw } }
+pub fn Hmenu.raw(h: Hmenu) -> u64 { h.raw }
+pub fn Hmenu.is_null(h: Hmenu) -> bool { h.raw == 0 }
+
+pub fn Hgdiobj.null() -> Hgdiobj { Hgdiobj { raw: 0 } }
+pub fn Hgdiobj.from_raw(raw: u64) -> Hgdiobj { Hgdiobj { raw } }
+pub fn Hgdiobj.raw(h: Hgdiobj) -> u64 { h.raw }
+pub fn Hgdiobj.is_null(h: Hgdiobj) -> bool { h.raw == 0 }
+
+pub fn Hkey.null() -> Hkey { Hkey { raw: 0 } }
+pub fn Hkey.from_raw(raw: u64) -> Hkey { Hkey { raw } }
+pub fn Hkey.raw(h: Hkey) -> u64 { h.raw }
+pub fn Hkey.is_null(h: Hkey) -> bool { h.raw == 0 }
+
+pub fn ScHandle.null() -> ScHandle { ScHandle { raw: 0 } }
+pub fn ScHandle.from_raw(raw: u64) -> ScHandle { ScHandle { raw } }
+pub fn ScHandle.raw(h: ScHandle) -> u64 { h.raw }
+pub fn ScHandle.is_null(h: ScHandle) -> bool { h.raw == 0 }
+
+pub fn ServiceStatusHandle.null() -> ServiceStatusHandle { ServiceStatusHandle { raw: 0 } }
+pub fn ServiceStatusHandle.from_raw(raw: u64) -> ServiceStatusHandle { ServiceStatusHandle { raw } }
+pub fn ServiceStatusHandle.raw(h: ServiceStatusHandle) -> u64 { h.raw }
+pub fn ServiceStatusHandle.is_null(h: ServiceStatusHandle) -> bool { h.raw == 0 }
+
+pub fn PtpPool.null() -> PtpPool { PtpPool { raw: 0 } }
+pub fn PtpPool.from_raw(raw: u64) -> PtpPool { PtpPool { raw } }
+pub fn PtpPool.raw(h: PtpPool) -> u64 { h.raw }
+pub fn PtpPool.is_null(h: PtpPool) -> bool { h.raw == 0 }
+
+pub fn PtpWork.null() -> PtpWork { PtpWork { raw: 0 } }
+pub fn PtpWork.from_raw(raw: u64) -> PtpWork { PtpWork { raw } }
+pub fn PtpWork.raw(h: PtpWork) -> u64 { h.raw }
+pub fn PtpWork.is_null(h: PtpWork) -> bool { h.raw == 0 }
+
+pub fn Socket.invalid() -> Socket { Socket { raw: INVALID_SOCKET } }
+pub fn Socket.from_raw(raw: u64) -> Socket { Socket { raw } }
+pub fn Socket.raw(s: Socket) -> u64 { s.raw }
+pub fn Socket.is_invalid(s: Socket) -> bool { s.raw == INVALID_SOCKET }
+pub fn Socket.is_valid(s: Socket) -> bool { s.raw != INVALID_SOCKET }
+
+pub fn Hbitmap.null() -> Hbitmap { Hbitmap { raw: 0 } }
+pub fn Hbitmap.from_raw(raw: u64) -> Hbitmap { Hbitmap { raw } }
+pub fn Hbitmap.raw(h: Hbitmap) -> u64 { h.raw }
+pub fn Hbitmap.is_null(h: Hbitmap) -> bool { h.raw == 0 }
+
+pub fn FindFileHandle.invalid() -> FindFileHandle { FindFileHandle { raw: INVALID_HANDLE_VALUE } }
+pub fn FindFileHandle.from_raw(raw: u64) -> FindFileHandle { FindFileHandle { raw } }
+pub fn FindFileHandle.raw(h: FindFileHandle) -> u64 { h.raw }
+pub fn FindFileHandle.is_invalid(h: FindFileHandle) -> bool { h.raw == INVALID_HANDLE_VALUE }
+pub fn FindFileHandle.is_valid(h: FindFileHandle) -> bool { h.raw != 0 && h.raw != INVALID_HANDLE_VALUE }
+
+pub fn Hglrc.null() -> Hglrc { Hglrc { raw: 0 } }
+pub fn Hglrc.from_raw(raw: u64) -> Hglrc { Hglrc { raw } }
+pub fn Hglrc.raw(h: Hglrc) -> u64 { h.raw }
+pub fn Hglrc.is_null(h: Hglrc) -> bool { h.raw == 0 }
+
+pub fn BcryptAlgHandle.null() -> BcryptAlgHandle { BcryptAlgHandle { raw: 0 } }
+pub fn BcryptAlgHandle.from_raw(raw: u64) -> BcryptAlgHandle { BcryptAlgHandle { raw } }
+pub fn BcryptAlgHandle.raw(h: BcryptAlgHandle) -> u64 { h.raw }
+pub fn BcryptAlgHandle.is_null(h: BcryptAlgHandle) -> bool { h.raw == 0 }
+
+pub fn BcryptHashHandle.null() -> BcryptHashHandle { BcryptHashHandle { raw: 0 } }
+pub fn BcryptHashHandle.from_raw(raw: u64) -> BcryptHashHandle { BcryptHashHandle { raw } }
+pub fn BcryptHashHandle.raw(h: BcryptHashHandle) -> u64 { h.raw }
+pub fn BcryptHashHandle.is_null(h: BcryptHashHandle) -> bool { h.raw == 0 }
+
+pub fn BcryptKeyHandle.null() -> BcryptKeyHandle { BcryptKeyHandle { raw: 0 } }
+pub fn BcryptKeyHandle.from_raw(raw: u64) -> BcryptKeyHandle { BcryptKeyHandle { raw } }
+pub fn BcryptKeyHandle.raw(h: BcryptKeyHandle) -> u64 { h.raw }
+pub fn BcryptKeyHandle.is_null(h: BcryptKeyHandle) -> bool { h.raw == 0 }
+
+pub fn DpiAwarenessContext.null() -> DpiAwarenessContext { DpiAwarenessContext { raw: 0 } }
+pub fn DpiAwarenessContext.from_raw(raw: u64) -> DpiAwarenessContext { DpiAwarenessContext { raw } }
+pub fn DpiAwarenessContext.raw(h: DpiAwarenessContext) -> u64 { h.raw }
+pub fn DpiAwarenessContext.is_null(h: DpiAwarenessContext) -> bool { h.raw == 0 }

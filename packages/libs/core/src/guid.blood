@@ -1,0 +1,62 @@
+namespace windows_core
+
+priv fn hex_digit_lower(nibble: u64) -> u8 {
+    let n: u64 = nibble & 0xF
+    if n < 10 { (48 + n).to_u8() } else { (87 + n).to_u8() }
+}
+
+priv fn push_hex_u8(mut out: std.bytes.Bytes, value: u8) {
+    let v: u64 = value.to_u64()
+    out.push_byte(hex_digit_lower(v >> 4))
+    out.push_byte(hex_digit_lower(v))
+}
+
+priv fn push_hex_u16(mut out: std.bytes.Bytes, value: u16) {
+    let v: u64 = value.to_u64()
+    push_hex_u8(mut out, (v >> 8).to_u8())
+    push_hex_u8(mut out, (v & 0xFF).to_u8())
+}
+
+priv fn push_hex_u32(mut out: std.bytes.Bytes, value: u32) {
+    let v: u64 = value.to_u64()
+    push_hex_u16(mut out, (v >> 16).to_u16())
+    push_hex_u16(mut out, (v & 0xFFFF).to_u16())
+}
+
+/// Win32 / COM `GUID` (16 bytes, alignment 4).
+@derive(Copy, Eq, Hash)
+@repr(C)
+pub struct Guid {
+    pub data1: u32 = 0
+    pub data2: u16 = 0
+    pub data3: u16 = 0
+    pub data4: [u8; 8] = [0; 8]
+}
+
+pub fn Guid.zero() -> Guid { Guid {} }
+
+pub fn Guid.from_parts(data1: u32, data2: u16, data3: u16, data4: [u8; 8]) -> Guid {
+    Guid { data1, data2, data3, data4 }
+}
+
+impl std.Show for Guid {
+    fn show(g: Guid, mut out: str) {
+        let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(36)
+        push_hex_u32(mut buf, g.data1)
+        buf.push_byte(45)
+        push_hex_u16(mut buf, g.data2)
+        buf.push_byte(45)
+        push_hex_u16(mut buf, g.data3)
+        buf.push_byte(45)
+        push_hex_u8(mut buf, g.data4[0])
+        push_hex_u8(mut buf, g.data4[1])
+        buf.push_byte(45)
+        push_hex_u8(mut buf, g.data4[2])
+        push_hex_u8(mut buf, g.data4[3])
+        push_hex_u8(mut buf, g.data4[4])
+        push_hex_u8(mut buf, g.data4[5])
+        push_hex_u8(mut buf, g.data4[6])
+        push_hex_u8(mut buf, g.data4[7])
+        out.push(buf.to_str() ?? "00000000-0000-0000-0000-000000000000")
+    }
+}

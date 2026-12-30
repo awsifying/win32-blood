@@ -1,0 +1,20 @@
+Package {
+    name: "windows_link"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../strings" } }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "FreeLibrary",
+            "GetLastError",
+            "GetModuleHandleW",
+            "GetProcAddress",
+            "LoadLibraryW",
+        ]
+        windows: Link {
+            libs: ["kernel32"]
+        }
+    }
+}

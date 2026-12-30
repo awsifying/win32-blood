@@ -1,0 +1,163 @@
+namespace windows.win32.system.diagnostics.tool_help
+
+const MAX_TOOLHELP_ENTRIES: u64 = 1_000_000
+
+pub struct ProcessInfo {
+    pub pid: u32
+    pub parent_pid: u32
+    pub thread_count: u32
+    pub exe_name: str
+}
+
+priv fn parse_process_entry(entry: windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W) -> ProcessInfo fails { std.Malformed } {
+    ProcessInfo {
+        pid: entry.th32_process_id,
+        parent_pid: entry.th32_parent_process_id,
+        thread_count: entry.cnt_threads,
+        exe_name: windows_strings.wide.decode_nul(entry.sz_exe_file)?,
+    }
+}
+
+pub fn list_processes() -> Vec<ProcessInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let snap: windows_core.Handle = windows_sys.win32.system.diagnostics.tool_help.create_toolhelp32_snapshot(
+        windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPPROCESS,
+        0,
+    )
+    if !snap.is_valid() {
+        fail windows.win32.foundation.last_error("CreateToolhelp32Snapshot")
+    }
+    defer windows.win32.foundation.close_handle_quiet(snap)
+
+    let entry: windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W =
+        windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W {
+            dw_size: std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W>().to_u32()
+        }
+    let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.process32_first_w(snap, mut entry)
+    if !windows_core.is_true(first_ok) {
+        let err: windows_result.Error = windows.win32.foundation.last_error("Process32FirstW")
+        if err.code == windows_result.ERROR_NO_MORE_FILES {
+            return []
+        }
+        fail err
+    }
+
+    let result: Vec<ProcessInfo> = []
+    loop (count: u64 = 0) {
+        if count >= MAX_TOOLHELP_ENTRIES { break }
+        result.push(parse_process_entry(entry)?)
+        let next_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.process32_next_w(snap, mut entry)
+        if !windows_core.is_true(next_ok) { break }
+        continue(count + 1)
+    }
+    result
+}
+
+pub struct ModuleInfo {
+    pub process_id: u32
+    pub base_address: u64
+    pub base_size: u32
+    pub handle: windows_core.Hinstance
+    pub module_name: str
+    pub exe_path: str
+}
+
+priv fn parse_module_entry(
+    entry: windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W,
+) -> ModuleInfo fails { std.Malformed } {
+    ModuleInfo {
+        process_id: entry.th32_process_id,
+        base_address: entry.mod_base_addr,
+        base_size: entry.mod_base_size,
+        handle: entry.h_module,
+        module_name: windows_strings.wide.decode_nul(entry.sz_module)?,
+        exe_path: windows_strings.wide.decode_nul(entry.sz_exe_path)?,
+    }
+}
+
+/// Lists loaded modules for `pid` (pass `0` for the current process).
+pub fn list_modules(
+    pid: u32,
+) -> Vec<ModuleInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let flags: u32 = windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPMODULE
+        | windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPMODULE32
+    let snap: windows_core.Handle =
+        windows_sys.win32.system.diagnostics.tool_help.create_toolhelp32_snapshot(flags, pid)
+    if !snap.is_valid() {
+        fail windows.win32.foundation.last_error("CreateToolhelp32Snapshot")
+    }
+    defer windows.win32.foundation.close_handle_quiet(snap)
+
+    let entry: windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W =
+        windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W {
+            dw_size: std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W>().to_u32()
+        }
+    let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.module32_first_w(snap, mut entry)
+    if !windows_core.is_true(first_ok) {
+        let err: windows_result.Error = windows.win32.foundation.last_error("Module32FirstW")
+        if err.code == windows_result.ERROR_NO_MORE_FILES {
+            return []
+        }
+        fail err
+    }
+
+    let result: Vec<ModuleInfo> = []
+    loop (count: u64 = 0) {
+        if count >= MAX_TOOLHELP_ENTRIES { break }
+        result.push(parse_module_entry(entry)?)
+        let next_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.module32_next_w(snap, mut entry)
+        if !windows_core.is_true(next_ok) { break }
+        continue(count + 1)
+    }
+    result
+}
+
+@derive(Copy, Eq)
+pub struct ThreadInfo {
+    pub thread_id: u32
+    pub owner_process_id: u32
+    pub base_priority: i32
+}
+
+/// Lists threads belonging to `pid` (pass `0` to include threads from all processes).
+pub fn list_threads(
+    pid: u32,
+) -> Vec<ThreadInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let snap: windows_core.Handle =
+        windows_sys.win32.system.diagnostics.tool_help.create_toolhelp32_snapshot(
+            windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPTHREAD,
+            0,
+        )
+    if !snap.is_valid() {
+        fail windows.win32.foundation.last_error("CreateToolhelp32Snapshot")
+    }
+    defer windows.win32.foundation.close_handle_quiet(snap)
+
+    let entry: windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32 =
+        windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32 {
+            dw_size: std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32>().to_u32()
+        }
+    let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.thread32_first(snap, mut entry)
+    if !windows_core.is_true(first_ok) {
+        let err: windows_result.Error = windows.win32.foundation.last_error("Thread32First")
+        if err.code == windows_result.ERROR_NO_MORE_FILES {
+            return []
+        }
+        fail err
+    }
+
+    let result: Vec<ThreadInfo> = []
+    loop (count: u64 = 0) {
+        if count >= MAX_TOOLHELP_ENTRIES { break }
+        if pid == 0 || entry.th32_owner_process_id == pid {
+            result.push(ThreadInfo {
+                thread_id: entry.th32_thread_id,
+                owner_process_id: entry.th32_owner_process_id,
+                base_priority: entry.tp_base_pri,
+            })
+        }
+        let next_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.thread32_next(snap, mut entry)
+        if !windows_core.is_true(next_ok) { break }
+        continue(count + 1)
+    }
+    result
+}

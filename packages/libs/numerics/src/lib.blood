@@ -1,0 +1,280 @@
+namespace windows_numerics
+
+priv fn sqrt_f32(x: f32) -> f32 {
+    if x <= 0.0 {
+        return 0.0
+    }
+    let guess: f32 = x
+    if guess < 1.0 {
+        guess = 1.0
+    }
+    for _ in 0..16 {
+        guess = 0.5 * (guess + x / guess)
+    }
+    guess
+}
+
+/// 2D single-precision vector (`D2D_VECTOR_2F`: 8 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Vector2 {
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+}
+
+pub fn Vector2.zero() -> Vector2 { Vector2 {} }
+pub fn Vector2.new(x: f32, y: f32) -> Vector2 { Vector2 { x, y } }
+pub fn Vector2.add(a: Vector2, b: Vector2) -> Vector2 { Vector2 { x: a.x + b.x, y: a.y + b.y } }
+pub fn Vector2.sub(a: Vector2, b: Vector2) -> Vector2 { Vector2 { x: a.x - b.x, y: a.y - b.y } }
+pub fn Vector2.scale(a: Vector2, s: f32) -> Vector2 { Vector2 { x: a.x * s, y: a.y * s } }
+pub fn Vector2.dot(a: Vector2, b: Vector2) -> f32 { a.x * b.x + a.y * b.y }
+pub fn Vector2.length_squared(a: Vector2) -> f32 { Vector2.dot(a, a) }
+pub fn Vector2.length(a: Vector2) -> f32 { sqrt_f32(Vector2.length_squared(a)) }
+pub fn Vector2.normalize(a: Vector2) -> Vector2 {
+    let len: f32 = Vector2.length(a)
+    if len == 0.0 { Vector2.zero() } else { Vector2.scale(a, 1.0 / len) }
+}
+pub fn Vector2.lerp(a: Vector2, b: Vector2, t: f32) -> Vector2 {
+    Vector2 { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+}
+
+/// 3D single-precision vector (`D2D_VECTOR_3F`: 12 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Vector3 {
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+    pub z: f32 = 0.0
+}
+
+pub fn Vector3.zero() -> Vector3 { Vector3 {} }
+pub fn Vector3.new(x: f32, y: f32, z: f32) -> Vector3 { Vector3 { x, y, z } }
+pub fn Vector3.add(a: Vector3, b: Vector3) -> Vector3 {
+    Vector3 { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }
+}
+pub fn Vector3.sub(a: Vector3, b: Vector3) -> Vector3 {
+    Vector3 { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
+}
+pub fn Vector3.scale(a: Vector3, s: f32) -> Vector3 {
+    Vector3 { x: a.x * s, y: a.y * s, z: a.z * s }
+}
+pub fn Vector3.dot(a: Vector3, b: Vector3) -> f32 { a.x * b.x + a.y * b.y + a.z * b.z }
+pub fn Vector3.cross(a: Vector3, b: Vector3) -> Vector3 {
+    Vector3 {
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x,
+    }
+}
+pub fn Vector3.length_squared(a: Vector3) -> f32 { Vector3.dot(a, a) }
+pub fn Vector3.length(a: Vector3) -> f32 { sqrt_f32(Vector3.length_squared(a)) }
+pub fn Vector3.normalize(a: Vector3) -> Vector3 {
+    let len: f32 = Vector3.length(a)
+    if len == 0.0 { Vector3.zero() } else { Vector3.scale(a, 1.0 / len) }
+}
+pub fn Vector3.lerp(a: Vector3, b: Vector3, t: f32) -> Vector3 {
+    Vector3 {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t,
+    }
+}
+
+/// 4D single-precision vector (`D2D_VECTOR_4F`: 16 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Vector4 {
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+    pub z: f32 = 0.0
+    pub w: f32 = 0.0
+}
+
+pub fn Vector4.zero() -> Vector4 { Vector4 {} }
+pub fn Vector4.new(x: f32, y: f32, z: f32, w: f32) -> Vector4 { Vector4 { x, y, z, w } }
+pub fn Vector4.add(a: Vector4, b: Vector4) -> Vector4 {
+    Vector4 { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z, w: a.w + b.w }
+}
+pub fn Vector4.sub(a: Vector4, b: Vector4) -> Vector4 {
+    Vector4 { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z, w: a.w - b.w }
+}
+pub fn Vector4.scale(a: Vector4, s: f32) -> Vector4 {
+    Vector4 { x: a.x * s, y: a.y * s, z: a.z * s, w: a.w * s }
+}
+pub fn Vector4.dot(a: Vector4, b: Vector4) -> f32 {
+    a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w
+}
+pub fn Vector4.length_squared(a: Vector4) -> f32 { Vector4.dot(a, a) }
+pub fn Vector4.length(a: Vector4) -> f32 { sqrt_f32(Vector4.length_squared(a)) }
+
+/// 2D point (`D2D_POINT_2F`: 8 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct PointF {
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+}
+
+/// 2D size (`D2D_SIZE_F`: 8 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct SizeF {
+    pub width: f32 = 0.0
+    pub height: f32 = 0.0
+}
+
+/// 2D rectangle (`D2D_RECT_F`: 16 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct RectF {
+    pub left: f32 = 0.0
+    pub top: f32 = 0.0
+    pub right: f32 = 0.0
+    pub bottom: f32 = 0.0
+}
+
+pub fn RectF.from_origin_size(x: f32, y: f32, width: f32, height: f32) -> RectF {
+    RectF { left: x, top: y, right: x + width, bottom: y + height }
+}
+pub fn RectF.width(r: RectF) -> f32 { r.right - r.left }
+pub fn RectF.height(r: RectF) -> f32 { r.bottom - r.top }
+pub fn RectF.contains(r: RectF, p: PointF) -> bool {
+    p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom
+}
+pub fn RectF.intersects(a: RectF, b: RectF) -> bool {
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+}
+
+/// Row-major 3x2 affine transform matrix (`D2D_MATRIX_3X2_F`: 24 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Matrix3x2 {
+    pub m11: f32 = 1.0
+    pub m12: f32 = 0.0
+    pub m21: f32 = 0.0
+    pub m22: f32 = 1.0
+    pub m31: f32 = 0.0
+    pub m32: f32 = 0.0
+}
+
+pub fn Matrix3x2.identity() -> Matrix3x2 { Matrix3x2 {} }
+pub fn Matrix3x2.translation(dx: f32, dy: f32) -> Matrix3x2 {
+    Matrix3x2 { m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, m31: dx, m32: dy }
+}
+pub fn Matrix3x2.scaling(sx: f32, sy: f32) -> Matrix3x2 {
+    Matrix3x2 { m11: sx, m12: 0.0, m21: 0.0, m22: sy, m31: 0.0, m32: 0.0 }
+}
+pub fn Matrix3x2.determinant(m: Matrix3x2) -> f32 { m.m11 * m.m22 - m.m12 * m.m21 }
+pub fn Matrix3x2.multiply(a: Matrix3x2, b: Matrix3x2) -> Matrix3x2 {
+    Matrix3x2 {
+        m11: a.m11 * b.m11 + a.m12 * b.m21,
+        m12: a.m11 * b.m12 + a.m12 * b.m22,
+        m21: a.m21 * b.m11 + a.m22 * b.m21,
+        m22: a.m21 * b.m12 + a.m22 * b.m22,
+        m31: a.m31 * b.m11 + a.m32 * b.m21 + b.m31,
+        m32: a.m31 * b.m12 + a.m32 * b.m22 + b.m32,
+    }
+}
+pub fn Matrix3x2.transform_point(m: Matrix3x2, p: PointF) -> PointF {
+    PointF {
+        x: p.x * m.m11 + p.y * m.m21 + m.m31,
+        y: p.x * m.m12 + p.y * m.m22 + m.m32,
+    }
+}
+
+/// Row-major 4x4 transform matrix (`D2D_MATRIX_4X4_F`: 64 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Matrix4x4 {
+    pub m11: f32 = 1.0
+    pub m12: f32 = 0.0
+    pub m13: f32 = 0.0
+    pub m14: f32 = 0.0
+    pub m21: f32 = 0.0
+    pub m22: f32 = 1.0
+    pub m23: f32 = 0.0
+    pub m24: f32 = 0.0
+    pub m31: f32 = 0.0
+    pub m32: f32 = 0.0
+    pub m33: f32 = 1.0
+    pub m34: f32 = 0.0
+    pub m41: f32 = 0.0
+    pub m42: f32 = 0.0
+    pub m43: f32 = 0.0
+    pub m44: f32 = 1.0
+}
+
+pub fn Matrix4x4.identity() -> Matrix4x4 { Matrix4x4 {} }
+pub fn Matrix4x4.translation(dx: f32, dy: f32, dz: f32) -> Matrix4x4 {
+    Matrix4x4 { m41: dx, m42: dy, m43: dz }
+}
+pub fn Matrix4x4.scaling(sx: f32, sy: f32, sz: f32) -> Matrix4x4 {
+    Matrix4x4 { m11: sx, m22: sy, m33: sz }
+}
+pub fn Matrix4x4.transpose(m: Matrix4x4) -> Matrix4x4 {
+    Matrix4x4 {
+        m11: m.m11, m12: m.m21, m13: m.m31, m14: m.m41,
+        m21: m.m12, m22: m.m22, m23: m.m32, m24: m.m42,
+        m31: m.m13, m32: m.m23, m33: m.m33, m34: m.m43,
+        m41: m.m14, m42: m.m24, m43: m.m34, m44: m.m44,
+    }
+}
+pub fn Matrix4x4.multiply(a: Matrix4x4, b: Matrix4x4) -> Matrix4x4 {
+    Matrix4x4 {
+        m11: a.m11 * b.m11 + a.m12 * b.m21 + a.m13 * b.m31 + a.m14 * b.m41,
+        m12: a.m11 * b.m12 + a.m12 * b.m22 + a.m13 * b.m32 + a.m14 * b.m42,
+        m13: a.m11 * b.m13 + a.m12 * b.m23 + a.m13 * b.m33 + a.m14 * b.m43,
+        m14: a.m11 * b.m14 + a.m12 * b.m24 + a.m13 * b.m34 + a.m14 * b.m44,
+        m21: a.m21 * b.m11 + a.m22 * b.m21 + a.m23 * b.m31 + a.m24 * b.m41,
+        m22: a.m21 * b.m12 + a.m22 * b.m22 + a.m23 * b.m32 + a.m24 * b.m42,
+        m23: a.m21 * b.m13 + a.m22 * b.m23 + a.m23 * b.m33 + a.m24 * b.m43,
+        m24: a.m21 * b.m14 + a.m22 * b.m24 + a.m23 * b.m34 + a.m24 * b.m44,
+        m31: a.m31 * b.m11 + a.m32 * b.m21 + a.m33 * b.m31 + a.m34 * b.m41,
+        m32: a.m31 * b.m12 + a.m32 * b.m22 + a.m33 * b.m32 + a.m34 * b.m42,
+        m33: a.m31 * b.m13 + a.m32 * b.m23 + a.m33 * b.m33 + a.m34 * b.m43,
+        m34: a.m31 * b.m14 + a.m32 * b.m24 + a.m33 * b.m34 + a.m34 * b.m44,
+        m41: a.m41 * b.m11 + a.m42 * b.m21 + a.m43 * b.m31 + a.m44 * b.m41,
+        m42: a.m41 * b.m12 + a.m42 * b.m22 + a.m43 * b.m32 + a.m44 * b.m42,
+        m43: a.m41 * b.m13 + a.m42 * b.m23 + a.m43 * b.m33 + a.m44 * b.m43,
+        m44: a.m41 * b.m14 + a.m42 * b.m24 + a.m43 * b.m34 + a.m44 * b.m44,
+    }
+}
+pub fn Matrix4x4.transform_vector4(m: Matrix4x4, v: Vector4) -> Vector4 {
+    Vector4 {
+        x: v.x * m.m11 + v.y * m.m21 + v.z * m.m31 + v.w * m.m41,
+        y: v.x * m.m12 + v.y * m.m22 + v.z * m.m32 + v.w * m.m42,
+        z: v.x * m.m13 + v.y * m.m23 + v.z * m.m33 + v.w * m.m43,
+        w: v.x * m.m14 + v.y * m.m24 + v.z * m.m34 + v.w * m.m44,
+    }
+}
+
+/// Quaternion (`x, y, z, w`: 16 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Quaternion {
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+    pub z: f32 = 0.0
+    pub w: f32 = 1.0
+}
+
+pub fn Quaternion.identity() -> Quaternion { Quaternion {} }
+pub fn Quaternion.length_squared(q: Quaternion) -> f32 {
+    q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w
+}
+pub fn Quaternion.multiply(a: Quaternion, b: Quaternion) -> Quaternion {
+    Quaternion {
+        x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+        y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+        z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+        w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    }
+}
+
+/// Plane defined by normal vector and distance (`normal, d`: 16 bytes, align 4).
+@derive(Copy, Eq)
+@repr(C)
+pub struct Plane {
+    pub normal: Vector3 = Vector3 {}
+    pub d: f32 = 0.0
+}

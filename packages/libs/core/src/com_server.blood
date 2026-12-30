@@ -1,0 +1,190 @@
+namespace windows_core
+
+/// Standard COM `HRESULT` constants for Blood-authored COM servers.
+pub const S_OK: i32 = 0
+pub const E_POINTER: i32 = -2147467261
+pub const E_NOINTERFACE: i32 = -2147467262
+pub const E_NOTIMPL: i32 = -2147467263
+
+/// `IID_IFileDialogEvents`: `{973510DB-7D7F-452B-8975-74A85828D354}`.
+pub const IID_I_FILE_DIALOG_EVENTS: Guid = Guid {
+    data1: 0x973510DB,
+    data2: 0x7D7F,
+    data3: 0x452B,
+    data4: [0x89, 0x75, 0x74, 0xA8, 0x58, 0x28, 0xD3, 0x54],
+}
+
+/// C-ABI `IUnknown` vtable layout (3 slots, 24 bytes on x64).
+@derive(Copy, Eq)
+@repr(C)
+pub struct IUnknownVtbl {
+    pub query_interface: u64 = 0
+    pub add_ref: u64 = 0
+    pub release: u64 = 0
+}
+
+/// C-ABI `IFileDialogEvents` vtable layout (10 slots, 80 bytes on x64).
+@derive(Eq)
+@repr(C)
+pub struct FileDialogEventsVtbl {
+    pub query_interface: u64 = 0
+    pub add_ref: u64 = 0
+    pub release: u64 = 0
+    pub on_file_ok: u64 = 0
+    pub on_folder_changing: u64 = 0
+    pub on_folder_change: u64 = 0
+    pub on_selection_change: u64 = 0
+    pub on_share_violation: u64 = 0
+    pub on_type_change: u64 = 0
+    pub on_overwrite: u64 = 0
+}
+
+/// Header layout of a Blood-authored COM object.
+@derive(Copy, Eq)
+@repr(C)
+pub struct ComObjectHeader {
+    pub vtbl: u64 = 0
+    pub ref_count: i32 = 0
+    pub hit_count: i32 = 0
+    pub iid: Guid = Guid {}
+    pub user_data: u64 = 0
+}
+
+pub shareable extern service ComServerShim {
+    @target(os: "windows")
+    fn alloc_unknown(iid: Guid, user_data: u64) -> u64 = "wb_com_alloc_unknown"
+    @target(os: "windows")
+    fn alloc_file_dialog_events(iid: Guid, user_data: u64) -> u64 = "wb_com_alloc_file_dialog_events"
+    @target(os: "windows")
+    fn free_object(obj_ptr: u64) = "wb_com_free_object"
+    @target(os: "windows")
+    fn atomic_add_ref(obj_ptr: u64) -> i32 = "wb_com_atomic_add_ref"
+    @target(os: "windows")
+    fn atomic_release(obj_ptr: u64) -> i32 = "wb_com_atomic_release"
+    @target(os: "windows")
+    fn record_hit(obj_ptr: u64) -> i32 = "wb_com_record_hit"
+    @target(os: "windows")
+    fn get_ref_count(obj_ptr: u64) -> i32 = "wb_com_get_ref_count"
+    @target(os: "windows")
+    fn get_hit_count(obj_ptr: u64) -> i32 = "wb_com_get_hit_count"
+    @target(os: "windows")
+    fn get_user_data(obj_ptr: u64) -> u64 = "wb_com_get_user_data"
+    @target(os: "windows")
+    fn matches_iid(obj_ptr: u64, riid_ptr: u64) -> i32 = "wb_com_matches_iid"
+    @target(os: "windows")
+    fn write_u64(dst_ptr: u64, value: u64) = "wb_com_write_u64"
+}
+
+@target(os: "windows")
+@c_fn("wb_com_query_interface")
+pub fn wb_com_query_interface(this_ptr: u64, riid_ptr: u64, ppv_ptr: u64) -> i32 needs { ComServerShim } {
+    if ppv_ptr == 0 {
+        return E_POINTER
+    }
+    ComServerShim.write_u64(ppv_ptr, 0)
+    if this_ptr == 0 || riid_ptr == 0 {
+        return E_NOINTERFACE
+    }
+    if ComServerShim.matches_iid(this_ptr, riid_ptr) != 0 {
+        let _rc: i32 = ComServerShim.atomic_add_ref(this_ptr)
+        ComServerShim.write_u64(ppv_ptr, this_ptr)
+        return S_OK
+    }
+    E_NOINTERFACE
+}
+
+@target(os: "windows")
+@c_fn("wb_com_add_ref")
+pub fn wb_com_add_ref(this_ptr: u64) -> u32 needs { ComServerShim } {
+    ComServerShim.atomic_add_ref(this_ptr).to_u32()
+}
+
+@target(os: "windows")
+@c_fn("wb_com_release")
+pub fn wb_com_release(this_ptr: u64) -> u32 needs { ComServerShim } {
+    let rc: i32 = ComServerShim.atomic_release(this_ptr)
+    if rc <= 0 {
+        ComServerShim.free_object(this_ptr)
+        return 0
+    }
+    rc.to_u32()
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_file_ok")
+pub fn wb_fde_on_file_ok(this_ptr: u64, _pfd: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    S_OK
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_folder_changing")
+pub fn wb_fde_on_folder_changing(this_ptr: u64, _pfd: u64, _psi: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    S_OK
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_folder_change")
+pub fn wb_fde_on_folder_change(this_ptr: u64, _pfd: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    S_OK
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_selection_change")
+pub fn wb_fde_on_selection_change(this_ptr: u64, _pfd: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    S_OK
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_share_violation")
+pub fn wb_fde_on_share_violation(this_ptr: u64, _pfd: u64, _psi: u64, _p_response: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    E_NOTIMPL
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_type_change")
+pub fn wb_fde_on_type_change(this_ptr: u64, _pfd: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    S_OK
+}
+
+@target(os: "windows")
+@c_fn("wb_fde_on_overwrite")
+pub fn wb_fde_on_overwrite(this_ptr: u64, _pfd: u64, _psi: u64, _p_response: u64) -> i32 needs { ComServerShim } {
+    let _h: i32 = ComServerShim.record_hit(this_ptr)
+    E_NOTIMPL
+}
+
+/// Allocates a Blood-authored `IUnknown` COM object with `ref_count == 1`.
+pub fn create_com_object(iid: Guid, user_data: u64) -> IUnknown needs { ComServerShim } fails { windows_result.Error } {
+    let raw: u64 = ComServerShim.alloc_unknown(iid, user_data)
+    if raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_NOT_ENOUGH_MEMORY, api: "create_com_object" }
+    }
+    IUnknown.from_raw(raw)
+}
+
+/// Allocates a Blood-authored `IFileDialogEvents` COM callback object with `ref_count == 1`.
+pub fn create_file_dialog_events(user_data: u64) -> IUnknown needs { ComServerShim } fails { windows_result.Error } {
+    let raw: u64 = ComServerShim.alloc_file_dialog_events(IID_I_FILE_DIALOG_EVENTS, user_data)
+    if raw == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_NOT_ENOUGH_MEMORY, api: "create_file_dialog_events" }
+    }
+    IUnknown.from_raw(raw)
+}
+
+pub fn com_object_ref_count(u: IUnknown) -> i32 needs { ComServerShim } {
+    ComServerShim.get_ref_count(u.raw())
+}
+
+pub fn com_object_hit_count(u: IUnknown) -> i32 needs { ComServerShim } {
+    ComServerShim.get_hit_count(u.raw())
+}
+
+pub fn com_object_user_data(u: IUnknown) -> u64 needs { ComServerShim } {
+    ComServerShim.get_user_data(u.raw())
+}

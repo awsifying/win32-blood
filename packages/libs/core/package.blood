@@ -1,0 +1,38 @@
+/// Shared Win32/COM core types for Blood: distinct opaque handles, BOOL/BOOLEAN, Guid, and IUnknown.
+Package {
+    name: "windows_core"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../strings" } }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "@indirect",
+            "wb_com_alloc_unknown",
+            "wb_com_alloc_file_dialog_events",
+            "wb_com_free_object",
+            "wb_com_atomic_add_ref",
+            "wb_com_atomic_release",
+            "wb_com_record_hit",
+            "wb_com_get_ref_count",
+            "wb_com_get_hit_count",
+            "wb_com_get_user_data",
+            "wb_com_matches_iid",
+            "wb_com_write_u64",
+            "wb_com_query_interface",
+            "wb_com_add_ref",
+            "wb_com_release",
+            "wb_fde_on_file_ok",
+            "wb_fde_on_folder_changing",
+            "wb_fde_on_folder_change",
+            "wb_fde_on_selection_change",
+            "wb_fde_on_share_violation",
+            "wb_fde_on_type_change",
+            "wb_fde_on_overwrite",
+        ]
+        windows: Link {
+            c_sources: ["src/native/com_server_shim.c"]
+        }
+    }
+}

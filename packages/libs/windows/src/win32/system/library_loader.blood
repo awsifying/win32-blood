@@ -1,0 +1,38 @@
+namespace windows.win32.system.library_loader
+
+const MAX_PATH_GROW_UNITS: u64 = 32768
+
+pub fn module_handle(name: Option<str>) -> windows_core.Hinstance needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let module: windows_core.Hinstance = match name {
+        .Some(text) => {
+            let wide: Vec<u16> = windows_strings.wide.encode(text)
+            windows_sys.win32.system.library_loader.get_module_handle_w(.Some(wide.view_of()))
+        }
+        .None => windows_sys.win32.system.library_loader.get_module_handle_w(.None)
+    }
+    if module.is_null() {
+        fail windows.win32.foundation.last_error("GetModuleHandleW")
+    }
+    module
+}
+
+pub fn module_file_name(module: windows_core.Hinstance) -> str needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    loop (cap: u64 = windows_sys.win32.foundation.MAX_PATH.to_u64()) {
+        if cap > MAX_PATH_GROW_UNITS {
+            fail windows_result.Error { code: windows_result.ERROR_INSUFFICIENT_BUFFER, api: "GetModuleFileNameW" }
+        }
+        let buf: Vec<u16> = Vec.filled(cap, 0)
+        let written: u32 = windows_sys.win32.system.library_loader.get_module_file_name_w(
+            module,
+            mut buf.items.slice_mut(0, cap),
+            cap.to_u32(),
+        )
+        if written == 0 {
+            fail windows.win32.foundation.last_error("GetModuleFileNameW")
+        }
+        if written.to_u64() < cap {
+            return windows_strings.wide.decode(buf.view_of()[..written.to_u64()])?
+        }
+        continue(cap * 2)
+    }
+}

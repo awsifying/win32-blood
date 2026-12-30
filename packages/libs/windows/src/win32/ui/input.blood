@@ -1,0 +1,71 @@
+namespace windows.win32.ui.input
+
+const INVALID_RAW_INPUT_COUNT: u32 = 0xFFFFFFFF
+
+/// Enumerates the raw input devices attached to the system.
+pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDeviceList> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    let elem_size: u64 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>()
+    let elem_size_u32: u32 = elem_size.to_u32()
+    let count: u32 = 0
+    let probe: u32 = windows_sys.win32.ui.input.get_raw_input_device_list(
+        .None,
+        mut count,
+        elem_size_u32,
+    )
+    if probe == INVALID_RAW_INPUT_COUNT {
+        fail windows.win32.foundation.last_error("GetRawInputDeviceList")
+    }
+    if count == 0 {
+        return []
+    }
+    let total_bytes: u64 = count.to_u64() * elem_size
+    let buf: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        total_bytes,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer {
+        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let filled: u32 = windows_sys.win32.ui.input.get_raw_input_device_list(
+        .Some(buf),
+        mut count,
+        elem_size_u32,
+    )
+    if filled == INVALID_RAW_INPUT_COUNT {
+        fail windows.win32.foundation.last_error("GetRawInputDeviceList")
+    }
+    let typed: std.ffi.Ptr<windows_sys.win32.ui.input.RawInputDeviceList> =
+        std.ffi.Ptr.from_raw<windows_sys.win32.ui.input.RawInputDeviceList>(buf.raw())
+    let out: Vec<windows_sys.win32.ui.input.RawInputDeviceList> = Vec.with_capacity(filled.to_u64())
+    for i in 0..filled.to_u64() {
+        out.push(typed.read_at(i))
+    }
+    out
+}
+
+/// Registers one or more raw input devices to receive `WM_INPUT` messages.
+pub fn register_raw_input_devices(
+    devices: [windows_sys.win32.ui.input.RawInputDevice],
+) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if devices.len() == 0 {
+        return
+    }
+    let elem_size: u32 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDevice>().to_u32()
+    let ok: i32 = windows_sys.win32.ui.input.register_raw_input_devices(
+        devices,
+        devices.len().to_u32(),
+        elem_size,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("RegisterRawInputDevices")
+    }
+}

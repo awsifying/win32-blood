@@ -1,0 +1,8 @@
+Package {
+    name: "windows_threading_tests"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_threading", source: .Path { path: "../../libs/threading" }, allow_ffi: true },
+        Dep { name: "windows_sys", source: .Path { path: "../../libs/sys" }, allow_ffi: true }
+    ]
+}

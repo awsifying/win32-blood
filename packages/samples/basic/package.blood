@@ -1,0 +1,14 @@
+Package {
+    name: "win32_sample_basic"
+    entry: "win32_sample_basic.main"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../../libs/result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../../libs/strings" } },
+        Dep { name: "windows_link", source: .Path { path: "../../libs/link" }, allow_ffi: true },
+        Dep { name: "windows_core", source: .Path { path: "../../libs/core" } },
+        Dep { name: "windows_version", source: .Path { path: "../../libs/version" }, allow_ffi: true },
+        Dep { name: "windows_time", source: .Path { path: "../../libs/time" } },
+        Dep { name: "windows_sys", source: .Path { path: "../../libs/sys" }, allow_ffi: true },
+        Dep { name: "windows", source: .Path { path: "../../libs/windows" }, allow_ffi: true }
+    ]
+}

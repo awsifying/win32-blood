@@ -1,0 +1,40 @@
+namespace windows_time_tests.time_tests
+
+test "DateTime and TimeSpan layouts and epoch conversions" {
+    assert std.mem.size_of<windows_time.TimeSpan>() == 8
+    assert std.mem.size_of<windows_time.DateTime>() == 8
+
+    let span: windows_time.TimeSpan = windows_time.TimeSpan.from_secs(90)
+    assert span.to_millis() == 90_000
+    assert span.to_secs() == 90
+    assert windows_time.TimeSpan.from_hours(1).to_secs() == 3600
+
+    let epoch: windows_time.DateTime = windows_time.DateTime.from_unix_secs(0)
+    assert epoch.to_ticks() == windows_time.UNIX_EPOCH_OFFSET_TICKS
+    assert epoch.to_unix_secs() == 0
+    assert epoch.to_unix_millis() == 0
+
+    let ft: windows_sys.win32.foundation.FileTime = epoch.to_file_time()
+    assert windows_time.DateTime.from_file_time(ft).to_ticks() == epoch.to_ticks()
+
+    let later: windows_time.DateTime = epoch.add_span(span)
+    assert later.to_unix_secs() == 90
+    assert windows_time.DateTime.duration_since(later, epoch).to_secs() == 90
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DateTime.now and SYSTEMTIME round-trip on Windows" {
+    provide { windows_sys.Kernel32 } {
+        let t1: windows_time.DateTime = windows_time.DateTime.now()
+        let t2: windows_time.DateTime = windows_time.DateTime.now_precise()
+        assert t1.to_unix_secs() > 1_700_000_000
+        assert t2.to_unix_secs() >= t1.to_unix_secs()
+
+        let st: windows_sys.win32.foundation.SystemTime = t1.to_system_time()?
+        assert st.w_year >= 2024
+        let back: windows_time.DateTime = windows_time.DateTime.from_system_time(st)?
+        let diff_ms: i64 = (t1.to_unix_millis() - back.to_unix_millis())
+        assert diff_ms >= -1000 && diff_ms <= 1000
+    }
+}

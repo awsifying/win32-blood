@@ -1,0 +1,92 @@
+namespace windows.win32.security
+
+/// Owns a Win32 process access token handle (`HANDLE`).
+pub struct ProcessToken {
+    pub handle: windows_core.Handle
+}
+
+/// Opens the access token associated with `process`.
+/// Accepts pseudo-handles such as `GetCurrentProcess()` (`-1`), so only null handles are rejected.
+pub fn ProcessToken.open_process(
+    process: windows_core.Handle,
+    desired_access: u32,
+) -> ProcessToken needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "OpenProcessToken" }
+    }
+    let token: windows_core.Handle = windows_core.Handle.null()
+    let ok: i32 = windows_sys.win32.system.threading.open_process_token(
+        process,
+        desired_access,
+        mut token,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("OpenProcessToken")
+    }
+    if !token.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "OpenProcessToken" }
+    }
+    ProcessToken { handle: token }
+}
+
+pub fn ProcessToken.raw(t: ProcessToken) -> windows_core.Handle {
+    t.handle
+}
+
+pub fn ProcessToken.close(move t: ProcessToken) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if t.handle.is_valid() {
+        windows.win32.foundation.close_handle(t.handle)?
+    }
+}
+
+/// Looks up the locally unique identifier (`LUID`) for a named privilege on the local system.
+pub fn lookup_privilege_value(
+    name: str,
+) -> windows_sys.win32.foundation.Luid needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_strings.wide.encode_checked(name)?
+    let luid: windows_sys.win32.foundation.Luid = windows_sys.win32.foundation.Luid {}
+    let ok: i32 = windows_sys.win32.security.lookup_privilege_value_w(
+        .None,
+        wide.view_of(),
+        mut luid,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("LookupPrivilegeValueW")
+    }
+    luid
+}
+
+/// Enables or disables a single privilege in `token`.
+/// Fails if `AdjustTokenPrivileges` returns `FALSE` or sets a non-zero last error (e.g. `ERROR_NOT_ALL_ASSIGNED`).
+pub fn adjust_token_privilege(
+    token: ProcessToken,
+    luid: windows_sys.win32.foundation.Luid,
+    enabled: bool,
+) needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !token.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "AdjustTokenPrivileges" }
+    }
+    let attrs: u32 = if enabled { windows_sys.win32.security.SE_PRIVILEGE_ENABLED } else { 0 }
+    let tp: windows_sys.win32.security.TokenPrivileges = windows_sys.win32.security.TokenPrivileges {
+        privilege_count: 1,
+        privileges: [windows_sys.win32.security.LuidAndAttributes {
+            luid,
+            attributes: attrs,
+        }],
+    }
+    let ok: i32 = windows_sys.win32.security.adjust_token_privileges(
+        token.handle,
+        0,
+        mut tp,
+        0,
+        .None,
+        .None,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("AdjustTokenPrivileges")
+    }
+    let err: u32 = windows_sys.win32.foundation.get_last_error()
+    if err != windows_result.ERROR_SUCCESS {
+        fail windows_result.Error { code: err, api: "AdjustTokenPrivileges" }
+    }
+}

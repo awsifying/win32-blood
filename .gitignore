@@ -1,0 +1,7 @@
+packages/tools/bindgen/generated/*.exe
+packages/tools/bindgen/generated/*.obj
+packages/tools/bindgen/generated/*.pdb
+.blood/
+__pycache__/
+*.pyc
+build/

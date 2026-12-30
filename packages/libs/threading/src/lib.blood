@@ -1,0 +1,247 @@
+namespace windows_threading
+
+pub shareable extern service ThreadingShim {
+    @target(os: "windows")
+    fn tp_work_cb_addr() -> u64 = "wb_tp_work_cb_addr"
+    @target(os: "windows")
+    fn tp_counter_reset() = "wb_tp_counter_reset"
+    @target(os: "windows")
+    fn tp_counter_inc(ctx: u64) = "wb_tp_counter_inc"
+    @target(os: "windows")
+    fn tp_counter_get() -> i64 = "wb_tp_counter_get"
+}
+
+@target(os: "windows")
+@c_fn("wb_tp_work_cb")
+pub fn wb_tp_work_cb(_instance: u64, context: u64, _work: u64) needs { ThreadingShim } {
+    ThreadingShim.tp_counter_inc(context)
+}
+
+pub fn tp_work_cb_addr() -> u64 needs { ThreadingShim } {
+    ThreadingShim.tp_work_cb_addr()
+}
+
+pub fn tp_counter_reset() needs { ThreadingShim } {
+    ThreadingShim.tp_counter_reset()
+}
+
+pub fn tp_counter_get() -> i64 needs { ThreadingShim } {
+    ThreadingShim.tp_counter_get()
+}
+
+priv fn last_error(api: str) -> windows_result.Error needs { windows_sys.Kernel32 } {
+    windows_result.Error {
+        code: windows_sys.win32.foundation.get_last_error(),
+        api: api.clone(),
+    }
+}
+
+pub fn sleep(ms: u32) needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.sleep(ms)
+}
+
+pub fn current_thread_id() -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.get_current_thread_id()
+}
+
+pub fn current_process_id() -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.get_current_process_id()
+}
+
+/// Reset behavior for a Win32 `Event`.
+@derive(Copy, Eq)
+pub enum EventResetMode {
+    Manual
+    Auto
+}
+
+/// Initial signaling state for a Win32 `Event`.
+@derive(Copy, Eq)
+pub enum EventInitialState {
+    Signaled
+    Nonsignaled
+}
+
+/// Owned Win32 event object (`CreateEventW`).
+pub struct Event {
+    priv handle: windows_core.Handle
+}
+
+pub fn Event.create(
+    mode: EventResetMode,
+    initial: EventInitialState,
+) -> Event needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let manual_reset: bool = match mode {
+        .Manual => true
+        .Auto => false
+    }
+    let initial_state: bool = match initial {
+        .Signaled => true
+        .Nonsignaled => false
+    }
+    let h: windows_core.Handle = windows_sys.win32.system.threading.create_event_w(
+        .None,
+        windows_core.to_bool_i32(manual_reset),
+        windows_core.to_bool_i32(initial_state),
+        .None,
+    )
+    if !h.is_valid() {
+        fail last_error("CreateEventW")
+    }
+    Event { handle: h }
+}
+
+pub fn Event.raw(e: Event) -> windows_core.Handle { e.handle }
+
+pub fn Event.set(e: Event) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.system.threading.set_event(e.handle) == 0 {
+        fail last_error("SetEvent")
+    }
+}
+
+pub fn Event.reset(e: Event) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.system.threading.reset_event(e.handle) == 0 {
+        fail last_error("ResetEvent")
+    }
+}
+
+pub fn Event.wait_timeout(e: Event, timeout_ms: u32) -> bool needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let res: u32 = windows_sys.win32.system.threading.wait_for_single_object(e.handle, timeout_ms)
+    if res == windows_result.WAIT_OBJECT_0 {
+        return true
+    }
+    if res == windows_result.WAIT_TIMEOUT {
+        return false
+    }
+    if res == windows_result.WAIT_FAILED {
+        fail last_error("WaitForSingleObject")
+    }
+    fail windows_result.Error { code: res, api: "WaitForSingleObject" }
+}
+
+pub fn Event.wait(e: Event) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let _ok: bool = e.wait_timeout(windows_sys.win32.system.windows_programming.INFINITE)?
+}
+
+pub fn Event.close(move e: Event) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if e.handle.is_valid() {
+        if windows_sys.win32.foundation.close_handle(e.handle) == 0 {
+            fail last_error("CloseHandle")
+        }
+    }
+}
+
+/// Owned Win32 mutex object (`CreateMutexW`).
+pub struct Mutex {
+    priv handle: windows_core.Handle
+}
+
+pub fn Mutex.create(initial_owner: bool) -> Mutex needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let h: windows_core.Handle = windows_sys.win32.system.threading.create_mutex_w(
+        .None,
+        windows_core.to_bool_i32(initial_owner),
+        .None,
+    )
+    if !h.is_valid() {
+        fail last_error("CreateMutexW")
+    }
+    Mutex { handle: h }
+}
+
+pub fn Mutex.raw(m: Mutex) -> windows_core.Handle { m.handle }
+
+pub fn Mutex.try_lock(m: Mutex, timeout_ms: u32) -> bool needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let res: u32 = windows_sys.win32.system.threading.wait_for_single_object(m.handle, timeout_ms)
+    if res == windows_result.WAIT_OBJECT_0 || res == windows_result.WAIT_ABANDONED {
+        return true
+    }
+    if res == windows_result.WAIT_TIMEOUT {
+        return false
+    }
+    if res == windows_result.WAIT_FAILED {
+        fail last_error("WaitForSingleObject")
+    }
+    fail windows_result.Error { code: res, api: "WaitForSingleObject" }
+}
+
+pub fn Mutex.lock(m: Mutex) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let _ok: bool = m.try_lock(windows_sys.win32.system.windows_programming.INFINITE)?
+}
+
+pub fn Mutex.unlock(m: Mutex) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.system.threading.release_mutex(m.handle) == 0 {
+        fail last_error("ReleaseMutex")
+    }
+}
+
+pub fn Mutex.close(move m: Mutex) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if m.handle.is_valid() {
+        if windows_sys.win32.foundation.close_handle(m.handle) == 0 {
+            fail last_error("CloseHandle")
+        }
+    }
+}
+
+/// Owned Windows thread pool (`CreateThreadpool`).
+pub struct Pool {
+    priv handle: windows_core.PtpPool
+}
+
+pub fn Pool.new() -> Pool needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let h: windows_core.PtpPool = windows_sys.win32.system.threading.create_threadpool(.None)
+    if h.is_null() {
+        fail last_error("CreateThreadpool")
+    }
+    Pool { handle: h }
+}
+
+pub fn Pool.raw(p: Pool) -> windows_core.PtpPool { p.handle }
+
+pub fn Pool.set_thread_limits(p: Pool, min_threads: u32, max_threads: u32) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.system.threading.set_threadpool_thread_minimum(p.handle, min_threads) == 0 {
+        fail last_error("SetThreadpoolThreadMinimum")
+    }
+    windows_sys.win32.system.threading.set_threadpool_thread_maximum(p.handle, max_threads)
+}
+
+pub fn Pool.close(move p: Pool) needs { windows_sys.Kernel32 } {
+    if !p.handle.is_null() {
+        windows_sys.win32.system.threading.close_threadpool(p.handle)
+    }
+}
+
+/// Owned Windows thread pool work item (`CreateThreadpoolWork`).
+pub struct Work {
+    priv handle: windows_core.PtpWork
+}
+
+pub fn Work.create(callback_addr: u64) -> Work needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let h: windows_core.PtpWork = windows_sys.win32.system.threading.create_threadpool_work(
+        callback_addr,
+        .None,
+        .None,
+    )
+    if h.is_null() {
+        fail last_error("CreateThreadpoolWork")
+    }
+    Work { handle: h }
+}
+
+pub fn Work.raw(w: Work) -> windows_core.PtpWork { w.handle }
+
+pub fn Work.submit(w: Work) needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.submit_threadpool_work(w.handle)
+}
+
+pub fn Work.wait(w: Work, cancel_pending: bool) needs { windows_sys.Kernel32 } {
+    windows_sys.win32.system.threading.wait_for_threadpool_work_callbacks(
+        w.handle,
+        windows_core.to_bool_i32(cancel_pending),
+    )
+}
+
+pub fn Work.close(move w: Work) needs { windows_sys.Kernel32 } {
+    if !w.handle.is_null() {
+        windows_sys.win32.system.threading.close_threadpool_work(w.handle)
+    }
+}

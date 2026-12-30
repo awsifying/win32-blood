@@ -1,0 +1,9 @@
+Package {
+    name: "windows_link_tests"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_result", source: .Path { path: "../../libs/result" } },
+        Dep { name: "windows_strings", source: .Path { path: "../../libs/strings" } },
+        Dep { name: "windows_link", source: .Path { path: "../../libs/link" }, allow_ffi: true }
+    ]
+}

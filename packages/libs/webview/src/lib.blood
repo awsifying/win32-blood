@@ -1,0 +1,59 @@
+namespace windows_webview
+
+/// Official Microsoft Edge WebView2 Evergreen Runtime client GUID.
+pub const WEBVIEW2_CLIENT_GUID: str = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+
+/// Machine-wide EdgeUpdate registry subkey under `HKEY_LOCAL_MACHINE`.
+pub const HKLM_RUNTIME_SUBKEY: str = "SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+
+/// Per-user EdgeUpdate registry subkey under `HKEY_CURRENT_USER`.
+pub const HKCU_RUNTIME_SUBKEY: str = "SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+
+priv fn read_pv(
+    root: windows_registry.Key,
+    subkey: str,
+) -> Option<str> needs { windows_sys.Advapi32 } {
+    let key: windows_registry.Key = try {
+        root.open(subkey)?
+    } catch {
+        windows_result.Error { .. } => return .None,
+        std.Malformed { .. } => return .None,
+    }
+    let version_opt: Option<str> = try {
+        let v: str = key.get_string("pv")?
+        if v.len() > 0 && v != "0.0.0.0" {
+            .Some(v)
+        } else {
+            .None
+        }
+    } catch {
+        windows_result.Error { .. } => .None,
+        std.Malformed { .. } => .None,
+    }
+    let _closed: bool = try {
+        key.close()?
+        true
+    } catch {
+        windows_result.Error { .. } => false,
+    }
+    version_opt
+}
+
+/// Discovers the installed Microsoft Edge WebView2 Evergreen Runtime version
+/// by querying the official `HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{...}`
+/// and `HKCU\SOFTWARE\Microsoft\EdgeUpdate\Clients\{...}` registry keys (`pv` value).
+/// Returns `.None` if no valid runtime version is registered.
+pub fn runtime_version() -> Option<str> needs { windows_sys.Advapi32 } {
+    match read_pv(windows_registry.local_machine(), HKLM_RUNTIME_SUBKEY) {
+        .Some(v) => return .Some(v),
+        .None => {},
+    }
+    read_pv(windows_registry.current_user(), HKCU_RUNTIME_SUBKEY)
+}
+
+/// Dynamically loads `WebView2Loader.dll` from `dll_path`.
+pub fn load_loader(
+    dll_path: str,
+) -> windows_link.Library needs { windows_link.LinkLoader } fails { windows_result.Error, std.Malformed } {
+    windows_link.Library.load(dll_path)?
+}

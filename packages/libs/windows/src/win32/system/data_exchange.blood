@@ -1,0 +1,101 @@
+namespace windows.win32.system.data_exchange
+
+pub fn has_unicode_text() -> bool needs { windows_sys.User32 } {
+    windows_sys.win32.system.data_exchange.is_clipboard_format_available(
+        windows_sys.win32.system.system_services.CF_UNICODETEXT,
+    ) != 0
+}
+
+pub fn set_clipboard_text(
+    owner: windows_core.Hwnd,
+    text: str,
+) needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let units: Vec<u16> = windows_strings.wide.encode_checked(text)?
+    let byte_len: u64 = units.len() * 2
+    let hmem_raw: i64 = windows_sys.win32.system.memory.global_alloc(
+        windows_sys.win32.system.memory.GMEM_MOVEABLE,
+        byte_len,
+    )
+    if hmem_raw == 0 {
+        fail windows.win32.foundation.last_error("GlobalAlloc")
+    }
+    let locked: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.global_lock(hmem_raw) {
+        .Some(ptr) => ptr,
+        .None => {
+            let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
+            fail windows.win32.foundation.last_error("GlobalLock")
+        },
+    }
+    for i in 0..units.len() {
+        let u: u16 = units[i]
+        let lo: u8 = (u & 0xFF).to_u8()
+        let hi: u8 = ((u >> 8) & 0xFF).to_u8()
+        let base: u64 = i * 2
+        locked.write_at(base, lo)
+        locked.write_at(base + 1, hi)
+    }
+    let _u: i32 = windows_sys.win32.system.memory.global_unlock(hmem_raw)
+
+    if windows_sys.win32.system.data_exchange.open_clipboard(owner) == 0 {
+        let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
+        fail windows.win32.foundation.last_error("OpenClipboard")
+    }
+    if windows_sys.win32.system.data_exchange.empty_clipboard() == 0 {
+        let err: windows_result.Error = windows.win32.foundation.last_error("EmptyClipboard")
+        let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
+        let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
+        fail err
+    }
+    let res: windows_core.Handle = windows_sys.win32.system.data_exchange.set_clipboard_data(
+        windows_sys.win32.system.system_services.CF_UNICODETEXT,
+        windows_core.Handle.from_raw(hmem_raw.to_u64()),
+    )
+    let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
+    if res.is_null() {
+        let err: windows_result.Error = windows.win32.foundation.last_error("SetClipboardData")
+        let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
+        fail err
+    }
+}
+
+pub fn get_clipboard_text(
+    owner: windows_core.Hwnd,
+) -> Option<str> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !has_unicode_text() {
+        return .None
+    }
+    if windows_sys.win32.system.data_exchange.open_clipboard(owner) == 0 {
+        fail windows.win32.foundation.last_error("OpenClipboard")
+    }
+    let h: windows_core.Handle = windows_sys.win32.system.data_exchange.get_clipboard_data(
+        windows_sys.win32.system.system_services.CF_UNICODETEXT,
+    )
+    if h.is_null() {
+        let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
+        return .None
+    }
+    let hmem_raw: i64 = h.raw().to_i64()
+    let byte_size: u64 = windows_sys.win32.system.memory.global_size(hmem_raw)
+    let ptr: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.global_lock(hmem_raw) {
+        .Some(p) => p,
+        .None => {
+            let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
+            fail windows.win32.foundation.last_error("GlobalLock")
+        },
+    }
+    let max_units: u64 = byte_size / 2
+    let units: Vec<u16> = Vec.new()
+    for i in 0..max_units {
+        let base: u64 = i * 2
+        let lo: u16 = ptr.read_at(base).to_u16()
+        let hi: u16 = ptr.read_at(base + 1).to_u16()
+        let u: u16 = lo | (hi << 8)
+        if u == 0 {
+            break
+        }
+        units.push(u)
+    }
+    let _u: i32 = windows_sys.win32.system.memory.global_unlock(hmem_raw)
+    let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
+    .Some(windows_strings.wide.decode_lossy(units.view_of()))
+}

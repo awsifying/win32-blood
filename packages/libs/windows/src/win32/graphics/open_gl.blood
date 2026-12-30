@@ -1,0 +1,103 @@
+namespace windows.win32.graphics.open_gl
+
+pub fn default_rgba_pfd() -> windows_sys.win32.graphics.open_gl.PixelFormatDescriptor {
+    windows_sys.win32.graphics.open_gl.PixelFormatDescriptor {
+        n_size: std.mem.size_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>().to_u16(),
+        n_version: 1,
+        dw_flags: windows_sys.win32.graphics.open_gl.PFD_DRAW_TO_WINDOW
+            | windows_sys.win32.graphics.open_gl.PFD_SUPPORT_OPENGL
+            | windows_sys.win32.graphics.open_gl.PFD_DOUBLEBUFFER,
+        i_pixel_type: windows_sys.win32.graphics.open_gl.PFD_TYPE_RGBA,
+        c_color_bits: 32,
+        c_depth_bits: 24,
+        c_stencil_bits: 8,
+        i_layer_type: windows_sys.win32.graphics.open_gl.PFD_MAIN_PLANE,
+    }
+}
+
+pub fn choose_and_set_pixel_format(
+    hdc: windows_core.Hdc,
+    pfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor,
+) -> i32 needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    let fmt: i32 = windows_sys.win32.graphics.open_gl.choose_pixel_format(hdc, pfd)
+    if fmt == 0 {
+        fail windows.win32.foundation.last_error("ChoosePixelFormat")
+    }
+    if windows_sys.win32.graphics.open_gl.set_pixel_format(hdc, fmt, pfd) == 0 {
+        fail windows.win32.foundation.last_error("SetPixelFormat")
+    }
+    fmt
+}
+
+pub fn create_context(
+    hdc: windows_core.Hdc,
+) -> windows_core.Hglrc needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    let rc: windows_core.Hglrc = windows_sys.win32.graphics.open_gl.wgl_create_context(hdc)
+    if rc.is_null() {
+        fail windows.win32.foundation.last_error("wglCreateContext")
+    }
+    rc
+}
+
+pub fn make_current(
+    hdc: windows_core.Hdc,
+    hglrc: windows_core.Hglrc,
+) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.graphics.open_gl.wgl_make_current(hdc, hglrc) == 0 {
+        fail windows.win32.foundation.last_error("wglMakeCurrent")
+    }
+}
+
+pub fn delete_context(
+    hglrc: windows_core.Hglrc,
+) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if hglrc.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "wglDeleteContext" }
+    }
+    if windows_sys.win32.graphics.open_gl.wgl_delete_context(hglrc) == 0 {
+        fail windows.win32.foundation.last_error("wglDeleteContext")
+    }
+}
+
+pub fn swap_buffers(hdc: windows_core.Hdc) needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.graphics.open_gl.swap_buffers(hdc) == 0 {
+        fail windows.win32.foundation.last_error("SwapBuffers")
+    }
+}
+
+pub fn viewport(x: i32, y: i32, w: i32, h: i32) needs { windows_sys.OpenGl32 } {
+    windows_sys.win32.graphics.open_gl.gl_viewport(x, y, w, h)
+}
+
+pub fn clear_color(r: f32, g: f32, b: f32, a: f32) needs { windows_sys.OpenGl32 } {
+    windows_sys.win32.graphics.open_gl.gl_clear_color(r, g, b, a)
+}
+
+pub fn clear(mask: u32) needs { windows_sys.OpenGl32 } {
+    windows_sys.win32.graphics.open_gl.gl_clear(mask)
+}
+
+pub fn get_error() -> u32 needs { windows_sys.OpenGl32 } {
+    windows_sys.win32.graphics.open_gl.gl_get_error()
+}
+
+pub fn get_string(name: u32) -> Option<str> needs { std.Unsafe, windows_sys.OpenGl32 } {
+    let ptr: std.ffi.Ptr<u8> = match windows_sys.win32.graphics.open_gl.gl_get_string(name) {
+        .Some(p) => p,
+        .None => return .None,
+    }
+    let bytes: Vec<u8> = Vec.new()
+    for i in 0..256 {
+        let b: u8 = ptr.read_at(i)
+        if b == 0 {
+            break
+        }
+        bytes.push(b)
+    }
+    let s: str = try {
+        std.text.from_utf8(bytes)?
+    } catch {
+        std.Malformed => return .None,
+    }
+    .Some(s)
+}

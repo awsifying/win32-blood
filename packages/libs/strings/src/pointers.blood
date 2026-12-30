@@ -1,0 +1,49 @@
+namespace windows_strings
+
+/// Pointer to a NUL-terminated constant UTF-16 string (`PCWSTR`).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Pcwstr {
+    pub raw: u64
+}
+
+/// Pointer to a NUL-terminated mutable UTF-16 string (`PWSTR`).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Pwstr {
+    pub raw: u64
+}
+
+/// Pointer to a NUL-terminated constant ANSI string (`PCSTR`).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Pcstr {
+    pub raw: u64
+}
+
+/// Pointer to a NUL-terminated mutable ANSI string (`PSTR`).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Pstr {
+    pub raw: u64
+}
+
+pub fn Pcwstr.null() -> Pcwstr { Pcwstr { raw: 0 } }
+pub fn Pcwstr.from_raw(raw: u64) -> Pcwstr { Pcwstr { raw } }
+pub fn Pcwstr.raw(p: Pcwstr) -> u64 { p.raw }
+pub fn Pcwstr.is_null(p: Pcwstr) -> bool { p.raw == 0 }
+
+pub fn Pwstr.null() -> Pwstr { Pwstr { raw: 0 } }
+pub fn Pwstr.from_raw(raw: u64) -> Pwstr { Pwstr { raw } }
+pub fn Pwstr.raw(p: Pwstr) -> u64 { p.raw }
+pub fn Pwstr.is_null(p: Pwstr) -> bool { p.raw == 0 }
+
+pub fn Pcstr.null() -> Pcstr { Pcstr { raw: 0 } }
+pub fn Pcstr.from_raw(raw: u64) -> Pcstr { Pcstr { raw } }
+pub fn Pcstr.raw(p: Pcstr) -> u64 { p.raw }
+pub fn Pcstr.is_null(p: Pcstr) -> bool { p.raw == 0 }
+
+pub fn Pstr.null() -> Pstr { Pstr { raw: 0 } }
+pub fn Pstr.from_raw(raw: u64) -> Pstr { Pstr { raw } }
+pub fn Pstr.raw(p: Pstr) -> u64 { p.raw }
+pub fn Pstr.is_null(p: Pstr) -> bool { p.raw == 0 }

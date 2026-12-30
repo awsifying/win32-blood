@@ -1,0 +1,375 @@
+namespace windows_pickers
+
+pub shareable extern service PickersShim {
+    @target(os: "windows")
+    fn get_open_file_name_w(
+        owner: u64,
+        @ptr filter: Option<[u16]>,
+        @ptr mut file_buf: [u16],
+        file_buf_chars: u32,
+        @ptr initial_dir: Option<[u16]>,
+        @ptr title: Option<[u16]>,
+        @ptr def_ext: Option<[u16]>,
+        flags: u32,
+    ) -> i32 = "wb_get_open_file_name_w"
+
+    @target(os: "windows")
+    fn get_save_file_name_w(
+        owner: u64,
+        @ptr filter: Option<[u16]>,
+        @ptr mut file_buf: [u16],
+        file_buf_chars: u32,
+        @ptr initial_dir: Option<[u16]>,
+        @ptr title: Option<[u16]>,
+        @ptr def_ext: Option<[u16]>,
+        flags: u32,
+    ) -> i32 = "wb_get_save_file_name_w"
+}
+
+/// Label/pattern pair for Windows file dialogs (e.g. `"Text Files"`, `"*.txt"`).
+pub struct FileFilter {
+    pub label: str
+    pub pattern: str
+}
+
+/// Encodes `FileFilter` entries into Win32 double-NUL-terminated UTF-16LE format.
+pub fn encode_filters(filters: [FileFilter]) -> Vec<u16> fails { std.Malformed } {
+    if filters.len() == 0 {
+        let out: Vec<u16> = Vec.with_capacity(2)
+        out.push(0)
+        out.push(0)
+        return out
+    }
+    let out: Vec<u16> = Vec.new()
+    for i in 0..filters.len() {
+        let label_w: Vec<u16> = windows_strings.wide.encode_checked(filters[i].label)?
+        for j in 0..label_w.len() {
+            out.push(label_w[j])
+        }
+        let pat_w: Vec<u16> = windows_strings.wide.encode_checked(filters[i].pattern)?
+        for j in 0..pat_w.len() {
+            out.push(pat_w[j])
+        }
+    }
+    out.push(0)
+    out
+}
+
+pub fn last_dialog_error() -> u32 needs { windows_sys.Comdlg32 } {
+    windows_sys.win32.ui.controls.dialogs.comm_dlg_extended_error()
+}
+
+pub const DEFAULT_OPEN_FLAGS: u32 = 0x81800
+pub const DEFAULT_SAVE_FLAGS: u32 = 0x80802
+
+pub struct OpenFileDialog {
+    pub owner: windows_core.Hwnd = windows_core.Hwnd.null()
+    pub title: str = ""
+    pub initial_dir: str = ""
+    pub default_ext: str = ""
+    pub filters: Vec<FileFilter> = []
+    pub flags: u32 = DEFAULT_OPEN_FLAGS
+}
+
+pub struct SaveFileDialog {
+    pub owner: windows_core.Hwnd = windows_core.Hwnd.null()
+    pub title: str = ""
+    pub initial_dir: str = ""
+    pub default_ext: str = ""
+    pub filters: Vec<FileFilter> = []
+    pub flags: u32 = DEFAULT_SAVE_FLAGS
+}
+
+priv fn decode_dialog_path(buf: [u16]) -> str {
+    let out: Vec<u16> = Vec.new()
+    for i in 0..buf.len() {
+        let u: u16 = buf[i]
+        if u == 0 {
+            break
+        }
+        out.push(u)
+    }
+    windows_strings.wide.decode_lossy(out.view_of())
+}
+
+priv fn run_file_dialog(
+    is_save: bool,
+    owner: windows_core.Hwnd,
+    title: str,
+    initial_dir: str,
+    default_ext: str,
+    filters: [FileFilter],
+    flags: u32,
+) -> Option<str> needs { PickersShim, windows_sys.Comdlg32 } fails { windows_result.Error, std.Malformed } {
+    let filter_buf: Vec<u16> = encode_filters(filters)?
+    let file_buf: Vec<u16> = Vec.with_capacity(4096)
+    for _ in 0..4096 {
+        file_buf.push(0)
+    }
+    let dir_w: Vec<u16> = windows_strings.wide.encode_checked(initial_dir)?
+    let title_w: Vec<u16> = windows_strings.wide.encode_checked(title)?
+    let ext_w: Vec<u16> = windows_strings.wide.encode_checked(default_ext)?
+
+    let filter_opt: Option<[u16]> = if filters.len() > 0 { .Some(filter_buf.view_of()) } else { .None }
+    let dir_opt: Option<[u16]> = if initial_dir.len() > 0 { .Some(dir_w.view_of()) } else { .None }
+    let title_opt: Option<[u16]> = if title.len() > 0 { .Some(title_w.view_of()) } else { .None }
+    let ext_opt: Option<[u16]> = if default_ext.len() > 0 { .Some(ext_w.view_of()) } else { .None }
+
+    let ok: i32 = if is_save {
+        PickersShim.get_save_file_name_w(
+            owner.raw(), filter_opt, mut file_buf.slice_mut(0, file_buf.len()),
+            4096, dir_opt, title_opt, ext_opt, flags,
+        )
+    } else {
+        PickersShim.get_open_file_name_w(
+            owner.raw(), filter_opt, mut file_buf.slice_mut(0, file_buf.len()),
+            4096, dir_opt, title_opt, ext_opt, flags,
+        )
+    }
+    if ok == 0 {
+        let err: u32 = last_dialog_error()
+        if err != 0 {
+            fail windows_result.Error {
+                code: err,
+                api: if is_save { "GetSaveFileNameW" } else { "GetOpenFileNameW" },
+            }
+        }
+        return .None
+    }
+    .Some(decode_dialog_path(file_buf.view_of()))
+}
+
+pub fn OpenFileDialog.pick(d: OpenFileDialog) -> Option<str> needs { PickersShim, windows_sys.Comdlg32 } fails { windows_result.Error, std.Malformed } {
+    run_file_dialog(false, d.owner, d.title, d.initial_dir, d.default_ext, d.filters.view_of(), d.flags)?
+}
+
+pub fn SaveFileDialog.pick(d: SaveFileDialog) -> Option<str> needs { PickersShim, windows_sys.Comdlg32 } fails { windows_result.Error, std.Malformed } {
+    run_file_dialog(true, d.owner, d.title, d.initial_dir, d.default_ext, d.filters.view_of(), d.flags)?
+}
+
+/// Modern COM `IFileOpenDialog` wrapper (`CLSID_FileOpenDialog` via `CoCreateInstance`).
+pub struct ComFileOpenDialog {
+    priv ptr: windows_sys.win32.ui.shell.IFileOpenDialog
+}
+
+pub fn ComFileOpenDialog.create() -> ComFileOpenDialog needs { windows_sys.Ole32 } fails { windows_result.Error } {
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.win32.system.com.co_create_instance(
+        windows_sys.win32.ui.shell.CLSID_FILE_OPEN_DIALOG,
+        windows_core.IUnknown.null(),
+        windows_sys.win32.system.com.CLSCTX_INPROC_SERVER,
+        windows_sys.win32.ui.shell.IID_I_FILE_OPEN_DIALOG,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "CoCreateInstance(FileOpenDialog)" }
+    }
+    ComFileOpenDialog { ptr: windows_sys.win32.ui.shell.IFileOpenDialog.from_raw(raw) }
+}
+
+pub fn ComFileOpenDialog.raw(d: ComFileOpenDialog) -> windows_sys.win32.ui.shell.IFileOpenDialog { d.ptr }
+
+pub fn ComFileOpenDialog.get_options(d: ComFileOpenDialog) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_GET_OPTIONS)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::GetOptions" }
+    }
+    let opts: u32 = 0
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_get_options(fp, d.ptr.raw(), mut opts)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::GetOptions" }
+    }
+    opts
+}
+
+pub fn ComFileOpenDialog.set_options(d: ComFileOpenDialog, fos: u32) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_SET_OPTIONS)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::SetOptions" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_set_options(fp, d.ptr.raw(), fos)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::SetOptions" }
+    }
+}
+
+pub fn ComFileOpenDialog.set_title(d: ComFileOpenDialog, title: str) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error, std.Malformed } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_SET_TITLE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::SetTitle" }
+    }
+    let wide: Vec<u16> = windows_strings.wide.encode_checked(title)?
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_set_title(fp, d.ptr.raw(), wide.view_of())
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::SetTitle" }
+    }
+}
+
+pub fn ComFileOpenDialog.show(
+    d: ComFileOpenDialog,
+    owner: windows_core.Hwnd,
+) -> bool needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_MODAL_WINDOW_SHOW)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IModalWindow::Show" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_modal_window_show(fp, d.ptr.raw(), owner)
+    if hr == HRESULT_ERROR_CANCELLED {
+        return false
+    }
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IModalWindow::Show" }
+    }
+    true
+}
+
+pub fn ComFileOpenDialog.advise(
+    d: ComFileOpenDialog,
+    events: windows_core.IUnknown,
+) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_ADVISE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::Advise" }
+    }
+    let cookie: u32 = 0
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_advise(fp, d.ptr.raw(), events.raw(), mut cookie)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::Advise" }
+    }
+    cookie
+}
+
+pub fn ComFileOpenDialog.unadvise(
+    d: ComFileOpenDialog,
+    cookie: u32,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_UNADVISE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::Unadvise" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_unadvise(fp, d.ptr.raw(), cookie)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::Unadvise" }
+    }
+}
+
+pub fn ComFileOpenDialog.close(move d: ComFileOpenDialog) needs { std.Unsafe, windows_core.ComUnknown } {
+    if !d.ptr.is_null() {
+        let _rc: u32 = d.ptr.as_unknown().release()
+    }
+}
+
+/// `HRESULT_FROM_WIN32(ERROR_CANCELLED)` (`0x800704C7`).
+pub const HRESULT_ERROR_CANCELLED: i32 = -2147023673
+
+/// Modern COM `IFileSaveDialog` wrapper (`CLSID_FileSaveDialog` via `CoCreateInstance`).
+pub struct ComFileSaveDialog {
+    priv ptr: windows_sys.win32.ui.shell.IFileSaveDialog
+}
+
+pub fn ComFileSaveDialog.create() -> ComFileSaveDialog needs { windows_sys.Ole32 } fails { windows_result.Error } {
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.win32.system.com.co_create_instance(
+        windows_sys.win32.ui.shell.CLSID_FILE_SAVE_DIALOG,
+        windows_core.IUnknown.null(),
+        windows_sys.win32.system.com.CLSCTX_INPROC_SERVER,
+        windows_sys.win32.ui.shell.IID_I_FILE_SAVE_DIALOG,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "CoCreateInstance(FileSaveDialog)" }
+    }
+    ComFileSaveDialog { ptr: windows_sys.win32.ui.shell.IFileSaveDialog.from_raw(raw) }
+}
+
+pub fn ComFileSaveDialog.raw(d: ComFileSaveDialog) -> windows_sys.win32.ui.shell.IFileSaveDialog { d.ptr }
+
+pub fn ComFileSaveDialog.get_options(d: ComFileSaveDialog) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_GET_OPTIONS)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::GetOptions" }
+    }
+    let opts: u32 = 0
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_get_options(fp, d.ptr.raw(), mut opts)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::GetOptions" }
+    }
+    opts
+}
+
+pub fn ComFileSaveDialog.set_options(d: ComFileSaveDialog, fos: u32) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_SET_OPTIONS)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::SetOptions" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_set_options(fp, d.ptr.raw(), fos)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::SetOptions" }
+    }
+}
+
+pub fn ComFileSaveDialog.set_title(d: ComFileSaveDialog, title: str) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error, std.Malformed } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_SET_TITLE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::SetTitle" }
+    }
+    let wide: Vec<u16> = windows_strings.wide.encode_checked(title)?
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_set_title(fp, d.ptr.raw(), wide.view_of())
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::SetTitle" }
+    }
+}
+
+pub fn ComFileSaveDialog.show(
+    d: ComFileSaveDialog,
+    owner: windows_core.Hwnd,
+) -> bool needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_MODAL_WINDOW_SHOW)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IModalWindow::Show" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_modal_window_show(fp, d.ptr.raw(), owner)
+    if hr == HRESULT_ERROR_CANCELLED {
+        return false
+    }
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IModalWindow::Show" }
+    }
+    true
+}
+
+pub fn ComFileSaveDialog.advise(
+    d: ComFileSaveDialog,
+    events: windows_core.IUnknown,
+) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_ADVISE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::Advise" }
+    }
+    let cookie: u32 = 0
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_advise(fp, d.ptr.raw(), events.raw(), mut cookie)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::Advise" }
+    }
+    cookie
+}
+
+pub fn ComFileSaveDialog.unadvise(
+    d: ComFileSaveDialog,
+    cookie: u32,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(d.ptr.raw(), windows_sys.win32.ui.shell.VTBL_I_FILE_DIALOG_UNADVISE)
+    if fp == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IFileDialog::Unadvise" }
+    }
+    let hr: i32 = windows_sys.ComVtbl.i_file_dialog_unadvise(fp, d.ptr.raw(), cookie)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IFileDialog::Unadvise" }
+    }
+}
+
+pub fn ComFileSaveDialog.close(move d: ComFileSaveDialog) needs { std.Unsafe, windows_core.ComUnknown } {
+    if !d.ptr.is_null() {
+        let _rc: u32 = d.ptr.as_unknown().release()
+    }
+}

@@ -1,0 +1,7 @@
+Package {
+    name: "windows_numerics_tests"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_numerics", source: .Path { path: "../../libs/numerics" } }
+    ]
+}

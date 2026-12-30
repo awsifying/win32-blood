@@ -1,0 +1,107 @@
+namespace windows_strings_tests.strings_tests
+
+test "empty string encodes to single NUL" {
+    let enc: Vec<u16> = windows_strings.wide.encode("")
+    assert enc.len() == 1
+    assert enc[0] == 0
+    let dec: str = windows_strings.wide.decode_nul(enc.view_of())?
+    assert dec == ""
+}
+
+test "ASCII roundtrip" {
+    let src: str = "kernel32.dll"
+    let enc: Vec<u16> = windows_strings.wide.encode(src)
+    assert enc.len() == src.len() + 1
+    assert enc[enc.len() - 1] == 0
+    assert windows_strings.wide.decode_nul(enc.view_of())? == src
+}
+
+test "Cyrillic BMP roundtrip" {
+    let src: str = "Привет, мир!"
+    let enc: Vec<u16> = windows_strings.wide.encode(src)
+    assert windows_strings.wide.decode_nul(enc.view_of())? == src
+}
+
+test "CJK and emoji surrogate pair roundtrip" {
+    let src: str = "FOX 🦊 日本語"
+    let enc: Vec<u16> = windows_strings.wide.encode_no_nul(src)
+    assert enc.len() == 10
+    assert windows_strings.wide.decode(enc.view_of())? == src
+}
+
+test "decode_nul stops at first NUL terminator" {
+    let units: [u16; 6] = [0x0041, 0x0042, 0x0000, 0x0043, 0x0044, 0x0000]
+    assert windows_strings.wide.len_nul(units) == 2
+    assert windows_strings.wide.decode_nul(units)? == "AB"
+}
+
+test "decode rejects lone high surrogate" {
+    let bad: [u16; 2] = [0x0041, 0xD83D]
+    let failed: bool = try {
+        let _ = windows_strings.wide.decode(bad)?
+        false
+    } catch {
+        std.Malformed { at } => at == 1
+    }
+    assert failed
+}
+
+test "decode rejects lone low surrogate" {
+    let bad: [u16; 1] = [0xDC00]
+    let failed: bool = try {
+        let _ = windows_strings.wide.decode(bad)?
+        false
+    } catch {
+        std.Malformed { at } => at == 0
+    }
+    assert failed
+}
+
+test "decode rejects high surrogate followed by non-low" {
+    let bad: [u16; 2] = [0xD83D, 0x0041]
+    let failed: bool = try {
+        let _ = windows_strings.wide.decode(bad)?
+        false
+    } catch {
+        std.Malformed { at } => at == 0
+    }
+    assert failed
+}
+
+test "decode_lossy replaces lone surrogates with U+FFFD" {
+    let bad: [u16; 3] = [0x0041, 0xD83D, 0x0042]
+    assert windows_strings.wide.decode_lossy(bad) == "A\u{FFFD}B"
+}
+
+test "encode_checked rejects interior NUL" {
+    let failed: bool = try {
+        let _ = windows_strings.wide.encode_checked("a\0b")?
+        false
+    } catch {
+        std.Malformed { at } => at == 1
+    }
+    assert failed
+}
+
+test "WideString roundtrip and checks" {
+    let empty: windows_strings.WideString = windows_strings.WideString.from_str("")
+    assert empty.is_empty()
+    assert empty.len_units() == 0
+
+    let w: windows_strings.WideString = windows_strings.WideString.from_str_checked("user32.dll")?
+    assert !w.is_empty()
+    assert w.len_units() == 10
+    assert w.to_str()? == "user32.dll"
+    assert w.to_str_lossy() == "user32.dll"
+}
+
+test "distinct string pointer wrappers" {
+    assert windows_strings.Pcwstr.null().is_null()
+    assert windows_strings.Pcwstr.from_raw(0x10).raw() == 0x10
+    assert windows_strings.Pwstr.null().is_null()
+    assert windows_strings.Pwstr.from_raw(0x20).raw() == 0x20
+    assert windows_strings.Pcstr.null().is_null()
+    assert windows_strings.Pcstr.from_raw(0x30).raw() == 0x30
+    assert windows_strings.Pstr.null().is_null()
+    assert windows_strings.Pstr.from_raw(0x40).raw() == 0x40
+}

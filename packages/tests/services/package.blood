@@ -1,0 +1,8 @@
+Package {
+    name: "windows_services_tests"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "windows_services", source: .Path { path: "../../libs/services" } },
+        Dep { name: "windows_sys", source: .Path { path: "../../libs/sys" }, allow_ffi: true }
+    ]
+}

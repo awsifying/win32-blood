@@ -1,0 +1,25 @@
+namespace windows_core
+
+pub const FALSE: i32 = 0
+pub const TRUE: i32 = 1
+
+/// Win32 1-byte `BOOLEAN` (distinct from 4-byte `BOOL`).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Boolean {
+    pub raw: u8
+}
+
+pub fn Boolean.from_bool(value: bool) -> Boolean {
+    Boolean { raw: if value { 1 } else { 0 } }
+}
+
+pub fn Boolean.to_bool(value: Boolean) -> bool {
+    value.raw != 0
+}
+
+pub fn is_true(value: i32) -> bool { value != FALSE }
+
+pub fn to_bool_i32(value: bool) -> i32 {
+    if value { TRUE } else { FALSE }
+}

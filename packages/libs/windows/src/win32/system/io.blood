@@ -1,0 +1,102 @@
+namespace windows.win32.system.io
+
+/// Completion packet dequeued from an I/O completion port.
+@derive(Copy, Eq)
+pub struct IoCompletionPacket {
+    pub bytes: u32
+    pub key: u64
+    pub overlapped_raw: u64
+}
+
+/// Owned Windows I/O completion port handle (`IOCP`).
+pub struct IoCompletionPort {
+    pub handle: windows_core.Handle
+}
+
+pub fn IoCompletionPort.create(
+    max_concurrency: u32,
+) -> IoCompletionPort needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let h: windows_core.Handle = windows_sys.win32.system.io.create_io_completion_port(
+        windows_core.Handle.invalid(),
+        windows_core.Handle.null(),
+        0,
+        max_concurrency,
+    )
+    if !h.is_valid() {
+        fail windows.win32.foundation.last_error("CreateIoCompletionPort")
+    }
+    IoCompletionPort { handle: h }
+}
+
+pub fn IoCompletionPort.associate(
+    port: IoCompletionPort,
+    file_handle: windows_core.Handle,
+    key: u64,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !port.handle.is_valid() || !file_handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CreateIoCompletionPort" }
+    }
+    let h: windows_core.Handle = windows_sys.win32.system.io.create_io_completion_port(
+        file_handle,
+        port.handle,
+        key,
+        0,
+    )
+    if !h.is_valid() {
+        fail windows.win32.foundation.last_error("CreateIoCompletionPort")
+    }
+}
+
+pub fn IoCompletionPort.post(
+    port: IoCompletionPort,
+    bytes: u32,
+    key: u64,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !port.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "PostQueuedCompletionStatus" }
+    }
+    let ok: i32 = windows_sys.win32.system.io.post_queued_completion_status(
+        port.handle,
+        bytes,
+        key,
+        .None,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("PostQueuedCompletionStatus")
+    }
+}
+
+pub fn IoCompletionPort.get_queued(
+    port: IoCompletionPort,
+    timeout_ms: u32,
+) -> Option<IoCompletionPacket> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !port.handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetQueuedCompletionStatus" }
+    }
+    let bytes: u32 = 0
+    let key: u64 = 0
+    let overlapped_raw: u64 = 0
+    let ok: i32 = windows_sys.win32.system.io.get_queued_completion_status(
+        port.handle,
+        mut bytes,
+        mut key,
+        mut overlapped_raw,
+        timeout_ms,
+    )
+    if !windows_core.is_true(ok) {
+        let err: windows_result.Error = windows.win32.foundation.last_error("GetQueuedCompletionStatus")
+        if overlapped_raw == 0 && err.code == windows_sys.win32.foundation.WAIT_TIMEOUT {
+            return .None
+        }
+        fail err
+    }
+    .Some(IoCompletionPacket {
+        bytes,
+        key,
+        overlapped_raw,
+    })
+}
+
+pub fn IoCompletionPort.close(port: IoCompletionPort) needs { windows_sys.Kernel32 } {
+    windows.win32.foundation.close_handle_quiet(port.handle)
+}

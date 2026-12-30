@@ -1,0 +1,385 @@
+namespace windows.win32.graphics.direct3d12
+
+pub fn create_device(
+    minimum_feature_level: i32,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12Device needs { windows_sys.D3d12 } fails { windows_result.Error } {
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.win32.graphics.direct3d12.d3_d12_create_device(
+        windows_core.IUnknown.null(),
+        minimum_feature_level,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_DEVICE,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "D3D12CreateDevice" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12Device.from_raw(raw)
+}
+
+pub fn get_node_count(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_GET_NODE_COUNT,
+    )
+    windows_sys.ComVtbl.id3_d12_device_get_node_count(fp, dev.raw())
+}
+
+pub fn create_command_queue(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    list_type: i32,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12CommandQueue needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_COMMAND_QUEUE,
+    )
+    let desc: windows_sys.win32.graphics.direct3d12.D3d12CommandQueueDesc =
+        windows_sys.win32.graphics.direct3d12.D3d12CommandQueueDesc {
+            r#type: list_type,
+            priority: 0,
+            flags: windows_sys.win32.graphics.direct3d12.D3D12_COMMAND_QUEUE_FLAG_NONE,
+            node_mask: 0,
+        }
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_device_create_command_queue(
+        fp,
+        dev.raw(),
+        desc,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_COMMAND_QUEUE,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Device::CreateCommandQueue" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12CommandQueue.from_raw(raw)
+}
+
+pub fn create_command_allocator(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    list_type: i32,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_COMMAND_ALLOCATOR,
+    )
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_device_create_command_allocator(
+        fp,
+        dev.raw(),
+        list_type,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_COMMAND_ALLOCATOR,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Device::CreateCommandAllocator" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator.from_raw(raw)
+}
+
+pub fn create_fence(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    initial_value: u64,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12Fence needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_FENCE,
+    )
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_device_create_fence(
+        fp,
+        dev.raw(),
+        initial_value,
+        windows_sys.win32.graphics.direct3d12.D3D12_FENCE_FLAG_NONE,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_FENCE,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Device::CreateFence" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12Fence.from_raw(raw)
+}
+
+pub fn queue_signal(
+    queue: windows_sys.win32.graphics.direct3d12.Id3d12CommandQueue,
+    fence: windows_sys.win32.graphics.direct3d12.Id3d12Fence,
+    value: u64,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        queue.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_COMMAND_QUEUE_SIGNAL,
+    )
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_command_queue_signal(fp, queue.raw(), fence.raw(), value)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12CommandQueue::Signal" }
+    }
+}
+
+pub fn allocator_reset(
+    alloc: windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        alloc.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_COMMAND_ALLOCATOR_RESET,
+    )
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_command_allocator_reset(fp, alloc.raw())
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12CommandAllocator::Reset" }
+    }
+}
+
+pub fn fence_completed_value(
+    fence: windows_sys.win32.graphics.direct3d12.Id3d12Fence,
+) -> u64 needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        fence.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_FENCE_GET_COMPLETED_VALUE,
+    )
+    windows_sys.ComVtbl.id3_d12_fence_get_completed_value(fp, fence.raw())
+}
+
+pub fn create_command_list(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    list_type: i32,
+    alloc: windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_COMMAND_LIST,
+    )
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_device_create_command_list(
+        fp,
+        dev.raw(),
+        0,
+        list_type,
+        alloc.raw(),
+        0,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_GRAPHICS_COMMAND_LIST,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Device::CreateCommandList" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList.from_raw(raw)
+}
+
+pub fn create_descriptor_heap(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    heap_type: i32,
+    num_descriptors: u32,
+    flags: u32,
+) -> windows_sys.win32.graphics.direct3d12.Id3d12DescriptorHeap needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_DESCRIPTOR_HEAP,
+    )
+    let desc: windows_sys.win32.graphics.direct3d12.D3d12DescriptorHeapDesc =
+        windows_sys.win32.graphics.direct3d12.D3d12DescriptorHeapDesc {
+            r#type: heap_type,
+            num_descriptors,
+            flags,
+            node_mask: 0,
+        }
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_device_create_descriptor_heap(
+        fp,
+        dev.raw(),
+        desc,
+        windows_sys.win32.graphics.direct3d12.IID_ID3_D12_DESCRIPTOR_HEAP,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Device::CreateDescriptorHeap" }
+    }
+    windows_sys.win32.graphics.direct3d12.Id3d12DescriptorHeap.from_raw(raw)
+}
+
+pub fn get_descriptor_handle_increment_size(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    heap_type: i32,
+) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_GET_DESCRIPTOR_HANDLE_INCREMENT_SIZE,
+    )
+    windows_sys.ComVtbl.id3_d12_device_get_descriptor_handle_increment_size(fp, dev.raw(), heap_type)
+}
+
+pub fn heap_cpu_start(
+    heap: windows_sys.win32.graphics.direct3d12.Id3d12DescriptorHeap,
+) -> windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        heap.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DESCRIPTOR_HEAP_GET_CPU_DESCRIPTOR_HANDLE_FOR_HEAP_START,
+    )
+    let ret: windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle =
+        windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle {}
+    let _p: u64 = windows_sys.ComVtbl.id3_d12_descriptor_heap_get_cpu_descriptor_handle_for_heap_start(
+        fp,
+        heap.raw(),
+        mut ret,
+    )
+    ret
+}
+
+pub fn create_render_target_view(
+    dev: windows_sys.win32.graphics.direct3d12.Id3d12Device,
+    resource_raw: u64,
+    dest_cpu_handle: windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle,
+) needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        dev.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_DEVICE_CREATE_RENDER_TARGET_VIEW,
+    )
+    windows_sys.ComVtbl.id3_d12_device_create_render_target_view(fp, dev.raw(), resource_raw, .None, dest_cpu_handle.ptr)
+}
+
+pub fn execute_command_list(
+    queue: windows_sys.win32.graphics.direct3d12.Id3d12CommandQueue,
+    list: windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList,
+) needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        queue.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_COMMAND_QUEUE_EXECUTE_COMMAND_LISTS,
+    )
+    let lists: [u64; 1] = [list.raw()]
+    windows_sys.ComVtbl.id3_d12_command_queue_execute_command_lists(fp, queue.raw(), 1, lists)
+}
+
+pub fn command_list_close(
+    list: windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        list.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_GRAPHICS_COMMAND_LIST_CLOSE,
+    )
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_graphics_command_list_close(fp, list.raw())
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12GraphicsCommandList::Close" }
+    }
+}
+
+pub fn command_list_reset(
+    list: windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList,
+    alloc: windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        list.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_GRAPHICS_COMMAND_LIST_RESET,
+    )
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_graphics_command_list_reset(fp, list.raw(), alloc.raw(), 0)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12GraphicsCommandList::Reset" }
+    }
+}
+
+pub fn command_list_clear_rtv(
+    list: windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList,
+    rtv_handle: windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle,
+    r: f32,
+    g: f32,
+    b: f32,
+    a: f32,
+) needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        list.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_GRAPHICS_COMMAND_LIST_CLEAR_RENDER_TARGET_VIEW,
+    )
+    let color: [f32; 4] = [r, g, b, a]
+    let rects: [windows_sys.win32.foundation.Rect; 1] = [windows_sys.win32.foundation.Rect {}]
+    windows_sys.ComVtbl.id3_d12_graphics_command_list_clear_render_target_view(
+        fp,
+        list.raw(),
+        rtv_handle.ptr,
+        color,
+        0,
+        rects,
+    )
+}
+
+pub fn fence_set_event_on_completion(
+    fence: windows_sys.win32.graphics.direct3d12.Id3d12Fence,
+    value: u64,
+    event_handle: windows_core.Handle,
+) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    let fp: u64 = windows_core.vtable_slot(
+        fence.raw(),
+        windows_sys.win32.graphics.direct3d12.VTBL_ID3_D12_FENCE_SET_EVENT_ON_COMPLETION,
+    )
+    let hr: i32 = windows_sys.ComVtbl.id3_d12_fence_set_event_on_completion(fp, fence.raw(), value, event_handle)
+    if hr < 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "ID3D12Fence::SetEventOnCompletion" }
+    }
+}
+
+pub fn create_dxgi_factory2(
+    flags: u32,
+) -> windows_sys.win32.graphics.dxgi.IdxgiFactory2 needs { windows_sys.Dxgi } fails { windows_result.Error } {
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.win32.graphics.dxgi.create_dxgi_factory2(
+        flags,
+        windows_sys.win32.graphics.dxgi.IID_IDXGI_FACTORY2,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "CreateDXGIFactory2" }
+    }
+    windows_sys.win32.graphics.dxgi.IdxgiFactory2.from_raw(raw)
+}
+
+pub fn create_swap_chain_for_hwnd(
+    factory2: windows_sys.win32.graphics.dxgi.IdxgiFactory2,
+    queue_or_device_raw: u64,
+    hwnd: windows_core.Hwnd,
+    width: u32,
+    height: u32,
+    buffer_count: u32,
+) -> windows_sys.win32.graphics.dxgi.IdxgiSwapChain1 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
+    if hwnd.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IDXGIFactory2::CreateSwapChainForHwnd" }
+    }
+    let fp: u64 = windows_core.vtable_slot(
+        factory2.raw(),
+        windows_sys.win32.graphics.dxgi.VTBL_IDXGI_FACTORY2_CREATE_SWAP_CHAIN_FOR_HWND,
+    )
+    let desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1 =
+        windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1 {
+            width,
+            height,
+            format: windows_sys.win32.graphics.dxgi.common.DXGI_FORMAT_R8G8B8A8_UNORM,
+            stereo: windows_core.FALSE,
+            sample_desc: windows_sys.win32.graphics.dxgi.common.DxgiSampleDesc { count: 1, quality: 0 },
+            buffer_usage: windows_sys.win32.graphics.dxgi.DXGI_USAGE_RENDER_TARGET_OUTPUT,
+            buffer_count,
+            scaling: windows_sys.win32.graphics.dxgi.DXGI_SCALING_STRETCH,
+            swap_effect: windows_sys.win32.graphics.dxgi.DXGI_SWAP_EFFECT_FLIP_DISCARD,
+            alpha_mode: 0,
+            flags: 0,
+        }
+    let raw: u64 = 0
+    let hr: i32 = windows_sys.ComVtbl.idxgi_factory2_create_swap_chain_for_hwnd(
+        fp,
+        factory2.raw(),
+        windows_core.IUnknown.from_raw(queue_or_device_raw),
+        hwnd,
+        desc,
+        .None,
+        0,
+        mut raw,
+    )
+    if hr < 0 || raw == 0 {
+        fail windows_result.Error { code: hr.to_u32(), api: "IDXGIFactory2::CreateSwapChainForHwnd" }
+    }
+    windows_sys.win32.graphics.dxgi.IdxgiSwapChain1.from_raw(raw)
+}
+
+pub fn swap_chain3_current_back_buffer_index(
+    sc3: windows_sys.win32.graphics.dxgi.IdxgiSwapChain3,
+) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } {
+    let fp: u64 = windows_core.vtable_slot(
+        sc3.raw(),
+        windows_sys.win32.graphics.dxgi.VTBL_IDXGI_SWAP_CHAIN3_GET_CURRENT_BACK_BUFFER_INDEX,
+    )
+    windows_sys.ComVtbl.idxgi_swap_chain3_get_current_back_buffer_index(fp, sc3.raw())
+}

@@ -1,0 +1,19 @@
+namespace windows.win32.system.performance
+
+pub fn performance_counter() -> i64 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let count: i64 = 0
+    let ok: i32 = windows_sys.win32.system.performance.query_performance_counter(mut count)
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("QueryPerformanceCounter")
+    }
+    count
+}
+
+pub fn performance_frequency() -> i64 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    let freq: i64 = 0
+    let ok: i32 = windows_sys.win32.system.performance.query_performance_frequency(mut freq)
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("QueryPerformanceFrequency")
+    }
+    freq
+}

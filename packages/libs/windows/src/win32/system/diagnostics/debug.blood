@@ -1,0 +1,82 @@
+namespace windows.win32.system.diagnostics.debug
+
+pub fn is_debugger_present() -> bool needs { windows_sys.Kernel32 } {
+    windows_core.is_true(windows_sys.win32.system.diagnostics.debug.is_debugger_present())
+}
+
+pub fn check_remote_debugger_present(
+    process: windows_core.Handle,
+) -> bool needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CheckRemoteDebuggerPresent" }
+    }
+    let present: i32 = 0
+    if windows_sys.win32.system.diagnostics.debug.check_remote_debugger_present(process, mut present) == 0 {
+        fail windows.win32.foundation.last_error("CheckRemoteDebuggerPresent")
+    }
+    windows_core.is_true(present)
+}
+
+pub fn output_debug_string(msg: str) needs { windows_sys.Kernel32 } fails { std.Malformed } {
+    let wide: Vec<u16> = windows_strings.wide.encode_checked(msg)?
+    windows_sys.win32.system.diagnostics.debug.output_debug_string_w(.Some(wide.view_of()))
+}
+
+pub fn read_process_memory(
+    process: windows_core.Handle,
+    base_address: u64,
+    dst: std.ffi.MutPtr<u8>,
+    size: u64,
+) -> u64 needs { std.Unsafe, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() || base_address == 0 || dst.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "ReadProcessMemory" }
+    }
+    let read_bytes: u64 = 0
+    let base_ptr: std.ffi.Ptr<u8> = std.ffi.Ptr.from_raw<u8>(base_address)
+    if windows_sys.win32.system.diagnostics.debug.read_process_memory(
+        process,
+        .Some(base_ptr),
+        .Some(dst),
+        size,
+        .None,
+    ) == 0 {
+        fail windows.win32.foundation.last_error("ReadProcessMemory")
+    }
+    let _unused: u64 = read_bytes
+    size
+}
+
+pub fn write_process_memory(
+    process: windows_core.Handle,
+    base_address: u64,
+    src: std.ffi.Ptr<u8>,
+    size: u64,
+) -> u64 needs { std.Unsafe, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() || base_address == 0 || src.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "WriteProcessMemory" }
+    }
+    let base_ptr: std.ffi.Ptr<u8> = std.ffi.Ptr.from_raw<u8>(base_address)
+    if windows_sys.win32.system.diagnostics.debug.write_process_memory(
+        process,
+        .Some(base_ptr),
+        .Some(src),
+        size,
+        .None,
+    ) == 0 {
+        fail windows.win32.foundation.last_error("WriteProcessMemory")
+    }
+    size
+}
+
+pub fn flush_instruction_cache(
+    process: windows_core.Handle,
+    base_address: Option<std.ffi.Ptr<u8>>,
+    size: u64,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if process.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "FlushInstructionCache" }
+    }
+    if windows_sys.win32.system.diagnostics.debug.flush_instruction_cache(process, base_address, size) == 0 {
+        fail windows.win32.foundation.last_error("FlushInstructionCache")
+    }
+}

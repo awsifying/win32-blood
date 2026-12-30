@@ -1,0 +1,507 @@
+namespace windows.win32.security.cryptography
+
+const AES_GCM_TAG_LEN: u64 = 16
+
+pub struct AesGcmCiphertext {
+    pub ciphertext: Vec<u8>
+    pub tag: Vec<u8>
+}
+
+priv fn ntstatus_error(status: i32, api: str) -> windows_result.Error {
+    windows_result.Error {
+        code: status.to_u32(),
+        api: api.clone(),
+    }
+}
+
+priv fn read_u32_le(bytes: [u8]) -> u32 {
+    bytes[0].to_u32()
+        | (bytes[1].to_u32() << 8)
+        | (bytes[2].to_u32() << 16)
+        | (bytes[3].to_u32() << 24)
+}
+
+priv fn wide_bytes_le(units: [u16]) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity(units.len() * 2)
+    loop (i: u64 = 0) {
+        if i >= units.len() { break }
+        let u: u16 = units[i]
+        out.push((u & 0xFF).to_u8())
+        out.push(((u >> 8) & 0xFF).to_u8())
+        continue(i + 1)
+    }
+    out
+}
+
+priv fn write_bytes(dst: std.ffi.MutPtr<u8>, src: [u8]) needs { std.Unsafe } {
+    loop (i: u64 = 0) {
+        if i >= src.len() { break }
+        dst.write_at(i, src[i])
+        continue(i + 1)
+    }
+}
+
+priv fn write_auth_info(
+    dst: std.ffi.MutPtr<u8>,
+    cb_size: u32,
+    dw_info_version: u32,
+    pb_nonce: u64,
+    cb_nonce: u32,
+    pb_auth_data: u64,
+    cb_auth_data: u32,
+    pb_tag: u64,
+    cb_tag: u32,
+) needs { std.Unsafe } {
+    // Matches @repr(C) layout of BcryptAuthenticatedCipherModeInfo (88 bytes on x64).
+    let base: u64 = dst.raw()
+    std.ffi.MutPtr.from_raw<u32>(base).write(cb_size)
+    std.ffi.MutPtr.from_raw<u32>(base + 4).write(dw_info_version)
+    std.ffi.MutPtr.from_raw<u64>(base + 8).write(pb_nonce)
+    std.ffi.MutPtr.from_raw<u32>(base + 16).write(cb_nonce)
+    std.ffi.MutPtr.from_raw<u64>(base + 24).write(pb_auth_data)
+    std.ffi.MutPtr.from_raw<u32>(base + 32).write(cb_auth_data)
+    std.ffi.MutPtr.from_raw<u64>(base + 40).write(pb_tag)
+    std.ffi.MutPtr.from_raw<u32>(base + 48).write(cb_tag)
+}
+
+priv fn read_bytes(src: std.ffi.Ptr<u8>, len: u64) -> Vec<u8> needs { std.Unsafe } {
+    let out: Vec<u8> = Vec.with_capacity(len)
+    loop (i: u64 = 0) {
+        if i >= len { break }
+        out.push(src.read_at(i))
+        continue(i + 1)
+    }
+    out
+}
+
+priv fn copy_slice(src: [u8]) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity(src.len())
+    loop (i: u64 = 0) {
+        if i >= src.len() { break }
+        out.push(src[i])
+        continue(i + 1)
+    }
+    out
+}
+
+priv fn close_alg_quiet(h: windows_core.BcryptAlgHandle) needs { windows_sys.BCrypt } {
+    if !h.is_null() {
+        let _ = windows_sys.win32.security.cryptography.b_crypt_close_algorithm_provider(h, 0)
+    }
+}
+
+priv fn destroy_hash_quiet(h: windows_core.BcryptHashHandle) needs { windows_sys.BCrypt } {
+    if !h.is_null() {
+        let _ = windows_sys.win32.security.cryptography.b_crypt_destroy_hash(h)
+    }
+}
+
+priv fn destroy_key_quiet(h: windows_core.BcryptKeyHandle) needs { windows_sys.BCrypt } {
+    if !h.is_null() {
+        let _ = windows_sys.win32.security.cryptography.b_crypt_destroy_key(h)
+    }
+}
+
+priv fn free_scratch_quiet(ptr: std.ffi.MutPtr<u8>) needs { windows_sys.Kernel32 } {
+    if !ptr.is_null() {
+        let _ = windows_sys.win32.system.memory.virtual_free(
+            .Some(ptr),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+}
+
+priv fn get_u32_property(
+    alg: windows_core.BcryptAlgHandle,
+    prop_name: str,
+) -> u32 needs { windows_sys.BCrypt } fails { windows_result.Error, std.Malformed } {
+    let prop_w: Vec<u16> = windows_strings.wide.encode_checked(prop_name)?
+    let buf: Vec<u8> = Vec.filled(4, 0)
+    let cb_result: u32 = 0
+    let status: i32 = windows_sys.win32.security.cryptography.b_crypt_get_property(
+        alg.raw(),
+        prop_w.view_of(),
+        mut buf.slice_mut(0, 4),
+        4,
+        mut cb_result,
+        0,
+    )
+    if status < 0 {
+        fail ntstatus_error(status, "BCryptGetProperty")
+    }
+    if cb_result < 4 {
+        fail windows_result.Error { code: windows_result.ERROR_INSUFFICIENT_BUFFER, api: "BCryptGetProperty" }
+    }
+    read_u32_le(buf.view_of())
+}
+
+priv fn hash_with_algorithm(
+    alg_name: str,
+    key: [u8],
+    data: [u8],
+    alg_flags: u32,
+) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let alg_w: Vec<u16> = windows_strings.wide.encode_checked(alg_name)?
+    let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
+    let st_open: i32 = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
+        mut alg,
+        alg_w.view_of(),
+        .None,
+        alg_flags,
+    )
+    if st_open < 0 {
+        fail ntstatus_error(st_open, "BCryptOpenAlgorithmProvider")
+    }
+    defer close_alg_quiet(alg)
+
+    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let hash_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_HASH_LENGTH)?
+
+    let hash_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        obj_len.to_u64(),
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer free_scratch_quiet(hash_obj)
+    let secret_opt: Option<[u8]> = if key.len() > 0 { .Some(key) } else { .None }
+    let hash: windows_core.BcryptHashHandle = windows_core.BcryptHashHandle.null()
+    let st_create: i32 = windows_sys.win32.security.cryptography.b_crypt_create_hash(
+        alg,
+        mut hash,
+        .Some(hash_obj),
+        obj_len,
+        secret_opt,
+        key.len().to_u32(),
+        0,
+    )
+    if st_create < 0 {
+        fail ntstatus_error(st_create, "BCryptCreateHash")
+    }
+    defer destroy_hash_quiet(hash)
+
+    if data.len() > 0 {
+        let st_data: i32 = windows_sys.win32.security.cryptography.b_crypt_hash_data(
+            hash,
+            data,
+            data.len().to_u32(),
+            0,
+        )
+        if st_data < 0 {
+            fail ntstatus_error(st_data, "BCryptHashData")
+        }
+    }
+
+    let digest: Vec<u8> = Vec.filled(hash_len.to_u64(), 0)
+    let st_finish: i32 = windows_sys.win32.security.cryptography.b_crypt_finish_hash(
+        hash,
+        mut digest.slice_mut(0, hash_len.to_u64()),
+        hash_len,
+        0,
+    )
+    if st_finish < 0 {
+        fail ntstatus_error(st_finish, "BCryptFinishHash")
+    }
+    digest
+}
+
+priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_sys.BCrypt } fails { windows_result.Error, std.Malformed } {
+    let alg_w: Vec<u16> = windows_strings.wide.encode_checked(
+        windows_sys.win32.security.cryptography.BCRYPT_AES_ALGORITHM,
+    )?
+    let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
+    let st_open: i32 = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
+        mut alg,
+        alg_w.view_of(),
+        .None,
+        0,
+    )
+    if st_open < 0 {
+        fail ntstatus_error(st_open, "BCryptOpenAlgorithmProvider")
+    }
+    let prop_w: Vec<u16> = windows_strings.wide.encode_checked(
+        windows_sys.win32.security.cryptography.BCRYPT_CHAINING_MODE,
+    )?
+    let mode_w: Vec<u16> = windows_strings.wide.encode_checked(
+        windows_sys.win32.security.cryptography.BCRYPT_CHAIN_MODE_GCM,
+    )?
+    let mode_bytes: Vec<u8> = wide_bytes_le(mode_w.view_of())
+    let st_set: i32 = windows_sys.win32.security.cryptography.b_crypt_set_property(
+        alg.raw(),
+        prop_w.view_of(),
+        mode_bytes.view_of(),
+        mode_bytes.len().to_u32(),
+        0,
+    )
+    if st_set < 0 {
+        close_alg_quiet(alg)
+        fail ntstatus_error(st_set, "BCryptSetProperty")
+    }
+    alg
+}
+
+pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { windows_result.Error } {
+    if count == 0 {
+        return []
+    }
+    let buf: Vec<u8> = Vec.filled(count, 0)
+    let status: i32 = windows_sys.win32.security.cryptography.b_crypt_gen_random(
+        windows_core.BcryptAlgHandle.null(),
+        mut buf.slice_mut(0, count),
+        count.to_u32(),
+        windows_sys.win32.security.cryptography.BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+    )
+    if status < 0 {
+        fail ntstatus_error(status, "BCryptGenRandom")
+    }
+    buf
+}
+
+pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let empty: Vec<u8> = []
+    hash_with_algorithm(
+        windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
+        empty.view_of(),
+        data,
+        0,
+    )?
+}
+
+pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let empty: Vec<u8> = []
+    hash_with_algorithm(
+        windows_sys.win32.security.cryptography.BCRYPT_SHA512_ALGORITHM,
+        empty.view_of(),
+        data,
+        0,
+    )?
+}
+
+pub fn hmac_sha256(key: [u8], data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    hash_with_algorithm(
+        windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
+        key,
+        data,
+        windows_sys.win32.security.cryptography.BCRYPT_ALG_HANDLE_HMAC_FLAG,
+    )?
+}
+
+pub fn aes_gcm_encrypt(
+    key: [u8],
+    nonce: [u8],
+    aad: [u8],
+    plaintext: [u8],
+) -> AesGcmCiphertext needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?
+    defer close_alg_quiet(alg)
+
+    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let key_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        obj_len.to_u64(),
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer free_scratch_quiet(key_obj)
+    let h_key: windows_core.BcryptKeyHandle = windows_core.BcryptKeyHandle.null()
+    let st_key: i32 = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
+        alg,
+        mut h_key,
+        .Some(key_obj),
+        obj_len,
+        key,
+        key.len().to_u32(),
+        0,
+    )
+    if st_key < 0 {
+        fail ntstatus_error(st_key, "BCryptGenerateSymmetricKey")
+    }
+    defer destroy_key_quiet(h_key)
+
+    let info_size: u64 = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
+    let nonce_off: u64 = info_size
+    let aad_off: u64 = nonce_off + nonce.len()
+    let tag_off: u64 = aad_off + aad.len()
+    let scratch_len: u64 = tag_off + AES_GCM_TAG_LEN
+
+    let scratch: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        scratch_len,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer free_scratch_quiet(scratch)
+
+    let nonce_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(nonce_off)
+    write_bytes(nonce_ptr, nonce)
+
+    let pb_auth: u64 = if aad.len() > 0 {
+        let aad_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(aad_off)
+        write_bytes(aad_ptr, aad)
+        aad_ptr.raw()
+    } else {
+        0
+    }
+
+    let tag_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(tag_off)
+    write_auth_info(
+        scratch,
+        info_size.to_u32(),
+        windows_sys.win32.security.cryptography.BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION,
+        if nonce.len() > 0 { nonce_ptr.raw() } else { 0 },
+        nonce.len().to_u32(),
+        pb_auth,
+        aad.len().to_u32(),
+        tag_ptr.raw(),
+        AES_GCM_TAG_LEN.to_u32(),
+    )
+
+    let ciphertext: Vec<u8> = Vec.filled(plaintext.len(), 0)
+    let ciphertext_len: u64 = ciphertext.len()
+    let cb_result: u32 = 0
+    let st_enc: i32 = windows_sys.win32.security.cryptography.b_crypt_encrypt(
+        h_key,
+        plaintext,
+        plaintext.len().to_u32(),
+        .Some(std.ffi.Ptr.as_const<u8>(scratch)),
+        .None,
+        0,
+        mut ciphertext.slice_mut(0, ciphertext_len),
+        ciphertext_len.to_u32(),
+        mut cb_result,
+        0,
+    )
+    if st_enc < 0 {
+        fail ntstatus_error(st_enc, "BCryptEncrypt")
+    }
+
+    let tag: Vec<u8> = read_bytes(std.ffi.Ptr.as_const<u8>(tag_ptr), AES_GCM_TAG_LEN)
+    let out_ct: Vec<u8> = if cb_result.to_u64() < ciphertext.len() {
+        copy_slice(ciphertext.view_of()[..cb_result.to_u64()])
+    } else {
+        ciphertext
+    }
+    AesGcmCiphertext {
+        ciphertext: out_ct,
+        tag,
+    }
+}
+
+pub fn aes_gcm_decrypt(
+    key: [u8],
+    nonce: [u8],
+    aad: [u8],
+    ciphertext: [u8],
+    tag: [u8],
+) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    if tag.len() == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "BCryptDecrypt" }
+    }
+
+    let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?
+    defer close_alg_quiet(alg)
+
+    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let key_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        obj_len.to_u64(),
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer free_scratch_quiet(key_obj)
+    let h_key: windows_core.BcryptKeyHandle = windows_core.BcryptKeyHandle.null()
+    let st_key: i32 = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
+        alg,
+        mut h_key,
+        .Some(key_obj),
+        obj_len,
+        key,
+        key.len().to_u32(),
+        0,
+    )
+    if st_key < 0 {
+        fail ntstatus_error(st_key, "BCryptGenerateSymmetricKey")
+    }
+    defer destroy_key_quiet(h_key)
+
+    let info_size: u64 = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
+    let nonce_off: u64 = info_size
+    let aad_off: u64 = nonce_off + nonce.len()
+    let tag_off: u64 = aad_off + aad.len()
+    let scratch_len: u64 = tag_off + tag.len()
+
+    let scratch: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
+        .None,
+        scratch_len,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    ) {
+        .Some(p) => p,
+        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
+    }
+    defer free_scratch_quiet(scratch)
+
+    let nonce_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(nonce_off)
+    write_bytes(nonce_ptr, nonce)
+
+    let pb_auth: u64 = if aad.len() > 0 {
+        let aad_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(aad_off)
+        write_bytes(aad_ptr, aad)
+        aad_ptr.raw()
+    } else {
+        0
+    }
+
+    let tag_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(tag_off)
+    write_bytes(tag_ptr, tag)
+
+    write_auth_info(
+        scratch,
+        info_size.to_u32(),
+        windows_sys.win32.security.cryptography.BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION,
+        if nonce.len() > 0 { nonce_ptr.raw() } else { 0 },
+        nonce.len().to_u32(),
+        pb_auth,
+        aad.len().to_u32(),
+        tag_ptr.raw(),
+        tag.len().to_u32(),
+    )
+
+    let plaintext: Vec<u8> = Vec.filled(ciphertext.len(), 0)
+    let plaintext_len: u64 = plaintext.len()
+    let cb_result: u32 = 0
+    let st_dec: i32 = windows_sys.win32.security.cryptography.b_crypt_decrypt(
+        h_key,
+        ciphertext,
+        ciphertext.len().to_u32(),
+        .Some(std.ffi.Ptr.as_const<u8>(scratch)),
+        .None,
+        0,
+        mut plaintext.slice_mut(0, plaintext_len),
+        plaintext_len.to_u32(),
+        mut cb_result,
+        0,
+    )
+    if st_dec < 0 {
+        fail ntstatus_error(st_dec, "BCryptDecrypt")
+    }
+
+    if cb_result.to_u64() < plaintext.len() {
+        copy_slice(plaintext.view_of()[..cb_result.to_u64()])
+    } else {
+        plaintext
+    }
+}

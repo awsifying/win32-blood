@@ -1,0 +1,150 @@
+namespace windows.win32.storage.file_system
+
+/// Metadata entry returned by `list_dir`.
+pub struct DirEntry {
+    pub name: str
+    pub attributes: u32
+    pub size: u64
+}
+
+pub fn create_file(
+    path: str,
+    desired_access: u32,
+    share_mode: u32,
+    creation_disposition: u32,
+    flags_and_attributes: u32,
+) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let path_w: Vec<u16> = windows_strings.wide.encode_checked(path)?
+    let h: windows_core.Handle = windows_sys.win32.storage.file_system.create_file_w(
+        path_w.view_of(),
+        desired_access,
+        share_mode,
+        .None,
+        creation_disposition,
+        flags_and_attributes,
+        windows_core.Handle.null(),
+    )
+    if !h.is_valid() {
+        fail windows.win32.foundation.last_error("CreateFileW")
+    }
+    h
+}
+
+pub fn read_file(
+    handle: windows_core.Handle,
+    mut buf: [u8],
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "ReadFile" }
+    }
+    let read_bytes: u32 = 0
+    if windows_sys.win32.storage.file_system.read_file(
+        handle,
+        mut buf,
+        buf.len().to_u32(),
+        mut read_bytes,
+        .None,
+    ) == 0 {
+        fail windows.win32.foundation.last_error("ReadFile")
+    }
+    read_bytes
+}
+
+pub fn write_file(
+    handle: windows_core.Handle,
+    data: [u8],
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WriteFile" }
+    }
+    let written: u32 = 0
+    if windows_sys.win32.storage.file_system.write_file(
+        handle,
+        data,
+        data.len().to_u32(),
+        mut written,
+        .None,
+    ) == 0 {
+        fail windows.win32.foundation.last_error("WriteFile")
+    }
+    written
+}
+
+pub fn file_size(
+    handle: windows_core.Handle,
+) -> i64 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetFileSizeEx" }
+    }
+    let sz: i64 = 0
+    if windows_sys.win32.storage.file_system.get_file_size_ex(handle, mut sz) == 0 {
+        fail windows.win32.foundation.last_error("GetFileSizeEx")
+    }
+    sz
+}
+
+pub fn seek(
+    handle: windows_core.Handle,
+    offset: i64,
+    method: u32,
+) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+    if !handle.is_valid() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "SetFilePointerEx" }
+    }
+    if windows_sys.win32.storage.file_system.set_file_pointer_ex(handle, offset, .None, method) == 0 {
+        fail windows.win32.foundation.last_error("SetFilePointerEx")
+    }
+}
+
+pub fn delete_file(path: str) needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let path_w: Vec<u16> = windows_strings.wide.encode_checked(path)?
+    if windows_sys.win32.storage.file_system.delete_file_w(path_w.view_of()) == 0 {
+        fail windows.win32.foundation.last_error("DeleteFileW")
+    }
+}
+
+pub fn file_attributes(path: str) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let path_w: Vec<u16> = windows_strings.wide.encode_checked(path)?
+    let attrs: u32 = windows_sys.win32.storage.file_system.get_file_attributes_w(path_w.view_of())
+    if attrs == 0xFFFFFFFF {
+        fail windows.win32.foundation.last_error("GetFileAttributesW")
+    }
+    attrs
+}
+
+priv fn decode_find_name(data: windows_sys.win32.storage.file_system.Win32FindDataW) -> str {
+    let units: Vec<u16> = Vec.new()
+    for i in 0..260 {
+        let u: u16 = data.c_file_name[i]
+        if u == 0 {
+            break
+        }
+        units.push(u)
+    }
+    windows_strings.wide.decode_lossy(units.view_of())
+}
+
+pub fn list_dir(pattern: str) -> Vec<DirEntry> needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let pat_w: Vec<u16> = windows_strings.wide.encode_checked(pattern)?
+    let data: windows_sys.win32.storage.file_system.Win32FindDataW =
+        windows_sys.win32.storage.file_system.Win32FindDataW {}
+    let h: windows_core.FindFileHandle =
+        windows_sys.win32.storage.file_system.find_first_file_w(pat_w.view_of(), mut data)
+    if !h.is_valid() {
+        fail windows.win32.foundation.last_error("FindFirstFileW")
+    }
+    let out: Vec<DirEntry> = Vec.new()
+    loop {
+        let size: u64 = (data.n_file_size_high.to_u64() << 32) | data.n_file_size_low.to_u64()
+        out.push(DirEntry {
+            name: decode_find_name(data),
+            attributes: data.dw_file_attributes,
+            size,
+        })
+        if windows_sys.win32.storage.file_system.find_next_file_w(h, mut data) == 0 {
+            break
+        }
+    }
+    let _c: i32 = windows_sys.win32.storage.file_system.find_close(h)
+    out
+}

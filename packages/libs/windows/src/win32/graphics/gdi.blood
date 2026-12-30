@@ -1,0 +1,146 @@
+namespace windows.win32.graphics.gdi
+
+/// Pure helper packing 8-bit RGB channels into a Win32 `COLORREF` (`0x00BBGGRR`).
+pub fn rgb(r: u8, g: u8, b: u8) -> u32 {
+    r.to_u32() | (g.to_u32() << 8) | (b.to_u32() << 16)
+}
+
+pub fn get_dc(hwnd: windows_core.Hwnd) -> windows_core.Hdc needs { windows_sys.User32 } fails { windows_result.Error } {
+    let dc: windows_core.Hdc = windows_sys.win32.graphics.gdi.get_dc(hwnd)
+    if dc.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetDC" }
+    }
+    dc
+}
+
+pub fn release_dc(hwnd: windows_core.Hwnd, dc: windows_core.Hdc) -> bool needs { windows_sys.User32 } {
+    if dc.is_null() {
+        return false
+    }
+    windows_sys.win32.graphics.gdi.release_dc(hwnd, dc) != 0
+}
+
+pub fn create_compatible_dc(dc: windows_core.Hdc) -> windows_core.Hdc needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let out: windows_core.Hdc = windows_sys.win32.graphics.gdi.create_compatible_dc(dc)
+    if out.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CreateCompatibleDC" }
+    }
+    out
+}
+
+pub fn delete_dc(dc: windows_core.Hdc) needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    if dc.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DeleteDC" }
+    }
+    if windows_sys.win32.graphics.gdi.delete_dc(dc) == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DeleteDC" }
+    }
+}
+
+pub fn create_compatible_bitmap(
+    dc: windows_core.Hdc,
+    width: i32,
+    height: i32,
+) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let bmp: windows_core.Hbitmap = windows_sys.win32.graphics.gdi.create_compatible_bitmap(dc, width, height)
+    if bmp.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CreateCompatibleBitmap" }
+    }
+    bmp
+}
+
+pub fn create_solid_brush(color: u32) -> windows_core.Hbrush needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let br: windows_core.Hbrush = windows_sys.win32.graphics.gdi.create_solid_brush(color)
+    if br.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CreateSolidBrush" }
+    }
+    br
+}
+
+pub fn select_object(dc: windows_core.Hdc, obj: windows_core.Hgdiobj) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let prev: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.select_object(dc, obj)
+    if prev.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "SelectObject" }
+    }
+    prev
+}
+
+pub fn delete_object(obj: windows_core.Hgdiobj) needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    if obj.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DeleteObject" }
+    }
+    if windows_sys.win32.graphics.gdi.delete_object(obj) == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DeleteObject" }
+    }
+}
+
+pub fn get_stock_object(index: i32) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let obj: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.get_stock_object(index)
+    if obj.is_null() {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetStockObject" }
+    }
+    obj
+}
+
+pub fn bit_blt(
+    dst_dc: windows_core.Hdc,
+    x: i32,
+    y: i32,
+    cx: i32,
+    cy: i32,
+    src_dc: windows_core.Hdc,
+    x1: i32,
+    y1: i32,
+    rop: u32,
+) needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+    if windows_sys.win32.graphics.gdi.bit_blt(dst_dc, x, y, cx, cy, src_dc, x1, y1, rop) == 0 {
+        fail windows.win32.foundation.last_error("BitBlt")
+    }
+}
+
+pub fn fill_rect(
+    dc: windows_core.Hdc,
+    rect: windows_sys.win32.foundation.Rect,
+    brush: windows_core.Hbrush,
+) needs { windows_sys.User32 } fails { windows_result.Error } {
+    if windows_sys.win32.graphics.gdi.fill_rect(dc, rect, brush) == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "FillRect" }
+    }
+}
+
+pub fn text_out(
+    dc: windows_core.Hdc,
+    x: i32,
+    y: i32,
+    text: str,
+) needs { windows_sys.Gdi32 } fails { windows_result.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_strings.wide.encode_checked(text)?
+    let len: i32 = if wide.len() > 0 { (wide.len() - 1).to_i32() } else { 0 }
+    if windows_sys.win32.graphics.gdi.text_out_w(dc, x, y, wide.view_of(), len) == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "TextOutW" }
+    }
+}
+
+pub fn set_bk_mode(dc: windows_core.Hdc, mode: u32) -> i32 needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let prev: i32 = windows_sys.win32.graphics.gdi.set_bk_mode(dc, mode)
+    if prev == 0 {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "SetBkMode" }
+    }
+    prev
+}
+
+pub fn set_text_color(dc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } fails { windows_result.Error } {
+    let prev: u32 = windows_sys.win32.graphics.gdi.set_text_color(dc, color)
+    if prev == 0xFFFFFFFF {
+        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "SetTextColor" }
+    }
+    prev
+}
+
+pub fn get_pixel(dc: windows_core.Hdc, x: i32, y: i32) -> u32 needs { windows_sys.Gdi32 } {
+    windows_sys.win32.graphics.gdi.get_pixel(dc, x, y)
+}
+
+pub fn set_pixel(dc: windows_core.Hdc, x: i32, y: i32, color: u32) -> u32 needs { windows_sys.Gdi32 } {
+    windows_sys.win32.graphics.gdi.set_pixel(dc, x, y, color)
+}

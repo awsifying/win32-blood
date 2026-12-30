@@ -1,0 +1,22 @@
+namespace win32_sample_pickers
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error } {
+    provide { std.sys.Host, windows_pickers.PickersShim, windows_sys.Comdlg32 } {
+        let dlg: windows_pickers.OpenFileDialog = windows_pickers.OpenFileDialog {
+            title: "Select a file (win32-blood)"
+            filters: [
+                windows_pickers.FileFilter { label: "Text Files", pattern: "*.txt" },
+                windows_pickers.FileFilter { label: "All Files", pattern: "*.*" },
+            ]
+        }
+        match dlg.pick()? {
+            .Some(path) => {
+                std.sys.Stdio.write_out("Selected: $path\n")?
+            }
+            .None => {
+                std.sys.Stdio.write_out("Dialog cancelled.\n")?
+            }
+        }
+        0
+    }
+}
