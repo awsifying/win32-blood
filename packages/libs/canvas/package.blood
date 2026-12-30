@@ -2,6 +2,7 @@
 Package {
     name: "windows_canvas"
     version: "0.1.0"
+    caps: []
     deps: [
         Dep { name: "windows_result", source: .Path { path: "../result" } },
         Dep { name: "windows_strings", source: .Path { path: "../strings" } },

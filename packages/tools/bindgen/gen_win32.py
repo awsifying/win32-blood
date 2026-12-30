@@ -2015,6 +2015,7 @@ def render_sys_package_blood(functions: list[FunctionSpec], has_com: bool) -> st
         "Package {",
         '    name: "windows_sys"',
         '    version: "0.1.0"',
+        "    caps: []",
         "    deps: [",
         '        Dep { name: "windows_core", source: .Path { path: "../core" }, allow_ffi: true }',
         "    ]",
