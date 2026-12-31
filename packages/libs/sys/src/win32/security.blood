@@ -2,19 +2,33 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.security
 
+/// Win32 `TOKEN_ACCESS_MASK` value `TOKEN_QUERY`.
 pub const TOKEN_QUERY: u32 = 8
+/// Win32 `TOKEN_ACCESS_MASK` value `TOKEN_ADJUST_PRIVILEGES`.
 pub const TOKEN_ADJUST_PRIVILEGES: u32 = 0x20
+/// Win32 `TOKEN_PRIVILEGES_ATTRIBUTES` value `SE_PRIVILEGE_ENABLED`.
 pub const SE_PRIVILEGE_ENABLED: u32 = 2
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinNullSid`.
 pub const WinNullSid: i32 = 0
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinWorldSid`.
 pub const WinWorldSid: i32 = 1
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinLocalSid`.
 pub const WinLocalSid: i32 = 2
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinCreatorOwnerSid`.
 pub const WinCreatorOwnerSid: i32 = 3
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinNtAuthoritySid`.
 pub const WinNtAuthoritySid: i32 = 7
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinLocalSystemSid`.
 pub const WinLocalSystemSid: i32 = 0x16
+/// Win32 `WELL_KNOWN_SID_TYPE` value `WinBuiltinAdministratorsSid`.
 pub const WinBuiltinAdministratorsSid: i32 = 0x1A
+/// Win32 `OBJECT_SECURITY_INFORMATION` value `OWNER_SECURITY_INFORMATION`.
 pub const OWNER_SECURITY_INFORMATION: u32 = 1
+/// Win32 `OBJECT_SECURITY_INFORMATION` value `GROUP_SECURITY_INFORMATION`.
 pub const GROUP_SECURITY_INFORMATION: u32 = 2
+/// Win32 `OBJECT_SECURITY_INFORMATION` value `DACL_SECURITY_INFORMATION`.
 pub const DACL_SECURITY_INFORMATION: u32 = 4
+/// Win32 `OBJECT_SECURITY_INFORMATION` value `SACL_SECURITY_INFORMATION`.
 pub const SACL_SECURITY_INFORMATION: u32 = 8
 
 @derive(Copy)
@@ -61,6 +75,7 @@ pub struct SecurityDescriptor {
     pub dacl: u64 = 0
 }
 
+/// Win32 `LookupPrivilegeValueW` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn lookup_privilege_value_w(
     lp_system_name: Option<[u16]>,
     lp_name: [u16],
@@ -68,6 +83,7 @@ pub fn lookup_privilege_value_w(
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.lookup_privilege_value_w(lp_system_name, lp_name, mut lp_luid)
 }
+/// Win32 `AdjustTokenPrivileges` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn adjust_token_privileges(
     token_handle: windows_core.Handle,
     disable_all_privileges: i32,
@@ -78,6 +94,7 @@ pub fn adjust_token_privileges(
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.adjust_token_privileges(token_handle, disable_all_privileges, mut new_state, buffer_length, previous_state, return_length)
 }
+/// Win32 `GetTokenInformation` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn get_token_information(
     token_handle: windows_core.Handle,
     token_information_class: i32,
@@ -87,6 +104,7 @@ pub fn get_token_information(
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.get_token_information(token_handle, token_information_class, token_information, token_information_length, mut return_length)
 }
+/// Win32 `GetAce` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn get_ace(
     mut p_acl: Acl,
     dw_ace_index: u32,
@@ -94,9 +112,53 @@ pub fn get_ace(
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.get_ace(mut p_acl, dw_ace_index, mut p_ace)
 }
+/// Win32 `IsValidSid` (`ADVAPI32.dll`).
 pub fn is_valid_sid(p_sid: u64) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.is_valid_sid(p_sid)
 }
+/// Win32 `IsWellKnownSid` (`ADVAPI32.dll`).
 pub fn is_well_known_sid(p_sid: u64, well_known_sid_type: i32) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.is_well_known_sid(p_sid, well_known_sid_type)
+}
+/// Win32 `CopySid` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn copy_sid(
+    n_destination_sid_length: u32,
+    p_destination_sid: u64,
+    p_source_sid: u64,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.copy_sid(n_destination_sid_length, p_destination_sid, p_source_sid)
+}
+/// Win32 `EqualSid` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn equal_sid(p_sid1: u64, p_sid2: u64) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.equal_sid(p_sid1, p_sid2)
+}
+/// Win32 `GetAclInformation` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_acl_information(
+    mut p_acl: Acl,
+    p_acl_information: Option<std.ffi.MutPtr<u8>>,
+    n_acl_information_length: u32,
+    dw_acl_information_class: i32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.get_acl_information(mut p_acl, p_acl_information, n_acl_information_length, dw_acl_information_class)
+}
+/// Win32 `GetLengthSid` (`ADVAPI32.dll`).
+pub fn get_length_sid(p_sid: u64) -> u32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.get_length_sid(p_sid)
+}
+/// Win32 `GetSecurityDescriptorControl` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_security_descriptor_control(
+    p_security_descriptor: u64,
+    mut p_control: u16,
+    mut lpdw_revision: u32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.get_security_descriptor_control(p_security_descriptor, mut p_control, mut lpdw_revision)
+}
+/// Win32 `GetSecurityDescriptorDacl` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_security_descriptor_dacl(
+    p_security_descriptor: u64,
+    mut lpb_dacl_present: i32,
+    mut p_dacl: u64,
+    mut lpb_dacl_defaulted: i32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.get_security_descriptor_dacl(p_security_descriptor, mut lpb_dacl_present, mut p_dacl, mut lpb_dacl_defaulted)
 }

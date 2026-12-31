@@ -2,21 +2,37 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.security.cryptography
 
+/// Win32 string constant `BCRYPT_SHA256_ALGORITHM`.
 pub const BCRYPT_SHA256_ALGORITHM: str = "SHA256"
+/// Win32 string constant `BCRYPT_SHA512_ALGORITHM`.
 pub const BCRYPT_SHA512_ALGORITHM: str = "SHA512"
+/// Win32 string constant `BCRYPT_AES_ALGORITHM`.
 pub const BCRYPT_AES_ALGORITHM: str = "AES"
+/// Win32 string constant `BCRYPT_CHAINING_MODE`.
 pub const BCRYPT_CHAINING_MODE: str = "ChainingMode"
+/// Win32 string constant `BCRYPT_CHAIN_MODE_GCM`.
 pub const BCRYPT_CHAIN_MODE_GCM: str = "ChainingModeGCM"
+/// Win32 string constant `BCRYPT_OBJECT_LENGTH`.
 pub const BCRYPT_OBJECT_LENGTH: str = "ObjectLength"
+/// Win32 string constant `BCRYPT_HASH_LENGTH`.
 pub const BCRYPT_HASH_LENGTH: str = "HashDigestLength"
+/// Win32 constant `BCRYPT_USE_SYSTEM_PREFERRED_RNG`.
 pub const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 2
+/// Win32 constant `BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION`.
 pub const BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION: u32 = 1
+/// Win32 constant `CRYPTPROTECT_UI_FORBIDDEN`.
 pub const CRYPTPROTECT_UI_FORBIDDEN: u32 = 1
+/// Win32 constant `CRYPTPROTECT_LOCAL_MACHINE`.
 pub const CRYPTPROTECT_LOCAL_MACHINE: u32 = 4
+/// Win32 constant `CERT_STORE_PROV_MEMORY`.
 pub const CERT_STORE_PROV_MEMORY: i32 = 2
+/// Win32 constant `CERT_STORE_ADD_ALWAYS`.
 pub const CERT_STORE_ADD_ALWAYS: u32 = 4
+/// Win32 `BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS` value `BCRYPT_ALG_HANDLE_HMAC_FLAG`.
 pub const BCRYPT_ALG_HANDLE_HMAC_FLAG: u32 = 8
+/// Win32 `CERT_QUERY_ENCODING_TYPE` value `X509_ASN_ENCODING`.
 pub const X509_ASN_ENCODING: u32 = 1
+/// Win32 `CERT_QUERY_ENCODING_TYPE` value `PKCS_7_ASN_ENCODING`.
 pub const PKCS_7_ASN_ENCODING: u32 = 0x10000
 
 @repr(C)
@@ -62,6 +78,7 @@ pub struct CertContext {
     pub h_cert_store: windows_core.Hcertstore = windows_core.Hcertstore { raw: 0 }
 }
 
+/// Win32 `BCryptGenRandom` (`bcrypt.dll`).
 pub fn b_crypt_gen_random(
     h_algorithm: windows_core.BcryptAlgHandle,
     mut pb_buffer: [u8],
@@ -70,6 +87,7 @@ pub fn b_crypt_gen_random(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_gen_random(h_algorithm, mut pb_buffer, cb_buffer, dw_flags)
 }
+/// Win32 `BCryptOpenAlgorithmProvider` (`bcrypt.dll`).
 pub fn b_crypt_open_algorithm_provider(
     mut ph_algorithm: windows_core.BcryptAlgHandle,
     psz_alg_id: [u16],
@@ -78,9 +96,11 @@ pub fn b_crypt_open_algorithm_provider(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_open_algorithm_provider(mut ph_algorithm, psz_alg_id, psz_implementation, dw_flags)
 }
+/// Win32 `BCryptCloseAlgorithmProvider` (`bcrypt.dll`).
 pub fn b_crypt_close_algorithm_provider(h_algorithm: windows_core.BcryptAlgHandle, dw_flags: u32) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_close_algorithm_provider(h_algorithm, dw_flags)
 }
+/// Win32 `BCryptGetProperty` (`bcrypt.dll`).
 pub fn b_crypt_get_property(
     h_object: u64,
     psz_property: [u16],
@@ -91,6 +111,7 @@ pub fn b_crypt_get_property(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_get_property(h_object, psz_property, mut pb_output, cb_output, mut pcb_result, dw_flags)
 }
+/// Win32 `BCryptSetProperty` (`bcrypt.dll`).
 pub fn b_crypt_set_property(
     h_object: u64,
     psz_property: [u16],
@@ -100,6 +121,7 @@ pub fn b_crypt_set_property(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_set_property(h_object, psz_property, pb_input, cb_input, dw_flags)
 }
+/// Win32 `BCryptCreateHash` (`bcrypt.dll`).
 pub fn b_crypt_create_hash(
     h_algorithm: windows_core.BcryptAlgHandle,
     mut ph_hash: windows_core.BcryptHashHandle,
@@ -111,6 +133,7 @@ pub fn b_crypt_create_hash(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_create_hash(h_algorithm, mut ph_hash, pb_hash_object, cb_hash_object, pb_secret, cb_secret, dw_flags)
 }
+/// Win32 `BCryptHashData` (`bcrypt.dll`).
 pub fn b_crypt_hash_data(
     h_hash: windows_core.BcryptHashHandle,
     pb_input: [u8],
@@ -119,6 +142,7 @@ pub fn b_crypt_hash_data(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_hash_data(h_hash, pb_input, cb_input, dw_flags)
 }
+/// Win32 `BCryptFinishHash` (`bcrypt.dll`).
 pub fn b_crypt_finish_hash(
     h_hash: windows_core.BcryptHashHandle,
     mut pb_output: [u8],
@@ -127,9 +151,11 @@ pub fn b_crypt_finish_hash(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_finish_hash(h_hash, mut pb_output, cb_output, dw_flags)
 }
+/// Win32 `BCryptDestroyHash` (`bcrypt.dll`).
 pub fn b_crypt_destroy_hash(h_hash: windows_core.BcryptHashHandle) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_destroy_hash(h_hash)
 }
+/// Win32 `BCryptGenerateSymmetricKey` (`bcrypt.dll`).
 pub fn b_crypt_generate_symmetric_key(
     h_algorithm: windows_core.BcryptAlgHandle,
     mut ph_key: windows_core.BcryptKeyHandle,
@@ -141,6 +167,7 @@ pub fn b_crypt_generate_symmetric_key(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_generate_symmetric_key(h_algorithm, mut ph_key, pb_key_object, cb_key_object, pb_secret, cb_secret, dw_flags)
 }
+/// Win32 `BCryptEncrypt` (`bcrypt.dll`).
 pub fn b_crypt_encrypt(
     h_key: windows_core.BcryptKeyHandle,
     pb_input: [u8],
@@ -155,6 +182,7 @@ pub fn b_crypt_encrypt(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_encrypt(h_key, pb_input, cb_input, p_padding_info, pb_iv, cb_iv, mut pb_output, cb_output, mut pcb_result, dw_flags)
 }
+/// Win32 `BCryptDecrypt` (`bcrypt.dll`).
 pub fn b_crypt_decrypt(
     h_key: windows_core.BcryptKeyHandle,
     pb_input: [u8],
@@ -169,9 +197,11 @@ pub fn b_crypt_decrypt(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_decrypt(h_key, pb_input, cb_input, p_padding_info, pb_iv, cb_iv, mut pb_output, cb_output, mut pcb_result, dw_flags)
 }
+/// Win32 `BCryptDestroyKey` (`bcrypt.dll`).
 pub fn b_crypt_destroy_key(h_key: windows_core.BcryptKeyHandle) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_destroy_key(h_key)
 }
+/// Win32 `CryptProtectData` (`CRYPT32.dll`), sets LastError on failure.
 pub fn crypt_protect_data(
     mut p_data_in: CryptoApiBlob,
     sz_data_descr: Option<[u16]>,
@@ -183,6 +213,7 @@ pub fn crypt_protect_data(
 ) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.crypt_protect_data(mut p_data_in, sz_data_descr, p_optional_entropy, pv_reserved, p_prompt_struct, dw_flags, mut p_data_out)
 }
+/// Win32 `CryptUnprotectData` (`CRYPT32.dll`), sets LastError on failure.
 pub fn crypt_unprotect_data(
     mut p_data_in: CryptoApiBlob,
     ppsz_data_descr: Option<std.ffi.Ptr<u64>>,
@@ -194,6 +225,7 @@ pub fn crypt_unprotect_data(
 ) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.crypt_unprotect_data(mut p_data_in, ppsz_data_descr, p_optional_entropy, pv_reserved, p_prompt_struct, dw_flags, mut p_data_out)
 }
+/// Win32 `BCryptHash` (`bcrypt.dll`).
 pub fn b_crypt_hash(
     h_algorithm: windows_core.BcryptAlgHandle,
     mut pb_secret: [u8],
@@ -205,6 +237,7 @@ pub fn b_crypt_hash(
 ) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_hash(h_algorithm, mut pb_secret, cb_secret, mut pb_input, cb_input, mut pb_output, cb_output)
 }
+/// Win32 `CertOpenStore` (`CRYPT32.dll`), sets LastError on failure.
 pub fn cert_open_store(
     lpsz_store_provider: std.ffi.CStr,
     dw_encoding_type: u32,
@@ -214,9 +247,11 @@ pub fn cert_open_store(
 ) -> windows_core.Hcertstore needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_open_store(lpsz_store_provider, dw_encoding_type, h_crypt_prov, dw_flags, pv_para)
 }
+/// Win32 `CertCloseStore` (`CRYPT32.dll`), sets LastError on failure.
 pub fn cert_close_store(h_cert_store: windows_core.Hcertstore, dw_flags: u32) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_close_store(h_cert_store, dw_flags)
 }
+/// Win32 `CertAddEncodedCertificateToStore` (`CRYPT32.dll`), sets LastError on failure.
 pub fn cert_add_encoded_certificate_to_store(
     h_cert_store: windows_core.Hcertstore,
     dw_cert_encoding_type: u32,
@@ -227,6 +262,7 @@ pub fn cert_add_encoded_certificate_to_store(
 ) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_add_encoded_certificate_to_store(h_cert_store, dw_cert_encoding_type, pb_cert_encoded, cb_cert_encoded, dw_add_disposition, mut pp_cert_context)
 }
+/// Win32 `CertCreateCertificateContext` (`CRYPT32.dll`), sets LastError on failure.
 pub fn cert_create_certificate_context(
     dw_cert_encoding_type: u32,
     pb_cert_encoded: [u8],
@@ -234,9 +270,11 @@ pub fn cert_create_certificate_context(
 ) -> u64 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_create_certificate_context(dw_cert_encoding_type, pb_cert_encoded, cb_cert_encoded)
 }
+/// Win32 `CertFreeCertificateContext` (`CRYPT32.dll`).
 pub fn cert_free_certificate_context(p_cert_context: Option<std.ffi.Ptr<CertContext>>) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_free_certificate_context(p_cert_context)
 }
+/// Win32 `CertGetCertificateChain` (`CRYPT32.dll`), sets LastError on failure.
 pub fn cert_get_certificate_chain(
     h_chain_engine: windows_core.Hcertchainengine,
     p_cert_context: CertContext,
@@ -249,6 +287,31 @@ pub fn cert_get_certificate_chain(
 ) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_get_certificate_chain(h_chain_engine, p_cert_context, p_time, h_additional_store, p_chain_para, dw_flags, pv_reserved, mut pp_chain_context)
 }
+/// Win32 `CertFreeCertificateChain` (`CRYPT32.dll`).
 pub fn cert_free_certificate_chain(p_chain_context: Option<std.ffi.MutPtr<u8>>) needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.cert_free_certificate_chain(p_chain_context)
+}
+/// Win32 `BCryptImportKeyPair` (`bcrypt.dll`).
+pub fn b_crypt_import_key_pair(
+    h_algorithm: windows_core.BcryptAlgHandle,
+    h_import_key: windows_core.BcryptKeyHandle,
+    psz_blob_type: [u16],
+    mut ph_key: windows_core.BcryptKeyHandle,
+    mut pb_input: [u8],
+    cb_input: u32,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.BCrypt } {
+    windows_sys.BCrypt.b_crypt_import_key_pair(h_algorithm, h_import_key, psz_blob_type, mut ph_key, mut pb_input, cb_input, dw_flags)
+}
+/// Win32 `BCryptVerifySignature` (`bcrypt.dll`).
+pub fn b_crypt_verify_signature(
+    h_key: windows_core.BcryptKeyHandle,
+    p_padding_info: Option<std.ffi.Ptr<u8>>,
+    mut pb_hash: [u8],
+    cb_hash: u32,
+    mut pb_signature: [u8],
+    cb_signature: u32,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.BCrypt } {
+    windows_sys.BCrypt.b_crypt_verify_signature(h_key, p_padding_info, mut pb_hash, cb_hash, mut pb_signature, cb_signature, dw_flags)
 }

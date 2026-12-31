@@ -2,10 +2,15 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.input
 
+/// Win32 `RID_DEVICE_INFO_TYPE` value `RIM_TYPEMOUSE`.
 pub const RIM_TYPEMOUSE: u32 = 0
+/// Win32 `RID_DEVICE_INFO_TYPE` value `RIM_TYPEKEYBOARD`.
 pub const RIM_TYPEKEYBOARD: u32 = 1
+/// Win32 `RID_DEVICE_INFO_TYPE` value `RIM_TYPEHID`.
 pub const RIM_TYPEHID: u32 = 2
+/// Win32 `RAW_INPUT_DATA_COMMAND_FLAGS` value `RID_INPUT`.
 pub const RID_INPUT: u32 = 0x10000003
+/// Win32 `RAW_INPUT_DATA_COMMAND_FLAGS` value `RID_HEADER`.
 pub const RID_HEADER: u32 = 0x10000005
 
 @derive(Copy)
@@ -33,6 +38,7 @@ pub struct RawInputHeader {
     pub w_param: u64 = 0
 }
 
+/// Win32 `GetRawInputDeviceList` (`USER32.dll`), sets LastError on failure.
 pub fn get_raw_input_device_list(
     p_raw_input_device_list: Option<std.ffi.MutPtr<u8>>,
     mut pui_num_devices: u32,
@@ -40,6 +46,7 @@ pub fn get_raw_input_device_list(
 ) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.get_raw_input_device_list(p_raw_input_device_list, mut pui_num_devices, cb_size)
 }
+/// Win32 `RegisterRawInputDevices` (`USER32.dll`), sets LastError on failure.
 pub fn register_raw_input_devices(
     p_raw_input_devices: [RawInputDevice],
     ui_num_devices: u32,
@@ -47,6 +54,7 @@ pub fn register_raw_input_devices(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.register_raw_input_devices(p_raw_input_devices, ui_num_devices, cb_size)
 }
+/// Win32 `GetRawInputData` (`USER32.dll`).
 pub fn get_raw_input_data(
     h_raw_input: u64,
     ui_command: u32,

@@ -2,12 +2,19 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.imaging
 
+/// Win32 GUID constant `CLSID_WICImagingFactory`.
 pub const CLSID_WICImagingFactory: windows_core.Guid = windows_core.Guid { data1: 0xCACAF262, data2: 0x9370, data3: 0x4615, data4: [0xA1, 0x3B, 0x9F, 0x55, 0x39, 0xDA, 0x4C, 0x0A] }
+/// Win32 GUID constant `GUID_WICPixelFormat32bppPBGRA`.
 pub const GUID_WICPixelFormat32bppPBGRA: windows_core.Guid = windows_core.Guid { data1: 0x6FDDC324, data2: 0x4E03, data3: 0x4BFE, data4: [0xB1, 0x85, 0x3D, 0x77, 0x76, 0x8D, 0xC9, 0x10] }
+/// Win32 GUID constant `GUID_WICPixelFormat32bppRGBA`.
 pub const GUID_WICPixelFormat32bppRGBA: windows_core.Guid = windows_core.Guid { data1: 0xF5C7AD2D, data2: 0x6A8D, data3: 0x43DD, data4: [0xA7, 0xA8, 0xA2, 0x99, 0x35, 0x26, 0x1A, 0xE9] }
+/// Win32 `WICDecodeOptions` value `WICDecodeMetadataCacheOnDemand`.
 pub const WICDecodeMetadataCacheOnDemand: i32 = 0
+/// Win32 `WICDecodeOptions` value `WICDecodeMetadataCacheOnLoad`.
 pub const WICDecodeMetadataCacheOnLoad: i32 = 1
+/// Win32 `WICBitmapDitherType` value `WICBitmapDitherTypeNone`.
 pub const WICBitmapDitherTypeNone: i32 = 0
+/// Win32 `WICBitmapPaletteType` value `WICBitmapPaletteTypeCustom`.
 pub const WICBitmapPaletteTypeCustom: i32 = 0
 
 @derive(Copy)

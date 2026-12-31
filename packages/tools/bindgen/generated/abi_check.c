@@ -49,6 +49,7 @@
 #include <mfreadwrite.h>
 #include <roapi.h>
 #include <winstring.h>
+#include <mmeapi.h>
 
 /* Struct size, alignment, and per-field offset assertions against Windows SDK. */
 _Static_assert(sizeof(POINT) == 8, "sizeof(POINT)");
@@ -491,6 +492,16 @@ _Static_assert(offsetof(WAVEFORMATEX, nAvgBytesPerSec) == 8, "offsetof(WAVEFORMA
 _Static_assert(offsetof(WAVEFORMATEX, nBlockAlign) == 12, "offsetof(WAVEFORMATEX, nBlockAlign)");
 _Static_assert(offsetof(WAVEFORMATEX, wBitsPerSample) == 14, "offsetof(WAVEFORMATEX, wBitsPerSample)");
 _Static_assert(offsetof(WAVEFORMATEX, cbSize) == 16, "offsetof(WAVEFORMATEX, cbSize)");
+_Static_assert(sizeof(WAVEHDR) == 48, "sizeof(WAVEHDR)");
+_Static_assert(_Alignof(WAVEHDR) == 8, "alignof(WAVEHDR)");
+_Static_assert(offsetof(WAVEHDR, lpData) == 0, "offsetof(WAVEHDR, lpData)");
+_Static_assert(offsetof(WAVEHDR, dwBufferLength) == 8, "offsetof(WAVEHDR, dwBufferLength)");
+_Static_assert(offsetof(WAVEHDR, dwBytesRecorded) == 12, "offsetof(WAVEHDR, dwBytesRecorded)");
+_Static_assert(offsetof(WAVEHDR, dwUser) == 16, "offsetof(WAVEHDR, dwUser)");
+_Static_assert(offsetof(WAVEHDR, dwFlags) == 24, "offsetof(WAVEHDR, dwFlags)");
+_Static_assert(offsetof(WAVEHDR, dwLoops) == 28, "offsetof(WAVEHDR, dwLoops)");
+_Static_assert(offsetof(WAVEHDR, lpNext) == 32, "offsetof(WAVEHDR, lpNext)");
+_Static_assert(offsetof(WAVEHDR, reserved) == 40, "offsetof(WAVEHDR, reserved)");
 _Static_assert(sizeof(WSADATA) == 408, "sizeof(WSADATA)");
 _Static_assert(_Alignof(WSADATA) == 8, "alignof(WSADATA)");
 _Static_assert(offsetof(WSADATA, wVersion) == 0, "offsetof(WSADATA, wVersion)");
@@ -1019,6 +1030,12 @@ _Static_assert(_Alignof(SHQUERYRBINFO) == 8, "alignof(SHQUERYRBINFO)");
 _Static_assert(offsetof(SHQUERYRBINFO, cbSize) == 0, "offsetof(SHQUERYRBINFO, cbSize)");
 _Static_assert(offsetof(SHQUERYRBINFO, i64Size) == 8, "offsetof(SHQUERYRBINFO, i64Size)");
 _Static_assert(offsetof(SHQUERYRBINFO, i64NumItems) == 16, "offsetof(SHQUERYRBINFO, i64NumItems)");
+_Static_assert(sizeof(NOTIFYICONIDENTIFIER) == 40, "sizeof(NOTIFYICONIDENTIFIER)");
+_Static_assert(_Alignof(NOTIFYICONIDENTIFIER) == 8, "alignof(NOTIFYICONIDENTIFIER)");
+_Static_assert(offsetof(NOTIFYICONIDENTIFIER, cbSize) == 0, "offsetof(NOTIFYICONIDENTIFIER, cbSize)");
+_Static_assert(offsetof(NOTIFYICONIDENTIFIER, hWnd) == 8, "offsetof(NOTIFYICONIDENTIFIER, hWnd)");
+_Static_assert(offsetof(NOTIFYICONIDENTIFIER, uID) == 16, "offsetof(NOTIFYICONIDENTIFIER, uID)");
+_Static_assert(offsetof(NOTIFYICONIDENTIFIER, guidItem) == 20, "offsetof(NOTIFYICONIDENTIFIER, guidItem)");
 _Static_assert(sizeof(MSG) == 48, "sizeof(MSG)");
 _Static_assert(_Alignof(MSG) == 8, "alignof(MSG)");
 _Static_assert(offsetof(MSG, hwnd) == 0, "offsetof(MSG, hwnd)");
@@ -1075,6 +1092,13 @@ _Static_assert(sizeof(NCCALCSIZE_PARAMS) == 56, "sizeof(NCCALCSIZE_PARAMS)");
 _Static_assert(_Alignof(NCCALCSIZE_PARAMS) == 8, "alignof(NCCALCSIZE_PARAMS)");
 _Static_assert(offsetof(NCCALCSIZE_PARAMS, rgrc) == 0, "offsetof(NCCALCSIZE_PARAMS, rgrc)");
 _Static_assert(offsetof(NCCALCSIZE_PARAMS, lppos) == 48, "offsetof(NCCALCSIZE_PARAMS, lppos)");
+_Static_assert(sizeof(ICONINFO) == 32, "sizeof(ICONINFO)");
+_Static_assert(_Alignof(ICONINFO) == 8, "alignof(ICONINFO)");
+_Static_assert(offsetof(ICONINFO, fIcon) == 0, "offsetof(ICONINFO, fIcon)");
+_Static_assert(offsetof(ICONINFO, xHotspot) == 4, "offsetof(ICONINFO, xHotspot)");
+_Static_assert(offsetof(ICONINFO, yHotspot) == 8, "offsetof(ICONINFO, yHotspot)");
+_Static_assert(offsetof(ICONINFO, hbmMask) == 16, "offsetof(ICONINFO, hbmMask)");
+_Static_assert(offsetof(ICONINFO, hbmColor) == 24, "offsetof(ICONINFO, hbmColor)");
 _Static_assert(sizeof(DISPLAYCONFIG_DEVICE_INFO_HEADER) == 20, "sizeof(DISPLAYCONFIG_DEVICE_INFO_HEADER)");
 _Static_assert(_Alignof(DISPLAYCONFIG_DEVICE_INFO_HEADER) == 4, "alignof(DISPLAYCONFIG_DEVICE_INFO_HEADER)");
 _Static_assert(offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, type) == 0, "offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, type)");
@@ -1971,6 +1995,7 @@ _Static_assert(offsetof(ID3D11DeviceContextVtbl, OMSetBlendState) == 35 * sizeof
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, OMSetDepthStencilState) == 36 * sizeof(void*), "vtbl ID3D11DeviceContext::OMSetDepthStencilState");
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, RSSetState) == 43 * sizeof(void*), "vtbl ID3D11DeviceContext::RSSetState");
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, RSSetViewports) == 44 * sizeof(void*), "vtbl ID3D11DeviceContext::RSSetViewports");
+_Static_assert(offsetof(ID3D11DeviceContextVtbl, RSSetScissorRects) == 45 * sizeof(void*), "vtbl ID3D11DeviceContext::RSSetScissorRects");
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, ClearRenderTargetView) == 50 * sizeof(void*), "vtbl ID3D11DeviceContext::ClearRenderTargetView");
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, ClearDepthStencilView) == 53 * sizeof(void*), "vtbl ID3D11DeviceContext::ClearDepthStencilView");
 _Static_assert(offsetof(ID3D11DeviceContextVtbl, Flush) == 111 * sizeof(void*), "vtbl ID3D11DeviceContext::Flush");
@@ -2191,6 +2216,6 @@ int main(void) {
     if (memcmp(&c_FileOpenDialog, &CLSID_FileOpenDialog, sizeof(GUID)) != 0) { return 3; }
     const GUID c_FileSaveDialog = { 0xC0B4E2F3U, 0xBA21U, 0x4773U, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
     if (memcmp(&c_FileSaveDialog, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) { return 3; }
-    printf("ok: verified 132 structs, 885 constants, 95 COM vtbl slots, 11 GUIDs, and 51 DLL exports against Windows SDK\n");
+    printf("ok: verified 135 structs, 885 constants, 96 COM vtbl slots, 11 GUIDs, and 51 DLL exports against Windows SDK\n");
     return 0;
 }

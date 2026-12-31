@@ -2,11 +2,14 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.network_management.ip_helper
 
+/// Win32 `GET_ADAPTERS_ADDRESSES_FLAGS` value `GAA_FLAG_INCLUDE_PREFIX`.
 pub const GAA_FLAG_INCLUDE_PREFIX: u32 = 0x10
 
+/// Win32 `GetBestInterface` (`IPHLPAPI.dll`).
 pub fn get_best_interface(dw_dest_addr: u32, mut pdw_best_if_index: u32) -> u32 needs { windows_sys.IpHlpApi } {
     windows_sys.IpHlpApi.get_best_interface(dw_dest_addr, mut pdw_best_if_index)
 }
+/// Win32 `GetAdaptersAddresses` (`IPHLPAPI.dll`).
 pub fn get_adapters_addresses(
     family: u16,
     flags: u32,

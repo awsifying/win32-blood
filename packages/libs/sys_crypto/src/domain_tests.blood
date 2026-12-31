@@ -1,0 +1,16 @@
+namespace windows_sys_crypto.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_crypto live smoke: BCryptGenRandom succeeds" {
+    provide { windows_sys_crypto.BCrypt } {
+        let buf: [u8; 16] = [0; 16]
+        let status: i32 = windows_sys_crypto.win32.security.cryptography.b_crypt_gen_random(
+            windows_core.BcryptAlgHandle.null(),
+            mut buf,
+            16,
+            windows_sys_crypto.win32.security.cryptography.BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+        )
+        assert status == 0
+    }
+}

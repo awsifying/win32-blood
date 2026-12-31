@@ -19,15 +19,19 @@ pub struct CompositionForm {
     pub rc_area: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
 }
 
+/// Win32 `ImmGetContext` (`IMM32.dll`).
 pub fn imm_get_context(param0: windows_core.Hwnd) -> windows_core.Himc needs { windows_sys.Imm32 } {
     windows_sys.Imm32.imm_get_context(param0)
 }
+/// Win32 `ImmReleaseContext` (`IMM32.dll`).
 pub fn imm_release_context(param0: windows_core.Hwnd, param1: windows_core.Himc) -> i32 needs { windows_sys.Imm32 } {
     windows_sys.Imm32.imm_release_context(param0, param1)
 }
+/// Win32 `ImmSetCandidateWindow` (`IMM32.dll`).
 pub fn imm_set_candidate_window(param0: windows_core.Himc, mut lp_candidate: CandidateForm) -> i32 needs { windows_sys.Imm32 } {
     windows_sys.Imm32.imm_set_candidate_window(param0, mut lp_candidate)
 }
+/// Win32 `ImmSetCompositionWindow` (`IMM32.dll`).
 pub fn imm_set_composition_window(param0: windows_core.Himc, mut lp_comp_form: CompositionForm) -> i32 needs { windows_sys.Imm32 } {
     windows_sys.Imm32.imm_set_composition_window(param0, mut lp_comp_form)
 }

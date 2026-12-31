@@ -27,6 +27,43 @@ SYS_DLLS_PATH = ROOT / "packages" / "libs" / "sys" / "src" / "dlls.blood"
 LAYOUT_TESTS_PATH = ROOT / "packages" / "libs" / "sys" / "src" / "layout_tests.blood"
 CORE_HANDLES_GEN_PATH = ROOT / "packages" / "libs" / "core" / "src" / "handles_gen.blood"
 
+DOMAIN_NAMES: tuple[str, ...] = ("core", "crypto", "net", "ui", "gfx", "media")
+
+DOMAIN_DEPS: dict[str, list[str]] = {
+    "core": ["windows_core"],
+    "crypto": ["windows_core", "windows_sys_core"],
+    "net": ["windows_core"],
+    "ui": ["windows_core", "windows_sys_core"],
+    "gfx": ["windows_core", "windows_sys_core"],
+    "media": ["windows_core"],
+}
+
+DOMAIN_DELAYLOAD_DLLS: dict[str, list[str]] = {
+    "gfx": [
+        "d3d11.dll",
+        "d3d12.dll",
+        "d3dcompiler_47.dll",
+        "dcomp.dll",
+        "d2d1.dll",
+        "dwrite.dll",
+        "dxgi.dll",
+    ],
+    "media": [
+        "mfplat.dll",
+        "mfreadwrite.dll",
+        "mmdevapi.dll",
+    ],
+}
+
+DOMAIN_DESCRIPTIONS: dict[str, str] = {
+    "core": "Core Win32 FFI bindings (Foundation, Globalization, FileSystem, Security, System/*).",
+    "crypto": "Win32 Cryptography and Credentials FFI bindings.",
+    "net": "Win32 Networking and NetworkManagement FFI bindings.",
+    "ui": "Win32 UI, GDI, DWM, COM, and OLE FFI bindings.",
+    "gfx": "Win32 Graphics (D3D11/12, D2D1, DWrite, DComp, DXGI, WIC, OpenGL), Display, and WinRT Direct3D11 FFI bindings.",
+    "media": "Win32 Media, MediaFoundation, Audio, WinRT, and XboxController FFI bindings.",
+}
+
 NATIVE_SCALARS: dict[str, str] = {
     "Void": "u8",
     "Boolean": "u8",
@@ -174,6 +211,12 @@ STRUCT_NAMESPACES: dict[str, str] = {}
 C_STRUCT_TYPE_OVERRIDES: dict[str, str] = {
     "WSAData": "WSADATA",
     "CRYPTOAPI_BLOB": "DATA_BLOB",
+}
+
+# Structs where win32json's PackingSize disagrees with Windows SDK x64 headers.
+# WAVEHDR: mmsyscom.h calls poppack.h at line 312 before mmeapi.h defines WAVEHDR (align = 8).
+STRUCT_PACKING_OVERRIDES: dict[str, int] = {
+    "WAVEHDR": 0,
 }
 
 # Only enums where Blood intentionally diverges from win32json's IntegerBase (or WAIT_EVENT).
@@ -497,6 +540,7 @@ class ConstSpec:
     blood_type: str
     blood_value: str
     c_value_expr: str
+    doc: str = ""
 
 
 @dataclass(frozen=True)
@@ -612,6 +656,60 @@ def api_filename_to_namespace_and_output(api_file: str) -> tuple[str, str]:
     ns = "windows_sys.win32." + ".".join(parts)
     out = "packages/libs/sys/src/win32/" + "/".join(parts) + ".blood"
     return ns, out
+
+
+def classify_module_domain(module_key: str) -> str:
+    """Partition a manifest module key into one of the 6 acyclic domain sub-packages."""
+    if module_key in ("Win32.Security.Cryptography", "Win32.Security.Credentials"):
+        return "crypto"
+    if module_key.startswith("Win32.Networking.") or module_key.startswith("Win32.NetworkManagement."):
+        return "net"
+    if module_key == "Win32.UI.Input.XboxController":
+        return "media"
+    if module_key == "Win32.System.WinRT.Direct3D11":
+        return "gfx"
+    if module_key == "Win32.Media" or module_key.startswith("Win32.Media.") or module_key == "Win32.System.WinRT":
+        return "media"
+    if (
+        module_key in ("Win32.Graphics.Gdi", "Win32.Graphics.Dwm")
+        or module_key.startswith("Win32.UI.")
+        or module_key == "Win32.System.Com"
+        or module_key.startswith("Win32.System.Com.")
+        or module_key == "Win32.System.Ole"
+    ):
+        return "ui"
+    if module_key.startswith("Win32.Graphics.") or module_key == "Win32.Devices.Display":
+        return "gfx"
+    return "core"
+
+
+_WIN32_REF_RE = re.compile(r"\bwindows_sys\.(win32\.[a-z0-9_.]+)")
+_WIN32_SVC_RE = re.compile(r"\bwindows_sys\.(?!win32\.)([A-Z][A-Za-z0-9_]*)")
+
+
+def rewrite_windows_sys_namespace(
+    text: str,
+    domain: str,
+    ns_to_domain: dict[str, str],
+) -> str:
+    """Rewrite umbrella `windows_sys.*` references to domain-scoped `windows_sys_<domain>.*`."""
+
+    def _replace_win32(match: re.Match[str]) -> str:
+        tail = match.group(1)
+        parts = tail.split(".")
+        if parts[-1] == "":
+            ns_tail = tail.rstrip(".")
+        elif parts[-1][0].isupper():
+            ns_tail = ".".join(parts[:-1])
+        else:
+            ns_tail = tail
+        full_ns = f"windows_sys.{ns_tail}"
+        target_domain = ns_to_domain.get(full_ns, domain)
+        return f"windows_sys_{target_domain}.{tail}"
+
+    text = _WIN32_REF_RE.sub(_replace_win32, text)
+    text = _WIN32_SVC_RE.sub(lambda m: f"windows_sys_{domain}.{m.group(1)}", text)
+    return text
 
 
 def blood_struct_name(c_name: str) -> str:
@@ -840,7 +938,7 @@ def resolve_field_type(
 
 def build_struct_spec(c_name: str, types: dict[str, Any], current_ns: str) -> StructSpec:
     raw = types[c_name]
-    packing = int(raw.get("PackingSize") or 0)
+    packing = STRUCT_PACKING_OVERRIDES.get(c_name, int(raw.get("PackingSize") or 0))
     fields: list[FieldSpec] = []
     for raw_field in raw["Fields"]:
         key = (c_name, raw_field["Name"])
@@ -979,12 +1077,12 @@ def collect_constants(
         c_type = entry.get("Type", {})
         if c_type.get("Kind") == "Native" and c_type.get("Name") == "Guid":
             g = entry["Value"]
-            out.append(ConstSpec(c_name, "windows_core.Guid", format_blood_guid(g), format_c_guid(g)))
+            out.append(ConstSpec(c_name, "windows_core.Guid", format_blood_guid(g), format_c_guid(g), f"Win32 GUID constant `{c_name}`."))
             continue
         if c_type.get("Kind") == "Native" and c_type.get("Name") == "String":
             raw_s = str(entry["Value"])
             escaped = raw_s.replace("\\", "\\\\").replace('"', '\\"')
-            out.append(ConstSpec(c_name, "str", f'"{escaped}"', f'L"{escaped}"'))
+            out.append(ConstSpec(c_name, "str", f'"{escaped}"', f'L"{escaped}"', f"Win32 string constant `{c_name}`."))
             continue
         bt = CONSTANT_TYPE_OVERRIDES.get(c_name) or NATIVE_SCALARS.get(entry.get("ValueType", "UInt32"), "u32")
         if bt == "windows_core.DpiAwarenessContext":
@@ -996,11 +1094,12 @@ def collect_constants(
                     bt,
                     f"windows_core.DpiAwarenessContext {{ raw: 0x{u64_val:X} }}",
                     f"(uint64_t)(int64_t)({num})",
+                    f"Win32 constant `{c_name}`.",
                 )
             )
             continue
         bval, cval = format_const_value(entry["Value"], bt)
-        out.append(ConstSpec(c_name, bt, bval, cval))
+        out.append(ConstSpec(c_name, bt, bval, cval, f"Win32 constant `{c_name}`."))
     for enum_name, names in module_cfg.get("enum_values", {}).items():
         enum_def = api_index["types"].get(enum_name) or global_types[enum_name]
         bt = resolve_enum_base(enum_name, global_types) or NATIVE_SCALARS[enum_def["IntegerBase"]]
@@ -1009,7 +1108,7 @@ def collect_constants(
             if name not in by_name:
                 raise KeyError(f"Enum value {name} not found in {enum_name}")
             bval, cval = format_const_value(by_name[name], bt)
-            out.append(ConstSpec(name, bt, bval, cval))
+            out.append(ConstSpec(name, bt, bval, cval, f"Win32 `{enum_name}` value `{name}`."))
     return out
 
 
@@ -1117,7 +1216,7 @@ def resolve_pointer_param(
                 return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
             fn_decl = f"mut {name}: [u8]"
             return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, f"mut {name}")
-        if child["Name"] in ("UInt32", "Int32", "UInt64", "Int64", "UIntPtr", "IntPtr", "Single"):
+        if child["Name"] in ("UInt16", "UInt32", "Int32", "UInt64", "Int64", "UIntPtr", "IntPtr", "Single"):
             return format_scalar_ptr_param(name, NATIVE_SCALARS[child["Name"]], is_optional, is_const, is_out)
     if child["Kind"] == "ApiRef":
         ref_name = child["Name"]
@@ -1502,11 +1601,13 @@ def render_dlls_blood(
     commit: str,
     version: str,
     arch: str,
+    namespace: str = "windows_sys",
+    include_rtl_get_version: bool = True,
 ) -> str:
     lines = [
         "// DO NOT EDIT: generated by packages/tools/bindgen/gen_win32.py",
         f"// Source: marlersoft/win32json@{commit} (win32metadata {version}, {arch})",
-        "namespace windows_sys",
+        f"namespace {namespace}",
         "",
     ]
     by_service: dict[str, list[FunctionSpec]] = {}
@@ -1531,12 +1632,31 @@ def render_dlls_blood(
 
     if com_ifaces:
         lines.append("pub shareable extern service ComVtbl {")
-        lines.append('    @target(os: "windows")')
-        lines.append("    @indirect")
-        lines.append("    fn rtl_get_version_indirect(")
-        lines.append("        fp: u64,")
-        lines.append("        mut info: windows_sys.win32.system.system_information.OsVersionInfoExW,")
-        lines.append("    ) -> i32")
+        if include_rtl_get_version:
+            lines.append('    @target(os: "windows")')
+            lines.append("    @indirect")
+            lines.append("    fn rtl_get_version_indirect(")
+            lines.append("        fp: u64,")
+            lines.append("        mut info: windows_sys.win32.system.system_information.OsVersionInfoExW,")
+            lines.append("    ) -> i32")
+        has_iunknown = any(iface.c_name == "IUnknown" for iface in com_ifaces)
+        if not has_iunknown:
+            lines.extend([
+                '    @target(os: "windows")',
+                "    @indirect",
+                "    fn i_unknown_query_interface(",
+                "        fp: u64,",
+                "        this: u64,",
+                "        riid: windows_core.Guid,",
+                "        mut ppv_object: u64,",
+                "    ) -> i32",
+                '    @target(os: "windows")',
+                "    @indirect",
+                "    fn i_unknown_add_ref(fp: u64, this: u64) -> u32",
+                '    @target(os: "windows")',
+                "    @indirect",
+                "    fn i_unknown_release(fp: u64, this: u64) -> u32",
+            ])
         for iface in com_ifaces:
             for m in iface.methods:
                 ret_part = f" -> {m.ret_type}" if m.ret_type else ""
@@ -1624,6 +1744,8 @@ def render_namespace_module(
     consts = collect_constants(module_cfg, api_index, global_types)
     resolve_transitive_deps(module_cfg, api_index, global_types)
     for c in consts:
+        doc = c.doc or f"Win32 constant `{c.c_name}`."
+        lines.append(f"/// {doc}")
         lines.append(f"pub const {c.c_name}: {c.blood_type} = {c.blood_value}")
     if consts:
         lines.append("")
@@ -1679,6 +1801,8 @@ def render_namespace_module(
         fn_decls = [p.fn_decl for p in mod_params]
         call_args = [p.call_arg for p in mod_params]
         call_expr = f"windows_sys.{service_name}.{method_name}({', '.join(call_args)})"
+        last_err_note = ", sets LastError on failure." if fn_def.get("SetLastError") else "."
+        lines.append(f"/// Win32 `{fn_name}` (`{dll_import}`){last_err_note}")
         if len(fn_decls) <= 2:
             lines.append(
                 f"pub fn {method_name}({', '.join(fn_decls)}){ret_part} needs {{ windows_sys.{service_name} }} {{"
@@ -2128,6 +2252,99 @@ def render_sys_package_blood(functions: list[FunctionSpec], has_com: bool) -> st
     return "\n".join(lines)
 
 
+def render_domain_package_blood(
+    domain: str,
+    functions: list[FunctionSpec],
+    has_com: bool,
+    deps: list[str],
+    delayload_dlls: list[str],
+) -> str:
+    pkg_name = f"windows_sys_{domain}"
+    desc = DOMAIN_DESCRIPTIONS[domain]
+    symbols = sorted({fn.c_name for fn in functions})
+    if has_com:
+        symbols.append("@indirect")
+    libs = sorted({resolve_dll_link_lib(fn.dll_import) for fn in functions})
+    lines = [
+        f"/// {desc}",
+        "Package {",
+        f'    name: "{pkg_name}"',
+        '    version: "0.1.0"',
+        "    caps: []",
+        "    deps: [",
+    ]
+    for dep in deps:
+        if dep.startswith("windows_sys_"):
+            lines.append(f'        Dep {{ name: "{dep}", allow_ffi: true }}')
+        else:
+            lines.append(f'        Dep {{ name: "{dep}" }}')
+    lines.extend([
+        "    ]",
+        "    ffi: Ffi {",
+        "        symbols: [",
+    ])
+    for sym in symbols:
+        lines.append(f'            "{sym}",')
+    lines.extend([
+        "        ]",
+        "        windows: Link {",
+        f'            libs: [{", ".join(json.dumps(lib) for lib in libs)}]',
+    ])
+    if delayload_dlls:
+        ld_flags = [f"-Wl,/DELAYLOAD:{dll}" for dll in delayload_dlls]
+        lines.append(f'            ld_flags: [{", ".join(json.dumps(f) for f in ld_flags)}]')
+    lines.extend([
+        "        }",
+        "    }",
+        "}",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_domain_readme(
+    domain: str,
+    module_keys: list[str],
+    libs: list[str],
+    fn_count: int,
+    struct_count: int,
+    com_count: int,
+    deps: list[str],
+    delayload_dlls: list[str],
+) -> str:
+    pkg_name = f"windows_sys_{domain}"
+    desc = DOMAIN_DESCRIPTIONS[domain]
+    lines = [
+        f"# `{pkg_name}`",
+        "",
+        "<!-- DO NOT EDIT: generated by packages/tools/bindgen/gen_win32.py -->",
+        "",
+        desc,
+        "",
+        "## Summary",
+        "",
+        f"- **Modules**: {len(module_keys)}",
+        f"- **Functions**: {fn_count}",
+        f"- **Structs**: {struct_count}",
+        f"- **COM interfaces**: {com_count}",
+        f"- **Dependencies**: {', '.join(f'`{d}`' for d in deps)}",
+        f"- **Linked import libraries ({len(libs)})**: {', '.join(f'`{lib}`' for lib in libs)}",
+    ]
+    if delayload_dlls:
+        lines.append(
+            f"- **Delay-loaded DLLs**: {', '.join(f'`{dll}`' for dll in delayload_dlls)}"
+        )
+    lines.extend([
+        "",
+        "## Modules",
+        "",
+    ])
+    for mod_key in sorted(module_keys):
+        lines.append(f"- `{mod_key}`")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
     _AUTO_HANDLES.clear()
     arch = manifest["metadata"]["arch"]
@@ -2141,7 +2358,16 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
     all_com_classes: list[ComClassSpec] = []
     extra_headers: list[str] = []
 
-    for cfg in manifest["modules"].values():
+    ns_to_domain: dict[str, str] = {
+        cfg["namespace"]: classify_module_domain(mod_key)
+        for mod_key, cfg in manifest["modules"].items()
+    }
+    domain_data: dict[str, dict[str, Any]] = {
+        d: {"modules": [], "functions": [], "structs": [], "com_ifaces": []}
+        for d in DOMAIN_NAMES
+    }
+
+    for mod_key, cfg in manifest["modules"].items():
         api_index = per_api[cfg["api"]]
         extra_headers.extend(cfg.get("c_headers", []))
         content, structs, consts, fn_specs, com_ifaces, com_classes = render_namespace_module(
@@ -2154,6 +2380,15 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
         all_com_ifaces.extend(com_ifaces)
         all_com_classes.extend(com_classes)
 
+        domain = classify_module_domain(mod_key)
+        dom_rel_out = cfg["output"].replace("packages/libs/sys/", f"packages/libs/sys_{domain}/", 1)
+        outputs[ROOT / dom_rel_out] = rewrite_windows_sys_namespace(content, domain, ns_to_domain)
+        dd = domain_data[domain]
+        dd["modules"].append(mod_key)
+        dd["functions"].extend(fn_specs)
+        dd["structs"].extend(structs)
+        dd["com_ifaces"].extend(com_ifaces)
+
     if _AUTO_HANDLES:
         outputs[CORE_HANDLES_GEN_PATH] = render_handles_gen_blood(_AUTO_HANDLES, commit, version, arch)
     outputs[SYS_DLLS_PATH] = render_dlls_blood(all_functions, all_com_ifaces, commit, version, arch)
@@ -2162,6 +2397,39 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
     outputs[ABI_CHECK_PATH] = render_abi_check_c(
         all_structs, all_consts, all_com_ifaces, all_com_classes, extra_headers
     )
+
+    for domain in DOMAIN_NAMES:
+        dd = domain_data[domain]
+        dom_dir = ROOT / "packages" / "libs" / f"sys_{domain}"
+        deps = DOMAIN_DEPS[domain]
+        delayload = DOMAIN_DELAYLOAD_DLLS.get(domain, [])
+        dom_fns: list[FunctionSpec] = dd["functions"]
+        dom_com: list[ComInterfaceSpec] = dd["com_ifaces"]
+        dom_libs = sorted({resolve_dll_link_lib(fn.dll_import) for fn in dom_fns})
+
+        dlls_text = render_dlls_blood(
+            dom_fns,
+            dom_com,
+            commit,
+            version,
+            arch,
+            namespace=f"windows_sys_{domain}",
+            include_rtl_get_version=False,
+        )
+        outputs[dom_dir / "src" / "dlls.blood"] = rewrite_windows_sys_namespace(dlls_text, domain, ns_to_domain)
+        outputs[dom_dir / "package.blood"] = render_domain_package_blood(
+            domain, dom_fns, bool(dom_com), deps, delayload
+        )
+        outputs[dom_dir / "readme.md"] = render_domain_readme(
+            domain,
+            dd["modules"],
+            dom_libs,
+            len(dom_fns),
+            len(dd["structs"]),
+            len(dom_com),
+            deps,
+            delayload,
+        )
     return outputs
 
 

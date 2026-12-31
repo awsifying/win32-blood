@@ -2,14 +2,23 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.power
 
+/// Win32 `EXECUTION_STATE` value `ES_AWAYMODE_REQUIRED`.
 pub const ES_AWAYMODE_REQUIRED: u32 = 0x40
+/// Win32 `EXECUTION_STATE` value `ES_CONTINUOUS`.
 pub const ES_CONTINUOUS: u32 = 0x80000000
+/// Win32 `EXECUTION_STATE` value `ES_DISPLAY_REQUIRED`.
 pub const ES_DISPLAY_REQUIRED: u32 = 2
+/// Win32 `EXECUTION_STATE` value `ES_SYSTEM_REQUIRED`.
 pub const ES_SYSTEM_REQUIRED: u32 = 1
+/// Win32 `EXECUTION_STATE` value `ES_USER_PRESENT`.
 pub const ES_USER_PRESENT: u32 = 4
+/// Win32 `POWER_REQUEST_TYPE` value `PowerRequestDisplayRequired`.
 pub const PowerRequestDisplayRequired: i32 = 0
+/// Win32 `POWER_REQUEST_TYPE` value `PowerRequestSystemRequired`.
 pub const PowerRequestSystemRequired: i32 = 1
+/// Win32 `POWER_REQUEST_TYPE` value `PowerRequestAwayModeRequired`.
 pub const PowerRequestAwayModeRequired: i32 = 2
+/// Win32 `POWER_REQUEST_TYPE` value `PowerRequestExecutionRequired`.
 pub const PowerRequestExecutionRequired: i32 = 3
 
 @derive(Copy)
@@ -23,21 +32,27 @@ pub struct SystemPowerStatus {
     pub battery_full_life_time: u32 = 0
 }
 
+/// Win32 `GetSystemPowerStatus` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_system_power_status(mut lp_system_power_status: SystemPowerStatus) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_power_status(mut lp_system_power_status)
 }
+/// Win32 `SetThreadExecutionState` (`KERNEL32.dll`).
 pub fn set_thread_execution_state(es_flags: u32) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_thread_execution_state(es_flags)
 }
+/// Win32 `PowerCreateRequest` (`KERNEL32.dll`), sets LastError on failure.
 pub fn power_create_request(mut context: windows_sys.win32.system.threading.ReasonContext) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.power_create_request(mut context)
 }
+/// Win32 `PowerSetRequest` (`KERNEL32.dll`), sets LastError on failure.
 pub fn power_set_request(power_request: windows_core.Handle, request_type: i32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.power_set_request(power_request, request_type)
 }
+/// Win32 `PowerClearRequest` (`KERNEL32.dll`), sets LastError on failure.
 pub fn power_clear_request(power_request: windows_core.Handle, request_type: i32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.power_clear_request(power_request, request_type)
 }
+/// Win32 `PowerRegisterSuspendResumeNotification` (`POWRPROF.dll`).
 pub fn power_register_suspend_resume_notification(
     flags: u32,
     recipient: windows_core.Handle,
@@ -45,9 +60,11 @@ pub fn power_register_suspend_resume_notification(
 ) -> u32 needs { windows_sys.PowrProf } {
     windows_sys.PowrProf.power_register_suspend_resume_notification(flags, recipient, mut registration_handle)
 }
+/// Win32 `PowerUnregisterSuspendResumeNotification` (`POWRPROF.dll`).
 pub fn power_unregister_suspend_resume_notification(registration_handle: windows_core.Hpowernotify) -> u32 needs { windows_sys.PowrProf } {
     windows_sys.PowrProf.power_unregister_suspend_resume_notification(registration_handle)
 }
+/// Win32 `SetSuspendState` (`POWRPROF.dll`), sets LastError on failure.
 pub fn set_suspend_state(
     b_hibernate: u8,
     b_force: u8,

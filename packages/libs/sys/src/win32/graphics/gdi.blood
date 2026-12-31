@@ -2,54 +2,103 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.gdi
 
+/// Win32 constant `AC_SRC_OVER`.
 pub const AC_SRC_OVER: u32 = 0
+/// Win32 constant `AC_SRC_ALPHA`.
 pub const AC_SRC_ALPHA: u32 = 1
+/// Win32 `GET_STOCK_OBJECT_FLAGS` value `WHITE_BRUSH`.
 pub const WHITE_BRUSH: i32 = 0
+/// Win32 `GET_STOCK_OBJECT_FLAGS` value `BLACK_BRUSH`.
 pub const BLACK_BRUSH: i32 = 4
+/// Win32 `GET_STOCK_OBJECT_FLAGS` value `NULL_BRUSH`.
 pub const NULL_BRUSH: i32 = 5
+/// Win32 `GET_STOCK_OBJECT_FLAGS` value `DEFAULT_GUI_FONT`.
 pub const DEFAULT_GUI_FONT: i32 = 0x11
+/// Win32 `ROP_CODE` value `SRCCOPY`.
 pub const SRCCOPY: u32 = 0xCC0020
+/// Win32 `ROP_CODE` value `BLACKNESS`.
 pub const BLACKNESS: u32 = 0x42
+/// Win32 `ROP_CODE` value `WHITENESS`.
 pub const WHITENESS: u32 = 0xFF0062
+/// Win32 `ROP_CODE` value `PATCOPY`.
 pub const PATCOPY: u32 = 0xF00021
+/// Win32 `ROP_CODE` value `CAPTUREBLT`.
 pub const CAPTUREBLT: u32 = 0x40000000
+/// Win32 `BACKGROUND_MODE` value `TRANSPARENT`.
 pub const TRANSPARENT: u32 = 1
+/// Win32 `BACKGROUND_MODE` value `OPAQUE`.
 pub const OPAQUE: u32 = 2
+/// Win32 `MONITOR_FROM_FLAGS` value `MONITOR_DEFAULTTONULL`.
 pub const MONITOR_DEFAULTTONULL: u32 = 0
+/// Win32 `MONITOR_FROM_FLAGS` value `MONITOR_DEFAULTTOPRIMARY`.
 pub const MONITOR_DEFAULTTOPRIMARY: u32 = 1
+/// Win32 `MONITOR_FROM_FLAGS` value `MONITOR_DEFAULTTONEAREST`.
 pub const MONITOR_DEFAULTTONEAREST: u32 = 2
+/// Win32 `BI_COMPRESSION` value `BI_RGB`.
 pub const BI_RGB: u32 = 0
+/// Win32 `DIB_USAGE` value `DIB_RGB_COLORS`.
 pub const DIB_RGB_COLORS: u32 = 0
+/// Win32 `DIB_USAGE` value `DIB_PAL_COLORS`.
 pub const DIB_PAL_COLORS: u32 = 1
+/// Win32 `ENUM_DISPLAY_SETTINGS_MODE` value `ENUM_CURRENT_SETTINGS`.
 pub const ENUM_CURRENT_SETTINGS: u32 = 0xFFFFFFFF
+/// Win32 `ENUM_DISPLAY_SETTINGS_MODE` value `ENUM_REGISTRY_SETTINGS`.
 pub const ENUM_REGISTRY_SETTINGS: u32 = 0xFFFFFFFE
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_INVALIDATE`.
 pub const RDW_INVALIDATE: u32 = 1
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_INTERNALPAINT`.
 pub const RDW_INTERNALPAINT: u32 = 2
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_ERASE`.
 pub const RDW_ERASE: u32 = 4
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_VALIDATE`.
 pub const RDW_VALIDATE: u32 = 8
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_NOINTERNALPAINT`.
 pub const RDW_NOINTERNALPAINT: u32 = 0x10
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_NOERASE`.
 pub const RDW_NOERASE: u32 = 0x20
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_NOCHILDREN`.
 pub const RDW_NOCHILDREN: u32 = 0x40
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_ALLCHILDREN`.
 pub const RDW_ALLCHILDREN: u32 = 0x80
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_UPDATENOW`.
 pub const RDW_UPDATENOW: u32 = 0x100
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_ERASENOW`.
 pub const RDW_ERASENOW: u32 = 0x200
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_FRAME`.
 pub const RDW_FRAME: u32 = 0x400
+/// Win32 `REDRAW_WINDOW_FLAGS` value `RDW_NOFRAME`.
 pub const RDW_NOFRAME: u32 = 0x800
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_TOP`.
 pub const DT_TOP: u32 = 0
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_LEFT`.
 pub const DT_LEFT: u32 = 0
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_CENTER`.
 pub const DT_CENTER: u32 = 1
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_RIGHT`.
 pub const DT_RIGHT: u32 = 2
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_VCENTER`.
 pub const DT_VCENTER: u32 = 4
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_BOTTOM`.
 pub const DT_BOTTOM: u32 = 8
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_WORDBREAK`.
 pub const DT_WORDBREAK: u32 = 0x10
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_SINGLELINE`.
 pub const DT_SINGLELINE: u32 = 0x20
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_EXPANDTABS`.
 pub const DT_EXPANDTABS: u32 = 0x40
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_NOCLIP`.
 pub const DT_NOCLIP: u32 = 0x100
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_CALCRECT`.
 pub const DT_CALCRECT: u32 = 0x400
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_NOPREFIX`.
 pub const DT_NOPREFIX: u32 = 0x800
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_END_ELLIPSIS`.
 pub const DT_END_ELLIPSIS: u32 = 0x8000
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_PATH_ELLIPSIS`.
 pub const DT_PATH_ELLIPSIS: u32 = 0x4000
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_EDITCONTROL`.
 pub const DT_EDITCONTROL: u32 = 0x2000
+/// Win32 `DRAW_TEXT_FORMAT` value `DT_HIDEPREFIX`.
 pub const DT_HIDEPREFIX: u32 = 0x100000
 
 /// `#pragma pack(2)`: sizeof = 14, align = 2.
@@ -175,18 +224,23 @@ pub struct BlendFunction {
     pub alpha_format: u8 = 0
 }
 
+/// Win32 `GetDC` (`USER32.dll`).
 pub fn get_dc(h_wnd: windows_core.Hwnd) -> windows_core.Hdc needs { windows_sys.User32 } {
     windows_sys.User32.get_dc(h_wnd)
 }
+/// Win32 `ReleaseDC` (`USER32.dll`).
 pub fn release_dc(h_wnd: windows_core.Hwnd, h_dc: windows_core.Hdc) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.release_dc(h_wnd, h_dc)
 }
+/// Win32 `CreateCompatibleDC` (`GDI32.dll`).
 pub fn create_compatible_dc(hdc: windows_core.Hdc) -> windows_core.Hdc needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_compatible_dc(hdc)
 }
+/// Win32 `DeleteDC` (`GDI32.dll`).
 pub fn delete_dc(hdc: windows_core.Hdc) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.delete_dc(hdc)
 }
+/// Win32 `CreateCompatibleBitmap` (`GDI32.dll`).
 pub fn create_compatible_bitmap(
     hdc: windows_core.Hdc,
     cx: i32,
@@ -194,21 +248,27 @@ pub fn create_compatible_bitmap(
 ) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_compatible_bitmap(hdc, cx, cy)
 }
+/// Win32 `SelectObject` (`GDI32.dll`).
 pub fn select_object(hdc: windows_core.Hdc, h: windows_core.Hgdiobj) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.select_object(hdc, h)
 }
+/// Win32 `DeleteObject` (`GDI32.dll`).
 pub fn delete_object(ho: windows_core.Hgdiobj) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.delete_object(ho)
 }
+/// Win32 `GetStockObject` (`GDI32.dll`).
 pub fn get_stock_object(i: i32) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.get_stock_object(i)
 }
+/// Win32 `BeginPaint` (`USER32.dll`).
 pub fn begin_paint(h_wnd: windows_core.Hwnd, mut lp_paint: PaintStruct) -> windows_core.Hdc needs { windows_sys.User32 } {
     windows_sys.User32.begin_paint(h_wnd, mut lp_paint)
 }
+/// Win32 `EndPaint` (`USER32.dll`).
 pub fn end_paint(h_wnd: windows_core.Hwnd, lp_paint: PaintStruct) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.end_paint(h_wnd, lp_paint)
 }
+/// Win32 `BitBlt` (`GDI32.dll`), sets LastError on failure.
 pub fn bit_blt(
     hdc: windows_core.Hdc,
     x: i32,
@@ -222,6 +282,7 @@ pub fn bit_blt(
 ) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.bit_blt(hdc, x, y, cx, cy, hdc_src, x1, y1, rop)
 }
+/// Win32 `FillRect` (`USER32.dll`).
 pub fn fill_rect(
     h_dc: windows_core.Hdc,
     lprc: windows_sys.win32.foundation.Rect,
@@ -229,6 +290,7 @@ pub fn fill_rect(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.fill_rect(h_dc, lprc, hbr)
 }
+/// Win32 `TextOutW` (`GDI32.dll`).
 pub fn text_out_w(
     hdc: windows_core.Hdc,
     x: i32,
@@ -238,15 +300,19 @@ pub fn text_out_w(
 ) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.text_out_w(hdc, x, y, lp_string, c)
 }
+/// Win32 `CreateSolidBrush` (`GDI32.dll`).
 pub fn create_solid_brush(color: u32) -> windows_core.Hbrush needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_solid_brush(color)
 }
+/// Win32 `SetBkMode` (`GDI32.dll`).
 pub fn set_bk_mode(hdc: windows_core.Hdc, mode: u32) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_bk_mode(hdc, mode)
 }
+/// Win32 `SetTextColor` (`GDI32.dll`).
 pub fn set_text_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_text_color(hdc, color)
 }
+/// Win32 `GetPixel` (`GDI32.dll`).
 pub fn get_pixel(
     hdc: windows_core.Hdc,
     x: i32,
@@ -254,6 +320,7 @@ pub fn get_pixel(
 ) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.get_pixel(hdc, x, y)
 }
+/// Win32 `SetPixel` (`GDI32.dll`).
 pub fn set_pixel(
     hdc: windows_core.Hdc,
     x: i32,
@@ -262,12 +329,15 @@ pub fn set_pixel(
 ) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_pixel(hdc, x, y, color)
 }
+/// Win32 `ScreenToClient` (`USER32.dll`).
 pub fn screen_to_client(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.screen_to_client(h_wnd, mut lp_point)
 }
+/// Win32 `MonitorFromWindow` (`USER32.dll`).
 pub fn monitor_from_window(hwnd: windows_core.Hwnd, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
     windows_sys.User32.monitor_from_window(hwnd, dw_flags)
 }
+/// Win32 `EnumDisplayMonitors` (`USER32.dll`).
 pub fn enum_display_monitors(
     hdc: windows_core.Hdc,
     lprc_clip: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Rect>>,
@@ -276,12 +346,15 @@ pub fn enum_display_monitors(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.enum_display_monitors(hdc, lprc_clip, lpfn_enum, dw_data)
 }
+/// Win32 `GetMonitorInfoW` (`USER32.dll`).
 pub fn get_monitor_info_w(h_monitor: windows_core.Hmonitor, mut lpmi: MonitorInfo) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_monitor_info_w(h_monitor, mut lpmi)
 }
+/// Win32 `MonitorFromPoint` (`USER32.dll`).
 pub fn monitor_from_point(pt: u64, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
     windows_sys.User32.monitor_from_point(pt, dw_flags)
 }
+/// Win32 `EnumDisplayDevicesW` (`USER32.dll`).
 pub fn enum_display_devices_w(
     lp_device: Option<[u16]>,
     i_dev_num: u32,
@@ -290,6 +363,7 @@ pub fn enum_display_devices_w(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.enum_display_devices_w(lp_device, i_dev_num, mut lp_display_device, dw_flags)
 }
+/// Win32 `EnumDisplaySettingsW` (`USER32.dll`).
 pub fn enum_display_settings_w(
     lpsz_device_name: Option<[u16]>,
     i_mode_num: u32,
@@ -297,6 +371,7 @@ pub fn enum_display_settings_w(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.enum_display_settings_w(lpsz_device_name, i_mode_num, mut lp_dev_mode)
 }
+/// Win32 `CreateDIBSection` (`GDI32.dll`), sets LastError on failure.
 pub fn create_dib_section(
     hdc: windows_core.Hdc,
     pbmi: BitmapInfo,
@@ -307,6 +382,7 @@ pub fn create_dib_section(
 ) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_dib_section(hdc, pbmi, usage, mut ppv_bits, h_section, offset)
 }
+/// Win32 `GetDIBits` (`GDI32.dll`).
 pub fn get_di_bits(
     hdc: windows_core.Hdc,
     hbm: windows_core.Hbitmap,
@@ -318,12 +394,15 @@ pub fn get_di_bits(
 ) -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.get_di_bits(hdc, hbm, start, c_lines, lpv_bits, mut lpbmi, usage)
 }
+/// Win32 `GdiFlush` (`GDI32.dll`).
 pub fn gdi_flush() -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.gdi_flush()
 }
+/// Win32 `ClientToScreen` (`USER32.dll`).
 pub fn client_to_screen(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.client_to_screen(h_wnd, mut lp_point)
 }
+/// Win32 `CreateBitmap` (`GDI32.dll`).
 pub fn create_bitmap(
     n_width: i32,
     n_height: i32,
@@ -333,6 +412,7 @@ pub fn create_bitmap(
 ) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_bitmap(n_width, n_height, n_planes, n_bit_count, lp_bits)
 }
+/// Win32 `CreateFontW` (`GDI32.dll`).
 pub fn create_font_w(
     c_height: i32,
     c_width: i32,
@@ -351,9 +431,11 @@ pub fn create_font_w(
 ) -> windows_core.Hfont needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.create_font_w(c_height, c_width, c_escapement, c_orientation, c_weight, b_italic, b_underline, b_strike_out, i_char_set, i_out_precision, i_clip_precision, i_quality, i_pitch_and_family, psz_face_name)
 }
+/// Win32 `DrawFocusRect` (`USER32.dll`).
 pub fn draw_focus_rect(h_dc: windows_core.Hdc, lprc: windows_sys.win32.foundation.Rect) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.draw_focus_rect(h_dc, lprc)
 }
+/// Win32 `DrawTextW` (`USER32.dll`).
 pub fn draw_text_w(
     hdc: windows_core.Hdc,
     lpch_text: [u16],
@@ -363,6 +445,7 @@ pub fn draw_text_w(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.draw_text_w(hdc, lpch_text, cch_text, mut lprc, format)
 }
+/// Win32 `InvalidateRect` (`USER32.dll`).
 pub fn invalidate_rect(
     h_wnd: windows_core.Hwnd,
     lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
@@ -370,6 +453,7 @@ pub fn invalidate_rect(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.invalidate_rect(h_wnd, lp_rect, b_erase)
 }
+/// Win32 `MapWindowPoints` (`USER32.dll`).
 pub fn map_window_points(
     h_wnd_from: windows_core.Hwnd,
     h_wnd_to: windows_core.Hwnd,
@@ -378,6 +462,7 @@ pub fn map_window_points(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.map_window_points(h_wnd_from, h_wnd_to, lp_points, c_points)
 }
+/// Win32 `RedrawWindow` (`USER32.dll`).
 pub fn redraw_window(
     h_wnd: windows_core.Hwnd,
     lprc_update: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
@@ -386,15 +471,40 @@ pub fn redraw_window(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.redraw_window(h_wnd, lprc_update, hrgn_update, flags)
 }
+/// Win32 `SetBkColor` (`GDI32.dll`).
 pub fn set_bk_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_bk_color(hdc, color)
 }
+/// Win32 `SetDCBrushColor` (`GDI32.dll`).
 pub fn set_dc_brush_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_dc_brush_color(hdc, color)
 }
+/// Win32 `UpdateWindow` (`USER32.dll`).
 pub fn update_window(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.update_window(h_wnd)
 }
+/// Win32 `MonitorFromRect` (`USER32.dll`).
 pub fn monitor_from_rect(mut lprc: windows_sys.win32.foundation.Rect, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
     windows_sys.User32.monitor_from_rect(mut lprc, dw_flags)
+}
+/// Win32 `SetDIBitsToDevice` (`GDI32.dll`).
+pub fn set_di_bits_to_device(
+    hdc: windows_core.Hdc,
+    x_dest: i32,
+    y_dest: i32,
+    w: u32,
+    h: u32,
+    x_src: i32,
+    y_src: i32,
+    start_scan: u32,
+    c_lines: u32,
+    lpv_bits: Option<std.ffi.Ptr<u8>>,
+    lpbmi: BitmapInfo,
+    color_use: u32,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.set_di_bits_to_device(hdc, x_dest, y_dest, w, h, x_src, y_src, start_scan, c_lines, lpv_bits, lpbmi, color_use)
+}
+/// Win32 `ValidateRect` (`USER32.dll`).
+pub fn validate_rect(h_wnd: windows_core.Hwnd, lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.validate_rect(h_wnd, lp_rect)
 }

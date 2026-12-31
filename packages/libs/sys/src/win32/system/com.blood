@@ -2,13 +2,21 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.com
 
+/// Win32 `COINIT` value `COINIT_APARTMENTTHREADED`.
 pub const COINIT_APARTMENTTHREADED: u32 = 2
+/// Win32 `COINIT` value `COINIT_MULTITHREADED`.
 pub const COINIT_MULTITHREADED: u32 = 0
+/// Win32 `COINIT` value `COINIT_DISABLE_OLE1DDE`.
 pub const COINIT_DISABLE_OLE1DDE: u32 = 4
+/// Win32 `COINIT` value `COINIT_SPEED_OVER_MEMORY`.
 pub const COINIT_SPEED_OVER_MEMORY: u32 = 8
+/// Win32 `CLSCTX` value `CLSCTX_INPROC_SERVER`.
 pub const CLSCTX_INPROC_SERVER: u32 = 1
+/// Win32 `CLSCTX` value `CLSCTX_INPROC_HANDLER`.
 pub const CLSCTX_INPROC_HANDLER: u32 = 2
+/// Win32 `CLSCTX` value `CLSCTX_LOCAL_SERVER`.
 pub const CLSCTX_LOCAL_SERVER: u32 = 4
+/// Win32 `CLSCTX` value `CLSCTX_ALL`.
 pub const CLSCTX_ALL: u32 = 0x17
 
 pub const IID_I_UNKNOWN: windows_core.Guid = windows_core.Guid { data1: 0x00000000, data2: 0x0000, data3: 0x0000, data4: [0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46] }
@@ -26,15 +34,19 @@ pub fn IUnknown.raw(p: IUnknown) -> u64 { p.raw }
 pub fn IUnknown.is_null(p: IUnknown) -> bool { p.raw == 0 }
 pub fn IUnknown.as_unknown(p: IUnknown) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
+/// Win32 `CoInitializeEx` (`OLE32.dll`).
 pub fn co_initialize_ex(pv_reserved: Option<std.ffi.Ptr<u8>>, dw_co_init: u32) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_initialize_ex(pv_reserved, dw_co_init)
 }
+/// Win32 `CoUninitialize` (`OLE32.dll`).
 pub fn co_uninitialize() needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_uninitialize()
 }
+/// Win32 `CoTaskMemFree` (`OLE32.dll`).
 pub fn co_task_mem_free(pv: Option<std.ffi.MutPtr<u8>>) needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_task_mem_free(pv)
 }
+/// Win32 `CoCreateInstance` (`OLE32.dll`).
 pub fn co_create_instance(
     rclsid: windows_core.Guid,
     p_unk_outer: windows_core.IUnknown,
@@ -44,6 +56,7 @@ pub fn co_create_instance(
 ) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_create_instance(rclsid, p_unk_outer, dw_cls_context, riid, mut ppv)
 }
+/// Win32 `CoTaskMemAlloc` (`OLE32.dll`).
 pub fn co_task_mem_alloc(cb: u64) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_task_mem_alloc(cb)
 }

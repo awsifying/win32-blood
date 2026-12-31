@@ -2,47 +2,89 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.storage.file_system
 
+/// Win32 `FILE_ACCESS_FLAGS` value `FILE_GENERIC_READ`.
 pub const FILE_GENERIC_READ: u32 = 0x120089
+/// Win32 `FILE_ACCESS_FLAGS` value `FILE_GENERIC_WRITE`.
 pub const FILE_GENERIC_WRITE: u32 = 0x120116
+/// Win32 `FILE_ACCESS_FLAGS` value `FILE_READ_DATA`.
 pub const FILE_READ_DATA: u32 = 1
+/// Win32 `FILE_ACCESS_FLAGS` value `FILE_WRITE_DATA`.
 pub const FILE_WRITE_DATA: u32 = 2
+/// Win32 `FILE_SHARE_MODE` value `FILE_SHARE_NONE`.
 pub const FILE_SHARE_NONE: u32 = 0
+/// Win32 `FILE_SHARE_MODE` value `FILE_SHARE_READ`.
 pub const FILE_SHARE_READ: u32 = 1
+/// Win32 `FILE_SHARE_MODE` value `FILE_SHARE_WRITE`.
 pub const FILE_SHARE_WRITE: u32 = 2
+/// Win32 `FILE_SHARE_MODE` value `FILE_SHARE_DELETE`.
 pub const FILE_SHARE_DELETE: u32 = 4
+/// Win32 `FILE_CREATION_DISPOSITION` value `CREATE_NEW`.
 pub const CREATE_NEW: u32 = 1
+/// Win32 `FILE_CREATION_DISPOSITION` value `CREATE_ALWAYS`.
 pub const CREATE_ALWAYS: u32 = 2
+/// Win32 `FILE_CREATION_DISPOSITION` value `OPEN_EXISTING`.
 pub const OPEN_EXISTING: u32 = 3
+/// Win32 `FILE_CREATION_DISPOSITION` value `OPEN_ALWAYS`.
 pub const OPEN_ALWAYS: u32 = 4
+/// Win32 `FILE_CREATION_DISPOSITION` value `TRUNCATE_EXISTING`.
 pub const TRUNCATE_EXISTING: u32 = 5
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `FILE_ATTRIBUTE_NORMAL`.
 pub const FILE_ATTRIBUTE_NORMAL: u32 = 0x80
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `FILE_ATTRIBUTE_DIRECTORY`.
 pub const FILE_ATTRIBUTE_DIRECTORY: u32 = 0x10
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `FILE_ATTRIBUTE_READONLY`.
 pub const FILE_ATTRIBUTE_READONLY: u32 = 1
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `FILE_ATTRIBUTE_HIDDEN`.
 pub const FILE_ATTRIBUTE_HIDDEN: u32 = 2
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `FILE_FLAG_OVERLAPPED`.
 pub const FILE_FLAG_OVERLAPPED: u32 = 0x40000000
+/// Win32 `FILE_FLAGS_AND_ATTRIBUTES` value `PIPE_ACCESS_DUPLEX`.
 pub const PIPE_ACCESS_DUPLEX: u32 = 3
+/// Win32 `SET_FILE_POINTER_MOVE_METHOD` value `FILE_BEGIN`.
 pub const FILE_BEGIN: u32 = 0
+/// Win32 `SET_FILE_POINTER_MOVE_METHOD` value `FILE_CURRENT`.
 pub const FILE_CURRENT: u32 = 1
+/// Win32 `SET_FILE_POINTER_MOVE_METHOD` value `FILE_END`.
 pub const FILE_END: u32 = 2
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_FILE_NAME`.
 pub const FILE_NOTIFY_CHANGE_FILE_NAME: u32 = 1
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_DIR_NAME`.
 pub const FILE_NOTIFY_CHANGE_DIR_NAME: u32 = 2
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_ATTRIBUTES`.
 pub const FILE_NOTIFY_CHANGE_ATTRIBUTES: u32 = 4
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_SIZE`.
 pub const FILE_NOTIFY_CHANGE_SIZE: u32 = 8
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_LAST_WRITE`.
 pub const FILE_NOTIFY_CHANGE_LAST_WRITE: u32 = 0x10
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_LAST_ACCESS`.
 pub const FILE_NOTIFY_CHANGE_LAST_ACCESS: u32 = 0x20
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_CREATION`.
 pub const FILE_NOTIFY_CHANGE_CREATION: u32 = 0x40
+/// Win32 `FILE_NOTIFY_CHANGE` value `FILE_NOTIFY_CHANGE_SECURITY`.
 pub const FILE_NOTIFY_CHANGE_SECURITY: u32 = 0x100
+/// Win32 `FILE_INFO_BY_HANDLE_CLASS` value `FileBasicInfo`.
 pub const FileBasicInfo: i32 = 0
+/// Win32 `FILE_INFO_BY_HANDLE_CLASS` value `FileStandardInfo`.
 pub const FileStandardInfo: i32 = 1
+/// Win32 `FILE_INFO_BY_HANDLE_CLASS` value `FileNameInfo`.
 pub const FileNameInfo: i32 = 2
+/// Win32 `FILE_INFO_BY_HANDLE_CLASS` value `FileRenameInfo`.
 pub const FileRenameInfo: i32 = 3
+/// Win32 `FILE_INFO_BY_HANDLE_CLASS` value `FileDispositionInfo`.
 pub const FileDispositionInfo: i32 = 4
+/// Win32 `MOVE_FILE_FLAGS` value `MOVEFILE_REPLACE_EXISTING`.
 pub const MOVEFILE_REPLACE_EXISTING: u32 = 1
+/// Win32 `MOVE_FILE_FLAGS` value `MOVEFILE_COPY_ALLOWED`.
 pub const MOVEFILE_COPY_ALLOWED: u32 = 2
+/// Win32 `MOVE_FILE_FLAGS` value `MOVEFILE_DELAY_UNTIL_REBOOT`.
 pub const MOVEFILE_DELAY_UNTIL_REBOOT: u32 = 4
+/// Win32 `MOVE_FILE_FLAGS` value `MOVEFILE_WRITE_THROUGH`.
 pub const MOVEFILE_WRITE_THROUGH: u32 = 8
+/// Win32 `GET_FILEEX_INFO_LEVELS` value `GetFileExInfoStandard`.
 pub const GetFileExInfoStandard: i32 = 0
+/// Win32 `SYMBOLIC_LINK_FLAGS` value `SYMBOLIC_LINK_FLAG_DIRECTORY`.
 pub const SYMBOLIC_LINK_FLAG_DIRECTORY: u32 = 1
+/// Win32 `SYMBOLIC_LINK_FLAGS` value `SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE`.
 pub const SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE: u32 = 2
 
 @repr(C)
@@ -91,6 +133,7 @@ pub struct Win32FileAttributeData {
     pub n_file_size_low: u32 = 0
 }
 
+/// Win32 `CreateFileW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_file_w(
     lp_file_name: [u16],
     dw_desired_access: u32,
@@ -102,6 +145,7 @@ pub fn create_file_w(
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_file_w(lp_file_name, dw_desired_access, dw_share_mode, lp_security_attributes, dw_creation_disposition, dw_flags_and_attributes, h_template_file)
 }
+/// Win32 `ReadFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn read_file(
     h_file: windows_core.Handle,
     mut lp_buffer: [u8],
@@ -111,6 +155,7 @@ pub fn read_file(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.read_file(h_file, mut lp_buffer, n_number_of_bytes_to_read, mut lp_number_of_bytes_read, lp_overlapped)
 }
+/// Win32 `WriteFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn write_file(
     h_file: windows_core.Handle,
     lp_buffer: [u8],
@@ -120,9 +165,11 @@ pub fn write_file(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.write_file(h_file, lp_buffer, n_number_of_bytes_to_write, mut lp_number_of_bytes_written, lp_overlapped)
 }
+/// Win32 `GetFileSizeEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_file_size_ex(h_file: windows_core.Handle, mut lp_file_size: i64) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_size_ex(h_file, mut lp_file_size)
 }
+/// Win32 `SetFilePointerEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_file_pointer_ex(
     h_file: windows_core.Handle,
     li_distance_to_move: i64,
@@ -131,21 +178,27 @@ pub fn set_file_pointer_ex(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_file_pointer_ex(h_file, li_distance_to_move, lp_new_file_pointer, dw_move_method)
 }
+/// Win32 `DeleteFileW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn delete_file_w(lp_file_name: [u16]) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.delete_file_w(lp_file_name)
 }
+/// Win32 `GetFileAttributesW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_file_attributes_w(lp_file_name: [u16]) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_attributes_w(lp_file_name)
 }
+/// Win32 `FindFirstFileW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn find_first_file_w(lp_file_name: [u16], mut lp_find_file_data: Win32FindDataW) -> windows_core.FindFileHandle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.find_first_file_w(lp_file_name, mut lp_find_file_data)
 }
+/// Win32 `FindNextFileW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn find_next_file_w(h_find_file: windows_core.FindFileHandle, mut lp_find_file_data: Win32FindDataW) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.find_next_file_w(h_find_file, mut lp_find_file_data)
 }
+/// Win32 `FindClose` (`KERNEL32.dll`), sets LastError on failure.
 pub fn find_close(h_find_file: windows_core.FindFileHandle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.find_close(h_find_file)
 }
+/// Win32 `ReadDirectoryChangesW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn read_directory_changes_w(
     h_directory: windows_core.Handle,
     mut lp_buffer: [u8],
@@ -158,12 +211,15 @@ pub fn read_directory_changes_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.read_directory_changes_w(h_directory, mut lp_buffer, n_buffer_length, b_watch_subtree, dw_notify_filter, lp_bytes_returned, lp_overlapped, lp_completion_routine)
 }
+/// Win32 `FlushFileBuffers` (`KERNEL32.dll`), sets LastError on failure.
 pub fn flush_file_buffers(h_file: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.flush_file_buffers(h_file)
 }
+/// Win32 `GetFileInformationByHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_file_information_by_handle(h_file: windows_core.Handle, mut lp_file_information: ByHandleFileInformation) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_information_by_handle(h_file, mut lp_file_information)
 }
+/// Win32 `SetFileInformationByHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_file_information_by_handle(
     h_file: windows_core.Handle,
     file_information_class: i32,
@@ -172,9 +228,11 @@ pub fn set_file_information_by_handle(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_file_information_by_handle(h_file, file_information_class, lp_file_information, dw_buffer_size)
 }
+/// Win32 `GetCompressedFileSizeW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_compressed_file_size_w(lp_file_name: [u16], lp_file_size_high: Option<std.ffi.MutPtr<u32>>) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_compressed_file_size_w(lp_file_name, lp_file_size_high)
 }
+/// Win32 `GetDiskFreeSpaceExW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_disk_free_space_ex_w(
     lp_directory_name: Option<[u16]>,
     lp_free_bytes_available_to_caller: Option<std.ffi.MutPtr<u64>>,
@@ -183,9 +241,11 @@ pub fn get_disk_free_space_ex_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_disk_free_space_ex_w(lp_directory_name, lp_free_bytes_available_to_caller, lp_total_number_of_bytes, lp_total_number_of_free_bytes)
 }
+/// Win32 `GetDriveTypeW` (`KERNEL32.dll`).
 pub fn get_drive_type_w(lp_root_path_name: Option<[u16]>) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_drive_type_w(lp_root_path_name)
 }
+/// Win32 `GetFullPathNameW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_full_path_name_w(
     lp_file_name: [u16],
     n_buffer_length: u32,
@@ -194,6 +254,7 @@ pub fn get_full_path_name_w(
 ) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_full_path_name_w(lp_file_name, n_buffer_length, mut lp_buffer, lp_file_part)
 }
+/// Win32 `GetVolumeInformationByHandleW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_volume_information_by_handle_w(
     h_file: windows_core.Handle,
     mut lp_volume_name_buffer: [u16],
@@ -206,6 +267,7 @@ pub fn get_volume_information_by_handle_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_volume_information_by_handle_w(h_file, mut lp_volume_name_buffer, n_volume_name_size, lp_volume_serial_number, lp_maximum_component_length, lp_file_system_flags, mut lp_file_system_name_buffer, n_file_system_name_size)
 }
+/// Win32 `GetVolumePathNameW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_volume_path_name_w(
     lpsz_file_name: [u16],
     mut lpsz_volume_path_name: [u16],
@@ -213,6 +275,7 @@ pub fn get_volume_path_name_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_volume_path_name_w(lpsz_file_name, mut lpsz_volume_path_name, cch_buffer_length)
 }
+/// Win32 `MoveFileExW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn move_file_ex_w(
     lp_existing_file_name: [u16],
     lp_new_file_name: Option<[u16]>,
@@ -220,12 +283,15 @@ pub fn move_file_ex_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.move_file_ex_w(lp_existing_file_name, lp_new_file_name, dw_flags)
 }
+/// Win32 `GetFileType` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_file_type(h_file: windows_core.Handle) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_type(h_file)
 }
+/// Win32 `CreateDirectoryW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_directory_w(lp_path_name: [u16], lp_security_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_directory_w(lp_path_name, lp_security_attributes)
 }
+/// Win32 `CopyFileW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn copy_file_w(
     lp_existing_file_name: [u16],
     lp_new_file_name: [u16],
@@ -233,6 +299,7 @@ pub fn copy_file_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.copy_file_w(lp_existing_file_name, lp_new_file_name, b_fail_if_exists)
 }
+/// Win32 `CreateHardLinkW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_hard_link_w(
     lp_file_name: [u16],
     lp_existing_file_name: [u16],
@@ -240,6 +307,7 @@ pub fn create_hard_link_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_hard_link_w(lp_file_name, lp_existing_file_name, lp_security_attributes)
 }
+/// Win32 `CreateSymbolicLinkW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_symbolic_link_w(
     lp_symlink_file_name: [u16],
     lp_target_file_name: [u16],
@@ -247,9 +315,11 @@ pub fn create_symbolic_link_w(
 ) -> u8 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_symbolic_link_w(lp_symlink_file_name, lp_target_file_name, dw_flags)
 }
+/// Win32 `FileTimeToLocalFileTime` (`KERNEL32.dll`), sets LastError on failure.
 pub fn file_time_to_local_file_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_local_file_time: windows_sys.win32.foundation.FileTime) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.file_time_to_local_file_time(mut lp_file_time, mut lp_local_file_time)
 }
+/// Win32 `GetFileAttributesExW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_file_attributes_ex_w(
     lp_file_name: [u16],
     f_info_level_id: i32,
@@ -257,6 +327,7 @@ pub fn get_file_attributes_ex_w(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_attributes_ex_w(lp_file_name, f_info_level_id, lp_file_information)
 }
+/// Win32 `GetFinalPathNameByHandleW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_final_path_name_by_handle_w(
     h_file: windows_core.Handle,
     mut lpsz_file_path: [u16],
@@ -265,18 +336,23 @@ pub fn get_final_path_name_by_handle_w(
 ) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_final_path_name_by_handle_w(h_file, mut lpsz_file_path, cch_file_path, dw_flags)
 }
+/// Win32 `GetTempPathW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_temp_path_w(n_buffer_length: u32, mut lp_buffer: [u16]) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_temp_path_w(n_buffer_length, mut lp_buffer)
 }
+/// Win32 `RemoveDirectoryW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn remove_directory_w(lp_path_name: [u16]) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.remove_directory_w(lp_path_name)
 }
+/// Win32 `SetEndOfFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_end_of_file(h_file: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_end_of_file(h_file)
 }
+/// Win32 `SetFileAttributesW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_file_attributes_w(lp_file_name: [u16], dw_file_attributes: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_file_attributes_w(lp_file_name, dw_file_attributes)
 }
+/// Win32 `SetFileTime` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_file_time(
     h_file: windows_core.Handle,
     lp_creation_time: Option<std.ffi.Ptr<windows_sys.win32.foundation.FileTime>>,
@@ -284,4 +360,8 @@ pub fn set_file_time(
     lp_last_write_time: Option<std.ffi.Ptr<windows_sys.win32.foundation.FileTime>>,
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_file_time(h_file, lp_creation_time, lp_last_access_time, lp_last_write_time)
+}
+/// Win32 `GetLogicalDrives` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_logical_drives() -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_logical_drives()
 }

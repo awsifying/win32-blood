@@ -2,6 +2,7 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.com.structured_storage
 
+/// Win32 `CreateStreamOnHGlobal` (`OLE32.dll`).
 pub fn create_stream_on_h_global(
     h_global: i64,
     f_delete_on_release: i32,
@@ -9,9 +10,11 @@ pub fn create_stream_on_h_global(
 ) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.create_stream_on_h_global(h_global, f_delete_on_release, mut ppstm)
 }
+/// Win32 `GetHGlobalFromStream` (`OLE32.dll`).
 pub fn get_h_global_from_stream(pstm: u64, mut phglobal: i64) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.get_h_global_from_stream(pstm, mut phglobal)
 }
+/// Win32 `PropVariantClear` (`OLE32.dll`).
 pub fn prop_variant_clear(pvar: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.prop_variant_clear(pvar)
 }

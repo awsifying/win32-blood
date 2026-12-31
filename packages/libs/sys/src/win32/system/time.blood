@@ -26,15 +26,19 @@ pub struct DynamicTimeZoneInformation {
     pub dynamic_daylight_time_disabled: u8 = 0
 }
 
+/// Win32 `FileTimeToSystemTime` (`KERNEL32.dll`), sets LastError on failure.
 pub fn file_time_to_system_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.file_time_to_system_time(mut lp_file_time, mut lp_system_time)
 }
+/// Win32 `SystemTimeToFileTime` (`KERNEL32.dll`), sets LastError on failure.
 pub fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.system_time_to_file_time(lp_system_time, mut lp_file_time)
 }
+/// Win32 `GetDynamicTimeZoneInformation` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_dynamic_time_zone_information(mut p_time_zone_information: DynamicTimeZoneInformation) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_dynamic_time_zone_information(mut p_time_zone_information)
 }
+/// Win32 `SystemTimeToTzSpecificLocalTime` (`KERNEL32.dll`), sets LastError on failure.
 pub fn system_time_to_tz_specific_local_time(
     lp_time_zone_information: Option<std.ffi.Ptr<TimeZoneInformation>>,
     lp_universal_time: windows_sys.win32.foundation.SystemTime,

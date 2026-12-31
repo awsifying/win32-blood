@@ -1,0 +1,12 @@
+namespace windows_sys_media.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_media live smoke: timeBeginPeriod/timeEndPeriod succeed" {
+    provide { windows_sys_media.WinMm } {
+        let begin_res: u32 = windows_sys_media.win32.media.time_begin_period(1)
+        assert begin_res == 0
+        let end_res: u32 = windows_sys_media.win32.media.time_end_period(1)
+        assert end_res == 0
+    }
+}

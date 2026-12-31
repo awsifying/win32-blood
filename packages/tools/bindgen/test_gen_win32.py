@@ -256,6 +256,86 @@ class TestGenerationConsistency(unittest.TestCase):
         for sym in expected:
             self.assertIn(f'"{sym}",', pkg_text)
 
+    def test_domain_partition_covers_all_modules_and_is_acyclic(self) -> None:
+        manifest = gen_win32.load_manifest()
+        assigned: dict[str, str] = {}
+        for mod_key in manifest["modules"]:
+            dom = gen_win32.classify_module_domain(mod_key)
+            self.assertIn(dom, gen_win32.DOMAIN_NAMES)
+            assigned[mod_key] = dom
+        self.assertEqual(set(assigned.keys()), set(manifest["modules"].keys()))
+        for dom in gen_win32.DOMAIN_NAMES:
+            self.assertIn(dom, set(assigned.values()), f"empty domain: {dom}")
+        # Verify star-DAG: every domain depends only on windows_core (+ optionally windows_sys_core).
+        for dom, deps in gen_win32.DOMAIN_DEPS.items():
+            allowed = {"windows_core"} if dom == "core" else {"windows_core", "windows_sys_core"}
+            self.assertTrue(set(deps).issubset(allowed), f"{dom}: unexpected deps {deps}")
+        # Cycle check via DFS on domain dependency graph.
+        graph = {
+            dom: [d.removeprefix("windows_sys_") for d in deps if d.startswith("windows_sys_")]
+            for dom, deps in gen_win32.DOMAIN_DEPS.items()
+        }
+        visiting: set[str] = set()
+        visited: set[str] = set()
+
+        def _visit(node: str) -> None:
+            self.assertNotIn(node, visiting, f"cycle involving {node}")
+            if node in visited:
+                return
+            visiting.add(node)
+            for nxt in graph.get(node, []):
+                _visit(nxt)
+            visiting.remove(node)
+            visited.add(node)
+
+        for dom in gen_win32.DOMAIN_NAMES:
+            _visit(dom)
+
+    def test_each_domain_links_strictly_fewer_libs_than_umbrella(self) -> None:
+        manifest = gen_win32.load_manifest()
+        umbrella_libs = set(gen_win32.collect_linked_libs(manifest))
+        _, per_api = gen_win32.load_global_index(manifest)
+        for dom in gen_win32.DOMAIN_NAMES:
+            dom_libs: set[str] = set()
+            for mod_key, cfg in manifest["modules"].items():
+                if gen_win32.classify_module_domain(mod_key) != dom:
+                    continue
+                api_fns = per_api[cfg["api"]]["functions"]
+                for fn_name in cfg.get("functions", []):
+                    fn_def = api_fns.get(fn_name)
+                    if fn_def:
+                        dom_libs.add(gen_win32.resolve_dll_link_lib(fn_def["DllImport"]))
+            self.assertTrue(dom_libs, f"domain {dom} should link at least one lib")
+            self.assertLess(len(dom_libs), len(umbrella_libs), f"domain {dom} libs not smaller than umbrella")
+            pkg_text = (gen_win32.ROOT / "packages" / "libs" / f"sys_{dom}" / "package.blood").read_text(encoding="utf-8")
+            for lib in dom_libs:
+                self.assertIn(f'"{lib}"', pkg_text)
+
+    def test_generated_doc_comments_and_delayload_flags(self) -> None:
+        threading_text = (
+            gen_win32.ROOT / "packages" / "libs" / "sys_core" / "src" / "win32" / "system" / "threading.blood"
+        ).read_text(encoding="utf-8")
+        self.assertIn("/// Win32 `GetCurrentProcessId` (`KERNEL32.dll`)", threading_text)
+        wm_text = (
+            gen_win32.ROOT / "packages" / "libs" / "sys_ui" / "src" / "win32" / "ui" / "windows_and_messaging.blood"
+        ).read_text(encoding="utf-8")
+        self.assertIn("sets LastError on failure.", wm_text)
+        self.assertIn("/// Win32 constant `", wm_text)
+
+        gfx_pkg = (gen_win32.ROOT / "packages" / "libs" / "sys_gfx" / "package.blood").read_text(encoding="utf-8")
+        for dll in gen_win32.DOMAIN_DELAYLOAD_DLLS["gfx"]:
+            self.assertIn(f"-Wl,/DELAYLOAD:{dll}", gfx_pkg)
+        media_pkg = (gen_win32.ROOT / "packages" / "libs" / "sys_media" / "package.blood").read_text(encoding="utf-8")
+        for dll in gen_win32.DOMAIN_DELAYLOAD_DLLS["media"]:
+            self.assertIn(f"-Wl,/DELAYLOAD:{dll}", media_pkg)
+
+        # Domains with COM interfaces but without IUnknown must still emit IUnknown @indirect slots.
+        for dom in ("gfx", "media"):
+            dlls_text = (gen_win32.ROOT / "packages" / "libs" / f"sys_{dom}" / "src" / "dlls.blood").read_text(encoding="utf-8")
+            self.assertIn("fn i_unknown_query_interface(", dlls_text)
+            self.assertIn("fn i_unknown_add_ref(", dlls_text)
+            self.assertIn("fn i_unknown_release(", dlls_text)
+
 
 if __name__ == "__main__":
     unittest.main()

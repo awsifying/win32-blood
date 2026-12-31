@@ -2,11 +2,14 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.media
 
+/// Win32 constant `TIMERR_NOERROR`.
 pub const TIMERR_NOERROR: u32 = 0
 
+/// Win32 `timeBeginPeriod` (`WINMM.dll`).
 pub fn time_begin_period(u_period: u32) -> u32 needs { windows_sys.WinMm } {
     windows_sys.WinMm.time_begin_period(u_period)
 }
+/// Win32 `timeEndPeriod` (`WINMM.dll`).
 pub fn time_end_period(u_period: u32) -> u32 needs { windows_sys.WinMm } {
     windows_sys.WinMm.time_end_period(u_period)
 }

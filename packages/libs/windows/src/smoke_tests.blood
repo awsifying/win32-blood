@@ -1872,3 +1872,48 @@ test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
         assert hr_mf_stop >= 0
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "v0.4 new win32 APIs smoke test" {
+    provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.Kernel32, windows_sys.User32, windows_sys.Dxgi } {
+        // GetLogicalDrives returns a bitmask with at least one drive present
+        let drives: u32 = windows_sys.win32.storage.file_system.get_logical_drives()
+        assert drives != 0
+
+        // lstrlenW on UTF-16 "hello\0"
+        let wide: [u16; 6] = [104, 101, 108, 108, 111, 0]
+        let wlen: i32 = windows_sys.win32.globalization.lstrlen_w(wide)
+        assert wlen == 5
+
+        // MapVirtualKeyW: VK_RETURN (0x0D) -> MAPVK_VK_TO_VSC (0) is nonzero
+        let scan: u32 = windows_sys.win32.ui.input.keyboard_and_mouse.map_virtual_key_w(0x0D, 0)
+        assert scan != 0
+
+        // CreateWaitableTimerExW / GetHandleInformation / CancelWaitableTimer / CloseHandle
+        // TIMER_ALL_ACCESS = 0x001F0003
+        let timer: windows_core.Handle = windows_sys.win32.system.threading.create_waitable_timer_ex_w(
+            .None,
+            .None,
+            0,
+            0x001F0003,
+        )
+        assert !timer.is_null()
+        let hflags: u32 = 0
+        let ok_info: i32 = windows_sys.win32.foundation.get_handle_information(timer, mut hflags)
+        assert ok_info != 0
+        let ok_cancel: i32 = windows_sys.win32.system.threading.cancel_waitable_timer(timer)
+        assert ok_cancel != 0
+        assert windows_sys.win32.foundation.close_handle(timer) != 0
+
+        // CreateDXGIFactory1 with IID_IDXGIFactory / Release
+        let factory_raw: u64 = 0
+        let hr_dxgi: i32 = windows_sys.win32.graphics.dxgi.create_dxgi_factory1(
+            windows_sys.win32.graphics.dxgi.IID_IDXGI_FACTORY,
+            mut factory_raw,
+        )
+        assert hr_dxgi == 0 && factory_raw != 0
+        let _dxgi_ref: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(factory_raw))
+    }
+}
+

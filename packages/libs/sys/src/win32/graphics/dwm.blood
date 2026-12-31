@@ -2,23 +2,36 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.dwm
 
+/// Win32 constant `DWMWA_COLOR_DEFAULT`.
 pub const DWMWA_COLOR_DEFAULT: u32 = 0xFFFFFFFF
+/// Win32 constant `DWMWA_COLOR_NONE`.
 pub const DWMWA_COLOR_NONE: u32 = 0xFFFFFFFE
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_EXTENDED_FRAME_BOUNDS`.
 pub const DWMWA_EXTENDED_FRAME_BOUNDS: i32 = 9
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_CLOAKED`.
 pub const DWMWA_CLOAKED: i32 = 14
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_USE_IMMERSIVE_DARK_MODE`.
 pub const DWMWA_USE_IMMERSIVE_DARK_MODE: i32 = 0x14
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_WINDOW_CORNER_PREFERENCE`.
 pub const DWMWA_WINDOW_CORNER_PREFERENCE: i32 = 0x21
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_BORDER_COLOR`.
 pub const DWMWA_BORDER_COLOR: i32 = 0x22
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_CAPTION_COLOR`.
 pub const DWMWA_CAPTION_COLOR: i32 = 0x23
+/// Win32 `DWMWINDOWATTRIBUTE` value `DWMWA_TEXT_COLOR`.
 pub const DWMWA_TEXT_COLOR: i32 = 0x24
+/// Win32 `DWM_WINDOW_CORNER_PREFERENCE` value `DWMWCP_ROUND`.
 pub const DWMWCP_ROUND: i32 = 2
 
+/// Win32 `DwmExtendFrameIntoClientArea` (`dwmapi.dll`).
 pub fn dwm_extend_frame_into_client_area(h_wnd: windows_core.Hwnd, p_mar_inset: windows_sys.win32.ui.controls.Margins) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_extend_frame_into_client_area(h_wnd, p_mar_inset)
 }
+/// Win32 `DwmIsCompositionEnabled` (`dwmapi.dll`).
 pub fn dwm_is_composition_enabled(mut pf_enabled: i32) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_is_composition_enabled(mut pf_enabled)
 }
+/// Win32 `DwmGetWindowAttribute` (`dwmapi.dll`).
 pub fn dwm_get_window_attribute(
     hwnd: windows_core.Hwnd,
     dw_attribute: i32,
@@ -27,6 +40,7 @@ pub fn dwm_get_window_attribute(
 ) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_get_window_attribute(hwnd, dw_attribute, pv_attribute, cb_attribute)
 }
+/// Win32 `DwmSetWindowAttribute` (`dwmapi.dll`).
 pub fn dwm_set_window_attribute(
     hwnd: windows_core.Hwnd,
     dw_attribute: i32,
@@ -35,9 +49,11 @@ pub fn dwm_set_window_attribute(
 ) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_set_window_attribute(hwnd, dw_attribute, pv_attribute, cb_attribute)
 }
+/// Win32 `DwmGetColorizationColor` (`dwmapi.dll`).
 pub fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_get_colorization_color(mut pcr_colorization, mut pf_opaque_blend)
 }
+/// Win32 `DwmFlush` (`dwmapi.dll`).
 pub fn dwm_flush() -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_flush()
 }

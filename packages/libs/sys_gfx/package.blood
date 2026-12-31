@@ -1,0 +1,48 @@
+/// Win32 Graphics (D3D11/12, D2D1, DWrite, DComp, DXGI, WIC, OpenGL), Display, and WinRT Direct3D11 FFI bindings.
+Package {
+    name: "windows_sys_gfx"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep { name: "windows_core" }
+        Dep { name: "windows_sys_core", allow_ffi: true }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "ChoosePixelFormat",
+            "CreateDXGIFactory",
+            "CreateDXGIFactory1",
+            "CreateDXGIFactory2",
+            "CreateDirect3D11DeviceFromDXGIDevice",
+            "D2D1CreateFactory",
+            "D3D11CreateDevice",
+            "D3D11CreateDeviceAndSwapChain",
+            "D3D12CreateDevice",
+            "D3DCompile",
+            "DCompositionCreateDevice",
+            "DCompositionCreateDevice2",
+            "DWriteCreateFactory",
+            "DisplayConfigGetDeviceInfo",
+            "GetDisplayConfigBufferSizes",
+            "QueryDisplayConfig",
+            "SetPixelFormat",
+            "SwapBuffers",
+            "glClear",
+            "glClearColor",
+            "glFinish",
+            "glFlush",
+            "glGetError",
+            "glGetString",
+            "glViewport",
+            "wglCreateContext",
+            "wglDeleteContext",
+            "wglGetProcAddress",
+            "wglMakeCurrent",
+            "@indirect",
+        ]
+        windows: Link {
+            libs: ["d2d1", "d3d11", "d3d12", "d3dcompiler", "dcomp", "dwrite", "dxgi", "gdi32", "opengl32", "user32"]
+            ld_flags: ["-Wl,/DELAYLOAD:d3d11.dll", "-Wl,/DELAYLOAD:d3d12.dll", "-Wl,/DELAYLOAD:d3dcompiler_47.dll", "-Wl,/DELAYLOAD:dcomp.dll", "-Wl,/DELAYLOAD:d2d1.dll", "-Wl,/DELAYLOAD:dwrite.dll", "-Wl,/DELAYLOAD:dxgi.dll"]
+        }
+    }
+}

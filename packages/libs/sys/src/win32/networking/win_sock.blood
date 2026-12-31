@@ -2,23 +2,41 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.networking.win_sock
 
+/// Win32 constant `INVALID_SOCKET`.
 pub const INVALID_SOCKET: u64 = 0xFFFFFFFFFFFFFFFF
+/// Win32 constant `SOCKET_ERROR`.
 pub const SOCKET_ERROR: i32 = -1
+/// Win32 constant `SOCK_STREAM`.
 pub const SOCK_STREAM: u16 = 0x1
+/// Win32 constant `SOCK_DGRAM`.
 pub const SOCK_DGRAM: u16 = 0x2
+/// Win32 constant `SOL_SOCKET`.
 pub const SOL_SOCKET: u32 = 0xFFFF
+/// Win32 constant `SO_REUSEADDR`.
 pub const SO_REUSEADDR: u32 = 4
+/// Win32 constant `FIONBIO`.
 pub const FIONBIO: i32 = -2147195266
+/// Win32 constant `POLLRDNORM`.
 pub const POLLRDNORM: u16 = 0x100
+/// Win32 constant `POLLWRNORM`.
 pub const POLLWRNORM: u16 = 0x10
+/// Win32 constant `POLLIN`.
 pub const POLLIN: u16 = 0x300
+/// Win32 constant `POLLOUT`.
 pub const POLLOUT: u16 = 0x10
+/// Win32 constant `SD_RECEIVE`.
 pub const SD_RECEIVE: u32 = 0
+/// Win32 constant `SD_SEND`.
 pub const SD_SEND: u32 = 1
+/// Win32 constant `SD_BOTH`.
 pub const SD_BOTH: u32 = 2
+/// Win32 `ADDRESS_FAMILY` value `AF_INET`.
 pub const AF_INET: u16 = 0x2
+/// Win32 `ADDRESS_FAMILY` value `AF_INET6`.
 pub const AF_INET6: u16 = 0x17
+/// Win32 `IPPROTO` value `IPPROTO_TCP`.
 pub const IPPROTO_TCP: i32 = 6
+/// Win32 `IPPROTO` value `IPPROTO_UDP`.
 pub const IPPROTO_UDP: i32 = 0x11
 
 @repr(C)
@@ -82,15 +100,19 @@ pub struct WsaPollFd {
     pub revents: i16 = 0
 }
 
+/// Win32 `WSAStartup` (`WS2_32.dll`).
 pub fn wsa_startup(w_version_requested: u16, mut lp_wsa_data: WsaData) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_startup(w_version_requested, mut lp_wsa_data)
 }
+/// Win32 `WSACleanup` (`WS2_32.dll`).
 pub fn wsa_cleanup() -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_cleanup()
 }
+/// Win32 `WSAGetLastError` (`WS2_32.dll`).
 pub fn wsa_get_last_error() -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_get_last_error()
 }
+/// Win32 `socket` (`WS2_32.dll`).
 pub fn socket(
     af: i32,
     r#type: i32,
@@ -98,9 +120,11 @@ pub fn socket(
 ) -> windows_core.Socket needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.socket(af, r#type, protocol)
 }
+/// Win32 `closesocket` (`WS2_32.dll`).
 pub fn closesocket(s: windows_core.Socket) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.closesocket(s)
 }
+/// Win32 `connect` (`WS2_32.dll`).
 pub fn connect(
     s: windows_core.Socket,
     name: SockAddr,
@@ -108,6 +132,7 @@ pub fn connect(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.connect(s, name, namelen)
 }
+/// Win32 `bind` (`WS2_32.dll`).
 pub fn bind(
     s: windows_core.Socket,
     name: SockAddr,
@@ -115,9 +140,11 @@ pub fn bind(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.bind(s, name, namelen)
 }
+/// Win32 `listen` (`WS2_32.dll`).
 pub fn listen(s: windows_core.Socket, backlog: i32) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.listen(s, backlog)
 }
+/// Win32 `accept` (`WS2_32.dll`).
 pub fn accept(
     s: windows_core.Socket,
     mut addr: SockAddr,
@@ -125,6 +152,7 @@ pub fn accept(
 ) -> windows_core.Socket needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.accept(s, mut addr, mut addrlen)
 }
+/// Win32 `send` (`WS2_32.dll`).
 pub fn send(
     s: windows_core.Socket,
     buf: [u8],
@@ -133,6 +161,7 @@ pub fn send(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.send(s, buf, len, flags)
 }
+/// Win32 `recv` (`WS2_32.dll`).
 pub fn recv(
     s: windows_core.Socket,
     mut buf: [u8],
@@ -141,6 +170,7 @@ pub fn recv(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.recv(s, mut buf, len, flags)
 }
+/// Win32 `getaddrinfo` (`WS2_32.dll`).
 pub fn getaddrinfo(
     p_node_name: Option<std.ffi.CStr>,
     p_service_name: Option<std.ffi.CStr>,
@@ -149,9 +179,11 @@ pub fn getaddrinfo(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getaddrinfo(p_node_name, p_service_name, p_hints, mut pp_result)
 }
+/// Win32 `freeaddrinfo` (`WS2_32.dll`).
 pub fn freeaddrinfo(p_addr_info: Option<std.ffi.MutPtr<AddrInfoA>>) needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.freeaddrinfo(p_addr_info)
 }
+/// Win32 `GetAddrInfoW` (`WS2_32.dll`).
 pub fn get_addr_info_w(
     p_node_name: Option<[u16]>,
     p_service_name: Option<[u16]>,
@@ -160,9 +192,11 @@ pub fn get_addr_info_w(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.get_addr_info_w(p_node_name, p_service_name, p_hints, mut pp_result)
 }
+/// Win32 `FreeAddrInfoW` (`WS2_32.dll`).
 pub fn free_addr_info_w(p_addr_info: Option<std.ffi.MutPtr<AddrInfoW>>) needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.free_addr_info_w(p_addr_info)
 }
+/// Win32 `getsockname` (`WS2_32.dll`).
 pub fn getsockname(
     s: windows_core.Socket,
     mut name: SockAddr,
@@ -170,6 +204,7 @@ pub fn getsockname(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getsockname(s, mut name, mut namelen)
 }
+/// Win32 `setsockopt` (`WS2_32.dll`).
 pub fn setsockopt(
     s: windows_core.Socket,
     level: i32,
@@ -179,18 +214,23 @@ pub fn setsockopt(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.setsockopt(s, level, optname, optval, optlen)
 }
+/// Win32 `htons` (`WS2_32.dll`).
 pub fn htons(hostshort: u16) -> u16 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.htons(hostshort)
 }
+/// Win32 `htonl` (`WS2_32.dll`).
 pub fn htonl(hostlong: u32) -> u32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.htonl(hostlong)
 }
+/// Win32 `ntohs` (`WS2_32.dll`).
 pub fn ntohs(netshort: u16) -> u16 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.ntohs(netshort)
 }
+/// Win32 `ntohl` (`WS2_32.dll`).
 pub fn ntohl(netlong: u32) -> u32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.ntohl(netlong)
 }
+/// Win32 `ioctlsocket` (`WS2_32.dll`).
 pub fn ioctlsocket(
     s: windows_core.Socket,
     cmd: i32,
@@ -198,6 +238,7 @@ pub fn ioctlsocket(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.ioctlsocket(s, cmd, mut argp)
 }
+/// Win32 `WSAPoll` (`WS2_32.dll`).
 pub fn wsa_poll(
     mut fd_array: WsaPollFd,
     fds: u32,
@@ -205,6 +246,7 @@ pub fn wsa_poll(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_poll(mut fd_array, fds, timeout)
 }
+/// Win32 `sendto` (`WS2_32.dll`).
 pub fn sendto(
     s: windows_core.Socket,
     buf: [u8],
@@ -215,6 +257,7 @@ pub fn sendto(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.sendto(s, buf, len, flags, to, tolen)
 }
+/// Win32 `recvfrom` (`WS2_32.dll`).
 pub fn recvfrom(
     s: windows_core.Socket,
     mut buf: [u8],
@@ -225,6 +268,7 @@ pub fn recvfrom(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.recvfrom(s, mut buf, len, flags, from, fromlen)
 }
+/// Win32 `getsockopt` (`WS2_32.dll`).
 pub fn getsockopt(
     s: windows_core.Socket,
     level: i32,
@@ -234,6 +278,7 @@ pub fn getsockopt(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getsockopt(s, level, optname, mut optval, mut optlen)
 }
+/// Win32 `WSADuplicateSocketW` (`WS2_32.dll`).
 pub fn wsa_duplicate_socket_w(
     s: windows_core.Socket,
     dw_process_id: u32,
@@ -241,6 +286,7 @@ pub fn wsa_duplicate_socket_w(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_duplicate_socket_w(s, dw_process_id, lp_protocol_info)
 }
+/// Win32 `WSASocketW` (`WS2_32.dll`).
 pub fn wsa_socket_w(
     af: i32,
     r#type: i32,
@@ -251,6 +297,7 @@ pub fn wsa_socket_w(
 ) -> windows_core.Socket needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_socket_w(af, r#type, protocol, lp_protocol_info, g, dw_flags)
 }
+/// Win32 `getnameinfo` (`WS2_32.dll`).
 pub fn getnameinfo(
     p_sockaddr: SockAddr,
     sockaddr_length: i32,
@@ -262,6 +309,7 @@ pub fn getnameinfo(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getnameinfo(p_sockaddr, sockaddr_length, mut p_node_buffer, node_buffer_size, mut p_service_buffer, service_buffer_size, flags)
 }
+/// Win32 `getpeername` (`WS2_32.dll`).
 pub fn getpeername(
     s: windows_core.Socket,
     mut name: SockAddr,
@@ -269,6 +317,7 @@ pub fn getpeername(
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getpeername(s, mut name, mut namelen)
 }
+/// Win32 `shutdown` (`WS2_32.dll`).
 pub fn shutdown(s: windows_core.Socket, how: i32) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.shutdown(s, how)
 }

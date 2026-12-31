@@ -5,9 +5,9 @@ Idiomatic, validated safe wrappers over [`windows_sys`](../sys/readme.md), mirro
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood
@@ -45,6 +45,12 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 
 | Namespace | Path | Functions & Types |
 | --- | --- | --- |
+| `windows.canvas` | [`src/canvas.blood`](src/canvas.blood) | Direct2D wrappers: `Factory`, `HwndRenderTarget`, `SolidColorBrush`, `GradientStopCollection`, `LinearGradientBrush`, `RadialGradientBrush`, `PathGeometry`, `GeometrySink`, `Layer`, `Bitmap`. |
+| `windows.registry` | [`src/registry.blood`](src/registry.blood) | `Key` (`classes_root`, `current_user`, `local_machine`, `users`, `current_config`, `open`, `open_with_flags`, `create`, `close`, value read/write helpers). |
+| `windows.services` | [`src/services.blood`](src/services.blood) | `ServiceState`, `ServiceStatusInfo`, `ServiceManager`, `Service` (SCM query/status wrappers). |
+| `windows.text` | [`src/text.blood`](src/text.blood) | DirectWrite wrappers: `Factory`, `TextFormat`, `TextLayout`. |
+| `windows.time` | [`src/time.blood`](src/time.blood) | `TimeSpan`, `DateTime` (`now`, `now_precise`, `FileTime` / `SystemTime` / Unix conversions). |
+| `windows.version` | [`src/version.blood`](src/version.blood) | `OsVersion` (`current`, `is_workstation`, `is_domain_controller`, `is_server`, `is_at_least`, `is_windows_10`, `is_windows_11`). |
 | `Win32.Foundation` | [`src/win32/foundation.blood`](src/win32/foundation.blood) | `last_error`, `close_handle`, `close_handle_quiet`, `format_error`. |
 | `Win32.Security` | [`src/win32/security.blood`](src/win32/security.blood) | `ProcessToken`, `lookup_privilege_value`, `adjust_token_privilege`. |
 | `Win32.Security.Cryptography` | [`src/win32/security/cryptography.blood`](src/win32/security/cryptography.blood) | `AesGcmCiphertext`, `random_bytes`, `sha256`, `sha512`, `hmac_sha256`, `aes_gcm_encrypt`, `aes_gcm_decrypt`. |
@@ -70,6 +76,8 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 | `Win32.System.LibraryLoader` | [`src/win32/system/library_loader.blood`](src/win32/system/library_loader.blood) | `module_handle`, `module_file_name`. |
 | `Win32.System.Memory` | [`src/win32/system/memory.blood`](src/win32/system/memory.blood) | `virtual_alloc`, `virtual_free`, `virtual_protect`, `virtual_query`, `virtual_alloc_ex`, `virtual_free_ex`, `virtual_protect_ex`, `virtual_query_ex`, `FileMapping`, `MappedView`. |
 | `Win32.System.Performance` | [`src/win32/system/performance.blood`](src/win32/system/performance.blood) | `performance_counter`, `performance_frequency`. |
+| `Win32.System.Power` | [`src/win32/system/power.blood`](src/win32/system/power.blood) | `system_power_status`, `set_thread_execution_state`. |
+| `Win32.System.ProcessStatus` | [`src/win32/system/process_status.blood`](src/win32/system/process_status.blood) | `process_memory_info`. |
 | `Win32.System.SystemInformation` | [`src/win32/system/system_information.blood`](src/win32/system/system_information.blood) | `tick_count_ms`. |
 | `Win32.System.Threading` | [`src/win32/system/threading.blood`](src/win32/system/threading.blood) | `ProcessHandles`, `open_process`, `create_process`, `wait_for_single_object`, `exit_code_process`, `current_process_id`, `current_thread_id`, `sleep_ms`. |
 | `Win32.UI.Controls.Dialogs` | [`src/win32/ui/controls/dialogs.blood`](src/win32/ui/controls/dialogs.blood) | `extended_error`. |

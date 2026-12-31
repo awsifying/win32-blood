@@ -2,38 +2,71 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.shell
 
+/// Win32 constant `BIF_RETURNONLYFSDIRS`.
 pub const BIF_RETURNONLYFSDIRS: u32 = 1
+/// Win32 constant `BIF_NEWDIALOGSTYLE`.
 pub const BIF_NEWDIALOGSTYLE: u32 = 0x40
+/// Win32 constant `FO_MOVE`.
 pub const FO_MOVE: u32 = 1
+/// Win32 constant `FO_COPY`.
 pub const FO_COPY: u32 = 2
+/// Win32 constant `FO_DELETE`.
 pub const FO_DELETE: u32 = 3
+/// Win32 constant `FO_RENAME`.
 pub const FO_RENAME: u32 = 4
+/// Win32 constant `FOF_ALLOWUNDO`.
 pub const FOF_ALLOWUNDO: u32 = 0x40
+/// Win32 constant `FOF_NOCONFIRMATION`.
 pub const FOF_NOCONFIRMATION: u32 = 0x10
+/// Win32 constant `FOF_SILENT`.
 pub const FOF_SILENT: u32 = 4
+/// Win32 constant `FOF_NOERRORUI`.
 pub const FOF_NOERRORUI: u32 = 0x400
+/// Win32 constant `SEE_MASK_NOCLOSEPROCESS`.
 pub const SEE_MASK_NOCLOSEPROCESS: u32 = 0x40
+/// Win32 constant `SEE_MASK_FLAG_NO_UI`.
 pub const SEE_MASK_FLAG_NO_UI: u32 = 0x400
+/// Win32 constant `SEE_MASK_NOASYNC`.
 pub const SEE_MASK_NOASYNC: u32 = 0x100
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_OVERWRITEPROMPT`.
 pub const FOS_OVERWRITEPROMPT: u32 = 2
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_NOCHANGEDIR`.
 pub const FOS_NOCHANGEDIR: u32 = 8
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_PICKFOLDERS`.
 pub const FOS_PICKFOLDERS: u32 = 0x20
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_FORCEFILESYSTEM`.
 pub const FOS_FORCEFILESYSTEM: u32 = 0x40
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_PATHMUSTEXIST`.
 pub const FOS_PATHMUSTEXIST: u32 = 0x800
+/// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_FILEMUSTEXIST`.
 pub const FOS_FILEMUSTEXIST: u32 = 0x1000
+/// Win32 `NOTIFY_ICON_MESSAGE` value `NIM_ADD`.
 pub const NIM_ADD: u32 = 0
+/// Win32 `NOTIFY_ICON_MESSAGE` value `NIM_MODIFY`.
 pub const NIM_MODIFY: u32 = 1
+/// Win32 `NOTIFY_ICON_MESSAGE` value `NIM_DELETE`.
 pub const NIM_DELETE: u32 = 2
+/// Win32 `NOTIFY_ICON_DATA_FLAGS` value `NIF_MESSAGE`.
 pub const NIF_MESSAGE: u32 = 1
+/// Win32 `NOTIFY_ICON_DATA_FLAGS` value `NIF_ICON`.
 pub const NIF_ICON: u32 = 2
+/// Win32 `NOTIFY_ICON_DATA_FLAGS` value `NIF_TIP`.
 pub const NIF_TIP: u32 = 4
+/// Win32 `SIGDN` value `SIGDN_FILESYSPATH`.
 pub const SIGDN_FILESYSPATH: i32 = -2147123200
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_NOT_PRESENT`.
 pub const QUNS_NOT_PRESENT: i32 = 1
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_BUSY`.
 pub const QUNS_BUSY: i32 = 2
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_RUNNING_D3D_FULL_SCREEN`.
 pub const QUNS_RUNNING_D3D_FULL_SCREEN: i32 = 3
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_PRESENTATION_MODE`.
 pub const QUNS_PRESENTATION_MODE: i32 = 4
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_ACCEPTS_NOTIFICATIONS`.
 pub const QUNS_ACCEPTS_NOTIFICATIONS: i32 = 5
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_QUIET_TIME`.
 pub const QUNS_QUIET_TIME: i32 = 6
+/// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_APP`.
 pub const QUNS_APP: i32 = 7
 
 pub const CLSID_FILE_OPEN_DIALOG: windows_core.Guid = windows_core.Guid { data1: 0xDC1C5A9C, data2: 0xE88A, data3: 0x4DDE, data4: [0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7] }
@@ -109,6 +142,15 @@ pub struct ShQueryRbInfo {
     pub cb_size: u32 = 0
     pub i64_size: i64 = 0
     pub i64_num_items: i64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Notifyiconidentifier {
+    pub cb_size: u32 = 0
+    pub h_wnd: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub u_id: u32 = 0
+    pub guid_item: windows_core.Guid = windows_core.Guid {}
 }
 
 pub const IID_I_MODAL_WINDOW: windows_core.Guid = windows_core.Guid { data1: 0xB4DB1657, data2: 0x70D7, data3: 0x485E, data4: [0x8E, 0x3E, 0x6F, 0xCB, 0x5A, 0x5C, 0x18, 0x02] }
@@ -192,6 +234,7 @@ pub fn IFileDialogEvents.raw(p: IFileDialogEvents) -> u64 { p.raw }
 pub fn IFileDialogEvents.is_null(p: IFileDialogEvents) -> bool { p.raw == 0 }
 pub fn IFileDialogEvents.as_unknown(p: IFileDialogEvents) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
+/// Win32 `ShellExecuteW` (`SHELL32.dll`).
 pub fn shell_execute_w(
     hwnd: windows_core.Hwnd,
     lp_operation: Option<[u16]>,
@@ -202,9 +245,11 @@ pub fn shell_execute_w(
 ) -> windows_core.Hinstance needs { windows_sys.Shell32 } {
     windows_sys.Shell32.shell_execute_w(hwnd, lp_operation, lp_file, lp_parameters, lp_directory, n_show_cmd)
 }
+/// Win32 `Shell_NotifyIconW` (`SHELL32.dll`).
 pub fn shell_notify_icon_w(dw_message: u32, mut lp_data: NotifyIconDataW) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.shell_notify_icon_w(dw_message, mut lp_data)
 }
+/// Win32 `SHGetKnownFolderPath` (`SHELL32.dll`).
 pub fn sh_get_known_folder_path(
     rfid: windows_core.Guid,
     dw_flags: u32,
@@ -213,21 +258,27 @@ pub fn sh_get_known_folder_path(
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_get_known_folder_path(rfid, dw_flags, h_token, ppsz_path)
 }
+/// Win32 `SHQueryUserNotificationState` (`SHELL32.dll`).
 pub fn sh_query_user_notification_state(mut pquns: i32) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_query_user_notification_state(mut pquns)
 }
+/// Win32 `SHBrowseForFolderW` (`SHELL32.dll`).
 pub fn sh_browse_for_folder_w(mut lpbi: BrowseInfoW) -> u64 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_browse_for_folder_w(mut lpbi)
 }
+/// Win32 `SHGetPathFromIDListW` (`SHELL32.dll`).
 pub fn sh_get_path_from_id_list_w(pidl: Option<std.ffi.Ptr<u8>>, mut psz_path: [u16]) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_get_path_from_id_list_w(pidl, mut psz_path)
 }
+/// Win32 `SHFileOperationW` (`SHELL32.dll`), sets LastError on failure.
 pub fn sh_file_operation_w(mut lp_file_op: ShFileOpStructW) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_file_operation_w(mut lp_file_op)
 }
+/// Win32 `SHQueryRecycleBinW` (`SHELL32.dll`).
 pub fn sh_query_recycle_bin_w(psz_root_path: Option<[u16]>, mut p_sh_query_rb_info: ShQueryRbInfo) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_query_recycle_bin_w(psz_root_path, mut p_sh_query_rb_info)
 }
+/// Win32 `SHCreateItemFromParsingName` (`SHELL32.dll`).
 pub fn sh_create_item_from_parsing_name(
     psz_path: [u16],
     pbc: u64,
@@ -236,9 +287,11 @@ pub fn sh_create_item_from_parsing_name(
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_create_item_from_parsing_name(psz_path, pbc, riid, mut ppv)
 }
+/// Win32 `ShellExecuteExW` (`SHELL32.dll`), sets LastError on failure.
 pub fn shell_execute_ex_w(mut p_exec_info: ShellExecuteInfoW) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.shell_execute_ex_w(mut p_exec_info)
 }
+/// Win32 `SHOpenFolderAndSelectItems` (`SHELL32.dll`).
 pub fn sh_open_folder_and_select_items(
     pidl_folder: Option<std.ffi.Ptr<u8>>,
     cidl: u32,
@@ -247,6 +300,7 @@ pub fn sh_open_folder_and_select_items(
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_open_folder_and_select_items(pidl_folder, cidl, apidl, dw_flags)
 }
+/// Win32 `SHParseDisplayName` (`SHELL32.dll`).
 pub fn sh_parse_display_name(
     psz_name: [u16],
     pbc: u64,
@@ -256,6 +310,7 @@ pub fn sh_parse_display_name(
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_parse_display_name(psz_name, pbc, mut ppidl, sfgao_in, psfgao_out)
 }
+/// Win32 `DefSubclassProc` (`COMCTL32.dll`).
 pub fn def_subclass_proc(
     h_wnd: windows_core.Hwnd,
     u_msg: u32,
@@ -264,6 +319,7 @@ pub fn def_subclass_proc(
 ) -> i64 needs { windows_sys.ComCtl32 } {
     windows_sys.ComCtl32.def_subclass_proc(h_wnd, u_msg, w_param, l_param)
 }
+/// Win32 `SetWindowSubclass` (`COMCTL32.dll`).
 pub fn set_window_subclass(
     h_wnd: windows_core.Hwnd,
     pfn_subclass: u64,
@@ -272,6 +328,7 @@ pub fn set_window_subclass(
 ) -> i32 needs { windows_sys.ComCtl32 } {
     windows_sys.ComCtl32.set_window_subclass(h_wnd, pfn_subclass, u_id_subclass, dw_ref_data)
 }
+/// Win32 `RemoveWindowSubclass` (`COMCTL32.dll`).
 pub fn remove_window_subclass(
     h_wnd: windows_core.Hwnd,
     pfn_subclass: u64,
@@ -279,9 +336,11 @@ pub fn remove_window_subclass(
 ) -> i32 needs { windows_sys.ComCtl32 } {
     windows_sys.ComCtl32.remove_window_subclass(h_wnd, pfn_subclass, u_id_subclass)
 }
+/// Win32 `CommandLineToArgvW` (`SHELL32.dll`), sets LastError on failure.
 pub fn command_line_to_argv_w(lp_cmd_line: [u16], mut p_num_args: i32) -> u64 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.command_line_to_argv_w(lp_cmd_line, mut p_num_args)
 }
+/// Win32 `DragQueryFileW` (`SHELL32.dll`).
 pub fn drag_query_file_w(
     h_drop: windows_core.Hdrop,
     i_file: u32,
@@ -290,15 +349,19 @@ pub fn drag_query_file_w(
 ) -> u32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.drag_query_file_w(h_drop, i_file, lpsz_file, cch)
 }
+/// Win32 `ILCreateFromPathW` (`SHELL32.dll`).
 pub fn il_create_from_path_w(psz_path: [u16]) -> u64 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.il_create_from_path_w(psz_path)
 }
+/// Win32 `ILFree` (`SHELL32.dll`).
 pub fn il_free(pidl: Option<std.ffi.Ptr<u8>>) needs { windows_sys.Shell32 } {
     windows_sys.Shell32.il_free(pidl)
 }
+/// Win32 `IsUserAnAdmin` (`SHELL32.dll`).
 pub fn is_user_an_admin() -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.is_user_an_admin()
 }
+/// Win32 `SHChangeNotify` (`SHELL32.dll`).
 pub fn sh_change_notify(
     w_event_id: u32,
     u_flags: u32,
@@ -307,9 +370,23 @@ pub fn sh_change_notify(
 ) needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_change_notify(w_event_id, u_flags, dw_item1, dw_item2)
 }
+/// Win32 `AssocIsDangerous` (`SHLWAPI.dll`).
 pub fn assoc_is_dangerous(psz_assoc: [u16]) -> i32 needs { windows_sys.Shlwapi } {
     windows_sys.Shlwapi.assoc_is_dangerous(psz_assoc)
 }
+/// Win32 `SHCreateMemStream` (`SHLWAPI.dll`).
 pub fn sh_create_mem_stream(p_init: Option<[u8]>, cb_init: u32) -> u64 needs { windows_sys.Shlwapi } {
     windows_sys.Shlwapi.sh_create_mem_stream(p_init, cb_init)
+}
+/// Win32 `Shell_NotifyIconGetRect` (`SHELL32.dll`).
+pub fn shell_notify_icon_get_rect(identifier: Notifyiconidentifier, mut icon_location: windows_sys.win32.foundation.Rect) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.shell_notify_icon_get_rect(identifier, mut icon_location)
+}
+/// Win32 `DragAcceptFiles` (`SHELL32.dll`).
+pub fn drag_accept_files(h_wnd: windows_core.Hwnd, f_accept: i32) needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.drag_accept_files(h_wnd, f_accept)
+}
+/// Win32 `DragFinish` (`SHELL32.dll`).
+pub fn drag_finish(h_drop: windows_core.Hdrop) needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.drag_finish(h_drop)
 }

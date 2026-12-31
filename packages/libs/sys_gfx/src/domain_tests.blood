@@ -1,0 +1,16 @@
+namespace windows_sys_gfx.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_gfx live smoke: CreateDXGIFactory creates and releases IDXGIFactory" {
+    provide { std.Unsafe, windows_sys_gfx.Dxgi, windows_sys_gfx.ComVtbl } {
+        let raw: u64 = 0
+        let hr: i32 = windows_sys_gfx.win32.graphics.dxgi.create_dxgi_factory(
+            windows_sys_gfx.win32.graphics.dxgi.IID_IDXGI_FACTORY,
+            mut raw,
+        )
+        assert hr == 0
+        assert raw != 0
+        let _refs: u32 = windows_sys_gfx.com_release(windows_core.IUnknown { raw })
+    }
+}

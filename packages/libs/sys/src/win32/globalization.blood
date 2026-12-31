@@ -2,14 +2,22 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.globalization
 
+/// Win32 constant `CP_ACP`.
 pub const CP_ACP: u32 = 0
+/// Win32 constant `CP_UTF8`.
 pub const CP_UTF8: u32 = 0xFDE9
+/// Win32 constant `WC_ERR_INVALID_CHARS`.
 pub const WC_ERR_INVALID_CHARS: u32 = 0x80
+/// Win32 `MULTI_BYTE_TO_WIDE_CHAR_FLAGS` value `MB_PRECOMPOSED`.
 pub const MB_PRECOMPOSED: u32 = 1
+/// Win32 `MULTI_BYTE_TO_WIDE_CHAR_FLAGS` value `MB_COMPOSITE`.
 pub const MB_COMPOSITE: u32 = 2
+/// Win32 `MULTI_BYTE_TO_WIDE_CHAR_FLAGS` value `MB_ERR_INVALID_CHARS`.
 pub const MB_ERR_INVALID_CHARS: u32 = 8
+/// Win32 `MULTI_BYTE_TO_WIDE_CHAR_FLAGS` value `MB_USEGLYPHCHARS`.
 pub const MB_USEGLYPHCHARS: u32 = 4
 
+/// Win32 `MultiByteToWideChar` (`KERNEL32.dll`), sets LastError on failure.
 pub fn multi_byte_to_wide_char(
     code_page: u32,
     dw_flags: u32,
@@ -20,6 +28,7 @@ pub fn multi_byte_to_wide_char(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.multi_byte_to_wide_char(code_page, dw_flags, lp_multi_byte_str, cb_multi_byte, mut lp_wide_char_str, cch_wide_char)
 }
+/// Win32 `WideCharToMultiByte` (`KERNEL32.dll`), sets LastError on failure.
 pub fn wide_char_to_multi_byte(
     code_page: u32,
     dw_flags: u32,
@@ -31,4 +40,8 @@ pub fn wide_char_to_multi_byte(
     lp_used_default_char: Option<std.ffi.MutPtr<i32>>,
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.wide_char_to_multi_byte(code_page, dw_flags, lp_wide_char_str, cch_wide_char, lp_multi_byte_str, cb_multi_byte, lp_default_char, lp_used_default_char)
+}
+/// Win32 `lstrlenW` (`KERNEL32.dll`).
+pub fn lstrlen_w(lp_string: [u16]) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.lstrlen_w(lp_string)
 }

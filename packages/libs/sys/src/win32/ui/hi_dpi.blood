@@ -2,21 +2,30 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.hi_dpi
 
+/// Win32 constant `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`.
 pub const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2: windows_core.DpiAwarenessContext = windows_core.DpiAwarenessContext { raw: 0xFFFFFFFFFFFFFFFC }
+/// Win32 `MONITOR_DPI_TYPE` value `MDT_EFFECTIVE_DPI`.
 pub const MDT_EFFECTIVE_DPI: i32 = 0
+/// Win32 `MONITOR_DPI_TYPE` value `MDT_ANGULAR_DPI`.
 pub const MDT_ANGULAR_DPI: i32 = 1
+/// Win32 `MONITOR_DPI_TYPE` value `MDT_RAW_DPI`.
 pub const MDT_RAW_DPI: i32 = 2
+/// Win32 `MONITOR_DPI_TYPE` value `MDT_DEFAULT`.
 pub const MDT_DEFAULT: i32 = 0
 
+/// Win32 `SetProcessDpiAwarenessContext` (`USER32.dll`), sets LastError on failure.
 pub fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.set_process_dpi_awareness_context(value)
 }
+/// Win32 `GetDpiForWindow` (`USER32.dll`).
 pub fn get_dpi_for_window(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.get_dpi_for_window(hwnd)
 }
+/// Win32 `GetDpiForSystem` (`USER32.dll`).
 pub fn get_dpi_for_system() -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.get_dpi_for_system()
 }
+/// Win32 `GetDpiForMonitor` (`api-ms-win-shcore-scaling-l1-1-1.dll`).
 pub fn get_dpi_for_monitor(
     hmonitor: windows_core.Hmonitor,
     dpi_type: i32,
@@ -25,9 +34,11 @@ pub fn get_dpi_for_monitor(
 ) -> i32 needs { windows_sys.Shcore } {
     windows_sys.Shcore.get_dpi_for_monitor(hmonitor, dpi_type, mut dpi_x, mut dpi_y)
 }
+/// Win32 `GetSystemMetricsForDpi` (`USER32.dll`), sets LastError on failure.
 pub fn get_system_metrics_for_dpi(n_index: i32, dpi: u32) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_system_metrics_for_dpi(n_index, dpi)
 }
+/// Win32 `AdjustWindowRectExForDpi` (`USER32.dll`), sets LastError on failure.
 pub fn adjust_window_rect_ex_for_dpi(
     mut lp_rect: windows_sys.win32.foundation.Rect,
     dw_style: u32,

@@ -2,38 +2,70 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.registry
 
+/// Win32 constant `HKEY_CLASSES_ROOT`.
 pub const HKEY_CLASSES_ROOT: u64 = 0xFFFFFFFF80000000
+/// Win32 constant `HKEY_CURRENT_USER`.
 pub const HKEY_CURRENT_USER: u64 = 0xFFFFFFFF80000001
+/// Win32 constant `HKEY_LOCAL_MACHINE`.
 pub const HKEY_LOCAL_MACHINE: u64 = 0xFFFFFFFF80000002
+/// Win32 constant `HKEY_USERS`.
 pub const HKEY_USERS: u64 = 0xFFFFFFFF80000003
+/// Win32 constant `HKEY_CURRENT_CONFIG`.
 pub const HKEY_CURRENT_CONFIG: u64 = 0xFFFFFFFF80000005
+/// Win32 `REG_SAM_FLAGS` value `KEY_READ`.
 pub const KEY_READ: u32 = 0x20019
+/// Win32 `REG_SAM_FLAGS` value `KEY_WRITE`.
 pub const KEY_WRITE: u32 = 0x20006
+/// Win32 `REG_SAM_FLAGS` value `KEY_ALL_ACCESS`.
 pub const KEY_ALL_ACCESS: u32 = 0xF003F
+/// Win32 `REG_SAM_FLAGS` value `KEY_QUERY_VALUE`.
 pub const KEY_QUERY_VALUE: u32 = 1
+/// Win32 `REG_SAM_FLAGS` value `KEY_SET_VALUE`.
 pub const KEY_SET_VALUE: u32 = 2
+/// Win32 `REG_SAM_FLAGS` value `KEY_CREATE_SUB_KEY`.
 pub const KEY_CREATE_SUB_KEY: u32 = 4
+/// Win32 `REG_SAM_FLAGS` value `KEY_ENUMERATE_SUB_KEYS`.
 pub const KEY_ENUMERATE_SUB_KEYS: u32 = 8
+/// Win32 `REG_SAM_FLAGS` value `KEY_WOW64_64KEY`.
 pub const KEY_WOW64_64KEY: u32 = 0x100
+/// Win32 `REG_SAM_FLAGS` value `KEY_WOW64_32KEY`.
 pub const KEY_WOW64_32KEY: u32 = 0x200
+/// Win32 `REG_VALUE_TYPE` value `REG_NONE`.
 pub const REG_NONE: u32 = 0
+/// Win32 `REG_VALUE_TYPE` value `REG_SZ`.
 pub const REG_SZ: u32 = 1
+/// Win32 `REG_VALUE_TYPE` value `REG_EXPAND_SZ`.
 pub const REG_EXPAND_SZ: u32 = 2
+/// Win32 `REG_VALUE_TYPE` value `REG_BINARY`.
 pub const REG_BINARY: u32 = 3
+/// Win32 `REG_VALUE_TYPE` value `REG_DWORD`.
 pub const REG_DWORD: u32 = 4
+/// Win32 `REG_VALUE_TYPE` value `REG_MULTI_SZ`.
 pub const REG_MULTI_SZ: u32 = 7
+/// Win32 `REG_VALUE_TYPE` value `REG_QWORD`.
 pub const REG_QWORD: u32 = 11
+/// Win32 `REG_OPEN_CREATE_OPTIONS` value `REG_OPTION_NON_VOLATILE`.
 pub const REG_OPTION_NON_VOLATILE: u32 = 0
+/// Win32 `REG_OPEN_CREATE_OPTIONS` value `REG_OPTION_VOLATILE`.
 pub const REG_OPTION_VOLATILE: u32 = 1
+/// Win32 `REG_CREATE_KEY_DISPOSITION` value `REG_CREATED_NEW_KEY`.
 pub const REG_CREATED_NEW_KEY: u32 = 1
+/// Win32 `REG_CREATE_KEY_DISPOSITION` value `REG_OPENED_EXISTING_KEY`.
 pub const REG_OPENED_EXISTING_KEY: u32 = 2
+/// Win32 `RRF_RT` value `RRF_RT_ANY`.
 pub const RRF_RT_ANY: u32 = 0xFFFF
+/// Win32 `RRF_RT` value `RRF_RT_REG_SZ`.
 pub const RRF_RT_REG_SZ: u32 = 2
+/// Win32 `RRF_RT` value `RRF_RT_REG_EXPAND_SZ`.
 pub const RRF_RT_REG_EXPAND_SZ: u32 = 4
+/// Win32 `RRF_RT` value `RRF_RT_REG_DWORD`.
 pub const RRF_RT_REG_DWORD: u32 = 0x10
+/// Win32 `RRF_RT` value `RRF_RT_REG_QWORD`.
 pub const RRF_RT_REG_QWORD: u32 = 0x40
+/// Win32 `RRF_RT` value `RRF_RT_REG_BINARY`.
 pub const RRF_RT_REG_BINARY: u32 = 8
 
+/// Win32 `RegOpenKeyExW` (`ADVAPI32.dll`).
 pub fn reg_open_key_ex_w(
     h_key: windows_core.Hkey,
     lp_sub_key: Option<[u16]>,
@@ -43,6 +75,7 @@ pub fn reg_open_key_ex_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_open_key_ex_w(h_key, lp_sub_key, ul_options, sam_desired, mut phk_result)
 }
+/// Win32 `RegCreateKeyExW` (`ADVAPI32.dll`).
 pub fn reg_create_key_ex_w(
     h_key: windows_core.Hkey,
     lp_sub_key: [u16],
@@ -56,9 +89,11 @@ pub fn reg_create_key_ex_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_create_key_ex_w(h_key, lp_sub_key, reserved, lp_class, dw_options, sam_desired, lp_security_attributes, mut phk_result, mut lpdw_disposition)
 }
+/// Win32 `RegCloseKey` (`ADVAPI32.dll`).
 pub fn reg_close_key(h_key: windows_core.Hkey) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_close_key(h_key)
 }
+/// Win32 `RegQueryValueExW` (`ADVAPI32.dll`).
 pub fn reg_query_value_ex_w(
     h_key: windows_core.Hkey,
     lp_value_name: Option<[u16]>,
@@ -69,6 +104,7 @@ pub fn reg_query_value_ex_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_query_value_ex_w(h_key, lp_value_name, lp_reserved, mut lp_type, mut lp_data, mut lpcb_data)
 }
+/// Win32 `RegSetValueExW` (`ADVAPI32.dll`).
 pub fn reg_set_value_ex_w(
     h_key: windows_core.Hkey,
     lp_value_name: Option<[u16]>,
@@ -79,12 +115,15 @@ pub fn reg_set_value_ex_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_set_value_ex_w(h_key, lp_value_name, reserved, dw_type, lp_data, cb_data)
 }
+/// Win32 `RegDeleteValueW` (`ADVAPI32.dll`).
 pub fn reg_delete_value_w(h_key: windows_core.Hkey, lp_value_name: Option<[u16]>) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_delete_value_w(h_key, lp_value_name)
 }
+/// Win32 `RegDeleteTreeW` (`ADVAPI32.dll`).
 pub fn reg_delete_tree_w(h_key: windows_core.Hkey, lp_sub_key: Option<[u16]>) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_delete_tree_w(h_key, lp_sub_key)
 }
+/// Win32 `RegEnumKeyExW` (`ADVAPI32.dll`).
 pub fn reg_enum_key_ex_w(
     h_key: windows_core.Hkey,
     dw_index: u32,
@@ -97,6 +136,7 @@ pub fn reg_enum_key_ex_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_enum_key_ex_w(h_key, dw_index, mut lp_name, mut lpcch_name, lp_reserved, lp_class, lpcch_class, lpft_last_write_time)
 }
+/// Win32 `RegEnumValueW` (`ADVAPI32.dll`).
 pub fn reg_enum_value_w(
     h_key: windows_core.Hkey,
     dw_index: u32,
@@ -109,6 +149,7 @@ pub fn reg_enum_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_enum_value_w(h_key, dw_index, mut lp_value_name, mut lpcch_value_name, lp_reserved, mut lp_type, lp_data, lpcb_data)
 }
+/// Win32 `RegGetValueW` (`ADVAPI32.dll`).
 pub fn reg_get_value_w(
     hkey: windows_core.Hkey,
     lp_sub_key: Option<[u16]>,
@@ -120,6 +161,7 @@ pub fn reg_get_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_get_value_w(hkey, lp_sub_key, lp_value, dw_flags, pdw_type, pv_data, pcb_data)
 }
+/// Win32 `RegSetKeyValueW` (`ADVAPI32.dll`).
 pub fn reg_set_key_value_w(
     h_key: windows_core.Hkey,
     lp_sub_key: Option<[u16]>,
@@ -130,6 +172,7 @@ pub fn reg_set_key_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_set_key_value_w(h_key, lp_sub_key, lp_value_name, dw_type, lp_data, cb_data)
 }
+/// Win32 `RegDeleteKeyValueW` (`ADVAPI32.dll`).
 pub fn reg_delete_key_value_w(
     h_key: windows_core.Hkey,
     lp_sub_key: Option<[u16]>,
@@ -137,6 +180,7 @@ pub fn reg_delete_key_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_delete_key_value_w(h_key, lp_sub_key, lp_value_name)
 }
+/// Win32 `RegLoadAppKeyW` (`ADVAPI32.dll`).
 pub fn reg_load_app_key_w(
     lp_file: [u16],
     mut phk_result: windows_core.Hkey,
