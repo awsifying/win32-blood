@@ -2,32 +2,48 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.console
 
+/// Win32 constant `ATTACH_PARENT_PROCESS`.
 pub const ATTACH_PARENT_PROCESS: u32 = 0xFFFFFFFF
+/// Win32 `STD_HANDLE` value `STD_INPUT_HANDLE`.
 pub const STD_INPUT_HANDLE: u32 = 0xFFFFFFF6
+/// Win32 `STD_HANDLE` value `STD_OUTPUT_HANDLE`.
 pub const STD_OUTPUT_HANDLE: u32 = 0xFFFFFFF5
+/// Win32 `STD_HANDLE` value `STD_ERROR_HANDLE`.
 pub const STD_ERROR_HANDLE: u32 = 0xFFFFFFF4
 
+/// Win32 `AllocConsole` (`KERNEL32.dll`), sets LastError on failure.
 pub fn alloc_console() -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.alloc_console()
 }
+/// Win32 `FreeConsole` (`KERNEL32.dll`), sets LastError on failure.
 pub fn free_console() -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.free_console()
 }
+/// Win32 `GetStdHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_std_handle(n_std_handle: u32) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_std_handle(n_std_handle)
 }
+/// Win32 `SetConsoleTitleW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_console_title_w(lp_console_title: [u16]) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_console_title_w(lp_console_title)
 }
+/// Win32 `AttachConsole` (`KERNEL32.dll`), sets LastError on failure.
 pub fn attach_console(dw_process_id: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.attach_console(dw_process_id)
 }
+/// Win32 `GetConsoleMode` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_console_mode(h_console_handle: windows_core.Handle, mut lp_mode: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_console_mode(h_console_handle, mut lp_mode)
 }
+/// Win32 `SetConsoleCtrlHandler` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_console_ctrl_handler(handler_routine: u64, add: i32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_console_ctrl_handler(handler_routine, add)
 }
+/// Win32 `GetConsoleProcessList` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_console_process_list(lpdw_process_list: [u32], dw_process_count: u32) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_console_process_list(lpdw_process_list, dw_process_count)
+}
+/// Win32 `GetConsoleWindow` (`KERNEL32.dll`).
+pub fn get_console_window() -> windows_core.Hwnd needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_console_window()
 }

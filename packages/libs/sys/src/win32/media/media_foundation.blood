@@ -2,23 +2,32 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.media.media_foundation
 
+/// Win32 constant `MF_SDK_VERSION`.
 pub const MF_SDK_VERSION: u32 = 2
+/// Win32 constant `MF_API_VERSION`.
 pub const MF_API_VERSION: u32 = 0x70
+/// Win32 constant `MFSTARTUP_NOSOCKET`.
 pub const MFSTARTUP_NOSOCKET: u32 = 1
+/// Win32 constant `MFSTARTUP_FULL`.
 pub const MFSTARTUP_FULL: u32 = 0
 
+/// Win32 `MFStartup` (`MFPlat.dll`).
 pub fn mf_startup(version: u32, dw_flags: u32) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_startup(version, dw_flags)
 }
+/// Win32 `MFShutdown` (`MFPlat.dll`).
 pub fn mf_shutdown() -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_shutdown()
 }
+/// Win32 `MFCreateAttributes` (`MFPlat.dll`).
 pub fn mf_create_attributes(mut pp_mf_attributes: u64, c_initial_size: u32) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_attributes(mut pp_mf_attributes, c_initial_size)
 }
+/// Win32 `MFCreateDXGIDeviceManager` (`MFPlat.dll`).
 pub fn mf_create_dxgi_device_manager(mut reset_token: u32, mut pp_device_manager: u64) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_dxgi_device_manager(mut reset_token, mut pp_device_manager)
 }
+/// Win32 `MFCreateDXGISurfaceBuffer` (`MFPlat.dll`).
 pub fn mf_create_dxgi_surface_buffer(
     riid: windows_core.Guid,
     punk_surface: windows_core.IUnknown,
@@ -28,15 +37,19 @@ pub fn mf_create_dxgi_surface_buffer(
 ) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_dxgi_surface_buffer(riid, punk_surface, u_subresource_index, f_bottom_up_when_linear, mut pp_buffer)
 }
+/// Win32 `MFCreateMediaType` (`MFPlat.dll`).
 pub fn mf_create_media_type(mut pp_mf_type: u64) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_media_type(mut pp_mf_type)
 }
+/// Win32 `MFCreateMemoryBuffer` (`MFPlat.dll`).
 pub fn mf_create_memory_buffer(cb_max_length: u32, mut pp_buffer: u64) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_memory_buffer(cb_max_length, mut pp_buffer)
 }
+/// Win32 `MFCreateSample` (`MFPlat.dll`).
 pub fn mf_create_sample(mut pp_imf_sample: u64) -> i32 needs { windows_sys.MfPlat } {
     windows_sys.MfPlat.mf_create_sample(mut pp_imf_sample)
 }
+/// Win32 `MFCreateSinkWriterFromURL` (`MFReadWrite.dll`).
 pub fn mf_create_sink_writer_from_url(
     pwsz_output_url: Option<[u16]>,
     p_byte_stream: u64,
@@ -45,6 +58,7 @@ pub fn mf_create_sink_writer_from_url(
 ) -> i32 needs { windows_sys.MfReadWrite } {
     windows_sys.MfReadWrite.mf_create_sink_writer_from_url(pwsz_output_url, p_byte_stream, p_attributes, mut pp_sink_writer)
 }
+/// Win32 `MFCreateSourceReaderFromURL` (`MFReadWrite.dll`).
 pub fn mf_create_source_reader_from_url(
     pwsz_url: [u16],
     p_attributes: u64,

@@ -2,6 +2,7 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.accessibility
 
+/// Win32 `SetWinEventHook` (`USER32.dll`).
 pub fn set_win_event_hook(
     event_min: u32,
     event_max: u32,
@@ -13,6 +14,7 @@ pub fn set_win_event_hook(
 ) -> windows_core.Hwineventhook needs { windows_sys.User32 } {
     windows_sys.User32.set_win_event_hook(event_min, event_max, hmod_win_event_proc, pfn_win_event_proc, id_process, id_thread, dw_flags)
 }
+/// Win32 `UnhookWinEvent` (`USER32.dll`).
 pub fn unhook_win_event(h_win_event_hook: windows_core.Hwineventhook) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.unhook_win_event(h_win_event_hook)
 }

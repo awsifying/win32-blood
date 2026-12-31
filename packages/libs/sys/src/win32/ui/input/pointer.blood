@@ -2,6 +2,7 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.input.pointer
 
+/// Win32 `GetPointerDeviceRects` (`USER32.dll`), sets LastError on failure.
 pub fn get_pointer_device_rects(
     device: windows_core.Handle,
     mut pointer_device_rect: windows_sys.win32.foundation.Rect,
@@ -9,12 +10,15 @@ pub fn get_pointer_device_rects(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_pointer_device_rects(device, mut pointer_device_rect, mut display_rect)
 }
+/// Win32 `GetPointerPenInfo` (`USER32.dll`), sets LastError on failure.
 pub fn get_pointer_pen_info(pointer_id: u32, pen_info: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_pointer_pen_info(pointer_id, pen_info)
 }
+/// Win32 `GetPointerTouchInfo` (`USER32.dll`), sets LastError on failure.
 pub fn get_pointer_touch_info(pointer_id: u32, touch_info: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_pointer_touch_info(pointer_id, touch_info)
 }
+/// Win32 `GetPointerType` (`USER32.dll`), sets LastError on failure.
 pub fn get_pointer_type(pointer_id: u32, mut pointer_type: i32) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_pointer_type(pointer_id, mut pointer_type)
 }

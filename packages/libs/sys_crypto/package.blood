@@ -1,0 +1,47 @@
+/// Win32 Cryptography and Credentials FFI bindings.
+Package {
+    name: "windows_sys_crypto"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep { name: "windows_core" }
+        Dep { name: "windows_sys_core", allow_ffi: true }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "BCryptCloseAlgorithmProvider",
+            "BCryptCreateHash",
+            "BCryptDecrypt",
+            "BCryptDestroyHash",
+            "BCryptDestroyKey",
+            "BCryptEncrypt",
+            "BCryptFinishHash",
+            "BCryptGenRandom",
+            "BCryptGenerateSymmetricKey",
+            "BCryptGetProperty",
+            "BCryptHash",
+            "BCryptHashData",
+            "BCryptImportKeyPair",
+            "BCryptOpenAlgorithmProvider",
+            "BCryptSetProperty",
+            "BCryptVerifySignature",
+            "CertAddEncodedCertificateToStore",
+            "CertCloseStore",
+            "CertCreateCertificateContext",
+            "CertFreeCertificateChain",
+            "CertFreeCertificateContext",
+            "CertGetCertificateChain",
+            "CertOpenStore",
+            "CredDeleteW",
+            "CredEnumerateW",
+            "CredFree",
+            "CredReadW",
+            "CredWriteW",
+            "CryptProtectData",
+            "CryptUnprotectData",
+        ]
+        windows: Link {
+            libs: ["advapi32", "bcrypt", "crypt32"]
+        }
+    }
+}

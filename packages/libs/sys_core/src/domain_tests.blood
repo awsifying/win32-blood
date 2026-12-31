@@ -1,0 +1,10 @@
+namespace windows_sys_core.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_core live smoke: GetCurrentProcessId returns non-zero" {
+    provide { windows_sys_core.Kernel32 } {
+        let pid: u32 = windows_sys_core.win32.system.threading.get_current_process_id()
+        assert pid != 0
+    }
+}

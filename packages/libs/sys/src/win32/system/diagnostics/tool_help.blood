@@ -2,10 +2,15 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.diagnostics.tool_help
 
+/// Win32 `CREATE_TOOLHELP_SNAPSHOT_FLAGS` value `TH32CS_SNAPPROCESS`.
 pub const TH32CS_SNAPPROCESS: u32 = 2
+/// Win32 `CREATE_TOOLHELP_SNAPSHOT_FLAGS` value `TH32CS_SNAPMODULE`.
 pub const TH32CS_SNAPMODULE: u32 = 8
+/// Win32 `CREATE_TOOLHELP_SNAPSHOT_FLAGS` value `TH32CS_SNAPMODULE32`.
 pub const TH32CS_SNAPMODULE32: u32 = 0x10
+/// Win32 `CREATE_TOOLHELP_SNAPSHOT_FLAGS` value `TH32CS_SNAPTHREAD`.
 pub const TH32CS_SNAPTHREAD: u32 = 4
+/// Win32 `CREATE_TOOLHELP_SNAPSHOT_FLAGS` value `TH32CS_SNAPALL`.
 pub const TH32CS_SNAPALL: u32 = 15
 
 @repr(C)
@@ -48,24 +53,31 @@ pub struct ThreadEntry32 {
     pub dw_flags: u32 = 0
 }
 
+/// Win32 `CreateToolhelp32Snapshot` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_toolhelp32_snapshot(dw_flags: u32, th32_process_id: u32) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_toolhelp32_snapshot(dw_flags, th32_process_id)
 }
+/// Win32 `Process32FirstW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn process32_first_w(h_snapshot: windows_core.Handle, mut lppe: ProcessEntry32W) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.process32_first_w(h_snapshot, mut lppe)
 }
+/// Win32 `Process32NextW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn process32_next_w(h_snapshot: windows_core.Handle, mut lppe: ProcessEntry32W) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.process32_next_w(h_snapshot, mut lppe)
 }
+/// Win32 `Module32FirstW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn module32_first_w(h_snapshot: windows_core.Handle, mut lpme: ModuleEntry32W) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.module32_first_w(h_snapshot, mut lpme)
 }
+/// Win32 `Module32NextW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn module32_next_w(h_snapshot: windows_core.Handle, mut lpme: ModuleEntry32W) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.module32_next_w(h_snapshot, mut lpme)
 }
+/// Win32 `Thread32First` (`KERNEL32.dll`), sets LastError on failure.
 pub fn thread32_first(h_snapshot: windows_core.Handle, mut lpte: ThreadEntry32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.thread32_first(h_snapshot, mut lpte)
 }
+/// Win32 `Thread32Next` (`KERNEL32.dll`), sets LastError on failure.
 pub fn thread32_next(h_snapshot: windows_core.Handle, mut lpte: ThreadEntry32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.thread32_next(h_snapshot, mut lpte)
 }

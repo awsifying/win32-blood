@@ -51,7 +51,8 @@
         "SetLastError",
         "SetHandleInformation",
         "SysAllocString",
-        "SysFreeString"
+        "SysFreeString",
+        "GetHandleInformation"
       ]
     },
     "Win32.Globalization": {
@@ -74,7 +75,8 @@
       },
       "functions": [
         "MultiByteToWideChar",
-        "WideCharToMultiByte"
+        "WideCharToMultiByte",
+        "lstrlenW"
       ]
     },
     "Win32.Graphics.Direct2D": {
@@ -474,6 +476,7 @@
           "OMSetDepthStencilState",
           "RSSetState",
           "RSSetViewports",
+          "RSSetScissorRects",
           "ClearRenderTargetView",
           "ClearDepthStencilView",
           "Flush",
@@ -759,7 +762,8 @@
       },
       "functions": [
         "CreateDXGIFactory",
-        "CreateDXGIFactory2"
+        "CreateDXGIFactory2",
+        "CreateDXGIFactory1"
       ]
     },
     "Win32.Graphics.Dxgi.Common": {
@@ -922,7 +926,9 @@
         "SetBkColor",
         "SetDCBrushColor",
         "UpdateWindow",
-        "MonitorFromRect"
+        "MonitorFromRect",
+        "SetDIBitsToDevice",
+        "ValidateRect"
       ],
       "constants": [
         "AC_SRC_OVER",
@@ -1021,11 +1027,15 @@
       "namespace": "windows_sys.win32.media.audio",
       "output": "packages/libs/sys/src/win32/media/audio.blood",
       "api": "Media.Audio.json",
+      "c_headers": [
+        "mmeapi.h"
+      ],
       "constants": [
         "DEVICE_STATE_ACTIVE"
       ],
       "structs": [
-        "WAVEFORMATEX"
+        "WAVEFORMATEX",
+        "WAVEHDR"
       ],
       "enum_values": {
         "EDataFlow": [
@@ -1071,7 +1081,17 @@
         ]
       },
       "functions": [
-        "ActivateAudioInterfaceAsync"
+        "ActivateAudioInterfaceAsync",
+        "waveOutOpen",
+        "waveOutClose",
+        "waveOutPrepareHeader",
+        "waveOutUnprepareHeader",
+        "waveOutWrite",
+        "waveOutReset",
+        "waveOutPause",
+        "waveOutRestart",
+        "waveOutGetPosition",
+        "waveOutSetVolume"
       ]
     },
     "Win32.NetworkManagement.IpHelper": {
@@ -1236,7 +1256,13 @@
         "GetTokenInformation",
         "GetAce",
         "IsValidSid",
-        "IsWellKnownSid"
+        "IsWellKnownSid",
+        "CopySid",
+        "EqualSid",
+        "GetAclInformation",
+        "GetLengthSid",
+        "GetSecurityDescriptorControl",
+        "GetSecurityDescriptorDacl"
       ]
     },
     "Win32.Security.Authorization": {
@@ -1259,7 +1285,8 @@
       "functions": [
         "ConvertSidToStringSidW",
         "ConvertStringSecurityDescriptorToSecurityDescriptorW",
-        "GetSecurityInfo"
+        "GetSecurityInfo",
+        "ConvertSecurityDescriptorToStringSecurityDescriptorW"
       ]
     },
     "Win32.Security.Credentials": {
@@ -1352,7 +1379,9 @@
         "CertCreateCertificateContext",
         "CertFreeCertificateContext",
         "CertGetCertificateChain",
-        "CertFreeCertificateChain"
+        "CertFreeCertificateChain",
+        "BCryptImportKeyPair",
+        "BCryptVerifySignature"
       ]
     },
     "Win32.Storage.FileSystem": {
@@ -1463,7 +1492,8 @@
         "RemoveDirectoryW",
         "SetEndOfFile",
         "SetFileAttributesW",
-        "SetFileTime"
+        "SetFileTime",
+        "GetLogicalDrives"
       ],
       "constants": []
     },
@@ -1519,7 +1549,8 @@
         "AttachConsole",
         "GetConsoleMode",
         "SetConsoleCtrlHandler",
-        "GetConsoleProcessList"
+        "GetConsoleProcessList",
+        "GetConsoleWindow"
       ],
       "constants": [
         "ATTACH_PARENT_PROCESS"
@@ -1597,7 +1628,8 @@
         "FreeEnvironmentStringsW",
         "GetCommandLineW",
         "GetCurrentDirectoryW",
-        "GetEnvironmentStringsW"
+        "GetEnvironmentStringsW",
+        "SetCurrentDirectoryW"
       ]
     },
     "Win32.System.IO": {
@@ -1644,7 +1676,8 @@
         "AssignProcessToJobObject",
         "SetInformationJobObject",
         "QueryInformationJobObject",
-        "TerminateJobObject"
+        "TerminateJobObject",
+        "IsProcessInJob"
       ]
     },
     "Win32.System.LibraryLoader": {
@@ -1783,7 +1816,8 @@
         "WaitNamedPipeW",
         "CreatePipe",
         "GetNamedPipeServerProcessId",
-        "PeekNamedPipe"
+        "PeekNamedPipe",
+        "GetNamedPipeClientProcessId"
       ]
     },
     "Win32.System.Power": {
@@ -2079,7 +2113,10 @@
         "SetProcessWorkingSetSize",
         "UpdateProcThreadAttribute",
         "AvSetMmThreadCharacteristicsW",
-        "AvRevertMmThreadCharacteristics"
+        "AvRevertMmThreadCharacteristics",
+        "CreateWaitableTimerExW",
+        "SetWaitableTimer",
+        "CancelWaitableTimer"
       ]
     },
     "Win32.System.Time": {
@@ -2302,7 +2339,8 @@
         "GetKeyboardState",
         "SetKeyboardState",
         "ToUnicodeEx",
-        "TrackMouseEvent"
+        "TrackMouseEvent",
+        "MapVirtualKeyW"
       ]
     },
     "Win32.UI.Input.XboxController": {
@@ -2413,14 +2451,18 @@
         "IsUserAnAdmin",
         "SHChangeNotify",
         "AssocIsDangerous",
-        "SHCreateMemStream"
+        "SHCreateMemStream",
+        "Shell_NotifyIconGetRect",
+        "DragAcceptFiles",
+        "DragFinish"
       ],
       "structs": [
         "NOTIFYICONDATAW",
         "BROWSEINFOW",
         "SHFILEOPSTRUCTW",
         "SHELLEXECUTEINFOW",
-        "SHQUERYRBINFO"
+        "SHQUERYRBINFO",
+        "NOTIFYICONIDENTIFIER"
       ],
       "constants": [
         "BIF_RETURNONLYFSDIRS",
@@ -2449,7 +2491,8 @@
         "CURSORINFO",
         "TPMPARAMS",
         "WNDCLASSW",
-        "NCCALCSIZE_PARAMS"
+        "NCCALCSIZE_PARAMS",
+        "ICONINFO"
       ],
       "constants": [
         "HWND_MESSAGE",
@@ -2790,7 +2833,9 @@
         "SetClassLongPtrW",
         "SetCursor",
         "TrackPopupMenu",
-        "WaitMessage"
+        "WaitMessage",
+        "CreateIconIndirect",
+        "MsgWaitForMultipleObjectsEx"
       ]
     },
     "Win32.Devices.Display": {

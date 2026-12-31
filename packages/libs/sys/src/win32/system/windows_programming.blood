@@ -2,8 +2,10 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.windows_programming
 
+/// Win32 constant `INFINITE`.
 pub const INFINITE: u32 = 0xFFFFFFFF
 
+/// Win32 `MulDiv` (`KERNEL32.dll`).
 pub fn mul_div(
     n_number: i32,
     n_numerator: i32,
@@ -11,6 +13,7 @@ pub fn mul_div(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.mul_div(n_number, n_numerator, n_denominator)
 }
+/// Win32 `GetComputerNameW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_computer_name_w(mut lp_buffer: [u16], mut n_size: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_computer_name_w(mut lp_buffer, mut n_size)
 }

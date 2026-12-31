@@ -2,12 +2,16 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.win_rt
 
+/// Win32 `RO_INIT_TYPE` value `RO_INIT_SINGLETHREADED`.
 pub const RO_INIT_SINGLETHREADED: i32 = 0
+/// Win32 `RO_INIT_TYPE` value `RO_INIT_MULTITHREADED`.
 pub const RO_INIT_MULTITHREADED: i32 = 1
 
+/// Win32 `RoInitialize` (`api-ms-win-core-winrt-l1-1-0.dll`).
 pub fn ro_initialize(init_type: i32) -> i32 needs { windows_sys.WinRt } {
     windows_sys.WinRt.ro_initialize(init_type)
 }
+/// Win32 `RoGetActivationFactory` (`api-ms-win-core-winrt-l1-1-0.dll`).
 pub fn ro_get_activation_factory(
     activatable_class_id: windows_core.Hstring,
     iid: windows_core.Guid,
@@ -15,6 +19,7 @@ pub fn ro_get_activation_factory(
 ) -> i32 needs { windows_sys.WinRt } {
     windows_sys.WinRt.ro_get_activation_factory(activatable_class_id, iid, mut factory)
 }
+/// Win32 `WindowsCreateString` (`api-ms-win-core-winrt-string-l1-1-0.dll`).
 pub fn windows_create_string(
     source_string: Option<[u16]>,
     length: u32,
@@ -22,6 +27,7 @@ pub fn windows_create_string(
 ) -> i32 needs { windows_sys.WinRtString } {
     windows_sys.WinRtString.windows_create_string(source_string, length, mut string)
 }
+/// Win32 `WindowsDeleteString` (`api-ms-win-core-winrt-string-l1-1-0.dll`).
 pub fn windows_delete_string(string: windows_core.Hstring) -> i32 needs { windows_sys.WinRtString } {
     windows_sys.WinRtString.windows_delete_string(string)
 }

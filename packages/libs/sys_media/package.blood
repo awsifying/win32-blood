@@ -1,0 +1,48 @@
+/// Win32 Media, MediaFoundation, Audio, WinRT, and XboxController FFI bindings.
+Package {
+    name: "windows_sys_media"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep { name: "windows_core" }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "ActivateAudioInterfaceAsync",
+            "MFCreateAttributes",
+            "MFCreateDXGIDeviceManager",
+            "MFCreateDXGISurfaceBuffer",
+            "MFCreateMediaType",
+            "MFCreateMemoryBuffer",
+            "MFCreateSample",
+            "MFCreateSinkWriterFromURL",
+            "MFCreateSourceReaderFromURL",
+            "MFShutdown",
+            "MFStartup",
+            "RoGetActivationFactory",
+            "RoInitialize",
+            "WindowsCreateString",
+            "WindowsDeleteString",
+            "XInputGetCapabilities",
+            "XInputGetState",
+            "XInputSetState",
+            "timeBeginPeriod",
+            "timeEndPeriod",
+            "waveOutClose",
+            "waveOutGetPosition",
+            "waveOutOpen",
+            "waveOutPause",
+            "waveOutPrepareHeader",
+            "waveOutReset",
+            "waveOutRestart",
+            "waveOutSetVolume",
+            "waveOutUnprepareHeader",
+            "waveOutWrite",
+            "@indirect",
+        ]
+        windows: Link {
+            libs: ["mfplat", "mfreadwrite", "mmdevapi", "runtimeobject", "winmm", "xinput"]
+            ld_flags: ["-Wl,/DELAYLOAD:mfplat.dll", "-Wl,/DELAYLOAD:mfreadwrite.dll", "-Wl,/DELAYLOAD:mmdevapi.dll"]
+        }
+    }
+}

@@ -2,13 +2,21 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.dxgi
 
+/// Win32 constant `DXGI_USAGE_RENDER_TARGET_OUTPUT`.
 pub const DXGI_USAGE_RENDER_TARGET_OUTPUT: u32 = 0x20
+/// Win32 constant `DXGI_USAGE_SHADER_INPUT`.
 pub const DXGI_USAGE_SHADER_INPUT: u32 = 0x10
+/// Win32 `DXGI_SWAP_EFFECT` value `DXGI_SWAP_EFFECT_DISCARD`.
 pub const DXGI_SWAP_EFFECT_DISCARD: i32 = 0
+/// Win32 `DXGI_SWAP_EFFECT` value `DXGI_SWAP_EFFECT_SEQUENTIAL`.
 pub const DXGI_SWAP_EFFECT_SEQUENTIAL: i32 = 1
+/// Win32 `DXGI_SWAP_EFFECT` value `DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL`.
 pub const DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL: i32 = 3
+/// Win32 `DXGI_SWAP_EFFECT` value `DXGI_SWAP_EFFECT_FLIP_DISCARD`.
 pub const DXGI_SWAP_EFFECT_FLIP_DISCARD: i32 = 4
+/// Win32 `DXGI_SCALING` value `DXGI_SCALING_STRETCH`.
 pub const DXGI_SCALING_STRETCH: i32 = 0
+/// Win32 `DXGI_SCALING` value `DXGI_SCALING_NONE`.
 pub const DXGI_SCALING_NONE: i32 = 1
 
 @repr(C)
@@ -157,13 +165,19 @@ pub fn IdxgiSwapChain3.raw(p: IdxgiSwapChain3) -> u64 { p.raw }
 pub fn IdxgiSwapChain3.is_null(p: IdxgiSwapChain3) -> bool { p.raw == 0 }
 pub fn IdxgiSwapChain3.as_unknown(p: IdxgiSwapChain3) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
+/// Win32 `CreateDXGIFactory` (`dxgi.dll`).
 pub fn create_dxgi_factory(riid: windows_core.Guid, mut pp_factory: u64) -> i32 needs { windows_sys.Dxgi } {
     windows_sys.Dxgi.create_dxgi_factory(riid, mut pp_factory)
 }
+/// Win32 `CreateDXGIFactory2` (`dxgi.dll`).
 pub fn create_dxgi_factory2(
     flags: u32,
     riid: windows_core.Guid,
     mut pp_factory: u64,
 ) -> i32 needs { windows_sys.Dxgi } {
     windows_sys.Dxgi.create_dxgi_factory2(flags, riid, mut pp_factory)
+}
+/// Win32 `CreateDXGIFactory1` (`dxgi.dll`).
+pub fn create_dxgi_factory1(riid: windows_core.Guid, mut pp_factory: u64) -> i32 needs { windows_sys.Dxgi } {
+    windows_sys.Dxgi.create_dxgi_factory1(riid, mut pp_factory)
 }

@@ -1,0 +1,59 @@
+/// Win32 Networking and NetworkManagement FFI bindings.
+Package {
+    name: "windows_sys_net"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep { name: "windows_core" }
+    ]
+    ffi: Ffi {
+        symbols: [
+            "FreeAddrInfoW",
+            "GetAdaptersAddresses",
+            "GetAddrInfoW",
+            "GetBestInterface",
+            "WSACleanup",
+            "WSADuplicateSocketW",
+            "WSAGetLastError",
+            "WSAPoll",
+            "WSASocketW",
+            "WSAStartup",
+            "WinHttpCloseHandle",
+            "WinHttpConnect",
+            "WinHttpOpen",
+            "WinHttpOpenRequest",
+            "WinHttpQueryDataAvailable",
+            "WinHttpQueryHeaders",
+            "WinHttpReadData",
+            "WinHttpReceiveResponse",
+            "WinHttpSendRequest",
+            "WinHttpSetTimeouts",
+            "accept",
+            "bind",
+            "closesocket",
+            "connect",
+            "freeaddrinfo",
+            "getaddrinfo",
+            "getnameinfo",
+            "getpeername",
+            "getsockname",
+            "getsockopt",
+            "htonl",
+            "htons",
+            "ioctlsocket",
+            "listen",
+            "ntohl",
+            "ntohs",
+            "recv",
+            "recvfrom",
+            "send",
+            "sendto",
+            "setsockopt",
+            "shutdown",
+            "socket",
+        ]
+        windows: Link {
+            libs: ["iphlpapi", "winhttp", "ws2_32"]
+        }
+    }
+}

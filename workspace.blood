@@ -2,6 +2,12 @@ Workspace {
     members: [
         "packages/libs/core",
         "packages/libs/sys",
+        "packages/libs/sys_core",
+        "packages/libs/sys_crypto",
+        "packages/libs/sys_net",
+        "packages/libs/sys_ui",
+        "packages/libs/sys_gfx",
+        "packages/libs/sys_media",
         "packages/libs/windows",
         "packages/libs/window",
         "packages/libs/pickers",

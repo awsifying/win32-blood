@@ -2,25 +2,45 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.foundation
 
+/// Win32 constant `MAX_PATH`.
 pub const MAX_PATH: u32 = 0x104
+/// Win32 constant `INVALID_HANDLE_VALUE`.
 pub const INVALID_HANDLE_VALUE: u64 = 0xFFFFFFFFFFFFFFFF
+/// Win32 `WIN32_ERROR` value `ERROR_SUCCESS`.
 pub const ERROR_SUCCESS: u32 = 0
+/// Win32 `WIN32_ERROR` value `ERROR_FILE_NOT_FOUND`.
 pub const ERROR_FILE_NOT_FOUND: u32 = 2
+/// Win32 `WIN32_ERROR` value `ERROR_PATH_NOT_FOUND`.
 pub const ERROR_PATH_NOT_FOUND: u32 = 3
+/// Win32 `WIN32_ERROR` value `ERROR_ACCESS_DENIED`.
 pub const ERROR_ACCESS_DENIED: u32 = 5
+/// Win32 `WIN32_ERROR` value `ERROR_INVALID_HANDLE`.
 pub const ERROR_INVALID_HANDLE: u32 = 6
+/// Win32 `WIN32_ERROR` value `ERROR_NOT_ENOUGH_MEMORY`.
 pub const ERROR_NOT_ENOUGH_MEMORY: u32 = 8
+/// Win32 `WIN32_ERROR` value `ERROR_INVALID_PARAMETER`.
 pub const ERROR_INVALID_PARAMETER: u32 = 0x57
+/// Win32 `WIN32_ERROR` value `ERROR_INSUFFICIENT_BUFFER`.
 pub const ERROR_INSUFFICIENT_BUFFER: u32 = 0x7A
+/// Win32 `WIN32_ERROR` value `ERROR_MOD_NOT_FOUND`.
 pub const ERROR_MOD_NOT_FOUND: u32 = 0x7E
+/// Win32 `WIN32_ERROR` value `ERROR_PROC_NOT_FOUND`.
 pub const ERROR_PROC_NOT_FOUND: u32 = 0x7F
+/// Win32 `WIN32_ERROR` value `ERROR_NO_MORE_FILES`.
 pub const ERROR_NO_MORE_FILES: u32 = 0x12
+/// Win32 `WIN32_ERROR` value `ERROR_PARTIAL_COPY`.
 pub const ERROR_PARTIAL_COPY: u32 = 0x12B
+/// Win32 `WIN32_ERROR` value `ERROR_MORE_DATA`.
 pub const ERROR_MORE_DATA: u32 = 0xEA
+/// Win32 `WIN32_ERROR` value `ERROR_NO_MORE_ITEMS`.
 pub const ERROR_NO_MORE_ITEMS: u32 = 0x103
+/// Win32 `WIN32_ERROR` value `ERROR_IO_PENDING`.
 pub const ERROR_IO_PENDING: u32 = 0x3E5
+/// Win32 `WIN32_ERROR` value `WAIT_TIMEOUT`.
 pub const WAIT_TIMEOUT: u32 = 0x102
+/// Win32 `HANDLE_FLAGS` value `HANDLE_FLAG_INHERIT`.
 pub const HANDLE_FLAG_INHERIT: u32 = 1
+/// Win32 `HANDLE_FLAGS` value `HANDLE_FLAG_PROTECT_FROM_CLOSE`.
 pub const HANDLE_FLAG_PROTECT_FROM_CLOSE: u32 = 2
 
 @derive(Copy)
@@ -73,9 +93,11 @@ pub struct Luid {
     pub high_part: i32 = 0
 }
 
+/// Win32 `CloseHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn close_handle(h_object: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.close_handle(h_object)
 }
+/// Win32 `DuplicateHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn duplicate_handle(
     h_source_process_handle: windows_core.Handle,
     h_source_handle: windows_core.Handle,
@@ -87,12 +109,15 @@ pub fn duplicate_handle(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.duplicate_handle(h_source_process_handle, h_source_handle, h_target_process_handle, mut lp_target_handle, dw_desired_access, b_inherit_handle, dw_options)
 }
+/// Win32 `GetLastError` (`KERNEL32.dll`).
 pub fn get_last_error() -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_last_error()
 }
+/// Win32 `SetLastError` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_last_error(dw_err_code: u32) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_last_error(dw_err_code)
 }
+/// Win32 `SetHandleInformation` (`KERNEL32.dll`), sets LastError on failure.
 pub fn set_handle_information(
     h_object: windows_core.Handle,
     dw_mask: u32,
@@ -100,9 +125,15 @@ pub fn set_handle_information(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_handle_information(h_object, dw_mask, dw_flags)
 }
+/// Win32 `SysAllocString` (`OLEAUT32.dll`).
 pub fn sys_alloc_string(psz: Option<[u16]>) -> u64 needs { windows_sys.OleAut32 } {
     windows_sys.OleAut32.sys_alloc_string(psz)
 }
+/// Win32 `SysFreeString` (`OLEAUT32.dll`).
 pub fn sys_free_string(bstr_string: u64) needs { windows_sys.OleAut32 } {
     windows_sys.OleAut32.sys_free_string(bstr_string)
+}
+/// Win32 `GetHandleInformation` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_handle_information(h_object: windows_core.Handle, mut lpdw_flags: u32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_handle_information(h_object, mut lpdw_flags)
 }

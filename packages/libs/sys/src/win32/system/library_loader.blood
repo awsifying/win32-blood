@@ -2,23 +2,32 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.library_loader
 
+/// Win32 `LOAD_LIBRARY_FLAGS` value `DONT_RESOLVE_DLL_REFERENCES`.
 pub const DONT_RESOLVE_DLL_REFERENCES: u32 = 1
+/// Win32 `LOAD_LIBRARY_FLAGS` value `LOAD_LIBRARY_AS_DATAFILE`.
 pub const LOAD_LIBRARY_AS_DATAFILE: u32 = 2
+/// Win32 `LOAD_LIBRARY_FLAGS` value `LOAD_LIBRARY_SEARCH_SYSTEM32`.
 pub const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x800
+/// Win32 `LOAD_LIBRARY_FLAGS` value `LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`.
 pub const LOAD_LIBRARY_SEARCH_DEFAULT_DIRS: u32 = 0x1000
 
+/// Win32 `GetModuleHandleW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_module_handle_w(lp_module_name: Option<[u16]>) -> windows_core.Hinstance needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_module_handle_w(lp_module_name)
 }
+/// Win32 `LoadLibraryW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn load_library_w(lp_lib_file_name: [u16]) -> windows_core.Hinstance needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.load_library_w(lp_lib_file_name)
 }
+/// Win32 `FreeLibrary` (`KERNEL32.dll`), sets LastError on failure.
 pub fn free_library(h_lib_module: windows_core.Hinstance) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.free_library(h_lib_module)
 }
+/// Win32 `GetProcAddress` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_proc_address(h_module: windows_core.Hinstance, lp_proc_name: std.ffi.CStr) -> u64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_proc_address(h_module, lp_proc_name)
 }
+/// Win32 `GetModuleFileNameW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_module_file_name_w(
     h_module: windows_core.Hinstance,
     mut lp_filename: [u16],
@@ -26,6 +35,7 @@ pub fn get_module_file_name_w(
 ) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_module_file_name_w(h_module, mut lp_filename, n_size)
 }
+/// Win32 `LoadLibraryExW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn load_library_ex_w(
     lp_lib_file_name: [u16],
     h_file: windows_core.Handle,
@@ -33,6 +43,7 @@ pub fn load_library_ex_w(
 ) -> windows_core.Hinstance needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.load_library_ex_w(lp_lib_file_name, h_file, dw_flags)
 }
+/// Win32 `FindResourceW` (`KERNEL32.dll`).
 pub fn find_resource_w(
     h_module: windows_core.Hinstance,
     lp_name: [u16],
@@ -40,12 +51,15 @@ pub fn find_resource_w(
 ) -> windows_core.Hrsrc needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.find_resource_w(h_module, lp_name, lp_type)
 }
+/// Win32 `LoadResource` (`KERNEL32.dll`), sets LastError on failure.
 pub fn load_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> i64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.load_resource(h_module, h_res_info)
 }
+/// Win32 `LockResource` (`KERNEL32.dll`).
 pub fn lock_resource(h_res_data: i64) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.lock_resource(h_res_data)
 }
+/// Win32 `SizeofResource` (`KERNEL32.dll`), sets LastError on failure.
 pub fn sizeof_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.sizeof_resource(h_module, h_res_info)
 }

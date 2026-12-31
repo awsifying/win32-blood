@@ -2,14 +2,22 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.networking.win_http
 
+/// Win32 constant `WINHTTP_QUERY_STATUS_CODE`.
 pub const WINHTTP_QUERY_STATUS_CODE: u32 = 0x13
+/// Win32 constant `WINHTTP_QUERY_FLAG_NUMBER`.
 pub const WINHTTP_QUERY_FLAG_NUMBER: u32 = 0x20000000
+/// Win32 `WINHTTP_ACCESS_TYPE` value `WINHTTP_ACCESS_TYPE_DEFAULT_PROXY`.
 pub const WINHTTP_ACCESS_TYPE_DEFAULT_PROXY: u32 = 0
+/// Win32 `WINHTTP_ACCESS_TYPE` value `WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY`.
 pub const WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY: u32 = 4
+/// Win32 `WINHTTP_OPEN_REQUEST_FLAGS` value `WINHTTP_FLAG_SECURE`.
 pub const WINHTTP_FLAG_SECURE: u32 = 0x800000
+/// Win32 `INTERNET_PORT` value `INTERNET_DEFAULT_HTTP_PORT`.
 pub const INTERNET_DEFAULT_HTTP_PORT: u16 = 0x50
+/// Win32 `INTERNET_PORT` value `INTERNET_DEFAULT_HTTPS_PORT`.
 pub const INTERNET_DEFAULT_HTTPS_PORT: u16 = 0x1BB
 
+/// Win32 `WinHttpOpen` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_open(
     psz_agent_w: Option<[u16]>,
     dw_access_type: u32,
@@ -19,6 +27,7 @@ pub fn win_http_open(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_open(psz_agent_w, dw_access_type, psz_proxy_w, psz_proxy_bypass_w, dw_flags)
 }
+/// Win32 `WinHttpConnect` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_connect(
     h_session: Option<std.ffi.MutPtr<u8>>,
     pswz_server_name: [u16],
@@ -27,6 +36,7 @@ pub fn win_http_connect(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_connect(h_session, pswz_server_name, n_server_port, dw_reserved)
 }
+/// Win32 `WinHttpOpenRequest` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_open_request(
     h_connect: Option<std.ffi.MutPtr<u8>>,
     pwsz_verb: [u16],
@@ -38,6 +48,7 @@ pub fn win_http_open_request(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_open_request(h_connect, pwsz_verb, pwsz_object_name, pwsz_version, pwsz_referrer, ppwsz_accept_types, dw_flags)
 }
+/// Win32 `WinHttpSendRequest` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_send_request(
     h_request: Option<std.ffi.MutPtr<u8>>,
     lpsz_headers: Option<[u16]>,
@@ -49,12 +60,15 @@ pub fn win_http_send_request(
 ) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_send_request(h_request, lpsz_headers, dw_headers_length, lp_optional, dw_optional_length, dw_total_length, dw_context)
 }
+/// Win32 `WinHttpReceiveResponse` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_receive_response(h_request: Option<std.ffi.MutPtr<u8>>, lp_reserved: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_receive_response(h_request, lp_reserved)
 }
+/// Win32 `WinHttpQueryDataAvailable` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_query_data_available(h_request: Option<std.ffi.MutPtr<u8>>, mut lpdw_number_of_bytes_available: u32) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_query_data_available(h_request, mut lpdw_number_of_bytes_available)
 }
+/// Win32 `WinHttpReadData` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_read_data(
     h_request: Option<std.ffi.MutPtr<u8>>,
     mut lp_buffer: [u8],
@@ -63,6 +77,7 @@ pub fn win_http_read_data(
 ) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_read_data(h_request, mut lp_buffer, dw_number_of_bytes_to_read, mut lpdw_number_of_bytes_read)
 }
+/// Win32 `WinHttpQueryHeaders` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_query_headers(
     h_request: Option<std.ffi.MutPtr<u8>>,
     dw_info_level: u32,
@@ -73,9 +88,11 @@ pub fn win_http_query_headers(
 ) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_query_headers(h_request, dw_info_level, pwsz_name, lp_buffer, mut lpdw_buffer_length, mut lpdw_index)
 }
+/// Win32 `WinHttpCloseHandle` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_close_handle(h_internet: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_close_handle(h_internet)
 }
+/// Win32 `WinHttpSetTimeouts` (`WINHTTP.dll`), sets LastError on failure.
 pub fn win_http_set_timeouts(
     h_internet: Option<std.ffi.MutPtr<u8>>,
     n_resolve_timeout: i32,

@@ -47,24 +47,31 @@ pub struct MemoryStatusEx {
     pub ull_avail_extended_virtual: u64 = 0
 }
 
+/// Win32 `GetSystemInfo` (`KERNEL32.dll`).
 pub fn get_system_info(mut lp_system_info: SystemInfo) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_info(mut lp_system_info)
 }
+/// Win32 `GetTickCount64` (`KERNEL32.dll`).
 pub fn get_tick_count64() -> u64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_tick_count64()
 }
+/// Win32 `GetSystemTimeAsFileTime` (`KERNEL32.dll`).
 pub fn get_system_time_as_file_time(mut lp_system_time_as_file_time: windows_sys.win32.foundation.FileTime) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_time_as_file_time(mut lp_system_time_as_file_time)
 }
+/// Win32 `GetSystemTimePreciseAsFileTime` (`KERNEL32.dll`).
 pub fn get_system_time_precise_as_file_time(mut lp_system_time_as_file_time: windows_sys.win32.foundation.FileTime) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_time_precise_as_file_time(mut lp_system_time_as_file_time)
 }
+/// Win32 `GetLocalTime` (`KERNEL32.dll`).
 pub fn get_local_time(mut lp_system_time: windows_sys.win32.foundation.SystemTime) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_local_time(mut lp_system_time)
 }
+/// Win32 `GetSystemDirectoryW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_system_directory_w(mut lp_buffer: [u16], u_size: u32) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_directory_w(mut lp_buffer, u_size)
 }
+/// Win32 `GlobalMemoryStatusEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_memory_status_ex(mut lp_buffer: MemoryStatusEx) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_memory_status_ex(mut lp_buffer)
 }

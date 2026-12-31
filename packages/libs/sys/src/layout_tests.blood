@@ -58,6 +58,8 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hrsrc>() == 8
     assert std.mem.size_of<windows_core.Hstring>() == 8
     assert std.mem.align_of<windows_core.Hstring>() == 8
+    assert std.mem.size_of<windows_core.Hwaveout>() == 8
+    assert std.mem.align_of<windows_core.Hwaveout>() == 8
     assert std.mem.size_of<windows_core.Hwineventhook>() == 8
     assert std.mem.align_of<windows_core.Hwineventhook>() == 8
     assert std.mem.size_of<windows_core.Hwnd>() == 8
@@ -204,6 +206,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>() == 4
     assert std.mem.size_of<windows_sys.win32.media.audio.WaveFormatEx>() == 18
     assert std.mem.align_of<windows_sys.win32.media.audio.WaveFormatEx>() == 1
+    assert std.mem.size_of<windows_sys.win32.media.audio.Wavehdr>() == 48
+    assert std.mem.align_of<windows_sys.win32.media.audio.Wavehdr>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaData>() == 408
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaData>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>() == 16
@@ -328,6 +332,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.shell.ShellExecuteInfoW>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.shell.ShQueryRbInfo>() == 24
     assert std.mem.align_of<windows_sys.win32.ui.shell.ShQueryRbInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.Notifyiconidentifier>() == 40
+    assert std.mem.align_of<windows_sys.win32.ui.shell.Notifyiconidentifier>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 48
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 80
@@ -342,6 +348,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WndClassW>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.NcCalcSizeParams>() == 56
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.NcCalcSizeParams>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Iconinfo>() == 32
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Iconinfo>() == 8
     assert std.mem.size_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 20
     assert std.mem.align_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.input.ime.CandidateForm>() == 32

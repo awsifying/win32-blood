@@ -2,9 +2,12 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.diagnostics.debug
 
+/// Win32 `FORMAT_MESSAGE_OPTIONS` value `FORMAT_MESSAGE_FROM_SYSTEM`.
 pub const FORMAT_MESSAGE_FROM_SYSTEM: u32 = 0x1000
+/// Win32 `FORMAT_MESSAGE_OPTIONS` value `FORMAT_MESSAGE_IGNORE_INSERTS`.
 pub const FORMAT_MESSAGE_IGNORE_INSERTS: u32 = 0x200
 
+/// Win32 `FormatMessageW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn format_message_w(
     dw_flags: u32,
     lp_source: Option<std.ffi.Ptr<u8>>,
@@ -16,6 +19,7 @@ pub fn format_message_w(
 ) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.format_message_w(dw_flags, lp_source, dw_message_id, dw_language_id, mut lp_buffer, n_size, arguments)
 }
+/// Win32 `ReadProcessMemory` (`KERNEL32.dll`), sets LastError on failure.
 pub fn read_process_memory(
     h_process: windows_core.Handle,
     lp_base_address: Option<std.ffi.Ptr<u8>>,
@@ -25,6 +29,7 @@ pub fn read_process_memory(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.read_process_memory(h_process, lp_base_address, lp_buffer, n_size, lp_number_of_bytes_read)
 }
+/// Win32 `WriteProcessMemory` (`KERNEL32.dll`), sets LastError on failure.
 pub fn write_process_memory(
     h_process: windows_core.Handle,
     lp_base_address: Option<std.ffi.Ptr<u8>>,
@@ -34,15 +39,19 @@ pub fn write_process_memory(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.write_process_memory(h_process, lp_base_address, lp_buffer, n_size, lp_number_of_bytes_written)
 }
+/// Win32 `IsDebuggerPresent` (`KERNEL32.dll`).
 pub fn is_debugger_present() -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.is_debugger_present()
 }
+/// Win32 `CheckRemoteDebuggerPresent` (`KERNEL32.dll`), sets LastError on failure.
 pub fn check_remote_debugger_present(h_process: windows_core.Handle, mut pb_debugger_present: i32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.check_remote_debugger_present(h_process, mut pb_debugger_present)
 }
+/// Win32 `OutputDebugStringW` (`KERNEL32.dll`).
 pub fn output_debug_string_w(lp_output_string: Option<[u16]>) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.output_debug_string_w(lp_output_string)
 }
+/// Win32 `FlushInstructionCache` (`KERNEL32.dll`), sets LastError on failure.
 pub fn flush_instruction_cache(
     h_process: windows_core.Handle,
     lp_base_address: Option<std.ffi.Ptr<u8>>,

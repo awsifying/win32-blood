@@ -2,28 +2,51 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.services
 
+/// Win32 constant `SC_MANAGER_CONNECT`.
 pub const SC_MANAGER_CONNECT: u32 = 1
+/// Win32 constant `SC_MANAGER_CREATE_SERVICE`.
 pub const SC_MANAGER_CREATE_SERVICE: u32 = 2
+/// Win32 constant `SC_MANAGER_ENUMERATE_SERVICE`.
 pub const SC_MANAGER_ENUMERATE_SERVICE: u32 = 4
+/// Win32 constant `SC_MANAGER_ALL_ACCESS`.
 pub const SC_MANAGER_ALL_ACCESS: u32 = 0xF003F
+/// Win32 constant `SERVICE_QUERY_STATUS`.
 pub const SERVICE_QUERY_STATUS: u32 = 4
+/// Win32 constant `SERVICE_QUERY_CONFIG`.
 pub const SERVICE_QUERY_CONFIG: u32 = 1
+/// Win32 constant `SERVICE_START`.
 pub const SERVICE_START: u32 = 0x10
+/// Win32 constant `SERVICE_STOP`.
 pub const SERVICE_STOP: u32 = 0x20
+/// Win32 constant `SERVICE_ALL_ACCESS`.
 pub const SERVICE_ALL_ACCESS: u32 = 0xF01FF
+/// Win32 constant `SERVICE_ACCEPT_STOP`.
 pub const SERVICE_ACCEPT_STOP: u32 = 1
+/// Win32 constant `SERVICE_ACCEPT_SHUTDOWN`.
 pub const SERVICE_ACCEPT_SHUTDOWN: u32 = 4
+/// Win32 constant `SERVICE_ACCEPT_PAUSE_CONTINUE`.
 pub const SERVICE_ACCEPT_PAUSE_CONTINUE: u32 = 2
+/// Win32 `ENUM_SERVICE_TYPE` value `SERVICE_WIN32_OWN_PROCESS`.
 pub const SERVICE_WIN32_OWN_PROCESS: u32 = 0x10
+/// Win32 `ENUM_SERVICE_TYPE` value `SERVICE_WIN32_SHARE_PROCESS`.
 pub const SERVICE_WIN32_SHARE_PROCESS: u32 = 0x20
+/// Win32 `ENUM_SERVICE_TYPE` value `SERVICE_KERNEL_DRIVER`.
 pub const SERVICE_KERNEL_DRIVER: u32 = 1
+/// Win32 `ENUM_SERVICE_TYPE` value `SERVICE_FILE_SYSTEM_DRIVER`.
 pub const SERVICE_FILE_SYSTEM_DRIVER: u32 = 2
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_STOPPED`.
 pub const SERVICE_STOPPED: u32 = 1
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_START_PENDING`.
 pub const SERVICE_START_PENDING: u32 = 2
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_STOP_PENDING`.
 pub const SERVICE_STOP_PENDING: u32 = 3
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_RUNNING`.
 pub const SERVICE_RUNNING: u32 = 4
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_CONTINUE_PENDING`.
 pub const SERVICE_CONTINUE_PENDING: u32 = 5
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_PAUSE_PENDING`.
 pub const SERVICE_PAUSE_PENDING: u32 = 6
+/// Win32 `SERVICE_STATUS_CURRENT_STATE` value `SERVICE_PAUSED`.
 pub const SERVICE_PAUSED: u32 = 7
 
 @derive(Copy)
@@ -45,6 +68,7 @@ pub struct ServiceTableEntryW {
     pub lp_service_proc: u64 = 0
 }
 
+/// Win32 `OpenSCManagerW` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn open_sc_manager_w(
     lp_machine_name: Option<[u16]>,
     lp_database_name: Option<[u16]>,
@@ -52,6 +76,7 @@ pub fn open_sc_manager_w(
 ) -> windows_core.ScHandle needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.open_sc_manager_w(lp_machine_name, lp_database_name, dw_desired_access)
 }
+/// Win32 `OpenServiceW` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn open_service_w(
     h_sc_manager: windows_core.ScHandle,
     lp_service_name: [u16],
@@ -59,12 +84,15 @@ pub fn open_service_w(
 ) -> windows_core.ScHandle needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.open_service_w(h_sc_manager, lp_service_name, dw_desired_access)
 }
+/// Win32 `CloseServiceHandle` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn close_service_handle(h_sc_object: windows_core.ScHandle) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.close_service_handle(h_sc_object)
 }
+/// Win32 `QueryServiceStatus` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn query_service_status(h_service: windows_core.ScHandle, mut lp_service_status: ServiceStatus) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.query_service_status(h_service, mut lp_service_status)
 }
+/// Win32 `SetServiceStatus` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn set_service_status(h_service_status: windows_core.ServiceStatusHandle, mut lp_service_status: ServiceStatus) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.set_service_status(h_service_status, mut lp_service_status)
 }

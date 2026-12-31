@@ -12,6 +12,7 @@ pub struct Overlapped {
     pub h_event: windows_core.Handle = windows_core.Handle { raw: 0 }
 }
 
+/// Win32 `CreateIoCompletionPort` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_io_completion_port(
     file_handle: windows_core.Handle,
     existing_completion_port: windows_core.Handle,
@@ -20,6 +21,7 @@ pub fn create_io_completion_port(
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_io_completion_port(file_handle, existing_completion_port, completion_key, number_of_concurrent_threads)
 }
+/// Win32 `GetQueuedCompletionStatus` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_queued_completion_status(
     completion_port: windows_core.Handle,
     mut lp_number_of_bytes_transferred: u32,
@@ -29,6 +31,7 @@ pub fn get_queued_completion_status(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_queued_completion_status(completion_port, mut lp_number_of_bytes_transferred, mut lp_completion_key, mut lp_overlapped, dw_milliseconds)
 }
+/// Win32 `PostQueuedCompletionStatus` (`KERNEL32.dll`), sets LastError on failure.
 pub fn post_queued_completion_status(
     completion_port: windows_core.Handle,
     dw_number_of_bytes_transferred: u32,
@@ -37,6 +40,7 @@ pub fn post_queued_completion_status(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.post_queued_completion_status(completion_port, dw_number_of_bytes_transferred, dw_completion_key, lp_overlapped)
 }
+/// Win32 `GetOverlappedResult` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_overlapped_result(
     h_file: windows_core.Handle,
     lp_overlapped: Option<std.ffi.MutPtr<u8>>,
@@ -45,9 +49,11 @@ pub fn get_overlapped_result(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_overlapped_result(h_file, lp_overlapped, mut lp_number_of_bytes_transferred, b_wait)
 }
+/// Win32 `CancelIoEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn cancel_io_ex(h_file: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.cancel_io_ex(h_file, lp_overlapped)
 }
+/// Win32 `DeviceIoControl` (`KERNEL32.dll`), sets LastError on failure.
 pub fn device_io_control(
     h_device: windows_core.Handle,
     dw_io_control_code: u32,
@@ -60,6 +66,7 @@ pub fn device_io_control(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.device_io_control(h_device, dw_io_control_code, lp_in_buffer, n_in_buffer_size, lp_out_buffer, n_out_buffer_size, lp_bytes_returned, lp_overlapped)
 }
+/// Win32 `CancelSynchronousIo` (`KERNEL32.dll`), sets LastError on failure.
 pub fn cancel_synchronous_io(h_thread: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.cancel_synchronous_io(h_thread)
 }

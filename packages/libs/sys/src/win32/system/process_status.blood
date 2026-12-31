@@ -16,6 +16,7 @@ pub struct ProcessMemoryCounters {
     pub peak_pagefile_usage: u64 = 0
 }
 
+/// Win32 `K32GetProcessMemoryInfo` (`KERNEL32.dll`).
 pub fn k32_get_process_memory_info(
     process: windows_core.Handle,
     mut ppsmem_counters: ProcessMemoryCounters,

@@ -1,0 +1,10 @@
+namespace windows_sys_ui.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_ui live smoke: GetSystemMetrics SM_CXSCREEN is positive" {
+    provide { windows_sys_ui.User32 } {
+        let width: i32 = windows_sys_ui.win32.ui.windows_and_messaging.get_system_metrics(0)
+        assert width > 0
+    }
+}

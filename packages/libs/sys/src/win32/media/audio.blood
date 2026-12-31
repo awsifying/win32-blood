@@ -2,14 +2,23 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.media.audio
 
+/// Win32 constant `DEVICE_STATE_ACTIVE`.
 pub const DEVICE_STATE_ACTIVE: u32 = 1
+/// Win32 `EDataFlow` value `eRender`.
 pub const eRender: i32 = 0
+/// Win32 `EDataFlow` value `eCapture`.
 pub const eCapture: i32 = 1
+/// Win32 `EDataFlow` value `eAll`.
 pub const eAll: i32 = 2
+/// Win32 `ERole` value `eConsole`.
 pub const eConsole: i32 = 0
+/// Win32 `ERole` value `eMultimedia`.
 pub const eMultimedia: i32 = 1
+/// Win32 `ERole` value `eCommunications`.
 pub const eCommunications: i32 = 2
+/// Win32 `AUDCLNT_SHAREMODE` value `AUDCLNT_SHAREMODE_SHARED`.
 pub const AUDCLNT_SHAREMODE_SHARED: i32 = 0
+/// Win32 `AUDCLNT_SHAREMODE` value `AUDCLNT_SHAREMODE_EXCLUSIVE`.
 pub const AUDCLNT_SHAREMODE_EXCLUSIVE: i32 = 1
 
 pub const CLSID_MM_DEVICE_ENUMERATOR: windows_core.Guid = windows_core.Guid { data1: 0xBCDE0395, data2: 0xE52F, data3: 0x467C, data4: [0x8E, 0x3D, 0xC4, 0x57, 0x92, 0x91, 0x69, 0x2E] }
@@ -25,6 +34,19 @@ pub struct WaveFormatEx {
     pub n_block_align: [u8; 2] = [0; 2]
     pub w_bits_per_sample: [u8; 2] = [0; 2]
     pub cb_size: [u8; 2] = [0; 2]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Wavehdr {
+    pub lp_data: u64 = 0
+    pub dw_buffer_length: u32 = 0
+    pub dw_bytes_recorded: u32 = 0
+    pub dw_user: u64 = 0
+    pub dw_flags: u32 = 0
+    pub dw_loops: u32 = 0
+    pub lp_next: u64 = 0
+    pub reserved: u64 = 0
 }
 
 pub const IID_IMM_DEVICE_ENUMERATOR: windows_core.Guid = windows_core.Guid { data1: 0xA95664D2, data2: 0x9614, data3: 0x4F35, data4: [0xA7, 0x46, 0xDE, 0x8D, 0xB6, 0x36, 0x17, 0xE6] }
@@ -99,6 +121,7 @@ pub fn IAudioCaptureClient.raw(p: IAudioCaptureClient) -> u64 { p.raw }
 pub fn IAudioCaptureClient.is_null(p: IAudioCaptureClient) -> bool { p.raw == 0 }
 pub fn IAudioCaptureClient.as_unknown(p: IAudioCaptureClient) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
+/// Win32 `ActivateAudioInterfaceAsync` (`MMDevAPI.dll`).
 pub fn activate_audio_interface_async(
     device_interface_path: [u16],
     riid: windows_core.Guid,
@@ -107,4 +130,67 @@ pub fn activate_audio_interface_async(
     mut activation_operation: u64,
 ) -> i32 needs { windows_sys.MmDevApi } {
     windows_sys.MmDevApi.activate_audio_interface_async(device_interface_path, riid, activation_params, completion_handler, mut activation_operation)
+}
+/// Win32 `waveOutOpen` (`WINMM.dll`).
+pub fn wave_out_open(
+    mut phwo: windows_core.Hwaveout,
+    u_device_id: u32,
+    mut pwfx: WaveFormatEx,
+    dw_callback: u64,
+    dw_instance: u64,
+    fdw_open: u32,
+) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_open(mut phwo, u_device_id, mut pwfx, dw_callback, dw_instance, fdw_open)
+}
+/// Win32 `waveOutClose` (`WINMM.dll`).
+pub fn wave_out_close(hwo: windows_core.Hwaveout) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_close(hwo)
+}
+/// Win32 `waveOutPrepareHeader` (`WINMM.dll`).
+pub fn wave_out_prepare_header(
+    hwo: windows_core.Hwaveout,
+    mut pwh: Wavehdr,
+    cbwh: u32,
+) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_prepare_header(hwo, mut pwh, cbwh)
+}
+/// Win32 `waveOutUnprepareHeader` (`WINMM.dll`).
+pub fn wave_out_unprepare_header(
+    hwo: windows_core.Hwaveout,
+    mut pwh: Wavehdr,
+    cbwh: u32,
+) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_unprepare_header(hwo, mut pwh, cbwh)
+}
+/// Win32 `waveOutWrite` (`WINMM.dll`).
+pub fn wave_out_write(
+    hwo: windows_core.Hwaveout,
+    mut pwh: Wavehdr,
+    cbwh: u32,
+) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_write(hwo, mut pwh, cbwh)
+}
+/// Win32 `waveOutReset` (`WINMM.dll`).
+pub fn wave_out_reset(hwo: windows_core.Hwaveout) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_reset(hwo)
+}
+/// Win32 `waveOutPause` (`WINMM.dll`).
+pub fn wave_out_pause(hwo: windows_core.Hwaveout) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_pause(hwo)
+}
+/// Win32 `waveOutRestart` (`WINMM.dll`).
+pub fn wave_out_restart(hwo: windows_core.Hwaveout) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_restart(hwo)
+}
+/// Win32 `waveOutGetPosition` (`WINMM.dll`).
+pub fn wave_out_get_position(
+    hwo: windows_core.Hwaveout,
+    pmmt: Option<std.ffi.MutPtr<u8>>,
+    cbmmt: u32,
+) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_get_position(hwo, pmmt, cbmmt)
+}
+/// Win32 `waveOutSetVolume` (`WINMM.dll`).
+pub fn wave_out_set_volume(hwo: windows_core.Hwaveout, dw_volume: u32) -> u32 needs { windows_sys.WinMm } {
+    windows_sys.WinMm.wave_out_set_volume(hwo, dw_volume)
 }

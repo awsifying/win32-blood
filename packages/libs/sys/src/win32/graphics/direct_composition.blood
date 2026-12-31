@@ -47,6 +47,7 @@ pub fn IdCompositionVisual.raw(p: IdCompositionVisual) -> u64 { p.raw }
 pub fn IdCompositionVisual.is_null(p: IdCompositionVisual) -> bool { p.raw == 0 }
 pub fn IdCompositionVisual.as_unknown(p: IdCompositionVisual) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
+/// Win32 `DCompositionCreateDevice` (`dcomp.dll`).
 pub fn d_composition_create_device(
     dxgi_device: u64,
     iid: windows_core.Guid,
@@ -54,6 +55,7 @@ pub fn d_composition_create_device(
 ) -> i32 needs { windows_sys.DComp } {
     windows_sys.DComp.d_composition_create_device(dxgi_device, iid, mut dcomposition_device)
 }
+/// Win32 `DCompositionCreateDevice2` (`dcomp.dll`).
 pub fn d_composition_create_device2(
     rendering_device: windows_core.IUnknown,
     iid: windows_core.Guid,

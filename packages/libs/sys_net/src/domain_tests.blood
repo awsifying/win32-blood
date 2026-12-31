@@ -1,0 +1,10 @@
+namespace windows_sys_net.domain_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "sys_net live smoke: htons byte-swaps port 0x1234" {
+    provide { windows_sys_net.Ws2_32 } {
+        let swapped: u16 = windows_sys_net.win32.networking.win_sock.htons(0x1234)
+        assert swapped == 0x3412
+    }
+}

@@ -2,13 +2,21 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.controls.dialogs
 
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_READONLY`.
 pub const OFN_READONLY: u32 = 1
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_OVERWRITEPROMPT`.
 pub const OFN_OVERWRITEPROMPT: u32 = 2
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_HIDEREADONLY`.
 pub const OFN_HIDEREADONLY: u32 = 4
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_NOCHANGEDIR`.
 pub const OFN_NOCHANGEDIR: u32 = 8
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_ALLOWMULTISELECT`.
 pub const OFN_ALLOWMULTISELECT: u32 = 0x200
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_PATHMUSTEXIST`.
 pub const OFN_PATHMUSTEXIST: u32 = 0x800
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_FILEMUSTEXIST`.
 pub const OFN_FILEMUSTEXIST: u32 = 0x1000
+/// Win32 `OPEN_FILENAME_FLAGS` value `OFN_EXPLORER`.
 pub const OFN_EXPLORER: u32 = 0x80000
 
 @repr(C)
@@ -38,12 +46,15 @@ pub struct OpenFileNameW {
     pub flags_ex: u32 = 0
 }
 
+/// Win32 `GetOpenFileNameW` (`COMDLG32.dll`).
 pub fn get_open_file_name_w(mut param0: OpenFileNameW) -> i32 needs { windows_sys.Comdlg32 } {
     windows_sys.Comdlg32.get_open_file_name_w(mut param0)
 }
+/// Win32 `GetSaveFileNameW` (`COMDLG32.dll`).
 pub fn get_save_file_name_w(mut param0: OpenFileNameW) -> i32 needs { windows_sys.Comdlg32 } {
     windows_sys.Comdlg32.get_save_file_name_w(mut param0)
 }
+/// Win32 `CommDlgExtendedError` (`COMDLG32.dll`).
 pub fn comm_dlg_extended_error() -> u32 needs { windows_sys.Comdlg32 } {
     windows_sys.Comdlg32.comm_dlg_extended_error()
 }

@@ -2,6 +2,7 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.direct3d.fxc
 
+/// Win32 `D3DCompile` (`D3DCOMPILER_47.dll`).
 pub fn d3_d_compile(
     p_src_data: [u8],
     src_data_size: u64,

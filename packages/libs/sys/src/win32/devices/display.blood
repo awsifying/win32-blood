@@ -11,9 +11,11 @@ pub struct DisplayConfigDeviceInfoHeader {
     pub id: u32 = 0
 }
 
+/// Win32 `DisplayConfigGetDeviceInfo` (`USER32.dll`).
 pub fn display_config_get_device_info(mut request_packet: DisplayConfigDeviceInfoHeader) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.display_config_get_device_info(mut request_packet)
 }
+/// Win32 `GetDisplayConfigBufferSizes` (`USER32.dll`).
 pub fn get_display_config_buffer_sizes(
     flags: u32,
     mut num_path_array_elements: u32,
@@ -21,6 +23,7 @@ pub fn get_display_config_buffer_sizes(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_display_config_buffer_sizes(flags, mut num_path_array_elements, mut num_mode_info_array_elements)
 }
+/// Win32 `QueryDisplayConfig` (`USER32.dll`).
 pub fn query_display_config(
     flags: u32,
     mut num_path_array_elements: u32,

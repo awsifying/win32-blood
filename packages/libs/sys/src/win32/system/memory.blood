@@ -2,27 +2,49 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.memory
 
+/// Win32 `VIRTUAL_ALLOCATION_TYPE` value `MEM_COMMIT`.
 pub const MEM_COMMIT: u32 = 0x1000
+/// Win32 `VIRTUAL_ALLOCATION_TYPE` value `MEM_RESERVE`.
 pub const MEM_RESERVE: u32 = 0x2000
+/// Win32 `VIRTUAL_ALLOCATION_TYPE` value `MEM_RESET`.
 pub const MEM_RESET: u32 = 0x80000
+/// Win32 `VIRTUAL_FREE_TYPE` value `MEM_RELEASE`.
 pub const MEM_RELEASE: u32 = 0x8000
+/// Win32 `VIRTUAL_FREE_TYPE` value `MEM_DECOMMIT`.
 pub const MEM_DECOMMIT: u32 = 0x4000
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_NOACCESS`.
 pub const PAGE_NOACCESS: u32 = 1
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_READONLY`.
 pub const PAGE_READONLY: u32 = 2
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_READWRITE`.
 pub const PAGE_READWRITE: u32 = 4
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_EXECUTE`.
 pub const PAGE_EXECUTE: u32 = 0x10
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_EXECUTE_READ`.
 pub const PAGE_EXECUTE_READ: u32 = 0x20
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_EXECUTE_READWRITE`.
 pub const PAGE_EXECUTE_READWRITE: u32 = 0x40
+/// Win32 `PAGE_PROTECTION_FLAGS` value `PAGE_GUARD`.
 pub const PAGE_GUARD: u32 = 0x100
+/// Win32 `GLOBAL_ALLOC_FLAGS` value `GMEM_FIXED`.
 pub const GMEM_FIXED: u32 = 0
+/// Win32 `GLOBAL_ALLOC_FLAGS` value `GMEM_MOVEABLE`.
 pub const GMEM_MOVEABLE: u32 = 2
+/// Win32 `GLOBAL_ALLOC_FLAGS` value `GMEM_ZEROINIT`.
 pub const GMEM_ZEROINIT: u32 = 0x40
+/// Win32 `GLOBAL_ALLOC_FLAGS` value `GHND`.
 pub const GHND: u32 = 0x42
+/// Win32 `GLOBAL_ALLOC_FLAGS` value `GPTR`.
 pub const GPTR: u32 = 0x40
+/// Win32 `FILE_MAP` value `FILE_MAP_ALL_ACCESS`.
 pub const FILE_MAP_ALL_ACCESS: u32 = 0xF001F
+/// Win32 `FILE_MAP` value `FILE_MAP_READ`.
 pub const FILE_MAP_READ: u32 = 4
+/// Win32 `FILE_MAP` value `FILE_MAP_WRITE`.
 pub const FILE_MAP_WRITE: u32 = 2
+/// Win32 `HEAP_FLAGS` value `HEAP_NONE`.
 pub const HEAP_NONE: u32 = 0
+/// Win32 `HEAP_FLAGS` value `HEAP_ZERO_MEMORY`.
 pub const HEAP_ZERO_MEMORY: u32 = 8
 
 @derive(Copy)
@@ -38,6 +60,7 @@ pub struct MemoryBasicInformation {
     pub r#type: u32 = 0
 }
 
+/// Win32 `VirtualAlloc` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_alloc(
     lp_address: Option<std.ffi.Ptr<u8>>,
     dw_size: u64,
@@ -46,6 +69,7 @@ pub fn virtual_alloc(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_alloc(lp_address, dw_size, fl_allocation_type, fl_protect)
 }
+/// Win32 `VirtualFree` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_free(
     lp_address: Option<std.ffi.MutPtr<u8>>,
     dw_size: u64,
@@ -53,6 +77,7 @@ pub fn virtual_free(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_free(lp_address, dw_size, dw_free_type)
 }
+/// Win32 `VirtualProtect` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_protect(
     lp_address: Option<std.ffi.Ptr<u8>>,
     dw_size: u64,
@@ -61,6 +86,7 @@ pub fn virtual_protect(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_protect(lp_address, dw_size, fl_new_protect, mut lpfl_old_protect)
 }
+/// Win32 `VirtualQuery` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_query(
     lp_address: Option<std.ffi.Ptr<u8>>,
     mut lp_buffer: MemoryBasicInformation,
@@ -68,6 +94,7 @@ pub fn virtual_query(
 ) -> u64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_query(lp_address, mut lp_buffer, dw_length)
 }
+/// Win32 `VirtualAllocEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_alloc_ex(
     h_process: windows_core.Handle,
     lp_address: Option<std.ffi.Ptr<u8>>,
@@ -77,6 +104,7 @@ pub fn virtual_alloc_ex(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_alloc_ex(h_process, lp_address, dw_size, fl_allocation_type, fl_protect)
 }
+/// Win32 `VirtualFreeEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_free_ex(
     h_process: windows_core.Handle,
     lp_address: Option<std.ffi.MutPtr<u8>>,
@@ -85,6 +113,7 @@ pub fn virtual_free_ex(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_free_ex(h_process, lp_address, dw_size, dw_free_type)
 }
+/// Win32 `VirtualProtectEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_protect_ex(
     h_process: windows_core.Handle,
     lp_address: Option<std.ffi.Ptr<u8>>,
@@ -94,6 +123,7 @@ pub fn virtual_protect_ex(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_protect_ex(h_process, lp_address, dw_size, fl_new_protect, mut lpfl_old_protect)
 }
+/// Win32 `VirtualQueryEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn virtual_query_ex(
     h_process: windows_core.Handle,
     lp_address: Option<std.ffi.Ptr<u8>>,
@@ -102,21 +132,27 @@ pub fn virtual_query_ex(
 ) -> u64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.virtual_query_ex(h_process, lp_address, mut lp_buffer, dw_length)
 }
+/// Win32 `GlobalAlloc` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_alloc(u_flags: u32, dw_bytes: u64) -> i64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_alloc(u_flags, dw_bytes)
 }
+/// Win32 `GlobalLock` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_lock(h_mem: i64) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_lock(h_mem)
 }
+/// Win32 `GlobalUnlock` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_unlock(h_mem: i64) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_unlock(h_mem)
 }
+/// Win32 `GlobalFree` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_free(h_mem: i64) -> i64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_free(h_mem)
 }
+/// Win32 `GlobalSize` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_size(h_mem: i64) -> u64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_size(h_mem)
 }
+/// Win32 `CreateFileMappingW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn create_file_mapping_w(
     h_file: windows_core.Handle,
     lp_file_mapping_attributes: Option<std.ffi.Ptr<u8>>,
@@ -127,6 +163,7 @@ pub fn create_file_mapping_w(
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_file_mapping_w(h_file, lp_file_mapping_attributes, fl_protect, dw_maximum_size_high, dw_maximum_size_low, lp_name)
 }
+/// Win32 `OpenFileMappingW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn open_file_mapping_w(
     dw_desired_access: u32,
     b_inherit_handle: i32,
@@ -134,6 +171,7 @@ pub fn open_file_mapping_w(
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.open_file_mapping_w(dw_desired_access, b_inherit_handle, lp_name)
 }
+/// Win32 `MapViewOfFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn map_view_of_file(
     h_file_mapping_object: windows_core.Handle,
     dw_desired_access: u32,
@@ -143,15 +181,19 @@ pub fn map_view_of_file(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.map_view_of_file(h_file_mapping_object, dw_desired_access, dw_file_offset_high, dw_file_offset_low, dw_number_of_bytes_to_map)
 }
+/// Win32 `UnmapViewOfFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn unmap_view_of_file(lp_base_address: Option<std.ffi.Ptr<u8>>) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.unmap_view_of_file(lp_base_address)
 }
+/// Win32 `FlushViewOfFile` (`KERNEL32.dll`), sets LastError on failure.
 pub fn flush_view_of_file(lp_base_address: Option<std.ffi.Ptr<u8>>, dw_number_of_bytes_to_flush: u64) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.flush_view_of_file(lp_base_address, dw_number_of_bytes_to_flush)
 }
+/// Win32 `GetProcessHeap` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_process_heap() -> windows_core.HeapHandle needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_process_heap()
 }
+/// Win32 `HeapAlloc` (`KERNEL32.dll`).
 pub fn heap_alloc(
     h_heap: windows_core.HeapHandle,
     dw_flags: u32,
@@ -159,6 +201,7 @@ pub fn heap_alloc(
 ) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.heap_alloc(h_heap, dw_flags, dw_bytes)
 }
+/// Win32 `HeapFree` (`KERNEL32.dll`), sets LastError on failure.
 pub fn heap_free(
     h_heap: windows_core.HeapHandle,
     dw_flags: u32,
@@ -166,6 +209,7 @@ pub fn heap_free(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.heap_free(h_heap, dw_flags, lp_mem)
 }
+/// Win32 `LocalFree` (`KERNEL32.dll`), sets LastError on failure.
 pub fn local_free(h_mem: i64) -> i64 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.local_free(h_mem)
 }
