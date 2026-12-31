@@ -55,21 +55,165 @@ priv fn last_error(api: str) -> windows_core.Error needs { windows_sys.Kernel32 
     }
 }
 
+const MAX_SERVICE_STR_UNITS: u64 = 32_768
+
+priv fn read_c_wide_str(raw_ptr: u64) -> str needs { std.Unsafe } {
+    if raw_ptr == 0 {
+        return ""
+    }
+    let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(raw_ptr)
+    let units: Vec<u16> = Vec.new()
+    for i in 0..MAX_SERVICE_STR_UNITS {
+        let ch: u16 = p.read_at(i)
+        if ch == 0 {
+            break
+        }
+        units.push(ch)
+    }
+    windows_core.wide.decode_lossy(units.view_of())
+}
+
+/// Safe snapshot of `ENUM_SERVICE_STATUS_PROCESSW`.
+pub struct ServiceProcessEntry {
+    pub service_name: str
+    pub display_name: str
+    pub service_type: u32
+    pub state: ServiceState
+    pub controls_accepted: u32
+    pub win32_exit_code: u32
+    pub service_exit_code: u32
+    pub check_point: u32
+    pub wait_hint_ms: u32
+    pub process_id: u32
+    pub service_flags: u32
+}
+
+/// Safe snapshot of `QUERY_SERVICE_CONFIGW`.
+pub struct ServiceConfigInfo {
+    pub service_type: u32
+    pub start_type: u32
+    pub error_control: u32
+    pub binary_path: str
+    pub load_order_group: str
+    pub tag_id: u32
+    pub dependencies: str
+    pub start_name: str
+    pub display_name: str
+}
+
 /// Owned handle to the local Service Control Manager (`OpenSCManagerW`).
 pub struct ServiceManager {
     priv handle: windows_core.ScHandle
 }
 
-pub fn ServiceManager.connect() -> ServiceManager needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+pub fn ServiceManager.connect_with_access(access: u32) -> ServiceManager needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let h: windows_core.ScHandle = windows_sys.win32.system.services.open_sc_manager_w(
         .None,
         .None,
-        windows_sys.win32.system.services.SC_MANAGER_CONNECT,
+        access,
     )
     if h.is_null() {
         fail last_error("OpenSCManagerW")
     }
     ServiceManager { handle: h }
+}
+
+pub fn ServiceManager.connect() -> ServiceManager needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    ServiceManager.connect_with_access(windows_sys.win32.system.services.SC_MANAGER_CONNECT)?
+}
+
+/// Enumerates services using `EnumServicesStatusExW` (`SC_ENUM_PROCESS_INFO`).
+pub fn ServiceManager.enum_services(
+    scm: ServiceManager,
+    service_type: u32,
+    service_state: u32,
+) -> Vec<ServiceProcessEntry> needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if scm.handle.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "EnumServicesStatusExW" }
+    }
+    let bytes_needed: u32 = 0
+    let returned: u32 = 0
+    let _probe: i32 = windows_sys.win32.system.services.enum_services_status_ex_w(
+        scm.handle,
+        windows_sys.win32.system.services.SC_ENUM_PROCESS_INFO,
+        service_type,
+        service_state,
+        .None,
+        0,
+        mut bytes_needed,
+        mut returned,
+        .None,
+        .None,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if probe_err != windows_core.ERROR_MORE_DATA && bytes_needed == 0 {
+        if probe_err != windows_core.ERROR_SUCCESS {
+            fail windows_core.Error { code: probe_err, api: "EnumServicesStatusExW" }
+        }
+        return Vec.new()
+    }
+    let buf_size: u64 = bytes_needed.to_u64()
+    if buf_size == 0 || buf_size > 64 * 1024 * 1024 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "EnumServicesStatusExW" }
+    }
+    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        buf_size,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let actual_needed: u32 = 0
+    let count: u32 = 0
+    let ok: i32 = windows_sys.win32.system.services.enum_services_status_ex_w(
+        scm.handle,
+        windows_sys.win32.system.services.SC_ENUM_PROCESS_INFO,
+        service_type,
+        service_state,
+        .Some(buf),
+        bytes_needed,
+        mut actual_needed,
+        mut count,
+        .None,
+        .None,
+    )
+    if ok == 0 {
+        fail last_error("EnumServicesStatusExW")
+    }
+    let entry_size: u64 = std.mem.size_of<windows_sys.win32.system.services.EnumServiceStatusProcessw>()
+    let count_u64: u64 = count.to_u64()
+    if entry_size == 0 || count_u64 > buf_size / entry_size {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "EnumServicesStatusExW" }
+    }
+    let out: Vec<ServiceProcessEntry> = Vec.with_capacity(count_u64)
+    let base: u64 = buf.raw()
+    for i in 0..count_u64 {
+        let entry_addr: u64 = base + i * entry_size
+        let ptr_svc: std.ffi.Ptr<u64> = std.ffi.Ptr.from_raw<u64>(entry_addr)
+        let svc_name_ptr: u64 = ptr_svc.read()
+        let disp_name_ptr: u64 = ptr_svc.read_at(1)
+        let status_u32: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(entry_addr + 16)
+        out.push(ServiceProcessEntry {
+            service_name: read_c_wide_str(svc_name_ptr),
+            display_name: read_c_wide_str(disp_name_ptr),
+            service_type: status_u32.read_at(0),
+            state: ServiceState.from_raw(status_u32.read_at(1)),
+            controls_accepted: status_u32.read_at(2),
+            win32_exit_code: status_u32.read_at(3),
+            service_exit_code: status_u32.read_at(4),
+            check_point: status_u32.read_at(5),
+            wait_hint_ms: status_u32.read_at(6),
+            process_id: status_u32.read_at(7),
+            service_flags: status_u32.read_at(8),
+        })
+    }
+    out
 }
 
 pub fn ServiceManager.open_service(
@@ -109,6 +253,133 @@ pub fn Service.query_status(svc: Service) -> ServiceStatusInfo needs { windows_s
         fail last_error("QueryServiceStatus")
     }
     ServiceStatusInfo.from_raw(raw)
+}
+
+pub fn Service.start(svc: Service) needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if svc.handle.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "StartServiceW" }
+    }
+    if windows_sys.win32.system.services.start_service_w(svc.handle, 0, .None) == 0 {
+        fail last_error("StartServiceW")
+    }
+}
+
+pub fn Service.control(svc: Service, control_code: u32) -> ServiceStatusInfo needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if svc.handle.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ControlService" }
+    }
+    let raw: windows_sys.win32.system.services.ServiceStatus =
+        windows_sys.win32.system.services.ServiceStatus {}
+    if windows_sys.win32.system.services.control_service(svc.handle, control_code, mut raw) == 0 {
+        fail last_error("ControlService")
+    }
+    ServiceStatusInfo.from_raw(raw)
+}
+
+pub fn Service.query_config(svc: Service) -> ServiceConfigInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if svc.handle.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "QueryServiceConfigW" }
+    }
+    let needed: u32 = 0
+    let _probe: i32 = windows_sys.win32.system.services.query_service_config_w(
+        svc.handle,
+        .None,
+        0,
+        mut needed,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if needed == 0 {
+        fail windows_core.Error { code: probe_err, api: "QueryServiceConfigW" }
+    }
+    let buf_size: u64 = needed.to_u64()
+    if buf_size < std.mem.size_of<windows_sys.win32.system.services.QueryServiceConfigw>() || buf_size > 1024 * 1024 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "QueryServiceConfigW" }
+    }
+    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        buf_size,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let cfg_ptr: std.ffi.MutPtr<windows_sys.win32.system.services.QueryServiceConfigw> =
+        std.ffi.MutPtr.from_raw<windows_sys.win32.system.services.QueryServiceConfigw>(buf.raw())
+    let actual_needed: u32 = 0
+    if windows_sys.win32.system.services.query_service_config_w(
+        svc.handle,
+        .Some(cfg_ptr),
+        needed,
+        mut actual_needed,
+    ) == 0 {
+        fail last_error("QueryServiceConfigW")
+    }
+    let base: u64 = buf.raw()
+    let p_u32: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(base)
+    let p_u64: std.ffi.Ptr<u64> = std.ffi.Ptr.from_raw<u64>(base)
+    ServiceConfigInfo {
+        service_type: p_u32.read_at(0),
+        start_type: p_u32.read_at(1),
+        error_control: p_u32.read_at(2),
+        binary_path: read_c_wide_str(p_u64.read_at(2)),
+        load_order_group: read_c_wide_str(p_u64.read_at(3)),
+        tag_id: p_u32.read_at(8),
+        dependencies: read_c_wide_str(p_u64.read_at(5)),
+        start_name: read_c_wide_str(p_u64.read_at(6)),
+        display_name: read_c_wide_str(p_u64.read_at(7)),
+    }
+}
+
+pub fn Service.query_description(svc: Service) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if svc.handle.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "QueryServiceConfig2W" }
+    }
+    let needed: u32 = 0
+    let _probe: i32 = windows_sys.win32.system.services.query_service_config2_w(
+        svc.handle,
+        windows_sys.win32.system.services.SERVICE_CONFIG_DESCRIPTION,
+        .None,
+        0,
+        mut needed,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if needed == 0 {
+        fail windows_core.Error { code: probe_err, api: "QueryServiceConfig2W" }
+    }
+    let buf_size: u64 = needed.to_u64()
+    if buf_size < std.mem.size_of<windows_sys.win32.system.services.ServiceDescriptionw>() || buf_size > 1024 * 1024 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "QueryServiceConfig2W" }
+    }
+    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        buf_size,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let actual_needed: u32 = 0
+    if windows_sys.win32.system.services.query_service_config2_w(
+        svc.handle,
+        windows_sys.win32.system.services.SERVICE_CONFIG_DESCRIPTION,
+        .Some(buf),
+        needed,
+        mut actual_needed,
+    ) == 0 {
+        fail last_error("QueryServiceConfig2W")
+    }
+    let desc_ptr_slot: std.ffi.Ptr<u64> = std.ffi.Ptr.from_raw<u64>(buf.raw())
+    read_c_wide_str(desc_ptr_slot.read())
 }
 
 pub fn Service.close(move svc: Service) needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {

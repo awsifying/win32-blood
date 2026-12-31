@@ -22,3 +22,38 @@ test "query live EventLog service status from local SCM" {
         scm.close()?
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "enumerate Win32 services and query EventLog config and description" {
+    provide { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } {
+        let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect_with_access(
+            windows_sys.win32.system.services.SC_MANAGER_CONNECT
+                | windows_sys.win32.system.services.SC_MANAGER_ENUMERATE_SERVICE,
+        )?
+        let list: Vec<windows.services.ServiceProcessEntry> = scm.enum_services(
+            windows_sys.win32.system.services.SERVICE_WIN32,
+            windows_sys.win32.system.services.SERVICE_STATE_ALL,
+        )?
+        assert list.len() > 0
+        let found_eventlog: bool = false
+        for i in 0..list.len() {
+            if list[i].service_name == "EventLog" {
+                found_eventlog = true
+                break
+            }
+        }
+        assert found_eventlog
+
+        let svc: windows.services.Service = scm.open_service(
+            "EventLog",
+            windows_sys.win32.system.services.SERVICE_QUERY_CONFIG,
+        )?
+        let cfg: windows.services.ServiceConfigInfo = svc.query_config()?
+        assert cfg.binary_path.len() > 0
+        assert cfg.display_name.len() > 0
+        let _desc: str = svc.query_description()?
+        svc.close()?
+        scm.close()?
+    }
+}

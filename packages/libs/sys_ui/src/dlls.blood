@@ -327,6 +327,22 @@ pub shareable extern service Shell32 {
     fn drag_finish(h_drop: windows_core.Hdrop) = "DragFinish"
     @target(os: "windows")
     fn set_current_process_explicit_app_user_model_id(@ptr app_id: [u16]) -> i32 = "SetCurrentProcessExplicitAppUserModelID"
+    @target(os: "windows")
+    fn sh_get_file_info_w(
+        @ptr psz_path: [u16],
+        dw_file_attributes: u32,
+        mut psfi: windows_sys_ui.win32.ui.shell.Shfileinfow,
+        cb_file_info: u32,
+        u_flags: u32,
+    ) -> u64 = "SHGetFileInfoW"
+    @target(os: "windows")
+    fn extract_icon_ex_w(
+        @ptr lpsz_file: [u16],
+        n_icon_index: i32,
+        phicon_large: Option<std.ffi.MutPtr<windows_core.Hicon>>,
+        phicon_small: Option<std.ffi.MutPtr<windows_core.Hicon>>,
+        n_icons: u32,
+    ) -> u32 = "ExtractIconExW"
 }
 
 pub shareable extern service Shlwapi {
@@ -874,6 +890,8 @@ pub shareable extern service User32 {
         dw_wake_mask: u32,
         dw_flags: u32,
     ) -> u32 = "MsgWaitForMultipleObjectsEx"
+    @target(os: "windows")
+    fn load_cursor_id_w(h_instance: windows_core.Hinstance, lp_cursor_id: u64) -> windows_core.Hcursor = "LoadCursorW"
     @target(os: "windows")
     fn get_pointer_device_rects(
         device: windows_core.Handle,

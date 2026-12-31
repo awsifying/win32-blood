@@ -336,6 +336,36 @@ class TestGenerationConsistency(unittest.TestCase):
             self.assertIn("fn i_unknown_add_ref(", dlls_text)
             self.assertIn("fn i_unknown_release(", dlls_text)
 
+    def test_lparray_pwstr_and_optional_out_handle_array_and_overrides(self) -> None:
+        p_args = {
+            "Name": "lpServiceArgVectors",
+            "Attrs": ["In", "Optional"],
+            "Type": {"Kind": "LPArray", "Child": {"Kind": "ApiRef", "Name": "PWSTR"}},
+        }
+        spec_args = gen_win32.resolve_param(p_args, {}, None, "StartServiceW")
+        self.assertEqual(spec_args.raw_decl, "@ptr lp_service_arg_vectors: Option<[u64]>")
+
+        p_icons = {
+            "Name": "phiconLarge",
+            "Attrs": ["Out", "Optional"],
+            "Type": {"Kind": "LPArray", "Child": {"Kind": "ApiRef", "Name": "HICON"}},
+        }
+        spec_icons = gen_win32.resolve_param(p_icons, {}, None, "ExtractIconExW")
+        self.assertEqual(spec_icons.fn_decl, "phicon_large: Option<std.ffi.MutPtr<windows_core.Hicon>>")
+
+        self.assertEqual(gen_win32.CONST_BLOOD_NAME_OVERRIDES["TokenUser"], "TOKEN_USER")
+        self.assertEqual(gen_win32.CONST_BLOOD_NAME_OVERRIDES["SystemProcessInformation"], "SYSTEM_PROCESS_INFORMATION")
+        self.assertEqual(gen_win32.CONSTANT_TYPE_OVERRIDES["IDC_ARROW"], "u64")
+
+        manifest = gen_win32.load_manifest()
+        global_types, _ = gen_win32.load_global_index(manifest)
+        essp = gen_win32.build_struct_spec(
+            "ENUM_SERVICE_STATUS_PROCESSW",
+            global_types,
+            "windows_sys.win32.system.services",
+        )
+        self.assertEqual((essp.size, essp.align), (56, 8))
+
 
 if __name__ == "__main__":
     unittest.main()

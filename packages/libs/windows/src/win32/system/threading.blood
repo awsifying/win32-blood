@@ -93,3 +93,151 @@ pub fn exit_code_process(
     }
     code
 }
+
+/// Converts a Win32 `FILETIME` (100-ns ticks) to `u64`.
+pub fn file_time_to_u64(ft: windows_sys.win32.foundation.FileTime) -> u64 {
+    (ft.dw_high_date_time.to_u64() << 32) | ft.dw_low_date_time.to_u64()
+}
+
+/// Aggregate system CPU times from `GetSystemTimes` (100-ns ticks).
+@derive(Copy, Eq)
+pub struct SystemTimes {
+    pub idle: u64
+    pub kernel: u64
+    pub user: u64
+}
+
+pub fn system_times() -> SystemTimes needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    let idle: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let kernel: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let user: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    if windows_sys.win32.system.threading.get_system_times(mut idle, mut kernel, mut user) == 0 {
+        fail windows.win32.foundation.last_error("GetSystemTimes")
+    }
+    SystemTimes {
+        idle: file_time_to_u64(idle),
+        kernel: file_time_to_u64(kernel),
+        user: file_time_to_u64(user),
+    }
+}
+
+pub fn priority_class(process: windows_core.Handle) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetPriorityClass" }
+    }
+    let prio: u32 = windows_sys.win32.system.threading.get_priority_class(process)
+    if prio == 0 {
+        fail windows.win32.foundation.last_error("GetPriorityClass")
+    }
+    prio
+}
+
+pub fn set_priority_class(
+    process: windows_core.Handle,
+    priority: u32,
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetPriorityClass" }
+    }
+    if windows_sys.win32.system.threading.set_priority_class(process, priority) == 0 {
+        fail windows.win32.foundation.last_error("SetPriorityClass")
+    }
+}
+
+pub fn process_io_counters(
+    process: windows_core.Handle,
+) -> windows_sys.win32.system.threading.IoCounters needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetProcessIoCounters" }
+    }
+    let counters: windows_sys.win32.system.threading.IoCounters =
+        windows_sys.win32.system.threading.IoCounters {}
+    if windows_sys.win32.system.threading.get_process_io_counters(process, mut counters) == 0 {
+        fail windows.win32.foundation.last_error("GetProcessIoCounters")
+    }
+    counters
+}
+
+/// Process and system processor affinity masks (`GetProcessAffinityMask`).
+@derive(Copy, Eq)
+pub struct ProcessAffinity {
+    pub process_mask: u64
+    pub system_mask: u64
+}
+
+pub fn process_affinity_mask(
+    process: windows_core.Handle,
+) -> ProcessAffinity needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetProcessAffinityMask" }
+    }
+    let proc_mask: u64 = 0
+    let sys_mask: u64 = 0
+    if windows_sys.win32.system.threading.get_process_affinity_mask(process, mut proc_mask, mut sys_mask) == 0 {
+        fail windows.win32.foundation.last_error("GetProcessAffinityMask")
+    }
+    ProcessAffinity { process_mask: proc_mask, system_mask: sys_mask }
+}
+
+pub fn set_process_affinity_mask(
+    process: windows_core.Handle,
+    mask: u64,
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetProcessAffinityMask" }
+    }
+    if windows_sys.win32.system.threading.set_process_affinity_mask(process, mask) == 0 {
+        fail windows.win32.foundation.last_error("SetProcessAffinityMask")
+    }
+}
+
+/// Machine architecture info returned by `IsWow64Process2`.
+@derive(Copy, Eq)
+pub struct Wow64Info {
+    pub process_machine: u16
+    pub native_machine: u16
+}
+
+pub fn is_wow64_process2(
+    process: windows_core.Handle,
+) -> Wow64Info needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IsWow64Process2" }
+    }
+    let proc_machine: u16 = 0
+    let native_machine: u16 = 0
+    if windows_sys.win32.system.threading.is_wow64_process2(process, mut proc_machine, mut native_machine) == 0 {
+        fail windows.win32.foundation.last_error("IsWow64Process2")
+    }
+    Wow64Info { process_machine: proc_machine, native_machine }
+}
+
+/// Thread lifetime and CPU times from `GetThreadTimes` (100-ns ticks).
+@derive(Copy, Eq)
+pub struct ThreadTimes {
+    pub creation: u64
+    pub exit: u64
+    pub kernel: u64
+    pub user: u64
+}
+
+pub fn thread_times(
+    thread: windows_core.Handle,
+) -> ThreadTimes needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadTimes" }
+    }
+    let creation: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let exit_t: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let kernel: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let user: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    if windows_sys.win32.system.threading.get_thread_times(thread, mut creation, mut exit_t, mut kernel, mut user) == 0 {
+        fail windows.win32.foundation.last_error("GetThreadTimes")
+    }
+    ThreadTimes {
+        creation: file_time_to_u64(creation),
+        exit: file_time_to_u64(exit_t),
+        kernel: file_time_to_u64(kernel),
+        user: file_time_to_u64(user),
+    }
+}

@@ -29,6 +29,7 @@ pub enum WindowEvent {
     MouseMove { x: i32, y: i32, keys: u32 }
     MouseDown { button: MouseButton, x: i32, y: i32 }
     MouseUp { button: MouseButton, x: i32, y: i32 }
+    MouseDoubleClick { button: MouseButton, x: i32, y: i32 }
     MouseWheel { delta: i32, x: i32, y: i32 }
 }
 
@@ -66,20 +67,21 @@ pub shareable extern service WindowShim {
 
     @target(os: "windows")
     fn dropped_window_events() -> u32 = "wb_dropped_window_events"
+
+    @target(os: "windows")
+    fn def_window_proc_w(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 = "wb_def_window_proc_w"
+
+    @target(os: "windows")
+    fn post_quit_message(exit_code: i32) = "wb_post_quit_message"
 }
 
 @target(os: "windows")
 @c_fn("wb_custom_wnd_proc")
-pub fn wb_custom_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { windows_sys.User32 } {
+pub fn wb_custom_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim } {
     if msg == 0x0464 {
         return wparam.to_i64() + lparam + 1
     }
-    windows_sys.win32.ui.windows_and_messaging.def_window_proc_w(
-        windows_core.Hwnd.from_raw(hwnd),
-        msg,
-        wparam,
-        lparam,
-    )
+    WindowShim.def_window_proc_w(hwnd, msg, wparam, lparam)
 }
 
 pub fn custom_wnd_proc_addr() -> u64 needs { WindowShim } {
@@ -88,22 +90,17 @@ pub fn custom_wnd_proc_addr() -> u64 needs { WindowShim } {
 
 @target(os: "windows")
 @c_fn("wb_app_wnd_proc")
-pub fn wb_app_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { windows_sys.User32 } {
+pub fn wb_app_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim } {
     if msg == windows_sys.win32.ui.windows_and_messaging.WM_CLOSE {
-        windows_sys.win32.ui.windows_and_messaging.post_quit_message(0)
+        WindowShim.post_quit_message(0)
         return 0
     }
     if msg == windows_sys.win32.ui.windows_and_messaging.WM_KEYDOWN
         && wparam == windows_sys.win32.ui.input.keyboard_and_mouse.VK_ESCAPE.to_u64() {
-        windows_sys.win32.ui.windows_and_messaging.post_quit_message(0)
+        WindowShim.post_quit_message(0)
         return 0
     }
-    windows_sys.win32.ui.windows_and_messaging.def_window_proc_w(
-        windows_core.Hwnd.from_raw(hwnd),
-        msg,
-        wparam,
-        lparam,
-    )
+    WindowShim.def_window_proc_w(hwnd, msg, wparam, lparam)
 }
 
 pub fn app_wnd_proc_addr() -> u64 needs { WindowShim } {
@@ -162,6 +159,9 @@ pub fn decode_event(msg: u32, wparam: u64, lparam: i64) -> Option<WindowEvent> {
     if msg == windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONUP {
         return .Some(.MouseUp { button: .Left, x: low_i16(lp), y: high_i16(lp) })
     }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONDBLCLK {
+        return .Some(.MouseDoubleClick { button: .Left, x: low_i16(lp), y: high_i16(lp) })
+    }
     if msg == windows_sys.win32.ui.windows_and_messaging.WM_RBUTTONDOWN {
         return .Some(.MouseDown { button: .Right, x: low_i16(lp), y: high_i16(lp) })
     }
@@ -186,7 +186,7 @@ pub fn decode_event(msg: u32, wparam: u64, lparam: i64) -> Option<WindowEvent> {
 
 @target(os: "windows")
 @c_fn("wb_events_wnd_proc")
-pub fn wb_events_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim, windows_sys.User32 } {
+pub fn wb_events_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim } {
     let tracked: Option<WindowEvent> = decode_event(msg, wparam, lparam)
     match tracked {
         .Some(_) => {
@@ -197,12 +197,7 @@ pub fn wb_events_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 
         }
         .None => {}
     }
-    windows_sys.win32.ui.windows_and_messaging.def_window_proc_w(
-        windows_core.Hwnd.from_raw(hwnd),
-        msg,
-        wparam,
-        lparam,
-    )
+    WindowShim.def_window_proc_w(hwnd, msg, wparam, lparam)
 }
 
 pub fn events_wnd_proc_addr() -> u64 needs { WindowShim } {
@@ -291,6 +286,7 @@ pub fn WindowClass.register(
     }
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
+        | windows_sys.win32.ui.windows_and_messaging.CS_DBLCLKS
     WindowClass.register_with_proc(name, def_proc, style)?
 }
 
@@ -299,6 +295,7 @@ pub fn WindowClass.register_app(
 ) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
+        | windows_sys.win32.ui.windows_and_messaging.CS_DBLCLKS
     WindowClass.register_with_proc(name, WindowShim.app_wnd_proc_addr(), style)?
 }
 
@@ -308,6 +305,7 @@ pub fn WindowClass.register_events(
 ) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
+        | windows_sys.win32.ui.windows_and_messaging.CS_DBLCLKS
     WindowClass.register_with_proc(name, WindowShim.events_wnd_proc_addr(), style)?
 }
 

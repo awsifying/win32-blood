@@ -197,3 +197,34 @@ pub fn user_notification_state() -> i32 needs { windows_sys.Shell32 } fails { wi
     }
     state
 }
+
+/// Queries shell file info / icon metadata via `SHGetFileInfoW`.
+/// Caller owns any returned `h_icon` when `SHGFI_ICON` is set and should free it with `DestroyIcon`.
+pub fn file_info(
+    path: str,
+    file_attributes: u32,
+    flags: u32,
+) -> windows_sys.win32.ui.shell.Shfileinfow needs { windows_sys.Shell32 } fails { windows_core.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
+    let info: windows_sys.win32.ui.shell.Shfileinfow = windows_sys.win32.ui.shell.Shfileinfow {}
+    let cb: u32 = std.mem.size_of<windows_sys.win32.ui.shell.Shfileinfow>().to_u32()
+    let rc: u64 = windows_sys.win32.ui.shell.sh_get_file_info_w(
+        wide.view_of(),
+        file_attributes,
+        mut info,
+        cb,
+        flags,
+    )
+    if rc == 0 {
+        fail windows_core.Error { code: 0, api: "SHGetFileInfoW" }
+    }
+    info
+}
+
+/// Returns the total number of icons stored in `path` via `ExtractIconExW(path, -1, NULL, NULL, 0)`.
+pub fn extract_icon_count(
+    path: str,
+) -> u32 needs { windows_sys.Shell32 } fails { std.Malformed } {
+    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
+    windows_sys.win32.ui.shell.extract_icon_ex_w(wide.view_of(), -1, .None, .None, 0)
+}

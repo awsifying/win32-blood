@@ -12,6 +12,8 @@ Package {
             "GetAdaptersAddresses",
             "GetAddrInfoW",
             "GetBestInterface",
+            "GetExtendedTcpTable",
+            "GetExtendedUdpTable",
             "WSACleanup",
             "WSADuplicateSocketW",
             "WSAGetLastError",

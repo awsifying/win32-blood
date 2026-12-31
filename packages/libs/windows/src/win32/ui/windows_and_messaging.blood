@@ -87,3 +87,20 @@ pub fn window_thread_id(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.Kern
 pub fn system_metrics(index: i32) -> i32 needs { windows_sys.User32 } {
     windows_sys.win32.ui.windows_and_messaging.get_system_metrics(index)
 }
+
+pub fn load_standard_cursor(
+    cursor_id: u64,
+) -> windows_core.Hcursor needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let h: windows_core.Hcursor = windows_sys.win32.ui.windows_and_messaging.load_cursor_id_w(
+        windows_core.Hinstance.null(),
+        cursor_id,
+    )
+    if h.is_null() {
+        fail windows.win32.foundation.last_error("LoadCursorW")
+    }
+    h
+}
+
+pub fn set_cursor(cursor: windows_core.Hcursor) -> windows_core.Hcursor needs { windows_sys.User32 } {
+    windows_sys.win32.ui.windows_and_messaging.set_cursor(cursor)
+}

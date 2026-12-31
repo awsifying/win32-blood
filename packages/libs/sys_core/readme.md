@@ -7,11 +7,11 @@ Core Win32 FFI bindings (Foundation, Globalization, FileSystem, Security, System
 ## Summary
 
 - **Modules**: 25
-- **Functions**: 246
-- **Structs**: 36
+- **Functions**: 263
+- **Structs**: 48
 - **COM interfaces**: 0
 - **Dependencies**: `windows_core`
-- **Linked import libraries (6)**: `advapi32`, `avrt`, `kernel32`, `oleaut32`, `powrprof`, `user32`
+- **Linked import libraries (7)**: `advapi32`, `avrt`, `kernel32`, `ntdll`, `oleaut32`, `powrprof`, `user32`
 
 ## Modules
 

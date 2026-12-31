@@ -8,6 +8,14 @@ pub const TOKEN_QUERY: u32 = 8
 pub const TOKEN_ADJUST_PRIVILEGES: u32 = 0x20
 /// Win32 `TOKEN_PRIVILEGES_ATTRIBUTES` value `SE_PRIVILEGE_ENABLED`.
 pub const SE_PRIVILEGE_ENABLED: u32 = 2
+/// Win32 `TOKEN_INFORMATION_CLASS` value `TokenUser`.
+pub const TOKEN_USER: i32 = 1
+/// Win32 `TOKEN_INFORMATION_CLASS` value `TokenPrivileges`.
+pub const TOKEN_PRIVILEGES: i32 = 3
+/// Win32 `TOKEN_INFORMATION_CLASS` value `TokenElevation`.
+pub const TOKEN_ELEVATION: i32 = 0x14
+/// Win32 `TOKEN_INFORMATION_CLASS` value `TokenIntegrityLevel`.
+pub const TOKEN_INTEGRITY_LEVEL: i32 = 0x19
 /// Win32 `WELL_KNOWN_SID_TYPE` value `WinNullSid`.
 pub const WinNullSid: i32 = 0
 /// Win32 `WELL_KNOWN_SID_TYPE` value `WinWorldSid`.
@@ -75,6 +83,31 @@ pub struct SecurityDescriptor {
     pub dacl: u64 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct SidAndAttributes {
+    pub sid: u64 = 0
+    pub attributes: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct TokenUser {
+    pub user: SidAndAttributes = SidAndAttributes {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct TokenElevation {
+    pub token_is_elevated: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct TokenMandatoryLabel {
+    pub label: SidAndAttributes = SidAndAttributes {}
+}
+
 /// Win32 `LookupPrivilegeValueW` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn lookup_privilege_value_w(
     lp_system_name: Option<[u16]>,
@@ -103,6 +136,18 @@ pub fn get_token_information(
     mut return_length: u32,
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.get_token_information(token_handle, token_information_class, token_information, token_information_length, mut return_length)
+}
+/// Win32 `LookupAccountSidW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn lookup_account_sid_w(
+    lp_system_name: Option<[u16]>,
+    sid: u64,
+    name: Option<std.ffi.MutPtr<u16>>,
+    mut cch_name: u32,
+    referenced_domain_name: Option<std.ffi.MutPtr<u16>>,
+    mut cch_referenced_domain_name: u32,
+    mut pe_use: i32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.lookup_account_sid_w(lp_system_name, sid, name, mut cch_name, referenced_domain_name, mut cch_referenced_domain_name, mut pe_use)
 }
 /// Win32 `GetAce` (`ADVAPI32.dll`), sets LastError on failure.
 pub fn get_ace(

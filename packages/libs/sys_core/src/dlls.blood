@@ -27,6 +27,16 @@ pub shareable extern service Advapi32 {
         mut return_length: u32,
     ) -> i32 = "GetTokenInformation"
     @target(os: "windows")
+    fn lookup_account_sid_w(
+        @ptr lp_system_name: Option<[u16]>,
+        sid: u64,
+        name: Option<std.ffi.MutPtr<u16>>,
+        mut cch_name: u32,
+        referenced_domain_name: Option<std.ffi.MutPtr<u16>>,
+        mut cch_referenced_domain_name: u32,
+        mut pe_use: i32,
+    ) -> i32 = "LookupAccountSidW"
+    @target(os: "windows")
     fn get_ace(
         mut p_acl: windows_sys_core.win32.security.Acl,
         dw_ace_index: u32,
@@ -211,6 +221,46 @@ pub shareable extern service Advapi32 {
     fn query_service_status(h_service: windows_core.ScHandle, mut lp_service_status: windows_sys_core.win32.system.services.ServiceStatus) -> i32 = "QueryServiceStatus"
     @target(os: "windows")
     fn set_service_status(h_service_status: windows_core.ServiceStatusHandle, mut lp_service_status: windows_sys_core.win32.system.services.ServiceStatus) -> i32 = "SetServiceStatus"
+    @target(os: "windows")
+    fn enum_services_status_ex_w(
+        h_sc_manager: windows_core.ScHandle,
+        info_level: i32,
+        dw_service_type: u32,
+        dw_service_state: u32,
+        lp_services: Option<std.ffi.MutPtr<u8>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+        mut lp_services_returned: u32,
+        lp_resume_handle: Option<std.ffi.MutPtr<u32>>,
+        @ptr psz_group_name: Option<[u16]>,
+    ) -> i32 = "EnumServicesStatusExW"
+    @target(os: "windows")
+    fn start_service_w(
+        h_service: windows_core.ScHandle,
+        dw_num_service_args: u32,
+        @ptr lp_service_arg_vectors: Option<[u64]>,
+    ) -> i32 = "StartServiceW"
+    @target(os: "windows")
+    fn control_service(
+        h_service: windows_core.ScHandle,
+        dw_control: u32,
+        mut lp_service_status: windows_sys_core.win32.system.services.ServiceStatus,
+    ) -> i32 = "ControlService"
+    @target(os: "windows")
+    fn query_service_config_w(
+        h_service: windows_core.ScHandle,
+        lp_service_config: Option<std.ffi.MutPtr<windows_sys_core.win32.system.services.QueryServiceConfigw>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+    ) -> i32 = "QueryServiceConfigW"
+    @target(os: "windows")
+    fn query_service_config2_w(
+        h_service: windows_core.ScHandle,
+        dw_info_level: u32,
+        lp_buffer: Option<std.ffi.MutPtr<u8>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+    ) -> i32 = "QueryServiceConfig2W"
     @target(os: "windows")
     fn open_process_token(
         process_handle: windows_core.Handle,
@@ -793,6 +843,12 @@ pub shareable extern service Kernel32 {
         cb: u32,
     ) -> i32 = "K32GetProcessMemoryInfo"
     @target(os: "windows")
+    fn k32_get_process_memory_info_ex(
+        process: windows_core.Handle,
+        mut ppsmem_counters: windows_sys_core.win32.system.process_status.ProcessMemoryCountersEx,
+        cb: u32,
+    ) -> i32 = "K32GetProcessMemoryInfo"
+    @target(os: "windows")
     fn get_system_info(mut lp_system_info: windows_sys_core.win32.system.system_information.SystemInfo) = "GetSystemInfo"
     @target(os: "windows")
     fn get_tick_count64() -> u64 = "GetTickCount64"
@@ -916,6 +972,40 @@ pub shareable extern service Kernel32 {
         mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
     ) -> i32 = "GetProcessTimes"
     @target(os: "windows")
+    fn get_system_times(
+        mut lp_idle_time: windows_sys_core.win32.foundation.FileTime,
+        mut lp_kernel_time: windows_sys_core.win32.foundation.FileTime,
+        mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
+    ) -> i32 = "GetSystemTimes"
+    @target(os: "windows")
+    fn get_priority_class(h_process: windows_core.Handle) -> u32 = "GetPriorityClass"
+    @target(os: "windows")
+    fn set_priority_class(h_process: windows_core.Handle, dw_priority_class: u32) -> i32 = "SetPriorityClass"
+    @target(os: "windows")
+    fn get_process_io_counters(h_process: windows_core.Handle, mut lp_io_counters: windows_sys_core.win32.system.threading.IoCounters) -> i32 = "GetProcessIoCounters"
+    @target(os: "windows")
+    fn get_process_affinity_mask(
+        h_process: windows_core.Handle,
+        mut lp_process_affinity_mask: u64,
+        mut lp_system_affinity_mask: u64,
+    ) -> i32 = "GetProcessAffinityMask"
+    @target(os: "windows")
+    fn set_process_affinity_mask(h_process: windows_core.Handle, dw_process_affinity_mask: u64) -> i32 = "SetProcessAffinityMask"
+    @target(os: "windows")
+    fn is_wow64_process2(
+        h_process: windows_core.Handle,
+        mut p_process_machine: u16,
+        mut p_native_machine: u16,
+    ) -> i32 = "IsWow64Process2"
+    @target(os: "windows")
+    fn get_thread_times(
+        h_thread: windows_core.Handle,
+        mut lp_creation_time: windows_sys_core.win32.foundation.FileTime,
+        mut lp_exit_time: windows_sys_core.win32.foundation.FileTime,
+        mut lp_kernel_time: windows_sys_core.win32.foundation.FileTime,
+        mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
+    ) -> i32 = "GetThreadTimes"
+    @target(os: "windows")
     fn acquire_srw_lock_exclusive(mut srw_lock: windows_sys_core.win32.system.threading.RtlSrwLock) = "AcquireSRWLockExclusive"
     @target(os: "windows")
     fn acquire_srw_lock_shared(mut srw_lock: windows_sys_core.win32.system.threading.RtlSrwLock) = "AcquireSRWLockShared"
@@ -1023,6 +1113,24 @@ pub shareable extern service Kernel32 {
     ) -> i32 = "MulDiv"
     @target(os: "windows")
     fn get_computer_name_w(@ptr mut lp_buffer: [u16], mut n_size: u32) -> i32 = "GetComputerNameW"
+}
+
+pub shareable extern service Ntdll {
+    @target(os: "windows")
+    fn nt_query_information_process(
+        process_handle: windows_core.Handle,
+        process_information_class: i32,
+        process_information: Option<std.ffi.MutPtr<u8>>,
+        process_information_length: u32,
+        mut return_length: u32,
+    ) -> i32 = "NtQueryInformationProcess"
+    @target(os: "windows")
+    fn nt_query_system_information(
+        system_information_class: i32,
+        system_information: Option<std.ffi.MutPtr<u8>>,
+        system_information_length: u32,
+        mut return_length: u32,
+    ) -> i32 = "NtQuerySystemInformation"
 }
 
 pub shareable extern service OleAut32 {

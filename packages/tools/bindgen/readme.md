@@ -45,10 +45,10 @@ python packages/tools/bindgen/verify_sdk_abi.py
 | [`manifest.json`](manifest.json) | Target architecture (`X64`) and curated Win32 API allowlist grouped by official `Win32.*` namespace (supports optional per-module `"c_headers"` for `abi_check.c`). |
 | [`gen_win32.py`](gen_win32.py) | Reads `vendor/win32json/api/*.json` and emits all `151` generated outputs across `windows_sys`, 6 domain sub-packages (`sys_{core,crypto,net,ui,gfx,media}`), `handles_gen.blood`, and `abi_check.c` (`generate`, `check`, `add`). |
 | [`verify_sdk_abi.py`](verify_sdk_abi.py) | Compiles and runs `generated/abi_check.c` with MSVC x64 (`/std:c11 /W4 /WX`) using libs derived from `gen_win32.collect_linked_libs()`. |
-| [`test_gen_win32.py`](test_gen_win32.py) | `26` unit tests for naming, padding/packing (`#pragma pack(1/2)`), parameter modes, auto-resolution rules, 6-domain DAG partitioning, `/DELAYLOAD`, `///` docs, `add --dry-run`, COM vtable slots/GUIDs, and manifest consistency. |
+| [`test_gen_win32.py`](test_gen_win32.py) | `27` unit tests for naming, padding/packing (`#pragma pack(1/2)`), parameter modes, auto-resolution rules, 6-domain DAG partitioning, `/DELAYLOAD`, `///` docs, `add --dry-run`, COM vtable slots/GUIDs, and manifest consistency. |
 | [`generated/abi_check.c`](generated/abi_check.c) | Generated `_Static_assert` suite for `sizeof`, `_Alignof`, per-field `offsetof`, constants, COM vtable slots, GUIDs, and real DLL export linkage. |
 
 ## Verification scope
 
 - **Target architecture:** `X64`
-- **Verified against:** Blood `0.0.28`, MSVC `14.52.37025`, Windows SDK `10.0.26100.0` (`135` structs, `888` constants, `96` COM vtbl slots, `11` GUIDs, `51` DLL exports, `34` import libraries)
+- **Verified against:** Blood `0.0.28`, MSVC `14.52.37025`, Windows SDK `10.0.26100.0` (`156` structs, `941` constants, `96` COM vtbl slots, `11` GUIDs, `71` DLL exports, `35` import libraries)

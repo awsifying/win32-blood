@@ -14,7 +14,8 @@
         "SIZE",
         "FILETIME",
         "SYSTEMTIME",
-        "LUID"
+        "LUID",
+        "UNICODE_STRING"
       ],
       "constants": [
         "MAX_PATH",
@@ -1099,14 +1100,46 @@
       "namespace": "windows_sys.win32.network_management.ip_helper",
       "output": "packages/libs/sys/src/win32/network_management/ip_helper.blood",
       "api": "NetworkManagement.IpHelper.json",
+      "structs": [
+        "MIB_TCPROW_OWNER_PID",
+        "MIB_TCPTABLE_OWNER_PID",
+        "MIB_UDPROW_OWNER_PID",
+        "MIB_UDPTABLE_OWNER_PID",
+        "MIB_TCP6ROW_OWNER_PID",
+        "MIB_TCP6TABLE_OWNER_PID",
+        "MIB_UDP6ROW_OWNER_PID",
+        "MIB_UDP6TABLE_OWNER_PID"
+      ],
       "functions": [
         "GetBestInterface",
-        "GetAdaptersAddresses"
+        "GetAdaptersAddresses",
+        "GetExtendedTcpTable",
+        "GetExtendedUdpTable"
       ],
       "constants": [],
       "enum_values": {
         "GET_ADAPTERS_ADDRESSES_FLAGS": [
           "GAA_FLAG_INCLUDE_PREFIX"
+        ],
+        "TCP_TABLE_CLASS": [
+          "TCP_TABLE_OWNER_PID_ALL"
+        ],
+        "UDP_TABLE_CLASS": [
+          "UDP_TABLE_OWNER_PID"
+        ],
+        "MIB_TCP_STATE": [
+          "MIB_TCP_STATE_CLOSED",
+          "MIB_TCP_STATE_LISTEN",
+          "MIB_TCP_STATE_SYN_SENT",
+          "MIB_TCP_STATE_SYN_RCVD",
+          "MIB_TCP_STATE_ESTAB",
+          "MIB_TCP_STATE_FIN_WAIT1",
+          "MIB_TCP_STATE_FIN_WAIT2",
+          "MIB_TCP_STATE_CLOSE_WAIT",
+          "MIB_TCP_STATE_CLOSING",
+          "MIB_TCP_STATE_LAST_ACK",
+          "MIB_TCP_STATE_TIME_WAIT",
+          "MIB_TCP_STATE_DELETE_TCB"
         ]
       }
     },
@@ -1225,7 +1258,11 @@
         "LUID_AND_ATTRIBUTES",
         "TOKEN_PRIVILEGES",
         "ACL",
-        "SECURITY_DESCRIPTOR"
+        "SECURITY_DESCRIPTOR",
+        "SID_AND_ATTRIBUTES",
+        "TOKEN_USER",
+        "TOKEN_ELEVATION",
+        "TOKEN_MANDATORY_LABEL"
       ],
       "enum_values": {
         "TOKEN_ACCESS_MASK": [
@@ -1234,6 +1271,12 @@
         ],
         "TOKEN_PRIVILEGES_ATTRIBUTES": [
           "SE_PRIVILEGE_ENABLED"
+        ],
+        "TOKEN_INFORMATION_CLASS": [
+          "TokenUser",
+          "TokenPrivileges",
+          "TokenElevation",
+          "TokenIntegrityLevel"
         ],
         "WELL_KNOWN_SID_TYPE": [
           "WinNullSid",
@@ -1255,6 +1298,7 @@
         "LookupPrivilegeValueW",
         "AdjustTokenPrivileges",
         "GetTokenInformation",
+        "LookupAccountSidW",
         "GetAce",
         "IsValidSid",
         "IsWellKnownSid",
@@ -1859,7 +1903,8 @@
       "output": "packages/libs/sys/src/win32/system/process_status.blood",
       "api": "System.ProcessStatus.json",
       "structs": [
-        "PROCESS_MEMORY_COUNTERS"
+        "PROCESS_MEMORY_COUNTERS",
+        "PROCESS_MEMORY_COUNTERS_EX"
       ],
       "functions": [
         "K32GetProcessMemoryInfo"
@@ -1936,7 +1981,11 @@
       "api": "System.Services.json",
       "structs": [
         "SERVICE_STATUS",
-        "SERVICE_TABLE_ENTRYW"
+        "SERVICE_TABLE_ENTRYW",
+        "SERVICE_STATUS_PROCESS",
+        "ENUM_SERVICE_STATUS_PROCESSW",
+        "QUERY_SERVICE_CONFIGW",
+        "SERVICE_DESCRIPTIONW"
       ],
       "constants": [
         "SC_MANAGER_CONNECT",
@@ -1950,10 +1999,23 @@
         "SERVICE_ALL_ACCESS",
         "SERVICE_ACCEPT_STOP",
         "SERVICE_ACCEPT_SHUTDOWN",
-        "SERVICE_ACCEPT_PAUSE_CONTINUE"
+        "SERVICE_ACCEPT_PAUSE_CONTINUE",
+        "SERVICE_CONTROL_STOP",
+        "SERVICE_CONTROL_PAUSE",
+        "SERVICE_CONTROL_CONTINUE"
       ],
       "enum_values": {
+        "SC_ENUM_TYPE": [
+          "SC_ENUM_PROCESS_INFO"
+        ],
+        "ENUM_SERVICE_STATE": [
+          "SERVICE_ACTIVE",
+          "SERVICE_INACTIVE",
+          "SERVICE_STATE_ALL"
+        ],
         "ENUM_SERVICE_TYPE": [
+          "SERVICE_WIN32",
+          "SERVICE_DRIVER",
           "SERVICE_WIN32_OWN_PROCESS",
           "SERVICE_WIN32_SHARE_PROCESS",
           "SERVICE_KERNEL_DRIVER",
@@ -1967,6 +2029,16 @@
           "SERVICE_CONTINUE_PENDING",
           "SERVICE_PAUSE_PENDING",
           "SERVICE_PAUSED"
+        ],
+        "SERVICE_CONFIG": [
+          "SERVICE_CONFIG_DESCRIPTION"
+        ],
+        "SERVICE_START_TYPE": [
+          "SERVICE_BOOT_START",
+          "SERVICE_SYSTEM_START",
+          "SERVICE_AUTO_START",
+          "SERVICE_DEMAND_START",
+          "SERVICE_DISABLED"
         ]
       },
       "functions": [
@@ -1974,7 +2046,12 @@
         "OpenServiceW",
         "CloseServiceHandle",
         "QueryServiceStatus",
-        "SetServiceStatus"
+        "SetServiceStatus",
+        "EnumServicesStatusExW",
+        "StartServiceW",
+        "ControlService",
+        "QueryServiceConfigW",
+        "QueryServiceConfig2W"
       ]
     },
     "Win32.System.SystemInformation": {
@@ -2022,7 +2099,8 @@
         "PROCESS_INFORMATION",
         "IO_COUNTERS",
         "RTL_SRWLOCK",
-        "REASON_CONTEXT"
+        "REASON_CONTEXT",
+        "PROCESS_BASIC_INFORMATION"
       ],
       "enum_values": {
         "PROCESS_ACCESS_RIGHTS": [
@@ -2032,6 +2110,7 @@
           "PROCESS_VM_OPERATION",
           "PROCESS_QUERY_INFORMATION",
           "PROCESS_QUERY_LIMITED_INFORMATION",
+          "PROCESS_SET_INFORMATION",
           "PROCESS_TERMINATE",
           "PROCESS_CREATE_THREAD",
           "PROCESS_SYNCHRONIZE"
@@ -2049,7 +2128,13 @@
           "DETACHED_PROCESS",
           "CREATE_NEW_CONSOLE",
           "CREATE_NO_WINDOW",
-          "CREATE_NEW_PROCESS_GROUP"
+          "CREATE_NEW_PROCESS_GROUP",
+          "IDLE_PRIORITY_CLASS",
+          "BELOW_NORMAL_PRIORITY_CLASS",
+          "NORMAL_PRIORITY_CLASS",
+          "ABOVE_NORMAL_PRIORITY_CLASS",
+          "HIGH_PRIORITY_CLASS",
+          "REALTIME_PRIORITY_CLASS"
         ],
         "PROCESS_NAME_FORMAT": [
           "PROCESS_NAME_WIN32",
@@ -2063,6 +2148,9 @@
           "THREAD_CREATE_RUN_IMMEDIATELY",
           "THREAD_CREATE_SUSPENDED",
           "STACK_SIZE_PARAM_IS_A_RESERVATION"
+        ],
+        "PROCESSINFOCLASS": [
+          "ProcessBasicInformation"
         ]
       },
       "functions": [
@@ -2096,6 +2184,15 @@
         "OpenProcessToken",
         "QueryFullProcessImageNameW",
         "GetProcessTimes",
+        "GetSystemTimes",
+        "GetPriorityClass",
+        "SetPriorityClass",
+        "GetProcessIoCounters",
+        "GetProcessAffinityMask",
+        "SetProcessAffinityMask",
+        "IsWow64Process2",
+        "GetThreadTimes",
+        "NtQueryInformationProcess",
         "AcquireSRWLockExclusive",
         "AcquireSRWLockShared",
         "ReleaseSRWLockExclusive",
@@ -2139,12 +2236,21 @@
       "namespace": "windows_sys.win32.system.windows_programming",
       "output": "packages/libs/sys/src/win32/system/windows_programming.blood",
       "api": "System.WindowsProgramming.json",
+      "structs": [
+        "SYSTEM_PROCESS_INFORMATION"
+      ],
       "constants": [
         "INFINITE"
       ],
+      "enum_values": {
+        "SYSTEM_INFORMATION_CLASS": [
+          "SystemProcessInformation"
+        ]
+      },
       "functions": [
         "MulDiv",
-        "GetComputerNameW"
+        "GetComputerNameW",
+        "NtQuerySystemInformation"
       ]
     },
     "Win32.UI.Accessibility": {
@@ -2396,6 +2502,14 @@
           "NIF_TIP",
           "NIF_INFO"
         ],
+        "SHGFI_FLAGS": [
+          "SHGFI_ICON",
+          "SHGFI_DISPLAYNAME",
+          "SHGFI_TYPENAME",
+          "SHGFI_LARGEICON",
+          "SHGFI_SMALLICON",
+          "SHGFI_USEFILEATTRIBUTES"
+        ],
         "SIGDN": [
           "SIGDN_FILESYSPATH"
         ],
@@ -2457,7 +2571,9 @@
         "Shell_NotifyIconGetRect",
         "DragAcceptFiles",
         "DragFinish",
-        "SetCurrentProcessExplicitAppUserModelID"
+        "SetCurrentProcessExplicitAppUserModelID",
+        "SHGetFileInfoW",
+        "ExtractIconExW"
       ],
       "structs": [
         "NOTIFYICONDATAW",
@@ -2465,7 +2581,8 @@
         "SHFILEOPSTRUCTW",
         "SHELLEXECUTEINFOW",
         "SHQUERYRBINFO",
-        "NOTIFYICONIDENTIFIER"
+        "NOTIFYICONIDENTIFIER",
+        "SHFILEINFOW"
       ],
       "constants": [
         "BIF_RETURNONLYFSDIRS",
@@ -2513,6 +2630,7 @@
         "WM_MOUSEMOVE",
         "WM_LBUTTONDOWN",
         "WM_LBUTTONUP",
+        "WM_LBUTTONDBLCLK",
         "WM_RBUTTONDOWN",
         "WM_RBUTTONUP",
         "WM_MBUTTONDOWN",
@@ -2552,7 +2670,11 @@
         "HTTOP",
         "HTBOTTOM",
         "HTCLIENT",
-        "HTCAPTION"
+        "HTCAPTION",
+        "IDC_ARROW",
+        "IDC_HAND",
+        "IDC_SIZEWE",
+        "IDC_SIZENS"
       ],
       "enum_values": {
         "MESSAGEBOX_STYLE": [

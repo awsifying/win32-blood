@@ -4,6 +4,103 @@ namespace windows_sys.win32.network_management.ip_helper
 
 /// Win32 `GET_ADAPTERS_ADDRESSES_FLAGS` value `GAA_FLAG_INCLUDE_PREFIX`.
 pub const GAA_FLAG_INCLUDE_PREFIX: u32 = 0x10
+/// Win32 `TCP_TABLE_CLASS` value `TCP_TABLE_OWNER_PID_ALL`.
+pub const TCP_TABLE_OWNER_PID_ALL: i32 = 5
+/// Win32 `UDP_TABLE_CLASS` value `UDP_TABLE_OWNER_PID`.
+pub const UDP_TABLE_OWNER_PID: i32 = 1
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_CLOSED`.
+pub const MIB_TCP_STATE_CLOSED: i32 = 1
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_LISTEN`.
+pub const MIB_TCP_STATE_LISTEN: i32 = 2
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_SYN_SENT`.
+pub const MIB_TCP_STATE_SYN_SENT: i32 = 3
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_SYN_RCVD`.
+pub const MIB_TCP_STATE_SYN_RCVD: i32 = 4
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_ESTAB`.
+pub const MIB_TCP_STATE_ESTAB: i32 = 5
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_FIN_WAIT1`.
+pub const MIB_TCP_STATE_FIN_WAIT1: i32 = 6
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_FIN_WAIT2`.
+pub const MIB_TCP_STATE_FIN_WAIT2: i32 = 7
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_CLOSE_WAIT`.
+pub const MIB_TCP_STATE_CLOSE_WAIT: i32 = 8
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_CLOSING`.
+pub const MIB_TCP_STATE_CLOSING: i32 = 9
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_LAST_ACK`.
+pub const MIB_TCP_STATE_LAST_ACK: i32 = 10
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_TIME_WAIT`.
+pub const MIB_TCP_STATE_TIME_WAIT: i32 = 11
+/// Win32 `MIB_TCP_STATE` value `MIB_TCP_STATE_DELETE_TCB`.
+pub const MIB_TCP_STATE_DELETE_TCB: i32 = 12
+
+@derive(Copy)
+@repr(C)
+pub struct MibTcprowOwnerPid {
+    pub dw_state: u32 = 0
+    pub dw_local_addr: u32 = 0
+    pub dw_local_port: u32 = 0
+    pub dw_remote_addr: u32 = 0
+    pub dw_remote_port: u32 = 0
+    pub dw_owning_pid: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibTcptableOwnerPid {
+    pub dw_num_entries: u32 = 0
+    pub table: [MibTcprowOwnerPid; 1] = [MibTcprowOwnerPid {}; 1]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibUdprowOwnerPid {
+    pub dw_local_addr: u32 = 0
+    pub dw_local_port: u32 = 0
+    pub dw_owning_pid: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibUdptableOwnerPid {
+    pub dw_num_entries: u32 = 0
+    pub table: [MibUdprowOwnerPid; 1] = [MibUdprowOwnerPid {}; 1]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibTcp6rowOwnerPid {
+    pub uc_local_addr: [u8; 16] = [0; 16]
+    pub dw_local_scope_id: u32 = 0
+    pub dw_local_port: u32 = 0
+    pub uc_remote_addr: [u8; 16] = [0; 16]
+    pub dw_remote_scope_id: u32 = 0
+    pub dw_remote_port: u32 = 0
+    pub dw_state: u32 = 0
+    pub dw_owning_pid: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibTcp6tableOwnerPid {
+    pub dw_num_entries: u32 = 0
+    pub table: [MibTcp6rowOwnerPid; 1] = [MibTcp6rowOwnerPid {}; 1]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibUdp6rowOwnerPid {
+    pub uc_local_addr: [u8; 16] = [0; 16]
+    pub dw_local_scope_id: u32 = 0
+    pub dw_local_port: u32 = 0
+    pub dw_owning_pid: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MibUdp6tableOwnerPid {
+    pub dw_num_entries: u32 = 0
+    pub table: [MibUdp6rowOwnerPid; 1] = [MibUdp6rowOwnerPid {}; 1]
+}
 
 /// Win32 `GetBestInterface` (`IPHLPAPI.dll`).
 pub fn get_best_interface(dw_dest_addr: u32, mut pdw_best_if_index: u32) -> u32 needs { windows_sys.IpHlpApi } {
@@ -18,4 +115,26 @@ pub fn get_adapters_addresses(
     mut size_pointer: u32,
 ) -> u32 needs { windows_sys.IpHlpApi } {
     windows_sys.IpHlpApi.get_adapters_addresses(family, flags, reserved, adapter_addresses, mut size_pointer)
+}
+/// Win32 `GetExtendedTcpTable` (`IPHLPAPI.dll`).
+pub fn get_extended_tcp_table(
+    p_tcp_table: Option<std.ffi.MutPtr<u8>>,
+    mut pdw_size: u32,
+    b_order: i32,
+    ul_af: u32,
+    table_class: i32,
+    reserved: u32,
+) -> u32 needs { windows_sys.IpHlpApi } {
+    windows_sys.IpHlpApi.get_extended_tcp_table(p_tcp_table, mut pdw_size, b_order, ul_af, table_class, reserved)
+}
+/// Win32 `GetExtendedUdpTable` (`IPHLPAPI.dll`).
+pub fn get_extended_udp_table(
+    p_udp_table: Option<std.ffi.MutPtr<u8>>,
+    mut pdw_size: u32,
+    b_order: i32,
+    ul_af: u32,
+    table_class: i32,
+    reserved: u32,
+) -> u32 needs { windows_sys.IpHlpApi } {
+    windows_sys.IpHlpApi.get_extended_udp_table(p_udp_table, mut pdw_size, b_order, ul_af, table_class, reserved)
 }

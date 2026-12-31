@@ -13,6 +13,24 @@ pub shareable extern service IpHlpApi {
         adapter_addresses: Option<std.ffi.MutPtr<u8>>,
         mut size_pointer: u32,
     ) -> u32 = "GetAdaptersAddresses"
+    @target(os: "windows")
+    fn get_extended_tcp_table(
+        p_tcp_table: Option<std.ffi.MutPtr<u8>>,
+        mut pdw_size: u32,
+        b_order: i32,
+        ul_af: u32,
+        table_class: i32,
+        reserved: u32,
+    ) -> u32 = "GetExtendedTcpTable"
+    @target(os: "windows")
+    fn get_extended_udp_table(
+        p_udp_table: Option<std.ffi.MutPtr<u8>>,
+        mut pdw_size: u32,
+        b_order: i32,
+        ul_af: u32,
+        table_class: i32,
+        reserved: u32,
+    ) -> u32 = "GetExtendedUdpTable"
 }
 
 pub shareable extern service WinHttp {

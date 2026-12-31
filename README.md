@@ -24,20 +24,20 @@
 
 ---
 
-Blood ships `pkg/objc` and `pkg/jni`, but has no Windows SDK layer yet. `win32-blood` gives you metadata-generated Win32 &amp; COM bindings `_Static_assert`-checked against real `windows.h` via MSVC x64: **`594` functions across `35` DLLs (`34` import libs), `135` `@repr(C)` structs, `888` constants, and `64` COM interfaces (`175` methods, `3` classes)** across **6 lightweight domain packages** (`3`–`10` libs each, `/DELAYLOAD` on `gfx`/`media`) — with **0 lines of C** in `windows_core`, `windows_sys*`, and `windows`.
+Blood ships `pkg/objc` and `pkg/jni`, but has no Windows SDK layer yet. `win32-blood` gives you metadata-generated Win32 &amp; COM bindings `_Static_assert`-checked against real `windows.h` via MSVC x64: **`616` functions across `36` DLLs (`35` import libs), `156` `@repr(C)` structs, `941` constants, and `64` COM interfaces (`175` methods, `3` classes)** across **6 lightweight domain packages** (`3`–`10` libs each, `/DELAYLOAD` on `gfx`/`media`) — with **0 lines of C** in `windows_core`, `windows_sys*`, and `windows`.
 
 | Approach | Trade-off |
 | --- | --- |
 | **One-off `.c` shims** | C build glue per repo, manual UTF-16/ABI maintenance, hidden from `blood map` and `needs`/`fails` effects. |
 | **Hand-rolled `extern` FFI** | Duplicated declarations and COM vtables — one wrong field offset means silent corruption or `0xC0000005`. |
 | **Stock `pkg/ui` &amp; `pkg/*` only** | Leaves out Registry writes, SCM, Job Objects, DPAPI/CredMan (`CredentialHost.Live` is `Unsupported` on Windows), tray icons, WinEvent hooks, WASAPI, WinHTTP/IOCP, Media Foundation, WinRT, and raw D3D11/12/DXGI. |
-| **`win32-blood`** | Generated from `win32json` with `///` docs, verified against Windows SDK `windows.h` (`135` structs, `888` constants, `96` COM vtbl slots, `11` GUIDs, `51` DLL exports), and tested in Windows CI (`27` VM + `101` native tests). |
+| **`win32-blood`** | Generated from `win32json` with `///` docs, verified against Windows SDK `windows.h` (`156` structs, `941` constants, `96` COM vtbl slots, `11` GUIDs, `71` DLL exports), and tested in Windows CI (`28` VM + `104` native tests). |
 
 ## Quick Start
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood
@@ -106,10 +106,10 @@ Full per-module breakdown lives in [windows_sys](packages/libs/sys/readme.md).
 
 | Package | C lines | Role |
 | --- | :---: | --- |
-| [windows](packages/libs/windows/readme.md) | `0` | Safe idiomatic wrappers (`42` modules) for Win32, Registry, Services, Time, OS Version, Direct2D, DirectWrite. |
-| [windows_sys](packages/libs/sys/readme.md) | `0` | Backwards-compatible umbrella of raw `Win32.*` bindings across all `35` DLLs (`34` libs). |
+| [windows](packages/libs/windows/readme.md) | `0` | Safe idiomatic wrappers (`43` modules) for Win32, Registry, Services, Time, OS Version, Direct2D, DirectWrite. |
+| [windows_sys](packages/libs/sys/readme.md) | `0` | Backwards-compatible umbrella of raw `Win32.*` bindings across all `36` DLLs (`35` libs). |
 | [windows_core](packages/libs/core/readme.md) | `0` | Pure Blood handles (`handles_gen.blood`), `BOOL`, `Guid`, `IUnknown`, `Error`/`Hresult`, UTF-16 (`caps: []`). |
-| [windows_window](packages/libs/window/readme.md) | `116` | Opt-in window registration, overlapped/DWM overlay windows, custom `WndProc`, event queue. |
+| [windows_window](packages/libs/window/readme.md) | `126` | Opt-in window registration, overlapped/DWM overlay windows, custom `WndProc`, event queue. |
 | [windows_pickers](packages/libs/pickers/readme.md) | `91` | Opt-in Open/Save common dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
 | [windows_threading](packages/libs/threading/readme.md) | `25` | Opt-in Win32 `Event`, `Mutex`, and thread pool callbacks. |
 | [windows_com_server](packages/libs/com_server/readme.md) | `186` | Opt-in helpers for Blood-authored `IUnknown` and `IFileDialogEvents` COM objects. |
@@ -120,10 +120,10 @@ Lightweight subsets of `windows_sys` (**0 lines of C** each) — pull only the d
 
 | Package | Role |
 | --- | --- |
-| [windows_sys_core](packages/libs/sys_core/readme.md) | `25` mods, `246` fns, `6` libs — Foundation, FileSystem, Registry, SCM, Threading, Pipes, Security/ACL. |
+| [windows_sys_core](packages/libs/sys_core/readme.md) | `25` mods, `263` fns, `7` libs — Foundation, FileSystem, Registry, SCM, Threading, Pipes, Security/ACL, `ntdll`. |
 | [windows_sys_crypto](packages/libs/sys_crypto/readme.md) | `2` mods, `30` fns, `3` libs — BCrypt CNG, CryptoAPI `Cert*`, DPAPI, CredMan. |
-| [windows_sys_net](packages/libs/sys_net/readme.md) | `3` mods, `43` fns, `3` libs — WinSock2, WinHTTP, IP Helper. |
-| [windows_sys_ui](packages/libs/sys_ui/readme.md) | `15` mods, `215` fns, `7` COM, `10` libs — User32, GDI, DWM, Shell, ComCtl32, ComDlg32, IME, Shlwapi, OLE. |
+| [windows_sys_net](packages/libs/sys_net/readme.md) | `3` mods, `45` fns, `3` libs — WinSock2, WinHTTP, IP Helper. |
+| [windows_sys_ui](packages/libs/sys_ui/readme.md) | `15` mods, `218` fns, `7` COM, `10` libs — User32, GDI, DWM, Shell, ComCtl32, ComDlg32, IME, Shlwapi, OLE. |
 | [windows_sys_gfx](packages/libs/sys_gfx/readme.md) | `14` mods, `29` fns, `52` COM, `10` libs (`7` `/DELAYLOAD`) — D3D11/12, D2D1, DWrite, DComp, DXGI, WIC, OpenGL. |
 | [windows_sys_media](packages/libs/sys_media/readme.md) | `5` mods, `31` fns, `5` COM, `6` libs (`3` `/DELAYLOAD`) — Media Foundation, WASAPI, WinMM, WinRT, XInput. |
 

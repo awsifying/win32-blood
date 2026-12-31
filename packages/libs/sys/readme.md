@@ -2,13 +2,13 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **594 functions** across 35 DLLs (34 import libraries), **135 `@repr(C)` structs**, **888 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **64 official `Win32.*` modules**. For smaller trust boundaries (`3`–`10` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
+Covers **616 functions** across 36 DLLs (35 import libraries), **156 `@repr(C)` structs**, **941 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **64 official `Win32.*` modules**. For smaller trust boundaries (`3`–`10` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood
@@ -39,7 +39,7 @@ provide { windows_sys.Kernel32 } {
 
 | Module | Path | DLL | Summary |
 | --- | --- | --- | --- |
-| DLL services | [`src/dlls.blood`](src/dlls.blood) | 35 DLLs + `@indirect` | `Kernel32`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `Crypt32`, `IpHlpApi`, `WinHttp`, `OpenGl32`, `Ole32`, `OleAut32`, `ComCtl32`, `Comdlg32`, `Shcore`, `Shell32`, `Shlwapi`, `Imm32`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `PowrProf`, `Avrt`, `WinMm`, `MmDevApi`, `MfPlat`, `MfReadWrite`, `WinRt`, `WinRtString`, `XInput`, and `ComVtbl` (175 `@indirect` slots). |
+| DLL services | [`src/dlls.blood`](src/dlls.blood) | 36 DLLs + `@indirect` | `Kernel32`, `Ntdll`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `Crypt32`, `IpHlpApi`, `WinHttp`, `OpenGl32`, `Ole32`, `OleAut32`, `ComCtl32`, `Comdlg32`, `Shcore`, `Shell32`, `Shlwapi`, `Imm32`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `PowrProf`, `Avrt`, `WinMm`, `MmDevApi`, `MfPlat`, `MfReadWrite`, `WinRt`, `WinRtString`, `XInput`, and `ComVtbl` (175 `@indirect` slots). |
 | `Win32.Foundation` | [`src/win32/foundation.blood`](src/win32/foundation.blood) | `KERNEL32.dll` | `Point`, `Rect`, `Size`, `FileTime`, `SystemTime`, `Luid`; `MAX_PATH`, `INVALID_HANDLE_VALUE`, 15 `ERROR_*`/`WAIT_TIMEOUT` constants (17 total); 4 fns (`CloseHandle`, `DuplicateHandle`, `GetLastError`, `SetLastError`). |
 | `Win32.Security` | [`src/win32/security.blood`](src/win32/security.blood) | — | `SecurityAttributes`. |
 | `Win32.Graphics.Direct2D.Common` | [`src/win32/graphics/direct2d/common.blood`](src/win32/graphics/direct2d/common.blood) | — | `D2d1PixelFormat`, `D2dSizeU`, `D2dSizeF`, `D2dPoint2f`, `D2dRectF`, `D2d1ColorF`, `D2dMatrix3x2f`; `ID2D1SimplifiedGeometrySink`; figure/fill/alpha constants. |

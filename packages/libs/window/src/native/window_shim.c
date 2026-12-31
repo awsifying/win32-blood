@@ -18,6 +18,16 @@ typedef struct Win32BloodWndClassExW {
 _Static_assert(sizeof(Win32BloodWndClassExW) == 80, "WNDCLASSEXW x64 size must be 80");
 
 __declspec(dllimport) uint16_t __stdcall RegisterClassExW(const Win32BloodWndClassExW *lpwcx);
+__declspec(dllimport) int64_t __stdcall DefWindowProcW(uint64_t hWnd, uint32_t Msg, uint64_t wParam, int64_t lParam);
+__declspec(dllimport) void __stdcall PostQuitMessage(int32_t nExitCode);
+
+int64_t wb_def_window_proc_w(uint64_t hwnd, uint32_t msg, uint64_t wparam, int64_t lparam) {
+    return DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+void wb_post_quit_message(int32_t exit_code) {
+    PostQuitMessage(exit_code);
+}
 
 uint16_t wb_register_class_ex_w(
     uint32_t style,

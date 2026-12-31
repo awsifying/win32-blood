@@ -90,3 +90,227 @@ pub fn adjust_token_privilege(
         fail windows_core.Error { code: err, api: "AdjustTokenPrivileges" }
     }
 }
+
+const MAX_SID_STR_UNITS: u64 = 1024
+
+/// Account name and domain resolved from a Windows SID via `LookupAccountSidW`.
+pub struct AccountSidInfo {
+    pub name: str
+    pub domain: str
+    pub sid_use: i32
+}
+
+/// Resolves a binary SID pointer to its account name and domain on the local system.
+pub fn lookup_account_sid(
+    sid: u64,
+) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if sid == 0 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "LookupAccountSidW" }
+    }
+    let name_len: u32 = 0
+    let dom_len: u32 = 0
+    let sid_use: i32 = 0
+    let _probe: i32 = windows_sys.win32.security.lookup_account_sid_w(
+        .None,
+        sid,
+        .None,
+        mut name_len,
+        .None,
+        mut dom_len,
+        mut sid_use,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if probe_err != windows_core.ERROR_INSUFFICIENT_BUFFER && (name_len == 0 && dom_len == 0) {
+        fail windows_core.Error { code: probe_err, api: "LookupAccountSidW" }
+    }
+    let name_cap: u64 = if name_len > 0 { name_len.to_u64() } else { 1 }
+    let dom_cap: u64 = if dom_len > 0 { dom_len.to_u64() } else { 1 }
+    let name_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        name_cap * 2,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(name_buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let dom_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        dom_cap * 2,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(dom_buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(name_buf.raw())
+    let dom_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(dom_buf.raw())
+    let ok: i32 = windows_sys.win32.security.lookup_account_sid_w(
+        .None,
+        sid,
+        .Some(name_ptr),
+        mut name_len,
+        .Some(dom_ptr),
+        mut dom_len,
+        mut sid_use,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("LookupAccountSidW")
+    }
+    let name_units: Vec<u16> = Vec.with_capacity(name_len.to_u64())
+    let np: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(name_buf.raw())
+    for i in 0..name_len.to_u64() {
+        let ch: u16 = np.read_at(i)
+        if ch == 0 {
+            break
+        }
+        name_units.push(ch)
+    }
+    let dom_units: Vec<u16> = Vec.with_capacity(dom_len.to_u64())
+    let dp: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(dom_buf.raw())
+    for i in 0..dom_len.to_u64() {
+        let ch: u16 = dp.read_at(i)
+        if ch == 0 {
+            break
+        }
+        dom_units.push(ch)
+    }
+    AccountSidInfo {
+        name: windows_core.wide.decode_lossy(name_units.view_of()),
+        domain: windows_core.wide.decode_lossy(dom_units.view_of()),
+        sid_use,
+    }
+}
+
+priv fn query_token_buf(
+    token: ProcessToken,
+    info_class: i32,
+) -> (std.ffi.MutPtr<u8>, u64) needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if !token.handle.is_valid() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetTokenInformation" }
+    }
+    let needed: u32 = 0
+    let _probe: i32 = windows_sys.win32.security.get_token_information(
+        token.handle,
+        info_class,
+        .None,
+        0,
+        mut needed,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if needed == 0 {
+        fail windows_core.Error { code: probe_err, api: "GetTokenInformation" }
+    }
+    let buf_size: u64 = needed.to_u64()
+    if buf_size > 1024 * 1024 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetTokenInformation" }
+    }
+    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        buf_size,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    let actual: u32 = 0
+    let ok: i32 = windows_sys.win32.security.get_token_information(
+        token.handle,
+        info_class,
+        .Some(std.ffi.Ptr.as_const(buf)),
+        needed,
+        mut actual,
+    )
+    if !windows_core.is_true(ok) {
+        let err: windows_core.Error = windows.win32.foundation.last_error("GetTokenInformation")
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+        fail err
+    }
+    (buf, buf_size)
+}
+
+/// Returns whether the process token is elevated (`TokenElevation`).
+pub fn ProcessToken.is_elevated(
+    t: ProcessToken,
+) -> bool needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_ELEVATION)?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    if buf_size < 4 {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetTokenInformation" }
+    }
+    let val: u32 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read()
+    val != 0
+}
+
+/// Resolves the user account (`TokenUser` + `LookupAccountSidW`) for this token.
+pub fn ProcessToken.user_account(
+    t: ProcessToken,
+) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_USER)?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    if buf_size < 8 {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetTokenInformation" }
+    }
+    let sid_ptr: u64 = std.ffi.Ptr.from_raw<u64>(buf.raw()).read()
+    lookup_account_sid(sid_ptr)?
+}
+
+/// Returns the integrity level SID string (e.g. `"S-1-16-8192"`) via `TokenIntegrityLevel` + `ConvertSidToStringSidW`.
+pub fn ProcessToken.integrity_sid_string(
+    t: ProcessToken,
+) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL)?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    if buf_size < 8 {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetTokenInformation" }
+    }
+    let sid_ptr: u64 = std.ffi.Ptr.from_raw<u64>(buf.raw()).read()
+    let str_sid_raw: u64 = 0
+    if !windows_core.is_true(windows_sys.win32.security.authorization.convert_sid_to_string_sid_w(sid_ptr, mut str_sid_raw)) {
+        fail windows.win32.foundation.last_error("ConvertSidToStringSidW")
+    }
+    if str_sid_raw == 0 {
+        return ""
+    }
+    defer {
+        let _freed: i64 = windows_sys.win32.system.memory.local_free(str_sid_raw.to_i64())
+    }
+    let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(str_sid_raw)
+    let units: Vec<u16> = Vec.new()
+    for i in 0..MAX_SID_STR_UNITS {
+        let ch: u16 = p.read_at(i)
+        if ch == 0 {
+            break
+        }
+        units.push(ch)
+    }
+    windows_core.wide.decode_lossy(units.view_of())
+}

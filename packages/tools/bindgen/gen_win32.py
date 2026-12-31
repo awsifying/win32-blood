@@ -232,6 +232,7 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "INTERNET_PORT": "u16",
     "XINPUT_DEVTYPE": "u8",
     "XINPUT_DEVSUBTYPE": "u8",
+    "SHGFI_FLAGS": "u32",
 }
 
 # Legacy Blood extern service names where existing v0.3.0 casing differs from auto PascalCase.
@@ -331,6 +332,11 @@ REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
     ("IDXGIFactory2.CreateSwapChainForHwnd", "ppSwapChain"),
     ("ID3D12Device.CreateCommandList", "ppCommandList"),
     ("ID3D12Device.CreateDescriptorHeap", "ppvHeap"),
+    ("GetSystemTimes", "lpIdleTime"),
+    ("GetSystemTimes", "lpKernelTime"),
+    ("GetSystemTimes", "lpUserTime"),
+    ("IsWow64Process2", "pNativeMachine"),
+    ("SHGetFileInfoW", "psfi"),
 }
 
 CONST_INPUT_PARAMS: set[tuple[str, str]] = {
@@ -405,6 +411,10 @@ OPTIONAL_RAW_OUT_BUF_PARAMS: set[tuple[str, str]] = {
     ("BCryptGenerateSymmetricKey", "pbKeyObject"),
     ("GetEnvironmentVariableW", "lpBuffer"),
     ("DragQueryFileW", "lpszFile"),
+    ("EnumServicesStatusExW", "lpServices"),
+    ("QueryServiceConfig2W", "lpBuffer"),
+    ("LookupAccountSidW", "Name"),
+    ("LookupAccountSidW", "ReferencedDomainName"),
 }
 
 BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
@@ -499,6 +509,56 @@ CONSTANT_TYPE_OVERRIDES: dict[str, str] = {
     "HKEY_CURRENT_CONFIG": "u64",
     "HWND_MESSAGE": "u64",
     "DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2": "windows_core.DpiAwarenessContext",
+    "IDC_ARROW": "u64",
+    "IDC_HAND": "u64",
+    "IDC_SIZEWE": "u64",
+    "IDC_SIZENS": "u64",
+}
+
+# Rename enum/constant Blood identifiers that collide with structs in the same namespace.
+CONST_BLOOD_NAME_OVERRIDES: dict[str, str] = {
+    "TokenUser": "TOKEN_USER",
+    "TokenPrivileges": "TOKEN_PRIVILEGES",
+    "TokenElevation": "TOKEN_ELEVATION",
+    "TokenIntegrityLevel": "TOKEN_INTEGRITY_LEVEL",
+    "SystemProcessInformation": "SYSTEM_PROCESS_INFORMATION",
+    "ProcessBasicInformation": "PROCESS_BASIC_INFORMATION",
+}
+
+# Typed Blood aliases for polymorphic Win32 DLL exports (avoids C shims and std.Unsafe).
+EXTRA_FUNCTION_ALIASES: dict[str, list[dict[str, Any]]] = {
+    "windows_sys.win32.system.process_status": [
+        {
+            "c_name": "K32GetProcessMemoryInfo",
+            "method_name": "k32_get_process_memory_info_ex",
+            "dll_import": "KERNEL32.dll",
+            "doc": "Win32 `K32GetProcessMemoryInfo` (`KERNEL32.dll`) typed for `PROCESS_MEMORY_COUNTERS_EX`.",
+            "params": [
+                ("process", "windows_core.Handle", "windows_core.Handle", "process"),
+                (
+                    "ppsmem_counters",
+                    "mut ppsmem_counters: windows_sys.win32.system.process_status.ProcessMemoryCountersEx",
+                    "mut ppsmem_counters: ProcessMemoryCountersEx",
+                    "mut ppsmem_counters",
+                ),
+                ("cb", "u32", "u32", "cb"),
+            ],
+            "ret_type": "i32",
+        },
+    ],
+    "windows_sys.win32.ui.windows_and_messaging": [
+        {
+            "c_name": "LoadCursorW",
+            "method_name": "load_cursor_id_w",
+            "dll_import": "USER32.dll",
+            "doc": "Win32 `LoadCursorW` (`USER32.dll`) typed for integer cursor resource IDs (`IDC_*`).",
+            "params": [
+                ("h_instance", "windows_core.Hinstance", "windows_core.Hinstance", "h_instance"),
+                ("lp_cursor_id", "u64", "u64", "lp_cursor_id"),
+            ],
+            "ret_type": "windows_core.Hcursor",
+        },
+    ],
 }
 
 SCALAR_TYPEDEF_OVERRIDES: dict[str, str] = {
@@ -541,6 +601,7 @@ class ConstSpec:
     blood_value: str
     c_value_expr: str
     doc: str = ""
+    blood_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -1108,7 +1169,8 @@ def collect_constants(
             if name not in by_name:
                 raise KeyError(f"Enum value {name} not found in {enum_name}")
             bval, cval = format_const_value(by_name[name], bt)
-            out.append(ConstSpec(name, bt, bval, cval, f"Win32 `{enum_name}` value `{name}`."))
+            bname = CONST_BLOOD_NAME_OVERRIDES.get(name, name)
+            out.append(ConstSpec(name, bt, bval, cval, f"Win32 `{enum_name}` value `{name}`.", bname))
     return out
 
 
@@ -1390,8 +1452,17 @@ def resolve_param(
         ptr_kind = "Ptr" if is_const else "MutPtr"
         decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
         return ParamSpec(name, decl, decl, name)
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in ("PWSTR", "PSTR"):
+        fn_decl = f"{name}: Option<[u64]>" if is_optional else f"{name}: [u64]"
+        return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
     elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and resolve_handle_type(t["Child"]["Name"], types) is not None:
         ht = resolve_handle_type(t["Child"]["Name"], types)
+        if is_out and is_optional:
+            decl = f"{name}: Option<std.ffi.MutPtr<{ht}>>"
+            return ParamSpec(name, decl, decl, name)
+        if is_out:
+            fn_decl = f"mut {name}: [{ht}]"
+            return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, f"mut {name}")
         fn_decl = f"{name}: Option<[{ht}]>" if is_optional else f"{name}: [{ht}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
     elif kind == "LPArray" and t["Child"]["Kind"] == "PointerTo":
@@ -1745,8 +1816,9 @@ def render_namespace_module(
     resolve_transitive_deps(module_cfg, api_index, global_types)
     for c in consts:
         doc = c.doc or f"Win32 constant `{c.c_name}`."
+        bname = c.blood_name or c.c_name
         lines.append(f"/// {doc}")
-        lines.append(f"pub const {c.c_name}: {c.blood_type} = {c.blood_value}")
+        lines.append(f"pub const {bname}: {c.blood_type} = {c.blood_value}")
     if consts:
         lines.append("")
 
@@ -1811,6 +1883,46 @@ def render_namespace_module(
             lines.append("}")
         else:
             lines.append(f"pub fn {method_name}(")
+            for d in fn_decls:
+                lines.append(f"    {d},")
+            lines.append(f"){ret_part} needs {{ windows_sys.{service_name} }} {{")
+            lines.append(f"    {call_expr}")
+            lines.append("}")
+    for alias in EXTRA_FUNCTION_ALIASES.get(ns, []):
+        service_name = resolve_dll_service_name(alias["dll_import"])
+        dll_params = [
+            ParamSpec(
+                pname,
+                raw_decl if ":" in raw_decl else f"{pname}: {raw_decl}",
+                fn_decl if ":" in fn_decl else f"{pname}: {fn_decl}",
+                call_arg,
+            )
+            for pname, raw_decl, fn_decl, call_arg in alias["params"]
+        ]
+        fn_specs_for_dll.append(
+            FunctionSpec(
+                alias["c_name"],
+                alias["method_name"],
+                alias["dll_import"],
+                service_name,
+                ns,
+                dll_params,
+                alias["ret_type"],
+            )
+        )
+        ret_part = f" -> {alias['ret_type']}" if alias["ret_type"] else ""
+        fn_decls = [p.fn_decl for p in dll_params]
+        call_args = [p.call_arg for p in dll_params]
+        call_expr = f"windows_sys.{service_name}.{alias['method_name']}({', '.join(call_args)})"
+        lines.append(f"/// {alias['doc']}")
+        if len(fn_decls) <= 2:
+            lines.append(
+                f"pub fn {alias['method_name']}({', '.join(fn_decls)}){ret_part} needs {{ windows_sys.{service_name} }} {{"
+            )
+            lines.append(f"    {call_expr}")
+            lines.append("}")
+        else:
+            lines.append(f"pub fn {alias['method_name']}(")
             for d in fn_decls:
                 lines.append(f"    {d},")
             lines.append(f"){ret_part} needs {{ windows_sys.{service_name} }} {{")
@@ -1901,6 +2013,7 @@ def render_abi_check_c(
         "#include <winsock2.h>",
         "#include <ws2tcpip.h>",
         "#include <windows.h>",
+        "#include <winternl.h>",
         "#include <psapi.h>",
         "#include <shellapi.h>",
         "#include <shellscalingapi.h>",
@@ -1995,6 +2108,10 @@ def render_abi_check_c(
         "PROCESS_NAME_WIN32",
         "THREAD_CREATE_RUN_IMMEDIATELY",
         "THREAD_CREATE_SUSPENDED",
+        "IDC_ARROW",
+        "IDC_HAND",
+        "IDC_SIZEWE",
+        "IDC_SIZENS",
     }
     for c in consts:
         if c.c_name in skip_c_const or c.blood_type in ("windows_core.Guid", "str", "windows_core.DpiAwarenessContext"):
@@ -2124,6 +2241,26 @@ def render_abi_check_c(
         "typedef MMRESULT(WINAPI *PFN_timeBeginPeriod)(UINT);",
         "typedef HRESULT(STDAPICALLTYPE *PFN_MFStartup)(ULONG, DWORD);",
         "typedef HRESULT(WINAPI *PFN_WindowsCreateString)(PCNZWCH, UINT32, HSTRING *);",
+        "typedef BOOL(WINAPI *PFN_GetSystemTimes)(PFILETIME, PFILETIME, PFILETIME);",
+        "typedef DWORD(WINAPI *PFN_GetPriorityClass)(HANDLE);",
+        "typedef BOOL(WINAPI *PFN_SetPriorityClass)(HANDLE, DWORD);",
+        "typedef BOOL(WINAPI *PFN_GetProcessIoCounters)(HANDLE, PIO_COUNTERS);",
+        "typedef BOOL(WINAPI *PFN_EnumServicesStatusExW)(SC_HANDLE, SC_ENUM_TYPE, DWORD, DWORD, LPBYTE, DWORD, LPDWORD, LPDWORD, LPDWORD, LPCWSTR);",
+        "typedef BOOL(WINAPI *PFN_StartServiceW)(SC_HANDLE, DWORD, LPCWSTR *);",
+        "typedef BOOL(WINAPI *PFN_ControlService)(SC_HANDLE, DWORD, LPSERVICE_STATUS);",
+        "typedef BOOL(WINAPI *PFN_QueryServiceConfigW)(SC_HANDLE, LPQUERY_SERVICE_CONFIGW, DWORD, LPDWORD);",
+        "typedef BOOL(WINAPI *PFN_QueryServiceConfig2W)(SC_HANDLE, DWORD, LPBYTE, DWORD, LPDWORD);",
+        "typedef DWORD(WINAPI *PFN_GetExtendedTcpTable)(PVOID, PDWORD, BOOL, ULONG, TCP_TABLE_CLASS, ULONG);",
+        "typedef DWORD(WINAPI *PFN_GetExtendedUdpTable)(PVOID, PDWORD, BOOL, ULONG, UDP_TABLE_CLASS, ULONG);",
+        "typedef BOOL(WINAPI *PFN_LookupAccountSidW)(LPCWSTR, PSID, LPWSTR, LPDWORD, LPWSTR, LPDWORD, PSID_NAME_USE);",
+        "typedef BOOL(WINAPI *PFN_GetProcessAffinityMask)(HANDLE, PDWORD_PTR, PDWORD_PTR);",
+        "typedef BOOL(WINAPI *PFN_SetProcessAffinityMask)(HANDLE, DWORD_PTR);",
+        "typedef BOOL(WINAPI *PFN_IsWow64Process2)(HANDLE, USHORT *, USHORT *);",
+        "typedef BOOL(WINAPI *PFN_GetThreadTimes)(HANDLE, LPFILETIME, LPFILETIME, LPFILETIME, LPFILETIME);",
+        "typedef DWORD_PTR(WINAPI *PFN_SHGetFileInfoW)(LPCWSTR, DWORD, SHFILEINFOW *, UINT, UINT);",
+        "typedef UINT(WINAPI *PFN_ExtractIconExW)(LPCWSTR, int, HICON *, HICON *, UINT);",
+        "typedef NTSTATUS(NTAPI *PFN_NtQuerySystemInformation)(SYSTEM_INFORMATION_CLASS, PVOID, ULONG, PULONG);",
+        "typedef NTSTATUS(NTAPI *PFN_NtQueryInformationProcess)(HANDLE, PROCESSINFOCLASS, PVOID, ULONG, PULONG);",
         "",
         "int main(void) {",
         "    volatile PFN_CloseHandle p1 = &CloseHandle;",
@@ -2177,8 +2314,31 @@ def render_abi_check_c(
         "    volatile PFN_timeBeginPeriod p49 = &timeBeginPeriod;",
         "    volatile PFN_MFStartup p50 = &MFStartup;",
         "    volatile PFN_WindowsCreateString p51 = &WindowsCreateString;",
-        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51) {",
+        "    volatile PFN_GetSystemTimes p52 = &GetSystemTimes;",
+        "    volatile PFN_GetPriorityClass p53 = &GetPriorityClass;",
+        "    volatile PFN_SetPriorityClass p54 = &SetPriorityClass;",
+        "    volatile PFN_GetProcessIoCounters p55 = &GetProcessIoCounters;",
+        "    volatile PFN_EnumServicesStatusExW p56 = &EnumServicesStatusExW;",
+        "    volatile PFN_StartServiceW p57 = &StartServiceW;",
+        "    volatile PFN_ControlService p58 = &ControlService;",
+        "    volatile PFN_QueryServiceConfigW p59 = &QueryServiceConfigW;",
+        "    volatile PFN_QueryServiceConfig2W p60 = &QueryServiceConfig2W;",
+        "    volatile PFN_GetExtendedTcpTable p61 = &GetExtendedTcpTable;",
+        "    volatile PFN_GetExtendedUdpTable p62 = &GetExtendedUdpTable;",
+        "    volatile PFN_LookupAccountSidW p63 = &LookupAccountSidW;",
+        "    volatile PFN_GetProcessAffinityMask p64 = &GetProcessAffinityMask;",
+        "    volatile PFN_SetProcessAffinityMask p65 = &SetProcessAffinityMask;",
+        "    volatile PFN_IsWow64Process2 p66 = &IsWow64Process2;",
+        "    volatile PFN_GetThreadTimes p67 = &GetThreadTimes;",
+        "    volatile PFN_SHGetFileInfoW p68 = &SHGetFileInfoW;",
+        "    volatile PFN_ExtractIconExW p69 = &ExtractIconExW;",
+        "    volatile PFN_NtQuerySystemInformation p70 = &NtQuerySystemInformation;",
+        "    volatile PFN_NtQueryInformationProcess p71 = &NtQueryInformationProcess;",
+        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51 || !p52 || !p53 || !p54 || !p55 || !p56 || !p57 || !p58 || !p59 || !p60 || !p61 || !p62 || !p63 || !p64 || !p65 || !p66 || !p67 || !p68 || !p69 || !p70 || !p71) {",
         "        return 1;",
+        "    }",
+        "    if ((uintptr_t)IDC_ARROW != 32512U || (uintptr_t)IDC_HAND != 32649U || (uintptr_t)IDC_SIZEWE != 32644U || (uintptr_t)IDC_SIZENS != 32645U) {",
+        "        return 5;",
         "    }",
     ])
     sdk_guids = {
@@ -2213,7 +2373,7 @@ def render_abi_check_c(
             lines.append(f"    if (memcmp(&c_{cls.c_name}, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) {{ return 3; }}")
             guid_checks += 1
     lines.extend([
-        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 51 DLL exports against Windows SDK\\n");',
+        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 71 DLL exports against Windows SDK\\n");',
         "    return 0;",
         "}",
         "",

@@ -87,6 +87,8 @@ test "decode_event decodes resize, key, char, mouse, wheel, and close with signe
     assert wh == .Some(.MouseWheel { delta: -120, x: 10, y: 20 })
 
     assert windows_window.decode_event(windows_sys.win32.ui.windows_and_messaging.WM_CLOSE, 0, 0) == .Some(.Close)
+    let dbl = windows_window.decode_event(windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONDBLCLK, 1, mm_lp)
+    assert dbl == .Some(.MouseDoubleClick { button: .Left, x: -10, y: 32 })
     assert windows_window.decode_event(0x9999, 0, 0) == .None
 }
 
@@ -102,6 +104,7 @@ test "events WndProc queues WM_SIZE, WM_CHAR, mouse, wheel, and WM_CLOSE" {
         let _r1: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_SIZE, 0, (480 << 16) | 640)
         let _r2: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_CHAR, 72, 0)
         let _r3: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONDOWN, 1, (25 << 16) | 15)
+        let _r3d: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONDBLCLK, 1, (26 << 16) | 16)
         let _r4: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_MOUSEWHEEL, 0x00780000, (40 << 16) | 30)
         let r5: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_CLOSE, 0, 0)
         assert r5 == 0
@@ -109,6 +112,7 @@ test "events WndProc queues WM_SIZE, WM_CHAR, mouse, wheel, and WM_CLOSE" {
         assert windows_window.poll_event() == .Some(.Resize { width: 640, height: 480 })
         assert windows_window.poll_event() == .Some(.Char { code_unit: 72 })
         assert windows_window.poll_event() == .Some(.MouseDown { button: .Left, x: 15, y: 25 })
+        assert windows_window.poll_event() == .Some(.MouseDoubleClick { button: .Left, x: 16, y: 26 })
         assert windows_window.poll_event() == .Some(.MouseWheel { delta: 120, x: 30, y: 40 })
         assert windows_window.poll_event() == .Some(.Close)
         assert windows_window.dropped_events() == 0

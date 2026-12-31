@@ -98,6 +98,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.foundation.SystemTime>() == 2
     assert std.mem.size_of<windows_sys.win32.foundation.Luid>() == 8
     assert std.mem.align_of<windows_sys.win32.foundation.Luid>() == 4
+    assert std.mem.size_of<windows_sys.win32.foundation.UnicodeString>() == 16
+    assert std.mem.align_of<windows_sys.win32.foundation.UnicodeString>() == 8
     assert std.mem.size_of<windows_sys.win32.graphics.direct2d.D2d1FactoryOptions>() == 4
     assert std.mem.align_of<windows_sys.win32.graphics.direct2d.D2d1FactoryOptions>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties>() == 28
@@ -208,6 +210,22 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.media.audio.WaveFormatEx>() == 1
     assert std.mem.size_of<windows_sys.win32.media.audio.Wavehdr>() == 48
     assert std.mem.align_of<windows_sys.win32.media.audio.Wavehdr>() == 8
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid>() == 24
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcptableOwnerPid>() == 28
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcptableOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid>() == 12
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdptableOwnerPid>() == 16
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdptableOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid>() == 56
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcp6tableOwnerPid>() == 60
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcp6tableOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid>() == 28
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdp6tableOwnerPid>() == 32
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdp6tableOwnerPid>() == 4
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaData>() == 408
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaData>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>() == 16
@@ -230,6 +248,14 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.security.Acl>() == 2
     assert std.mem.size_of<windows_sys.win32.security.SecurityDescriptor>() == 40
     assert std.mem.align_of<windows_sys.win32.security.SecurityDescriptor>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.SidAndAttributes>() == 16
+    assert std.mem.align_of<windows_sys.win32.security.SidAndAttributes>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.TokenUser>() == 16
+    assert std.mem.align_of<windows_sys.win32.security.TokenUser>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.TokenElevation>() == 4
+    assert std.mem.align_of<windows_sys.win32.security.TokenElevation>() == 4
+    assert std.mem.size_of<windows_sys.win32.security.TokenMandatoryLabel>() == 16
+    assert std.mem.align_of<windows_sys.win32.security.TokenMandatoryLabel>() == 8
     assert std.mem.size_of<windows_sys.win32.security.credentials.CredentialAttributeW>() == 24
     assert std.mem.align_of<windows_sys.win32.security.credentials.CredentialAttributeW>() == 8
     assert std.mem.size_of<windows_sys.win32.security.credentials.CredentialW>() == 80
@@ -268,10 +294,20 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.power.SystemPowerStatus>() == 4
     assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 72
     assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>() == 80
+    assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>() == 8
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceStatus>() == 28
     assert std.mem.align_of<windows_sys.win32.system.services.ServiceStatus>() == 4
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceTableEntryW>() == 16
     assert std.mem.align_of<windows_sys.win32.system.services.ServiceTableEntryW>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.services.ServiceStatusProcess>() == 36
+    assert std.mem.align_of<windows_sys.win32.system.services.ServiceStatusProcess>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.services.EnumServiceStatusProcessw>() == 56
+    assert std.mem.align_of<windows_sys.win32.system.services.EnumServiceStatusProcessw>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.services.QueryServiceConfigw>() == 64
+    assert std.mem.align_of<windows_sys.win32.system.services.QueryServiceConfigw>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.services.ServiceDescriptionw>() == 8
+    assert std.mem.align_of<windows_sys.win32.system.services.ServiceDescriptionw>() == 8
     assert std.mem.size_of<windows_sys.win32.system.system_information.SystemInfo>() == 48
     assert std.mem.align_of<windows_sys.win32.system.system_information.SystemInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.system.system_information.OsVersionInfoExW>() == 284
@@ -288,10 +324,14 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.threading.RtlSrwLock>() == 8
     assert std.mem.size_of<windows_sys.win32.system.threading.ReasonContext>() == 32
     assert std.mem.align_of<windows_sys.win32.system.threading.ReasonContext>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.threading.ProcessBasicInformation>() == 48
+    assert std.mem.align_of<windows_sys.win32.system.threading.ProcessBasicInformation>() == 8
     assert std.mem.size_of<windows_sys.win32.system.time.TimeZoneInformation>() == 172
     assert std.mem.align_of<windows_sys.win32.system.time.TimeZoneInformation>() == 4
     assert std.mem.size_of<windows_sys.win32.system.time.DynamicTimeZoneInformation>() == 432
     assert std.mem.align_of<windows_sys.win32.system.time.DynamicTimeZoneInformation>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.windows_programming.SystemProcessInformation>() == 256
+    assert std.mem.align_of<windows_sys.win32.system.windows_programming.SystemProcessInformation>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.controls.Margins>() == 16
     assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>() == 8
@@ -334,6 +374,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.shell.ShQueryRbInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.shell.Notifyiconidentifier>() == 40
     assert std.mem.align_of<windows_sys.win32.ui.shell.Notifyiconidentifier>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.Shfileinfow>() == 696
+    assert std.mem.align_of<windows_sys.win32.ui.shell.Shfileinfow>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 48
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 80

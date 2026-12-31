@@ -30,6 +30,8 @@ pub const WM_MOUSEMOVE: u32 = 0x200
 pub const WM_LBUTTONDOWN: u32 = 0x201
 /// Win32 constant `WM_LBUTTONUP`.
 pub const WM_LBUTTONUP: u32 = 0x202
+/// Win32 constant `WM_LBUTTONDBLCLK`.
+pub const WM_LBUTTONDBLCLK: u32 = 0x203
 /// Win32 constant `WM_RBUTTONDOWN`.
 pub const WM_RBUTTONDOWN: u32 = 0x204
 /// Win32 constant `WM_RBUTTONUP`.
@@ -110,6 +112,14 @@ pub const HTBOTTOM: u32 = 15
 pub const HTCLIENT: u32 = 1
 /// Win32 constant `HTCAPTION`.
 pub const HTCAPTION: u32 = 2
+/// Win32 constant `IDC_ARROW`.
+pub const IDC_ARROW: u64 = 0x7F00
+/// Win32 constant `IDC_HAND`.
+pub const IDC_HAND: u64 = 0x7F89
+/// Win32 constant `IDC_SIZEWE`.
+pub const IDC_SIZEWE: u64 = 0x7F84
+/// Win32 constant `IDC_SIZENS`.
+pub const IDC_SIZENS: u64 = 0x7F85
 /// Win32 `MESSAGEBOX_STYLE` value `MB_OK`.
 pub const MB_OK: u32 = 0
 /// Win32 `MESSAGEBOX_STYLE` value `MB_OKCANCEL`.
@@ -1017,4 +1027,8 @@ pub fn msg_wait_for_multiple_objects_ex(
     dw_flags: u32,
 ) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.msg_wait_for_multiple_objects_ex(n_count, p_handles, dw_milliseconds, dw_wake_mask, dw_flags)
+}
+/// Win32 `LoadCursorW` (`USER32.dll`) typed for integer cursor resource IDs (`IDC_*`).
+pub fn load_cursor_id_w(h_instance: windows_core.Hinstance, lp_cursor_id: u64) -> windows_core.Hcursor needs { windows_sys.User32 } {
+    windows_sys.User32.load_cursor_id_w(h_instance, lp_cursor_id)
 }

@@ -7,9 +7,9 @@ Uses a zero-dependency C shim ([`window_shim.c`](src/native/window_shim.c)) to p
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.1 --name windows_window --path packages/libs/window --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_window --path packages/libs/window --allow-ffi
 ```
 
 ## Trust boundary

@@ -1917,3 +1917,118 @@ test "v0.4 new win32 APIs smoke test" {
     }
 }
 
+test "file_time_to_u64 and ntohs_port pure helpers" {
+    let ft: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {
+        dw_low_date_time: 0x12345678,
+        dw_high_date_time: 0x9ABCDEF0,
+    }
+    assert windows.win32.system.threading.file_time_to_u64(ft) == 0x9ABCDEF012345678
+    assert windows.win32.network_management.ip_helper.ntohs_port(0x5000) == 80
+    assert windows.win32.network_management.ip_helper.ntohs_port(0xBB01) == 443
+    assert windows.win32.network_management.ip_helper.ntohs_port(0x0000) == 0
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, cursor, and ntdll APIs" {
+    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Advapi32, windows_sys.IpHlpApi, windows_sys.User32, windows_sys.Shell32, windows_sys.Ntdll } {
+        let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
+        let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
+        let self_pid: u32 = windows.win32.system.threading.current_process_id()
+
+        // P1/P2 Threading & ProcessStatus
+        let st: windows.win32.system.threading.SystemTimes = windows.win32.system.threading.system_times()?
+        assert st.kernel + st.user > 0
+        let prio: u32 = windows.win32.system.threading.priority_class(self_proc)?
+        assert prio != 0
+        let _io: windows_sys.win32.system.threading.IoCounters =
+            windows.win32.system.threading.process_io_counters(self_proc)?
+        let aff: windows.win32.system.threading.ProcessAffinity =
+            windows.win32.system.threading.process_affinity_mask(self_proc)?
+        assert aff.process_mask != 0 && aff.system_mask != 0
+        let wow: windows.win32.system.threading.Wow64Info =
+            windows.win32.system.threading.is_wow64_process2(self_proc)?
+        assert wow.native_machine != 0
+        let tt: windows.win32.system.threading.ThreadTimes =
+            windows.win32.system.threading.thread_times(self_thread)?
+        assert tt.creation > 0
+        let mem_ex: windows_sys.win32.system.process_status.ProcessMemoryCountersEx =
+            windows.win32.system.process_status.process_memory_info_ex(self_proc)?
+        assert mem_ex.cb == 80 && mem_ex.working_set_size > 0 && mem_ex.private_usage > 0
+
+        // P1 IpHelper TCP/UDP tables
+        let _tcp4: Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> =
+            windows.win32.network_management.ip_helper.tcp_table_owner_pid_v4(true)?
+        let _udp4: Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> =
+            windows.win32.network_management.ip_helper.udp_table_owner_pid_v4(true)?
+        let _tcp6: Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> =
+            windows.win32.network_management.ip_helper.tcp_table_owner_pid_v6(true)?
+        let _udp6: Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> =
+            windows.win32.network_management.ip_helper.udp_table_owner_pid_v6(true)?
+
+        // P2 Security token elevation, user SID lookup, and integrity level
+        let tok: windows.win32.security.ProcessToken = windows.win32.security.ProcessToken.open_process(
+            self_proc,
+            windows_sys.win32.security.TOKEN_QUERY,
+        )?
+        let _elevated: bool = tok.is_elevated()?
+        let acct: windows.win32.security.AccountSidInfo = tok.user_account()?
+        assert acct.name.len() > 0
+        let il: str = tok.integrity_sid_string()?
+        assert il.starts_with("S-1-16-")
+        tok.close()?
+
+        // P2 Cursor & Shell icons
+        let arrow: windows_core.Hcursor = windows.win32.ui.windows_and_messaging.load_standard_cursor(
+            windows_sys.win32.ui.windows_and_messaging.IDC_ARROW,
+        )?
+        assert !arrow.is_null()
+        let fi: windows_sys.win32.ui.shell.Shfileinfow = windows.win32.ui.shell.file_info(
+            "C:\\Windows\\System32\\notepad.exe",
+            0,
+            windows_sys.win32.ui.shell.SHGFI_ICON | windows_sys.win32.ui.shell.SHGFI_SMALLICON,
+        )?
+        assert !fi.h_icon.is_null()
+        assert windows_sys.win32.ui.windows_and_messaging.destroy_icon(fi.h_icon) != 0
+        let icon_count: u32 = windows.win32.ui.shell.extract_icon_count("C:\\Windows\\System32\\shell32.dll")?
+        assert icon_count > 0
+
+        // P3 SDK-verified ntdll bindings
+        let pbi_size: u64 = std.mem.size_of<windows_sys.win32.system.threading.ProcessBasicInformation>()
+        let pbi_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            pbi_size,
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        defer {
+            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+                .Some(pbi_buf),
+                0,
+                windows_sys.win32.system.memory.MEM_RELEASE,
+            )
+        }
+        let pbi_ret: u32 = 0
+        let st_pbi: i32 = windows_sys.win32.system.threading.nt_query_information_process(
+            self_proc,
+            windows_sys.win32.system.threading.PROCESS_BASIC_INFORMATION,
+            .Some(pbi_buf),
+            pbi_size.to_u32(),
+            mut pbi_ret,
+        )
+        assert st_pbi == 0
+        let pbi_pid: u64 = std.ffi.Ptr.from_raw<u64>(pbi_buf.raw() + 32).read()
+        assert pbi_pid == self_pid.to_u64()
+
+        let sys_ret: u32 = 0
+        let st_sys: i32 = windows_sys.win32.system.windows_programming.nt_query_system_information(
+            windows_sys.win32.system.windows_programming.SYSTEM_PROCESS_INFORMATION,
+            .None,
+            0,
+            mut sys_ret,
+        )
+        assert st_sys == -1073741820 // STATUS_INFO_LENGTH_MISMATCH (0xC0000004)
+        assert sys_ret > 0
+    }
+}
+

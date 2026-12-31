@@ -14,6 +14,8 @@ pub const PROCESS_VM_OPERATION: u32 = 8
 pub const PROCESS_QUERY_INFORMATION: u32 = 0x400
 /// Win32 `PROCESS_ACCESS_RIGHTS` value `PROCESS_QUERY_LIMITED_INFORMATION`.
 pub const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000
+/// Win32 `PROCESS_ACCESS_RIGHTS` value `PROCESS_SET_INFORMATION`.
+pub const PROCESS_SET_INFORMATION: u32 = 0x200
 /// Win32 `PROCESS_ACCESS_RIGHTS` value `PROCESS_TERMINATE`.
 pub const PROCESS_TERMINATE: u32 = 1
 /// Win32 `PROCESS_ACCESS_RIGHTS` value `PROCESS_CREATE_THREAD`.
@@ -42,6 +44,18 @@ pub const CREATE_NEW_CONSOLE: u32 = 0x10
 pub const CREATE_NO_WINDOW: u32 = 0x8000000
 /// Win32 `PROCESS_CREATION_FLAGS` value `CREATE_NEW_PROCESS_GROUP`.
 pub const CREATE_NEW_PROCESS_GROUP: u32 = 0x200
+/// Win32 `PROCESS_CREATION_FLAGS` value `IDLE_PRIORITY_CLASS`.
+pub const IDLE_PRIORITY_CLASS: u32 = 0x40
+/// Win32 `PROCESS_CREATION_FLAGS` value `BELOW_NORMAL_PRIORITY_CLASS`.
+pub const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000
+/// Win32 `PROCESS_CREATION_FLAGS` value `NORMAL_PRIORITY_CLASS`.
+pub const NORMAL_PRIORITY_CLASS: u32 = 0x20
+/// Win32 `PROCESS_CREATION_FLAGS` value `ABOVE_NORMAL_PRIORITY_CLASS`.
+pub const ABOVE_NORMAL_PRIORITY_CLASS: u32 = 0x8000
+/// Win32 `PROCESS_CREATION_FLAGS` value `HIGH_PRIORITY_CLASS`.
+pub const HIGH_PRIORITY_CLASS: u32 = 0x80
+/// Win32 `PROCESS_CREATION_FLAGS` value `REALTIME_PRIORITY_CLASS`.
+pub const REALTIME_PRIORITY_CLASS: u32 = 0x100
 /// Win32 `PROCESS_NAME_FORMAT` value `PROCESS_NAME_WIN32`.
 pub const PROCESS_NAME_WIN32: u32 = 0
 /// Win32 `PROCESS_NAME_FORMAT` value `PROCESS_NAME_NATIVE`.
@@ -56,6 +70,8 @@ pub const THREAD_CREATE_RUN_IMMEDIATELY: u32 = 0
 pub const THREAD_CREATE_SUSPENDED: u32 = 4
 /// Win32 `THREAD_CREATION_FLAGS` value `STACK_SIZE_PARAM_IS_A_RESERVATION`.
 pub const STACK_SIZE_PARAM_IS_A_RESERVATION: u32 = 0x10000
+/// Win32 `PROCESSINFOCLASS` value `ProcessBasicInformation`.
+pub const PROCESS_BASIC_INFORMATION: i32 = 0
 
 @repr(C)
 pub struct StartupInfoW {
@@ -114,6 +130,16 @@ pub struct ReasonContext {
     pub localized_reason_id: u32 = 0
     pub reason_string_count: u32 = 0
     pub reason_strings: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct ProcessBasicInformation {
+    pub reserved1: u64 = 0
+    pub peb_base_address: u64 = 0
+    pub reserved2: [u64; 2] = [0; 2]
+    pub unique_process_id: u64 = 0
+    pub reserved3: u64 = 0
 }
 
 /// Win32 `GetCurrentProcess` (`KERNEL32.dll`).
@@ -290,6 +316,66 @@ pub fn get_process_times(
     mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
 ) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.get_process_times(h_process, mut lp_creation_time, mut lp_exit_time, mut lp_kernel_time, mut lp_user_time)
+}
+/// Win32 `GetSystemTimes` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_system_times(
+    mut lp_idle_time: windows_sys_core.win32.foundation.FileTime,
+    mut lp_kernel_time: windows_sys_core.win32.foundation.FileTime,
+    mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
+) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_system_times(mut lp_idle_time, mut lp_kernel_time, mut lp_user_time)
+}
+/// Win32 `GetPriorityClass` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_priority_class(h_process: windows_core.Handle) -> u32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_priority_class(h_process)
+}
+/// Win32 `SetPriorityClass` (`KERNEL32.dll`), sets LastError on failure.
+pub fn set_priority_class(h_process: windows_core.Handle, dw_priority_class: u32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.set_priority_class(h_process, dw_priority_class)
+}
+/// Win32 `GetProcessIoCounters` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_process_io_counters(h_process: windows_core.Handle, mut lp_io_counters: IoCounters) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_process_io_counters(h_process, mut lp_io_counters)
+}
+/// Win32 `GetProcessAffinityMask` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_process_affinity_mask(
+    h_process: windows_core.Handle,
+    mut lp_process_affinity_mask: u64,
+    mut lp_system_affinity_mask: u64,
+) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_process_affinity_mask(h_process, mut lp_process_affinity_mask, mut lp_system_affinity_mask)
+}
+/// Win32 `SetProcessAffinityMask` (`KERNEL32.dll`), sets LastError on failure.
+pub fn set_process_affinity_mask(h_process: windows_core.Handle, dw_process_affinity_mask: u64) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.set_process_affinity_mask(h_process, dw_process_affinity_mask)
+}
+/// Win32 `IsWow64Process2` (`KERNEL32.dll`), sets LastError on failure.
+pub fn is_wow64_process2(
+    h_process: windows_core.Handle,
+    mut p_process_machine: u16,
+    mut p_native_machine: u16,
+) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.is_wow64_process2(h_process, mut p_process_machine, mut p_native_machine)
+}
+/// Win32 `GetThreadTimes` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_thread_times(
+    h_thread: windows_core.Handle,
+    mut lp_creation_time: windows_sys_core.win32.foundation.FileTime,
+    mut lp_exit_time: windows_sys_core.win32.foundation.FileTime,
+    mut lp_kernel_time: windows_sys_core.win32.foundation.FileTime,
+    mut lp_user_time: windows_sys_core.win32.foundation.FileTime,
+) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_thread_times(h_thread, mut lp_creation_time, mut lp_exit_time, mut lp_kernel_time, mut lp_user_time)
+}
+/// Win32 `NtQueryInformationProcess` (`ntdll.dll`).
+pub fn nt_query_information_process(
+    process_handle: windows_core.Handle,
+    process_information_class: i32,
+    process_information: Option<std.ffi.MutPtr<u8>>,
+    process_information_length: u32,
+    mut return_length: u32,
+) -> i32 needs { windows_sys_core.Ntdll } {
+    windows_sys_core.Ntdll.nt_query_information_process(process_handle, process_information_class, process_information, process_information_length, mut return_length)
 }
 /// Win32 `AcquireSRWLockExclusive` (`KERNEL32.dll`).
 pub fn acquire_srw_lock_exclusive(mut srw_lock: RtlSrwLock) needs { windows_sys_core.Kernel32 } {

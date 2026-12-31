@@ -17,3 +17,24 @@ pub fn process_memory_info(
     }
     info
 }
+
+pub fn process_memory_info_ex(
+    process: windows_core.Handle,
+) -> windows_sys.win32.system.process_status.ProcessMemoryCountersEx needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "K32GetProcessMemoryInfo" }
+    }
+    let info: windows_sys.win32.system.process_status.ProcessMemoryCountersEx =
+        windows_sys.win32.system.process_status.ProcessMemoryCountersEx {}
+    let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>().to_u32()
+    info.cb = cb
+    let ok: i32 = windows_sys.win32.system.process_status.k32_get_process_memory_info_ex(
+        process,
+        mut info,
+        cb,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("K32GetProcessMemoryInfo")
+    }
+    info
+}

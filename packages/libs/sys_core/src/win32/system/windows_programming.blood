@@ -4,6 +4,35 @@ namespace windows_sys_core.win32.system.windows_programming
 
 /// Win32 constant `INFINITE`.
 pub const INFINITE: u32 = 0xFFFFFFFF
+/// Win32 `SYSTEM_INFORMATION_CLASS` value `SystemProcessInformation`.
+pub const SYSTEM_PROCESS_INFORMATION: i32 = 5
+
+@repr(C)
+pub struct SystemProcessInformation {
+    pub next_entry_offset: u32 = 0
+    pub number_of_threads: u32 = 0
+    pub reserved1: [u8; 48] = [0; 48]
+    pub image_name: windows_sys_core.win32.foundation.UnicodeString = windows_sys_core.win32.foundation.UnicodeString {}
+    pub base_priority: i32 = 0
+    pub unique_process_id: windows_core.Handle = windows_core.Handle { raw: 0 }
+    pub reserved2: u64 = 0
+    pub handle_count: u32 = 0
+    pub session_id: u32 = 0
+    pub reserved3: u64 = 0
+    pub peak_virtual_size: u64 = 0
+    pub virtual_size: u64 = 0
+    pub reserved4: u32 = 0
+    pub peak_working_set_size: u64 = 0
+    pub working_set_size: u64 = 0
+    pub reserved5: u64 = 0
+    pub quota_paged_pool_usage: u64 = 0
+    pub reserved6: u64 = 0
+    pub quota_non_paged_pool_usage: u64 = 0
+    pub pagefile_usage: u64 = 0
+    pub peak_pagefile_usage: u64 = 0
+    pub private_page_count: u64 = 0
+    pub reserved7: [i64; 6] = [0; 6]
+}
 
 /// Win32 `MulDiv` (`KERNEL32.dll`).
 pub fn mul_div(
@@ -16,4 +45,13 @@ pub fn mul_div(
 /// Win32 `GetComputerNameW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_computer_name_w(mut lp_buffer: [u16], mut n_size: u32) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.get_computer_name_w(mut lp_buffer, mut n_size)
+}
+/// Win32 `NtQuerySystemInformation` (`ntdll.dll`).
+pub fn nt_query_system_information(
+    system_information_class: i32,
+    system_information: Option<std.ffi.MutPtr<u8>>,
+    system_information_length: u32,
+    mut return_length: u32,
+) -> i32 needs { windows_sys_core.Ntdll } {
+    windows_sys_core.Ntdll.nt_query_system_information(system_information_class, system_information, system_information_length, mut return_length)
 }

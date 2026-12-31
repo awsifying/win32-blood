@@ -95,6 +95,14 @@ pub struct Luid {
     pub high_part: i32 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct UnicodeString {
+    pub length: u16 = 0
+    pub maximum_length: u16 = 0
+    pub buffer: u64 = 0
+}
+
 /// Win32 `CloseHandle` (`KERNEL32.dll`), sets LastError on failure.
 pub fn close_handle(h_object: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.close_handle(h_object)

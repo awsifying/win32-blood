@@ -10,6 +10,8 @@ Package {
     ffi: Ffi {
         symbols: [
             "wb_register_class_ex_w",
+            "wb_def_window_proc_w",
+            "wb_post_quit_message",
             "wb_custom_wnd_proc",
             "wb_custom_wnd_proc_addr",
             "wb_app_wnd_proc",
