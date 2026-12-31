@@ -58,6 +58,8 @@ test "distinct handle null checks" {
     assert !windows_core.Hwineventhook.from_raw(16).is_null()
     assert windows_core.HeapHandle.null().is_null()
     assert !windows_core.HeapHandle.from_raw(17).is_null()
+    assert windows_core.Hpowernotify.null().is_null()
+    assert !windows_core.Hpowernotify.from_raw(18).is_null()
 }
 
 test "BOOL and Boolean helpers" {

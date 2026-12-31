@@ -7,6 +7,10 @@ pub const ES_CONTINUOUS: u32 = 0x80000000
 pub const ES_DISPLAY_REQUIRED: u32 = 2
 pub const ES_SYSTEM_REQUIRED: u32 = 1
 pub const ES_USER_PRESENT: u32 = 4
+pub const PowerRequestDisplayRequired: i32 = 0
+pub const PowerRequestSystemRequired: i32 = 1
+pub const PowerRequestAwayModeRequired: i32 = 2
+pub const PowerRequestExecutionRequired: i32 = 3
 
 @derive(Copy)
 @repr(C)
@@ -24,4 +28,30 @@ pub fn get_system_power_status(mut lp_system_power_status: SystemPowerStatus) ->
 }
 pub fn set_thread_execution_state(es_flags: u32) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_thread_execution_state(es_flags)
+}
+pub fn power_create_request(mut context: windows_sys.win32.system.threading.ReasonContext) -> windows_core.Handle needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.power_create_request(mut context)
+}
+pub fn power_set_request(power_request: windows_core.Handle, request_type: i32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.power_set_request(power_request, request_type)
+}
+pub fn power_clear_request(power_request: windows_core.Handle, request_type: i32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.power_clear_request(power_request, request_type)
+}
+pub fn power_register_suspend_resume_notification(
+    flags: u32,
+    recipient: windows_core.Handle,
+    mut registration_handle: u64,
+) -> u32 needs { windows_sys.PowrProf } {
+    windows_sys.PowrProf.power_register_suspend_resume_notification(flags, recipient, mut registration_handle)
+}
+pub fn power_unregister_suspend_resume_notification(registration_handle: windows_core.Hpowernotify) -> u32 needs { windows_sys.PowrProf } {
+    windows_sys.PowrProf.power_unregister_suspend_resume_notification(registration_handle)
+}
+pub fn set_suspend_state(
+    b_hibernate: u8,
+    b_force: u8,
+    b_wakeup_events_disabled: u8,
+) -> u8 needs { windows_sys.PowrProf } {
+    windows_sys.PowrProf.set_suspend_state(b_hibernate, b_force, b_wakeup_events_disabled)
 }

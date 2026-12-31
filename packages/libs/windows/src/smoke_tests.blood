@@ -1407,3 +1407,90 @@ test "DWM, shell notification state, power, process memory, image path, local ti
         assert !heap.is_null()
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "Job objects, SRW locks, popup menus, DPI metrics, disk, recycle bin, IpHlpApi, and CredReadW APIs work" {
+    provide {
+        windows_sys.Kernel32,
+        windows_sys.User32,
+        windows_sys.Shell32,
+        windows_sys.IpHlpApi,
+        windows_sys.Advapi32,
+    } {
+        let job: windows_core.Handle =
+            windows_sys.win32.system.job_objects.create_job_object_w(.None, .None)
+        assert job.is_valid()
+        windows.win32.foundation.close_handle(job)?
+
+        let srw: windows_sys.win32.system.threading.RtlSrwLock =
+            windows_sys.win32.system.threading.RtlSrwLock {}
+        windows_sys.win32.system.threading.acquire_srw_lock_exclusive(mut srw)
+        windows_sys.win32.system.threading.release_srw_lock_exclusive(mut srw)
+        windows_sys.win32.system.threading.acquire_srw_lock_shared(mut srw)
+        windows_sys.win32.system.threading.release_srw_lock_shared(mut srw)
+
+        let self_proc: windows_core.Handle =
+            windows_sys.win32.system.threading.get_current_process()
+        let hcount: u32 = 0
+        let hc_ok: i32 =
+            windows_sys.win32.system.threading.get_process_handle_count(self_proc, mut hcount)
+        assert windows_core.is_true(hc_ok)
+        assert hcount > 0
+
+        let menu: windows_core.Hmenu =
+            windows_sys.win32.ui.windows_and_messaging.create_popup_menu()
+        assert !menu.is_null()
+        let item_w: Vec<u16> = windows_core.wide.encode_checked("Item")?
+        let app_ok: i32 = windows_sys.win32.ui.windows_and_messaging.append_menu_w(
+            menu,
+            windows_sys.win32.ui.windows_and_messaging.MF_STRING,
+            1,
+            .Some(item_w.view_of()),
+        )
+        assert windows_core.is_true(app_ok)
+        let dm_ok: i32 = windows_sys.win32.ui.windows_and_messaging.destroy_menu(menu)
+        assert windows_core.is_true(dm_ok)
+
+        let msg_name: Vec<u16> = windows_core.wide.encode_checked("Win32BloodSmokeMessage")?
+        let msg_id: u32 =
+            windows_sys.win32.ui.windows_and_messaging.register_window_message_w(msg_name.view_of())
+        assert msg_id >= 0xC000
+
+        let cx_dpi: i32 = windows_sys.win32.ui.hi_dpi.get_system_metrics_for_dpi(
+            windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
+            96,
+        )
+        assert cx_dpi > 0
+
+        let root_w: Vec<u16> = windows_core.wide.encode_checked("C:\\")?
+        let drive_type: u32 =
+            windows_sys.win32.storage.file_system.get_drive_type_w(.Some(root_w.view_of()))
+        assert drive_type == 3
+
+        let rb: windows_sys.win32.ui.shell.ShQueryRbInfo =
+            windows_sys.win32.ui.shell.ShQueryRbInfo {}
+        rb.cb_size = std.mem.size_of<windows_sys.win32.ui.shell.ShQueryRbInfo>().to_u32()
+        assert rb.cb_size == 24
+        let rb_hr: i32 = windows_sys.win32.ui.shell.sh_query_recycle_bin_w(.None, mut rb)
+        assert rb_hr >= 0
+
+        let if_idx: u32 = 0
+        let _ip_rc: u32 = windows_sys.win32.network_management.ip_helper.get_best_interface(
+            0x0100007F,
+            mut if_idx,
+        )
+
+        let missing_target: Vec<u16> =
+            windows_core.wide.encode_checked("__win32_blood_nonexistent_cred_12345__")?
+        let cred_ptr: u64 = 0
+        let cred_ok: i32 = windows_sys.win32.security.credentials.cred_read_w(
+            missing_target.view_of(),
+            windows_sys.win32.security.credentials.CRED_TYPE_GENERIC,
+            0,
+            mut cred_ptr,
+        )
+        assert !windows_core.is_true(cred_ok)
+        assert windows_sys.win32.foundation.get_last_error() == 1168
+    }
+}

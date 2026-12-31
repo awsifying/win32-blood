@@ -37,3 +37,6 @@ pub fn create_pipe(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.create_pipe(mut h_read_pipe, mut h_write_pipe, lp_pipe_attributes, n_size)
 }
+pub fn get_named_pipe_server_process_id(pipe: windows_core.Handle, mut server_process_id: u32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_named_pipe_server_process_id(pipe, mut server_process_id)
+}

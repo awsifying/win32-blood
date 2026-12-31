@@ -81,6 +81,7 @@ HANDLE_TYPES: dict[str, str] = {
     "HMONITOR": "windows_core.Hmonitor",
     "HWINEVENTHOOK": "windows_core.Hwineventhook",
     "HeapHandle": "windows_core.HeapHandle",
+    "HPOWERNOTIFY": "windows_core.Hpowernotify",
     "CreatedHDC": "windows_core.Hdc",
     "FindFileHandle": "windows_core.FindFileHandle",
 }
@@ -190,6 +191,19 @@ STRUCT_NAMES: dict[str, str] = {
     "HARDWAREINPUT": "HardwareInput",
     "INPUT": "Input",
     "RAWINPUTDEVICELIST": "RawInputDeviceList",
+    "CREDENTIAL_ATTRIBUTEW": "CredentialAttributeW",
+    "CREDENTIALW": "CredentialW",
+    "ACL": "Acl",
+    "SECURITY_DESCRIPTOR": "SecurityDescriptor",
+    "IO_COUNTERS": "IoCounters",
+    "RTL_SRWLOCK": "RtlSrwLock",
+    "REASON_CONTEXT": "ReasonContext",
+    "JOBOBJECT_BASIC_LIMIT_INFORMATION": "JobObjectBasicLimitInfo",
+    "JOBOBJECT_EXTENDED_LIMIT_INFORMATION": "JobObjectExtendedLimitInfo",
+    "TPMPARAMS": "TpmParams",
+    "SHFILEOPSTRUCTW": "ShFileOpStructW",
+    "SHELLEXECUTEINFOW": "ShellExecuteInfoW",
+    "SHQUERYRBINFO": "ShQueryRbInfo",
 }
 
 STRUCT_NAMESPACES: dict[str, str] = {
@@ -297,6 +311,19 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "HARDWAREINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
     "INPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
     "RAWINPUTDEVICELIST": "windows_sys.win32.ui.input",
+    "CREDENTIAL_ATTRIBUTEW": "windows_sys.win32.security.credentials",
+    "CREDENTIALW": "windows_sys.win32.security.credentials",
+    "ACL": "windows_sys.win32.security",
+    "SECURITY_DESCRIPTOR": "windows_sys.win32.security",
+    "IO_COUNTERS": "windows_sys.win32.system.threading",
+    "RTL_SRWLOCK": "windows_sys.win32.system.threading",
+    "REASON_CONTEXT": "windows_sys.win32.system.threading",
+    "JOBOBJECT_BASIC_LIMIT_INFORMATION": "windows_sys.win32.system.job_objects",
+    "JOBOBJECT_EXTENDED_LIMIT_INFORMATION": "windows_sys.win32.system.job_objects",
+    "TPMPARAMS": "windows_sys.win32.ui.windows_and_messaging",
+    "SHFILEOPSTRUCTW": "windows_sys.win32.ui.shell",
+    "SHELLEXECUTEINFOW": "windows_sys.win32.ui.shell",
+    "SHQUERYRBINFO": "windows_sys.win32.ui.shell",
 }
 
 C_STRUCT_TYPE_OVERRIDES: dict[str, str] = {
@@ -464,6 +491,25 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "WINDOW_DISPLAY_AFFINITY": "u32",
     "CURSORINFO_FLAGS": "u32",
     "WINDOWPLACEMENT_FLAGS": "u32",
+    "HANDLE_FLAGS": "u32",
+    "CRED_FLAGS": "u32",
+    "CRED_TYPE": "u32",
+    "CRED_PERSIST": "u32",
+    "CRED_ENUMERATE_FLAGS": "u32",
+    "SE_OBJECT_TYPE": "i32",
+    "WELL_KNOWN_SID_TYPE": "i32",
+    "OBJECT_SECURITY_INFORMATION": "u32",
+    "JOBOBJECTINFOCLASS": "i32",
+    "JOB_OBJECT_LIMIT": "u32",
+    "MOVE_FILE_FLAGS": "u32",
+    "LOAD_LIBRARY_FLAGS": "u32",
+    "POWER_REQUEST_TYPE": "i32",
+    "POWER_REQUEST_CONTEXT_FLAGS": "u32",
+    "THREAD_CREATION_FLAGS": "u32",
+    "MENU_ITEM_FLAGS": "u32",
+    "TRACK_POPUP_MENU_FLAGS": "u32",
+    "GDI_IMAGE_TYPE": "u32",
+    "IMAGE_FLAGS": "u32",
 }
 
 DLL_SERVICE_NAMES: dict[str, str] = {
@@ -488,6 +534,8 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "XINPUTUAP.dll": "XInput",
     "dcomp.dll": "DComp",
     "api-ms-win-shcore-scaling-l1-1-1.dll": "Shcore",
+    "POWRPROF.dll": "PowrProf",
+    "IPHLPAPI.dll": "IpHlpApi",
 }
 
 DLL_LINK_LIBS: dict[str, str] = {
@@ -512,6 +560,8 @@ DLL_LINK_LIBS: dict[str, str] = {
     "XINPUTUAP.dll": "xinput",
     "dcomp.dll": "dcomp",
     "api-ms-win-shcore-scaling-l1-1-1.dll": "shcore",
+    "POWRPROF.dll": "powrprof",
+    "IPHLPAPI.dll": "iphlpapi",
 }
 
 REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
@@ -705,6 +755,15 @@ STRUCT_UNION_EXPANSIONS: dict[tuple[str, str], list[tuple[str, str, str, str]]] 
     ],
     ("DEVMODEW", "Anonymous2"): [
         ("dm_display_flags", "u32", "0", "dmDisplayFlags"),
+    ],
+    ("REASON_CONTEXT", "Reason"): [
+        ("localized_reason_module", "windows_core.Hinstance", "windows_core.Hinstance { raw: 0 }", "Reason.Detailed.LocalizedReasonModule"),
+        ("localized_reason_id", "u32", "0", "Reason.Detailed.LocalizedReasonId"),
+        ("reason_string_count", "u32", "0", "Reason.Detailed.ReasonStringCount"),
+        ("reason_strings", "u64", "0", "Reason.Detailed.ReasonStrings"),
+    ],
+    ("SHELLEXECUTEINFOW", "Anonymous"): [
+        ("h_icon", "windows_core.Handle", "windows_core.Handle { raw: 0 }", "hIcon"),
     ],
 }
 
@@ -991,6 +1050,10 @@ def resolve_field_type(
             return HANDLE_TYPES[ref_name], 8, 8
         if ref_name in FUNCTION_POINTER_TYPES:
             return FUNCTION_POINTER_TYPES[ref_name], 8, 8
+        if ref_name in SCALAR_TYPEDEF_OVERRIDES:
+            bt = SCALAR_TYPEDEF_OVERRIDES[ref_name]
+            size, align = SCALAR_LAYOUT[bt]
+            return bt, size, align
         if ref_name in ENUM_BASE_OVERRIDE:
             bt = ENUM_BASE_OVERRIDE[ref_name]
             size, align = SCALAR_LAYOUT[bt]
@@ -1029,6 +1092,8 @@ def build_struct_spec(c_name: str, types: dict[str, Any], current_ns: str) -> St
             for blood_name, blood_type, default_expr, c_expr in STRUCT_UNION_EXPANSIONS[key]:
                 if blood_type in SCALAR_LAYOUT:
                     size, align = SCALAR_LAYOUT[blood_type]
+                elif blood_type in HANDLE_TYPES.values():
+                    size, align = 8, 8
                 else:
                     match_c = next((cn for cn, bn in STRUCT_NAMES.items() if bn == blood_type or f"{STRUCT_NAMESPACES[cn]}.{bn}" == blood_type), None)
                     if match_c is None:
@@ -1225,7 +1290,7 @@ def resolve_apiref_param(
     if ref_name in ("D2D_POINT_2F", "D2D_SIZE_U", "D3D12_CPU_DESCRIPTOR_HANDLE", "POINT"):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
-    if ref_name in ("BCRYPT_HANDLE", "HRAWINPUT"):
+    if ref_name in ("BCRYPT_HANDLE", "HRAWINPUT", "PSID", "PSECURITY_DESCRIPTOR", "LPPROC_THREAD_ATTRIBUTE_LIST"):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
     if ref_name in HANDLE_TYPES:
@@ -1299,6 +1364,12 @@ def resolve_pointer_param(
         if ref_name == "PWSTR":
             decl = f"{name}: Option<std.ffi.Ptr<u64>>"
             return ParamSpec(name, decl, decl, name)
+        if ref_name in ("PSID", "PSECURITY_DESCRIPTOR"):
+            if is_optional:
+                decl = f"{name}: Option<std.ffi.MutPtr<u64>>"
+                return ParamSpec(name, decl, decl, name)
+            decl = f"mut {name}: u64"
+            return ParamSpec(name, decl, decl, f"mut {name}")
         if ref_name == "BOOL":
             return format_scalar_ptr_param(name, "i32", is_optional, is_const, is_out)
         if ref_name == "OVERLAPPED":
@@ -1374,6 +1445,9 @@ def resolve_param(
     if (fn_name, param["Name"]) in OPAQUE_OPT_PTR_PARAMS:
         decl = f"{name}: Option<std.ffi.Ptr<u8>>"
         return ParamSpec(name, decl, decl, name)
+    if (fn_name, param["Name"]) == ("ConvertSidToStringSidW", "StringSid"):
+        decl = f"mut {name}: u64"
+        return ParamSpec(name, decl, decl, f"mut {name}")
     if (fn_name, param["Name"]) in OPTIONAL_CONST_STRUCT_PTR_PARAMS:
         sname = STRUCT_NAMES[t["Child"]["Name"]]
         if current_ns is None or STRUCT_NAMESPACES[t["Child"]["Name"]] != current_ns:
@@ -1440,6 +1514,13 @@ def resolve_param(
             sname = f"{STRUCT_NAMESPACES[t['Child']['Name']]}.{sname}"
         fn_decl = f"{name}: Option<[{sname}]>" if is_optional else f"{name}: [{sname}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in HANDLE_TYPES:
+        ht = HANDLE_TYPES[t["Child"]["Name"]]
+        fn_decl = f"{name}: Option<[{ht}]>" if is_optional else f"{name}: [{ht}]"
+        return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
+    elif kind == "LPArray" and t["Child"]["Kind"] == "PointerTo":
+        fn_decl = f"{name}: Option<[u64]>" if is_optional else f"{name}: [u64]"
+        return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
     elif kind == "PointerTo":
         resolved = resolve_pointer_param(name, t["Child"], is_optional, is_const, is_out, is_in, types, current_ns, attrs)
         if resolved is not None:
@@ -1474,6 +1555,8 @@ def resolve_return_type(ret: dict[str, Any], types: dict[str, Any]) -> str | Non
             return HANDLE_TYPES[ref_name]
         if ref_name == "FARPROC" or ref_name in FUNCTION_POINTER_TYPES:
             return "u64"
+        if ref_name in SCALAR_TYPEDEF_OVERRIDES:
+            return SCALAR_TYPEDEF_OVERRIDES[ref_name]
         if ref_name in ENUM_BASE_OVERRIDE:
             return ENUM_BASE_OVERRIDE[ref_name]
         ref_def = types.get(ref_name)
@@ -1905,6 +1988,11 @@ def render_abi_check_c(
         "#include <mmdeviceapi.h>",
         "#include <audioclient.h>",
         "#include <gl/GL.h>",
+        "#include <wincred.h>",
+        "#include <aclapi.h>",
+        "#include <sddl.h>",
+        "#include <powrprof.h>",
+        "#include <iphlpapi.h>",
         "",
         "/* Struct size, alignment, and per-field offset assertions against Windows SDK. */",
     ]
@@ -1948,6 +2036,8 @@ def render_abi_check_c(
         "FIONBIO",
         "HEAP_NONE",
         "PROCESS_NAME_WIN32",
+        "THREAD_CREATE_RUN_IMMEDIATELY",
+        "THREAD_CREATE_SUSPENDED",
     }
     for c in consts:
         if c.c_name in skip_c_const or c.blood_type in ("windows_core.Guid", "str", "windows_core.DpiAwarenessContext"):
@@ -1971,6 +2061,7 @@ def render_abi_check_c(
         '_Static_assert((uint32_t)STD_ERROR_HANDLE == (uint32_t)-12, "STD_ERROR_HANDLE");',
         '_Static_assert((uint32_t)SYNCHRONIZE == 0x00100000U, "SYNCHRONIZE");',
         '_Static_assert((uint32_t)ERROR_SUCCESS == 0U, "ERROR_SUCCESS");',
+        '_Static_assert((uint32_t)CREATE_SUSPENDED == 4U, "CREATE_SUSPENDED");',
         '_Static_assert(sizeof(RTL_OSVERSIONINFOEXW) == sizeof(OSVERSIONINFOEXW), "RTL_OSVERSIONINFOEXW");',
         '_Static_assert(sizeof(D2D_POINT_2F) == 8 && _Alignof(D2D_POINT_2F) == 4, "D2D_POINT_2F");',
         '_Static_assert(sizeof(D2D_SIZE_F) == 8 && _Alignof(D2D_SIZE_F) == 4, "D2D_SIZE_F");',

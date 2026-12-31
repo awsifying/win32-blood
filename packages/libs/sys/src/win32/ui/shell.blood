@@ -4,6 +4,17 @@ namespace windows_sys.win32.ui.shell
 
 pub const BIF_RETURNONLYFSDIRS: u32 = 1
 pub const BIF_NEWDIALOGSTYLE: u32 = 0x40
+pub const FO_MOVE: u32 = 1
+pub const FO_COPY: u32 = 2
+pub const FO_DELETE: u32 = 3
+pub const FO_RENAME: u32 = 4
+pub const FOF_ALLOWUNDO: u32 = 0x40
+pub const FOF_NOCONFIRMATION: u32 = 0x10
+pub const FOF_SILENT: u32 = 4
+pub const FOF_NOERRORUI: u32 = 0x400
+pub const SEE_MASK_NOCLOSEPROCESS: u32 = 0x40
+pub const SEE_MASK_FLAG_NO_UI: u32 = 0x400
+pub const SEE_MASK_NOASYNC: u32 = 0x100
 pub const FOS_OVERWRITEPROMPT: u32 = 2
 pub const FOS_NOCHANGEDIR: u32 = 8
 pub const FOS_PICKFOLDERS: u32 = 0x20
@@ -58,6 +69,46 @@ pub struct BrowseInfoW {
     pub lpfn: u64 = 0
     pub l_param: i64 = 0
     pub i_image: i32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct ShFileOpStructW {
+    pub hwnd: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub w_func: u32 = 0
+    pub p_from: u64 = 0
+    pub p_to: u64 = 0
+    pub f_flags: u16 = 0
+    pub f_any_operations_aborted: i32 = 0
+    pub h_name_mappings: u64 = 0
+    pub lpsz_progress_title: u64 = 0
+}
+
+@repr(C)
+pub struct ShellExecuteInfoW {
+    pub cb_size: u32 = 0
+    pub f_mask: u32 = 0
+    pub hwnd: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub lp_verb: u64 = 0
+    pub lp_file: u64 = 0
+    pub lp_parameters: u64 = 0
+    pub lp_directory: u64 = 0
+    pub n_show: i32 = 0
+    pub h_inst_app: windows_core.Hinstance = windows_core.Hinstance { raw: 0 }
+    pub lp_id_list: u64 = 0
+    pub lp_class: u64 = 0
+    pub hkey_class: windows_core.Hkey = windows_core.Hkey { raw: 0 }
+    pub dw_hot_key: u32 = 0
+    pub h_icon: windows_core.Handle = windows_core.Handle { raw: 0 }
+    pub h_process: windows_core.Handle = windows_core.Handle { raw: 0 }
+}
+
+@derive(Copy)
+@repr(C)
+pub struct ShQueryRbInfo {
+    pub cb_size: u32 = 0
+    pub i64_size: i64 = 0
+    pub i64_num_items: i64 = 0
 }
 
 pub const IID_I_MODAL_WINDOW: windows_core.Guid = windows_core.Guid { data1: 0xB4DB1657, data2: 0x70D7, data3: 0x485E, data4: [0x8E, 0x3E, 0x6F, 0xCB, 0x5A, 0x5C, 0x18, 0x02] }
@@ -170,4 +221,38 @@ pub fn sh_browse_for_folder_w(mut lpbi: BrowseInfoW) -> u64 needs { windows_sys.
 }
 pub fn sh_get_path_from_id_list_w(pidl: Option<std.ffi.Ptr<u8>>, mut psz_path: [u16]) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_get_path_from_id_list_w(pidl, mut psz_path)
+}
+pub fn sh_file_operation_w(mut lp_file_op: ShFileOpStructW) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_file_operation_w(mut lp_file_op)
+}
+pub fn sh_query_recycle_bin_w(psz_root_path: Option<[u16]>, mut p_sh_query_rb_info: ShQueryRbInfo) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_query_recycle_bin_w(psz_root_path, mut p_sh_query_rb_info)
+}
+pub fn sh_create_item_from_parsing_name(
+    psz_path: [u16],
+    pbc: u64,
+    riid: windows_core.Guid,
+    mut ppv: u64,
+) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_create_item_from_parsing_name(psz_path, pbc, riid, mut ppv)
+}
+pub fn shell_execute_ex_w(mut p_exec_info: ShellExecuteInfoW) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.shell_execute_ex_w(mut p_exec_info)
+}
+pub fn sh_open_folder_and_select_items(
+    pidl_folder: Option<std.ffi.Ptr<u8>>,
+    cidl: u32,
+    apidl: Option<[u64]>,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_open_folder_and_select_items(pidl_folder, cidl, apidl, dw_flags)
+}
+pub fn sh_parse_display_name(
+    psz_name: [u16],
+    pbc: u64,
+    mut ppidl: u64,
+    sfgao_in: u32,
+    psfgao_out: Option<std.ffi.MutPtr<u32>>,
+) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_parse_display_name(psz_name, pbc, mut ppidl, sfgao_in, psfgao_out)
 }

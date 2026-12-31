@@ -126,6 +126,33 @@ pub const CURSOR_SUPPRESSED: u32 = 2
 pub const WPF_SETMINPOSITION: u32 = 1
 pub const WPF_RESTORETOMAXIMIZED: u32 = 2
 pub const WPF_ASYNCWINDOWPLACEMENT: u32 = 4
+pub const MF_BYCOMMAND: u32 = 0
+pub const MF_BYPOSITION: u32 = 0x400
+pub const MF_CHECKED: u32 = 8
+pub const MF_UNCHECKED: u32 = 0
+pub const MF_DISABLED: u32 = 2
+pub const MF_ENABLED: u32 = 0
+pub const MF_GRAYED: u32 = 1
+pub const MF_POPUP: u32 = 0x10
+pub const MF_SEPARATOR: u32 = 0x800
+pub const MF_STRING: u32 = 0
+pub const TPM_LEFTBUTTON: u32 = 0
+pub const TPM_RIGHTBUTTON: u32 = 2
+pub const TPM_LEFTALIGN: u32 = 0
+pub const TPM_CENTERALIGN: u32 = 4
+pub const TPM_RIGHTALIGN: u32 = 8
+pub const TPM_TOPALIGN: u32 = 0
+pub const TPM_VCENTERALIGN: u32 = 0x10
+pub const TPM_BOTTOMALIGN: u32 = 0x20
+pub const TPM_NONOTIFY: u32 = 0x80
+pub const TPM_RETURNCMD: u32 = 0x100
+pub const IMAGE_BITMAP: u32 = 0
+pub const IMAGE_ICON: u32 = 1
+pub const IMAGE_CURSOR: u32 = 2
+pub const LR_DEFAULTCOLOR: u32 = 0
+pub const LR_DEFAULTSIZE: u32 = 0x40
+pub const LR_LOADFROMFILE: u32 = 0x10
+pub const LR_SHARED: u32 = 0x8000
 
 @derive(Copy)
 @repr(C)
@@ -172,6 +199,13 @@ pub struct CursorInfo {
     pub flags: u32 = 0
     pub h_cursor: windows_core.Hcursor = windows_core.Hcursor { raw: 0 }
     pub pt_screen_pos: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct TpmParams {
+    pub cb_size: u32 = 0
+    pub rc_exclude: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
 }
 
 pub fn message_box_w(
@@ -427,4 +461,62 @@ pub fn get_window_long_w(h_wnd: windows_core.Hwnd, n_index: i32) -> i32 needs { 
 }
 pub fn get_cursor_info(mut pci: CursorInfo) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_cursor_info(mut pci)
+}
+pub fn create_popup_menu() -> windows_core.Hmenu needs { windows_sys.User32 } {
+    windows_sys.User32.create_popup_menu()
+}
+pub fn append_menu_w(
+    h_menu: windows_core.Hmenu,
+    u_flags: u32,
+    u_id_new_item: u64,
+    lp_new_item: Option<[u16]>,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.append_menu_w(h_menu, u_flags, u_id_new_item, lp_new_item)
+}
+pub fn track_popup_menu_ex(
+    h_menu: windows_core.Hmenu,
+    u_flags: u32,
+    x: i32,
+    y: i32,
+    hwnd: windows_core.Hwnd,
+    lptpm: Option<std.ffi.MutPtr<TpmParams>>,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.track_popup_menu_ex(h_menu, u_flags, x, y, hwnd, lptpm)
+}
+pub fn set_menu_default_item(
+    h_menu: windows_core.Hmenu,
+    u_item: u32,
+    f_by_pos: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_menu_default_item(h_menu, u_item, f_by_pos)
+}
+pub fn destroy_menu(h_menu: windows_core.Hmenu) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.destroy_menu(h_menu)
+}
+pub fn load_icon_w(h_instance: windows_core.Hinstance, lp_icon_name: [u16]) -> windows_core.Hicon needs { windows_sys.User32 } {
+    windows_sys.User32.load_icon_w(h_instance, lp_icon_name)
+}
+pub fn load_image_w(
+    h_inst: windows_core.Hinstance,
+    name: [u16],
+    r#type: u32,
+    cx: i32,
+    cy: i32,
+    fu_load: u32,
+) -> windows_core.Handle needs { windows_sys.User32 } {
+    windows_sys.User32.load_image_w(h_inst, name, r#type, cx, cy, fu_load)
+}
+pub fn register_window_message_w(lp_string: [u16]) -> u32 needs { windows_sys.User32 } {
+    windows_sys.User32.register_window_message_w(lp_string)
+}
+pub fn post_thread_message_w(
+    id_thread: u32,
+    msg: u32,
+    w_param: u64,
+    l_param: i64,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.post_thread_message_w(id_thread, msg, w_param, l_param)
+}
+pub fn allow_set_foreground_window(dw_process_id: u32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.allow_set_foreground_window(dw_process_id)
 }

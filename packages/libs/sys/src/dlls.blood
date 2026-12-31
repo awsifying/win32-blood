@@ -27,6 +27,60 @@ pub shareable extern service Advapi32 {
         mut return_length: u32,
     ) -> i32 = "GetTokenInformation"
     @target(os: "windows")
+    fn get_ace(
+        mut p_acl: windows_sys.win32.security.Acl,
+        dw_ace_index: u32,
+        mut p_ace: u64,
+    ) -> i32 = "GetAce"
+    @target(os: "windows")
+    fn is_valid_sid(p_sid: u64) -> i32 = "IsValidSid"
+    @target(os: "windows")
+    fn is_well_known_sid(p_sid: u64, well_known_sid_type: i32) -> i32 = "IsWellKnownSid"
+    @target(os: "windows")
+    fn convert_sid_to_string_sid_w(sid: u64, mut string_sid: u64) -> i32 = "ConvertSidToStringSidW"
+    @target(os: "windows")
+    fn convert_string_security_descriptor_to_security_descriptor_w(
+        @ptr string_security_descriptor: [u16],
+        string_sd_revision: u32,
+        mut security_descriptor: u64,
+        security_descriptor_size: Option<std.ffi.MutPtr<u32>>,
+    ) -> i32 = "ConvertStringSecurityDescriptorToSecurityDescriptorW"
+    @target(os: "windows")
+    fn get_security_info(
+        handle: windows_core.Handle,
+        object_type: i32,
+        security_info: u32,
+        ppsid_owner: Option<std.ffi.MutPtr<u64>>,
+        ppsid_group: Option<std.ffi.MutPtr<u64>>,
+        mut pp_dacl: u64,
+        mut pp_sacl: u64,
+        pp_security_descriptor: Option<std.ffi.MutPtr<u64>>,
+    ) -> u32 = "GetSecurityInfo"
+    @target(os: "windows")
+    fn cred_read_w(
+        @ptr target_name: [u16],
+        r#type: u32,
+        flags: u32,
+        mut credential: u64,
+    ) -> i32 = "CredReadW"
+    @target(os: "windows")
+    fn cred_write_w(mut credential: windows_sys.win32.security.credentials.CredentialW, flags: u32) -> i32 = "CredWriteW"
+    @target(os: "windows")
+    fn cred_enumerate_w(
+        @ptr filter: Option<[u16]>,
+        flags: u32,
+        mut count: u32,
+        mut credential: u64,
+    ) -> i32 = "CredEnumerateW"
+    @target(os: "windows")
+    fn cred_delete_w(
+        @ptr target_name: [u16],
+        r#type: u32,
+        flags: u32,
+    ) -> i32 = "CredDeleteW"
+    @target(os: "windows")
+    fn cred_free(buffer: Option<std.ffi.Ptr<u8>>) = "CredFree"
+    @target(os: "windows")
     fn reg_open_key_ex_w(
         h_key: windows_core.Hkey,
         @ptr lp_sub_key: Option<[u16]>,
@@ -102,6 +156,21 @@ pub shareable extern service Advapi32 {
         pv_data: Option<std.ffi.MutPtr<u8>>,
         pcb_data: Option<std.ffi.MutPtr<u32>>,
     ) -> u32 = "RegGetValueW"
+    @target(os: "windows")
+    fn reg_set_key_value_w(
+        h_key: windows_core.Hkey,
+        @ptr lp_sub_key: Option<[u16]>,
+        @ptr lp_value_name: Option<[u16]>,
+        dw_type: u32,
+        lp_data: Option<std.ffi.Ptr<u8>>,
+        cb_data: u32,
+    ) -> u32 = "RegSetKeyValueW"
+    @target(os: "windows")
+    fn reg_delete_key_value_w(
+        h_key: windows_core.Hkey,
+        @ptr lp_sub_key: Option<[u16]>,
+        @ptr lp_value_name: Option<[u16]>,
+    ) -> u32 = "RegDeleteKeyValueW"
     @target(os: "windows")
     fn open_sc_manager_w(
         @ptr lp_machine_name: Option<[u16]>,
@@ -359,16 +428,6 @@ pub shareable extern service Dxgi {
 
 pub shareable extern service Gdi32 {
     @target(os: "windows")
-    fn choose_pixel_format(hdc: windows_core.Hdc, ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor) -> i32 = "ChoosePixelFormat"
-    @target(os: "windows")
-    fn set_pixel_format(
-        hdc: windows_core.Hdc,
-        format: i32,
-        ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor,
-    ) -> i32 = "SetPixelFormat"
-    @target(os: "windows")
-    fn swap_buffers(param0: windows_core.Hdc) -> i32 = "SwapBuffers"
-    @target(os: "windows")
     fn create_compatible_dc(hdc: windows_core.Hdc) -> windows_core.Hdc = "CreateCompatibleDC"
     @target(os: "windows")
     fn delete_dc(hdc: windows_core.Hdc) -> i32 = "DeleteDC"
@@ -444,6 +503,21 @@ pub shareable extern service Gdi32 {
     ) -> i32 = "GetDIBits"
     @target(os: "windows")
     fn gdi_flush() -> i32 = "GdiFlush"
+    @target(os: "windows")
+    fn choose_pixel_format(hdc: windows_core.Hdc, ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor) -> i32 = "ChoosePixelFormat"
+    @target(os: "windows")
+    fn set_pixel_format(
+        hdc: windows_core.Hdc,
+        format: i32,
+        ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor,
+    ) -> i32 = "SetPixelFormat"
+    @target(os: "windows")
+    fn swap_buffers(param0: windows_core.Hdc) -> i32 = "SwapBuffers"
+}
+
+pub shareable extern service IpHlpApi {
+    @target(os: "windows")
+    fn get_best_interface(dw_dest_addr: u32, mut pdw_best_if_index: u32) -> u32 = "GetBestInterface"
 }
 
 pub shareable extern service Kernel32 {
@@ -463,6 +537,12 @@ pub shareable extern service Kernel32 {
     fn get_last_error() -> u32 = "GetLastError"
     @target(os: "windows")
     fn set_last_error(dw_err_code: u32) = "SetLastError"
+    @target(os: "windows")
+    fn set_handle_information(
+        h_object: windows_core.Handle,
+        dw_mask: u32,
+        dw_flags: u32,
+    ) -> i32 = "SetHandleInformation"
     @target(os: "windows")
     fn create_file_w(
         @ptr lp_file_name: [u16],
@@ -531,6 +611,49 @@ pub shareable extern service Kernel32 {
         dw_buffer_size: u32,
     ) -> i32 = "SetFileInformationByHandle"
     @target(os: "windows")
+    fn get_compressed_file_size_w(@ptr lp_file_name: [u16], lp_file_size_high: Option<std.ffi.MutPtr<u32>>) -> u32 = "GetCompressedFileSizeW"
+    @target(os: "windows")
+    fn get_disk_free_space_ex_w(
+        @ptr lp_directory_name: Option<[u16]>,
+        lp_free_bytes_available_to_caller: Option<std.ffi.MutPtr<u64>>,
+        lp_total_number_of_bytes: Option<std.ffi.MutPtr<u64>>,
+        lp_total_number_of_free_bytes: Option<std.ffi.MutPtr<u64>>,
+    ) -> i32 = "GetDiskFreeSpaceExW"
+    @target(os: "windows")
+    fn get_drive_type_w(@ptr lp_root_path_name: Option<[u16]>) -> u32 = "GetDriveTypeW"
+    @target(os: "windows")
+    fn get_full_path_name_w(
+        @ptr lp_file_name: [u16],
+        n_buffer_length: u32,
+        @ptr mut lp_buffer: [u16],
+        lp_file_part: Option<std.ffi.Ptr<u64>>,
+    ) -> u32 = "GetFullPathNameW"
+    @target(os: "windows")
+    fn get_volume_information_by_handle_w(
+        h_file: windows_core.Handle,
+        @ptr mut lp_volume_name_buffer: [u16],
+        n_volume_name_size: u32,
+        lp_volume_serial_number: Option<std.ffi.MutPtr<u32>>,
+        lp_maximum_component_length: Option<std.ffi.MutPtr<u32>>,
+        lp_file_system_flags: Option<std.ffi.MutPtr<u32>>,
+        @ptr mut lp_file_system_name_buffer: [u16],
+        n_file_system_name_size: u32,
+    ) -> i32 = "GetVolumeInformationByHandleW"
+    @target(os: "windows")
+    fn get_volume_path_name_w(
+        @ptr lpsz_file_name: [u16],
+        @ptr mut lpsz_volume_path_name: [u16],
+        cch_buffer_length: u32,
+    ) -> i32 = "GetVolumePathNameW"
+    @target(os: "windows")
+    fn move_file_ex_w(
+        @ptr lp_existing_file_name: [u16],
+        @ptr lp_new_file_name: Option<[u16]>,
+        dw_flags: u32,
+    ) -> i32 = "MoveFileExW"
+    @target(os: "windows")
+    fn get_file_type(h_file: windows_core.Handle) -> u32 = "GetFileType"
+    @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
     fn free_console() -> i32 = "FreeConsole"
@@ -538,6 +661,8 @@ pub shareable extern service Kernel32 {
     fn get_std_handle(n_std_handle: u32) -> windows_core.Handle = "GetStdHandle"
     @target(os: "windows")
     fn set_console_title_w(@ptr lp_console_title: [u16]) -> i32 = "SetConsoleTitleW"
+    @target(os: "windows")
+    fn attach_console(dw_process_id: u32) -> i32 = "AttachConsole"
     @target(os: "windows")
     fn format_message_w(
         dw_flags: u32,
@@ -591,6 +716,79 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn thread32_next(h_snapshot: windows_core.Handle, mut lpte: windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32) -> i32 = "Thread32Next"
     @target(os: "windows")
+    fn get_environment_variable_w(
+        @ptr lp_name: Option<[u16]>,
+        lp_buffer: Option<std.ffi.MutPtr<u16>>,
+        n_size: u32,
+    ) -> u32 = "GetEnvironmentVariableW"
+    @target(os: "windows")
+    fn set_environment_variable_w(@ptr lp_name: [u16], @ptr lp_value: Option<[u16]>) -> i32 = "SetEnvironmentVariableW"
+    @target(os: "windows")
+    fn create_io_completion_port(
+        file_handle: windows_core.Handle,
+        existing_completion_port: windows_core.Handle,
+        completion_key: u64,
+        number_of_concurrent_threads: u32,
+    ) -> windows_core.Handle = "CreateIoCompletionPort"
+    @target(os: "windows")
+    fn get_queued_completion_status(
+        completion_port: windows_core.Handle,
+        mut lp_number_of_bytes_transferred: u32,
+        mut lp_completion_key: u64,
+        mut lp_overlapped: u64,
+        dw_milliseconds: u32,
+    ) -> i32 = "GetQueuedCompletionStatus"
+    @target(os: "windows")
+    fn post_queued_completion_status(
+        completion_port: windows_core.Handle,
+        dw_number_of_bytes_transferred: u32,
+        dw_completion_key: u64,
+        lp_overlapped: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "PostQueuedCompletionStatus"
+    @target(os: "windows")
+    fn get_overlapped_result(
+        h_file: windows_core.Handle,
+        lp_overlapped: Option<std.ffi.MutPtr<u8>>,
+        mut lp_number_of_bytes_transferred: u32,
+        b_wait: i32,
+    ) -> i32 = "GetOverlappedResult"
+    @target(os: "windows")
+    fn cancel_io_ex(h_file: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 = "CancelIoEx"
+    @target(os: "windows")
+    fn device_io_control(
+        h_device: windows_core.Handle,
+        dw_io_control_code: u32,
+        lp_in_buffer: Option<std.ffi.Ptr<u8>>,
+        n_in_buffer_size: u32,
+        lp_out_buffer: Option<std.ffi.MutPtr<u8>>,
+        n_out_buffer_size: u32,
+        lp_bytes_returned: Option<std.ffi.MutPtr<u32>>,
+        lp_overlapped: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "DeviceIoControl"
+    @target(os: "windows")
+    fn cancel_synchronous_io(h_thread: windows_core.Handle) -> i32 = "CancelSynchronousIo"
+    @target(os: "windows")
+    fn create_job_object_w(lp_job_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>, @ptr lp_name: Option<[u16]>) -> windows_core.Handle = "CreateJobObjectW"
+    @target(os: "windows")
+    fn assign_process_to_job_object(h_job: windows_core.Handle, h_process: windows_core.Handle) -> i32 = "AssignProcessToJobObject"
+    @target(os: "windows")
+    fn set_information_job_object(
+        h_job: windows_core.Handle,
+        job_object_information_class: i32,
+        lp_job_object_information: Option<std.ffi.Ptr<u8>>,
+        cb_job_object_information_length: u32,
+    ) -> i32 = "SetInformationJobObject"
+    @target(os: "windows")
+    fn query_information_job_object(
+        h_job: windows_core.Handle,
+        job_object_information_class: i32,
+        lp_job_object_information: Option<std.ffi.MutPtr<u8>>,
+        cb_job_object_information_length: u32,
+        lp_return_length: Option<std.ffi.MutPtr<u32>>,
+    ) -> i32 = "QueryInformationJobObject"
+    @target(os: "windows")
+    fn terminate_job_object(h_job: windows_core.Handle, u_exit_code: u32) -> i32 = "TerminateJobObject"
+    @target(os: "windows")
     fn get_module_handle_w(@ptr lp_module_name: Option<[u16]>) -> windows_core.Hinstance = "GetModuleHandleW"
     @target(os: "windows")
     fn load_library_w(@ptr lp_lib_file_name: [u16]) -> windows_core.Hinstance = "LoadLibraryW"
@@ -604,6 +802,12 @@ pub shareable extern service Kernel32 {
         @ptr mut lp_filename: [u16],
         n_size: u32,
     ) -> u32 = "GetModuleFileNameW"
+    @target(os: "windows")
+    fn load_library_ex_w(
+        @ptr lp_lib_file_name: [u16],
+        h_file: windows_core.Handle,
+        dw_flags: u32,
+    ) -> windows_core.Hinstance = "LoadLibraryExW"
     @target(os: "windows")
     fn virtual_alloc(
         lp_address: Option<std.ffi.Ptr<u8>>,
@@ -712,9 +916,53 @@ pub shareable extern service Kernel32 {
         lp_mem: Option<std.ffi.MutPtr<u8>>,
     ) -> i32 = "HeapFree"
     @target(os: "windows")
+    fn local_free(h_mem: i64) -> i64 = "LocalFree"
+    @target(os: "windows")
     fn query_performance_counter(mut lp_performance_count: i64) -> i32 = "QueryPerformanceCounter"
     @target(os: "windows")
     fn query_performance_frequency(mut lp_frequency: i64) -> i32 = "QueryPerformanceFrequency"
+    @target(os: "windows")
+    fn create_named_pipe_w(
+        @ptr lp_name: [u16],
+        dw_open_mode: u32,
+        dw_pipe_mode: u32,
+        n_max_instances: u32,
+        n_out_buffer_size: u32,
+        n_in_buffer_size: u32,
+        n_default_time_out: u32,
+        lp_security_attributes: Option<std.ffi.Ptr<u8>>,
+    ) -> windows_core.Handle = "CreateNamedPipeW"
+    @target(os: "windows")
+    fn connect_named_pipe(h_named_pipe: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 = "ConnectNamedPipe"
+    @target(os: "windows")
+    fn disconnect_named_pipe(h_named_pipe: windows_core.Handle) -> i32 = "DisconnectNamedPipe"
+    @target(os: "windows")
+    fn wait_named_pipe_w(@ptr lp_named_pipe_name: [u16], n_time_out: u32) -> i32 = "WaitNamedPipeW"
+    @target(os: "windows")
+    fn create_pipe(
+        mut h_read_pipe: windows_core.Handle,
+        mut h_write_pipe: windows_core.Handle,
+        lp_pipe_attributes: Option<std.ffi.Ptr<u8>>,
+        n_size: u32,
+    ) -> i32 = "CreatePipe"
+    @target(os: "windows")
+    fn get_named_pipe_server_process_id(pipe: windows_core.Handle, mut server_process_id: u32) -> i32 = "GetNamedPipeServerProcessId"
+    @target(os: "windows")
+    fn get_system_power_status(mut lp_system_power_status: windows_sys.win32.system.power.SystemPowerStatus) -> i32 = "GetSystemPowerStatus"
+    @target(os: "windows")
+    fn set_thread_execution_state(es_flags: u32) -> u32 = "SetThreadExecutionState"
+    @target(os: "windows")
+    fn power_create_request(mut context: windows_sys.win32.system.threading.ReasonContext) -> windows_core.Handle = "PowerCreateRequest"
+    @target(os: "windows")
+    fn power_set_request(power_request: windows_core.Handle, request_type: i32) -> i32 = "PowerSetRequest"
+    @target(os: "windows")
+    fn power_clear_request(power_request: windows_core.Handle, request_type: i32) -> i32 = "PowerClearRequest"
+    @target(os: "windows")
+    fn k32_get_process_memory_info(
+        process: windows_core.Handle,
+        mut ppsmem_counters: windows_sys.win32.system.process_status.ProcessMemoryCounters,
+        cb: u32,
+    ) -> i32 = "K32GetProcessMemoryInfo"
     @target(os: "windows")
     fn get_system_info(mut lp_system_info: windows_sys.win32.system.system_information.SystemInfo) = "GetSystemInfo"
     @target(os: "windows")
@@ -835,82 +1083,37 @@ pub shareable extern service Kernel32 {
         mut lp_user_time: windows_sys.win32.foundation.FileTime,
     ) -> i32 = "GetProcessTimes"
     @target(os: "windows")
+    fn acquire_srw_lock_exclusive(mut srw_lock: windows_sys.win32.system.threading.RtlSrwLock) = "AcquireSRWLockExclusive"
+    @target(os: "windows")
+    fn acquire_srw_lock_shared(mut srw_lock: windows_sys.win32.system.threading.RtlSrwLock) = "AcquireSRWLockShared"
+    @target(os: "windows")
+    fn release_srw_lock_exclusive(mut srw_lock: windows_sys.win32.system.threading.RtlSrwLock) = "ReleaseSRWLockExclusive"
+    @target(os: "windows")
+    fn release_srw_lock_shared(mut srw_lock: windows_sys.win32.system.threading.RtlSrwLock) = "ReleaseSRWLockShared"
+    @target(os: "windows")
+    fn wait_for_multiple_objects(
+        n_count: u32,
+        @ptr lp_handles: [windows_core.Handle],
+        b_wait_all: i32,
+        dw_milliseconds: u32,
+    ) -> u32 = "WaitForMultipleObjects"
+    @target(os: "windows")
+    fn create_thread(
+        lp_thread_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>,
+        dw_stack_size: u64,
+        lp_start_address: u64,
+        lp_parameter: Option<std.ffi.Ptr<u8>>,
+        dw_creation_flags: u32,
+        lp_thread_id: Option<std.ffi.MutPtr<u32>>,
+    ) -> windows_core.Handle = "CreateThread"
+    @target(os: "windows")
+    fn delete_proc_thread_attribute_list(lp_attribute_list: u64) = "DeleteProcThreadAttributeList"
+    @target(os: "windows")
+    fn get_process_handle_count(h_process: windows_core.Handle, mut pdw_handle_count: u32) -> i32 = "GetProcessHandleCount"
+    @target(os: "windows")
     fn file_time_to_system_time(lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
     @target(os: "windows")
     fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 = "SystemTimeToFileTime"
-    @target(os: "windows")
-    fn create_named_pipe_w(
-        @ptr lp_name: [u16],
-        dw_open_mode: u32,
-        dw_pipe_mode: u32,
-        n_max_instances: u32,
-        n_out_buffer_size: u32,
-        n_in_buffer_size: u32,
-        n_default_time_out: u32,
-        lp_security_attributes: Option<std.ffi.Ptr<u8>>,
-    ) -> windows_core.Handle = "CreateNamedPipeW"
-    @target(os: "windows")
-    fn connect_named_pipe(h_named_pipe: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 = "ConnectNamedPipe"
-    @target(os: "windows")
-    fn disconnect_named_pipe(h_named_pipe: windows_core.Handle) -> i32 = "DisconnectNamedPipe"
-    @target(os: "windows")
-    fn wait_named_pipe_w(@ptr lp_named_pipe_name: [u16], n_time_out: u32) -> i32 = "WaitNamedPipeW"
-    @target(os: "windows")
-    fn create_pipe(
-        mut h_read_pipe: windows_core.Handle,
-        mut h_write_pipe: windows_core.Handle,
-        lp_pipe_attributes: Option<std.ffi.Ptr<u8>>,
-        n_size: u32,
-    ) -> i32 = "CreatePipe"
-    @target(os: "windows")
-    fn create_io_completion_port(
-        file_handle: windows_core.Handle,
-        existing_completion_port: windows_core.Handle,
-        completion_key: u64,
-        number_of_concurrent_threads: u32,
-    ) -> windows_core.Handle = "CreateIoCompletionPort"
-    @target(os: "windows")
-    fn get_queued_completion_status(
-        completion_port: windows_core.Handle,
-        mut lp_number_of_bytes_transferred: u32,
-        mut lp_completion_key: u64,
-        mut lp_overlapped: u64,
-        dw_milliseconds: u32,
-    ) -> i32 = "GetQueuedCompletionStatus"
-    @target(os: "windows")
-    fn post_queued_completion_status(
-        completion_port: windows_core.Handle,
-        dw_number_of_bytes_transferred: u32,
-        dw_completion_key: u64,
-        lp_overlapped: Option<std.ffi.MutPtr<u8>>,
-    ) -> i32 = "PostQueuedCompletionStatus"
-    @target(os: "windows")
-    fn get_overlapped_result(
-        h_file: windows_core.Handle,
-        lp_overlapped: Option<std.ffi.MutPtr<u8>>,
-        mut lp_number_of_bytes_transferred: u32,
-        b_wait: i32,
-    ) -> i32 = "GetOverlappedResult"
-    @target(os: "windows")
-    fn cancel_io_ex(h_file: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 = "CancelIoEx"
-    @target(os: "windows")
-    fn get_environment_variable_w(
-        @ptr lp_name: Option<[u16]>,
-        lp_buffer: Option<std.ffi.MutPtr<u16>>,
-        n_size: u32,
-    ) -> u32 = "GetEnvironmentVariableW"
-    @target(os: "windows")
-    fn set_environment_variable_w(@ptr lp_name: [u16], @ptr lp_value: Option<[u16]>) -> i32 = "SetEnvironmentVariableW"
-    @target(os: "windows")
-    fn get_system_power_status(mut lp_system_power_status: windows_sys.win32.system.power.SystemPowerStatus) -> i32 = "GetSystemPowerStatus"
-    @target(os: "windows")
-    fn set_thread_execution_state(es_flags: u32) -> u32 = "SetThreadExecutionState"
-    @target(os: "windows")
-    fn k32_get_process_memory_info(
-        process: windows_core.Handle,
-        mut ppsmem_counters: windows_sys.win32.system.process_status.ProcessMemoryCounters,
-        cb: u32,
-    ) -> i32 = "K32GetProcessMemoryInfo"
 }
 
 pub shareable extern service Ole32 {
@@ -969,6 +1172,23 @@ pub shareable extern service OpenGl32 {
     fn gl_get_string(name: u32) -> Option<std.ffi.Ptr<u8>> = "glGetString"
 }
 
+pub shareable extern service PowrProf {
+    @target(os: "windows")
+    fn power_register_suspend_resume_notification(
+        flags: u32,
+        recipient: windows_core.Handle,
+        mut registration_handle: u64,
+    ) -> u32 = "PowerRegisterSuspendResumeNotification"
+    @target(os: "windows")
+    fn power_unregister_suspend_resume_notification(registration_handle: windows_core.Hpowernotify) -> u32 = "PowerUnregisterSuspendResumeNotification"
+    @target(os: "windows")
+    fn set_suspend_state(
+        b_hibernate: u8,
+        b_force: u8,
+        b_wakeup_events_disabled: u8,
+    ) -> u8 = "SetSuspendState"
+}
+
 pub shareable extern service Shcore {
     @target(os: "windows")
     fn get_dpi_for_monitor(
@@ -1004,6 +1224,34 @@ pub shareable extern service Shell32 {
     fn sh_browse_for_folder_w(mut lpbi: windows_sys.win32.ui.shell.BrowseInfoW) -> u64 = "SHBrowseForFolderW"
     @target(os: "windows")
     fn sh_get_path_from_id_list_w(pidl: Option<std.ffi.Ptr<u8>>, @ptr mut psz_path: [u16]) -> i32 = "SHGetPathFromIDListW"
+    @target(os: "windows")
+    fn sh_file_operation_w(mut lp_file_op: windows_sys.win32.ui.shell.ShFileOpStructW) -> i32 = "SHFileOperationW"
+    @target(os: "windows")
+    fn sh_query_recycle_bin_w(@ptr psz_root_path: Option<[u16]>, mut p_sh_query_rb_info: windows_sys.win32.ui.shell.ShQueryRbInfo) -> i32 = "SHQueryRecycleBinW"
+    @target(os: "windows")
+    fn sh_create_item_from_parsing_name(
+        @ptr psz_path: [u16],
+        pbc: u64,
+        riid: windows_core.Guid,
+        mut ppv: u64,
+    ) -> i32 = "SHCreateItemFromParsingName"
+    @target(os: "windows")
+    fn shell_execute_ex_w(mut p_exec_info: windows_sys.win32.ui.shell.ShellExecuteInfoW) -> i32 = "ShellExecuteExW"
+    @target(os: "windows")
+    fn sh_open_folder_and_select_items(
+        pidl_folder: Option<std.ffi.Ptr<u8>>,
+        cidl: u32,
+        @ptr apidl: Option<[u64]>,
+        dw_flags: u32,
+    ) -> i32 = "SHOpenFolderAndSelectItems"
+    @target(os: "windows")
+    fn sh_parse_display_name(
+        @ptr psz_name: [u16],
+        pbc: u64,
+        mut ppidl: u64,
+        sfgao_in: u32,
+        psfgao_out: Option<std.ffi.MutPtr<u32>>,
+    ) -> i32 = "SHParseDisplayName"
 }
 
 pub shareable extern service User32 {
@@ -1061,6 +1309,34 @@ pub shareable extern service User32 {
     fn set_clipboard_data(u_format: u32, h_mem: windows_core.Handle) -> windows_core.Handle = "SetClipboardData"
     @target(os: "windows")
     fn is_clipboard_format_available(format: u32) -> i32 = "IsClipboardFormatAvailable"
+    @target(os: "windows")
+    fn register_clipboard_format_w(@ptr lpsz_format: [u16]) -> u32 = "RegisterClipboardFormatW"
+    @target(os: "windows")
+    fn attach_thread_input(
+        id_attach: u32,
+        id_attach_to: u32,
+        f_attach: i32,
+    ) -> i32 = "AttachThreadInput"
+    @target(os: "windows")
+    fn set_win_event_hook(
+        event_min: u32,
+        event_max: u32,
+        hmod_win_event_proc: windows_core.Hinstance,
+        pfn_win_event_proc: u64,
+        id_process: u32,
+        id_thread: u32,
+        dw_flags: u32,
+    ) -> windows_core.Hwineventhook = "SetWinEventHook"
+    @target(os: "windows")
+    fn unhook_win_event(h_win_event_hook: windows_core.Hwineventhook) -> i32 = "UnhookWinEvent"
+    @target(os: "windows")
+    fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 = "SetProcessDpiAwarenessContext"
+    @target(os: "windows")
+    fn get_dpi_for_window(hwnd: windows_core.Hwnd) -> u32 = "GetDpiForWindow"
+    @target(os: "windows")
+    fn get_dpi_for_system() -> u32 = "GetDpiForSystem"
+    @target(os: "windows")
+    fn get_system_metrics_for_dpi(n_index: i32, dpi: u32) -> i32 = "GetSystemMetricsForDpi"
     @target(os: "windows")
     fn get_raw_input_device_list(
         p_raw_input_device_list: Option<std.ffi.MutPtr<u8>>,
@@ -1303,23 +1579,53 @@ pub shareable extern service User32 {
     @target(os: "windows")
     fn get_cursor_info(mut pci: windows_sys.win32.ui.windows_and_messaging.CursorInfo) -> i32 = "GetCursorInfo"
     @target(os: "windows")
-    fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 = "SetProcessDpiAwarenessContext"
+    fn create_popup_menu() -> windows_core.Hmenu = "CreatePopupMenu"
     @target(os: "windows")
-    fn get_dpi_for_window(hwnd: windows_core.Hwnd) -> u32 = "GetDpiForWindow"
+    fn append_menu_w(
+        h_menu: windows_core.Hmenu,
+        u_flags: u32,
+        u_id_new_item: u64,
+        @ptr lp_new_item: Option<[u16]>,
+    ) -> i32 = "AppendMenuW"
     @target(os: "windows")
-    fn get_dpi_for_system() -> u32 = "GetDpiForSystem"
+    fn track_popup_menu_ex(
+        h_menu: windows_core.Hmenu,
+        u_flags: u32,
+        x: i32,
+        y: i32,
+        hwnd: windows_core.Hwnd,
+        lptpm: Option<std.ffi.MutPtr<windows_sys.win32.ui.windows_and_messaging.TpmParams>>,
+    ) -> i32 = "TrackPopupMenuEx"
     @target(os: "windows")
-    fn set_win_event_hook(
-        event_min: u32,
-        event_max: u32,
-        hmod_win_event_proc: windows_core.Hinstance,
-        pfn_win_event_proc: u64,
-        id_process: u32,
+    fn set_menu_default_item(
+        h_menu: windows_core.Hmenu,
+        u_item: u32,
+        f_by_pos: u32,
+    ) -> i32 = "SetMenuDefaultItem"
+    @target(os: "windows")
+    fn destroy_menu(h_menu: windows_core.Hmenu) -> i32 = "DestroyMenu"
+    @target(os: "windows")
+    fn load_icon_w(h_instance: windows_core.Hinstance, @ptr lp_icon_name: [u16]) -> windows_core.Hicon = "LoadIconW"
+    @target(os: "windows")
+    fn load_image_w(
+        h_inst: windows_core.Hinstance,
+        @ptr name: [u16],
+        r#type: u32,
+        cx: i32,
+        cy: i32,
+        fu_load: u32,
+    ) -> windows_core.Handle = "LoadImageW"
+    @target(os: "windows")
+    fn register_window_message_w(@ptr lp_string: [u16]) -> u32 = "RegisterWindowMessageW"
+    @target(os: "windows")
+    fn post_thread_message_w(
         id_thread: u32,
-        dw_flags: u32,
-    ) -> windows_core.Hwineventhook = "SetWinEventHook"
+        msg: u32,
+        w_param: u64,
+        l_param: i64,
+    ) -> i32 = "PostThreadMessageW"
     @target(os: "windows")
-    fn unhook_win_event(h_win_event_hook: windows_core.Hwineventhook) -> i32 = "UnhookWinEvent"
+    fn allow_set_foreground_window(dw_process_id: u32) -> i32 = "AllowSetForegroundWindow"
 }
 
 pub shareable extern service WinHttp {
@@ -1531,31 +1837,6 @@ pub shareable extern service ComVtbl {
         fp: u64,
         mut info: windows_sys.win32.system.system_information.OsVersionInfoExW,
     ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id2_d1_simplified_geometry_sink_set_fill_mode(fp: u64, this: u64, fill_mode: u32)
-    @target(os: "windows")
-    @indirect
-    fn id2_d1_simplified_geometry_sink_begin_figure(
-        fp: u64,
-        this: u64,
-        start_point: u64,
-        figure_begin: u32,
-    )
-    @target(os: "windows")
-    @indirect
-    fn id2_d1_simplified_geometry_sink_add_lines(
-        fp: u64,
-        this: u64,
-        @ptr points: [windows_sys.win32.graphics.direct2d.common.D2dPoint2f],
-        points_count: u32,
-    )
-    @target(os: "windows")
-    @indirect
-    fn id2_d1_simplified_geometry_sink_end_figure(fp: u64, this: u64, figure_end: u32)
-    @target(os: "windows")
-    @indirect
-    fn id2_d1_simplified_geometry_sink_close(fp: u64, this: u64) -> i32
     @target(os: "windows")
     @indirect
     fn id2_d1_factory_create_path_geometry(fp: u64, this: u64, mut path_geometry: u64) -> i32
@@ -1872,204 +2153,35 @@ pub shareable extern service ComVtbl {
     fn id2_d1_layer_get_size(fp: u64, this: u64, mut ret_val: windows_sys.win32.graphics.direct2d.common.D2dSizeF) -> u64
     @target(os: "windows")
     @indirect
-    fn id_write_factory_get_system_font_collection(
+    fn id2_d1_simplified_geometry_sink_set_fill_mode(fp: u64, this: u64, fill_mode: u32)
+    @target(os: "windows")
+    @indirect
+    fn id2_d1_simplified_geometry_sink_begin_figure(
         fp: u64,
         this: u64,
-        mut font_collection: u64,
-        check_for_updates: i32,
-    ) -> i32
+        start_point: u64,
+        figure_begin: u32,
+    )
     @target(os: "windows")
     @indirect
-    fn id_write_factory_create_text_format(
+    fn id2_d1_simplified_geometry_sink_add_lines(
         fp: u64,
         this: u64,
-        @ptr font_family_name: [u16],
-        font_collection: u64,
-        font_weight: i32,
-        font_style: i32,
-        font_stretch: i32,
-        font_size: f32,
-        @ptr locale_name: [u16],
-        mut text_format: u64,
-    ) -> i32
+        @ptr points: [windows_sys.win32.graphics.direct2d.common.D2dPoint2f],
+        points_count: u32,
+    )
     @target(os: "windows")
     @indirect
-    fn id_write_factory_create_text_layout(
-        fp: u64,
-        this: u64,
-        @ptr string: [u16],
-        string_length: u32,
-        text_format: u64,
-        max_width: f32,
-        max_height: f32,
-        mut text_layout: u64,
-    ) -> i32
+    fn id2_d1_simplified_geometry_sink_end_figure(fp: u64, this: u64, figure_end: u32)
     @target(os: "windows")
     @indirect
-    fn id_write_text_format_set_text_alignment(fp: u64, this: u64, text_alignment: i32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_format_set_paragraph_alignment(fp: u64, this: u64, paragraph_alignment: i32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_format_set_word_wrapping(fp: u64, this: u64, word_wrapping: i32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_format_get_font_size(fp: u64, this: u64) -> f32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_layout_set_max_width(fp: u64, this: u64, max_width: f32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_layout_set_max_height(fp: u64, this: u64, max_height: f32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_layout_get_max_width(fp: u64, this: u64) -> f32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_layout_get_max_height(fp: u64, this: u64) -> f32
-    @target(os: "windows")
-    @indirect
-    fn id_write_text_layout_get_metrics(fp: u64, this: u64, mut text_metrics: windows_sys.win32.graphics.direct_write.DwriteTextMetrics) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_imaging_factory_create_decoder_from_filename(
-        fp: u64,
-        this: u64,
-        @ptr wz_filename: [u16],
-        pguid_vendor: Option<std.ffi.Ptr<windows_core.Guid>>,
-        dw_desired_access: u32,
-        metadata_options: i32,
-        mut pp_i_decoder: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_imaging_factory_create_format_converter(fp: u64, this: u64, mut pp_i_format_converter: u64) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_imaging_factory_create_bitmap_from_memory(
-        fp: u64,
-        this: u64,
-        ui_width: u32,
-        ui_height: u32,
-        pixel_format: windows_core.Guid,
-        cb_stride: u32,
-        cb_buffer_size: u32,
-        @ptr pb_buffer: [u8],
-        mut pp_i_bitmap: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_bitmap_decoder_get_frame_count(fp: u64, this: u64, mut p_count: u32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_bitmap_decoder_get_frame(
-        fp: u64,
-        this: u64,
-        index: u32,
-        mut pp_i_bitmap_frame: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_bitmap_source_get_size(
-        fp: u64,
-        this: u64,
-        mut pui_width: u32,
-        mut pui_height: u32,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_bitmap_source_copy_pixels(
-        fp: u64,
-        this: u64,
-        prc: windows_sys.win32.graphics.imaging.WicRect,
-        cb_stride: u32,
-        cb_buffer_size: u32,
-        @ptr mut pb_buffer: [u8],
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn iwic_format_converter_initialize(
-        fp: u64,
-        this: u64,
-        p_i_source: u64,
-        dst_format: windows_core.Guid,
-        dither: i32,
-        p_i_palette: u64,
-        alpha_threshold_percent: f64,
-        palette_translate: i32,
-    ) -> i32
+    fn id2_d1_simplified_geometry_sink_close(fp: u64, this: u64) -> i32
     @target(os: "windows")
     @indirect
     fn id3_d_blob_get_buffer_pointer(fp: u64, this: u64) -> Option<std.ffi.MutPtr<u8>>
     @target(os: "windows")
     @indirect
     fn id3_d_blob_get_buffer_size(fp: u64, this: u64) -> u64
-    @target(os: "windows")
-    @indirect
-    fn idxgi_object_get_parent(
-        fp: u64,
-        this: u64,
-        riid: windows_core.Guid,
-        mut pp_parent: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_factory_enum_adapters(
-        fp: u64,
-        this: u64,
-        adapter: u32,
-        mut pp_adapter: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_adapter_get_desc(fp: u64, this: u64, mut p_desc: windows_sys.win32.graphics.dxgi.DxgiAdapterDesc) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_swap_chain_present(
-        fp: u64,
-        this: u64,
-        sync_interval: u32,
-        flags: u32,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_swap_chain_get_buffer(
-        fp: u64,
-        this: u64,
-        buffer: u32,
-        riid: windows_core.Guid,
-        mut pp_surface: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_swap_chain_get_desc(fp: u64, this: u64, mut p_desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_swap_chain_resize_buffers(
-        fp: u64,
-        this: u64,
-        buffer_count: u32,
-        width: u32,
-        height: u32,
-        new_format: u32,
-        swap_chain_flags: u32,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_factory2_create_swap_chain_for_hwnd(
-        fp: u64,
-        this: u64,
-        p_device: windows_core.IUnknown,
-        h_wnd: windows_core.Hwnd,
-        p_desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1,
-        p_fullscreen_desc: Option<std.ffi.Ptr<u8>>,
-        p_restrict_to_output: u64,
-        mut pp_swap_chain: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn idxgi_swap_chain3_get_current_back_buffer_index(fp: u64, this: u64) -> u32
     @target(os: "windows")
     @indirect
     fn id3_d11_device_create_buffer(
@@ -2493,57 +2605,6 @@ pub shareable extern service ComVtbl {
     fn id3_d12_descriptor_heap_get_cpu_descriptor_handle_for_heap_start(fp: u64, this: u64, mut ret_val: windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle) -> u64
     @target(os: "windows")
     @indirect
-    fn i_unknown_query_interface(
-        fp: u64,
-        this: u64,
-        riid: windows_core.Guid,
-        mut ppv_object: u64,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_unknown_add_ref(fp: u64, this: u64) -> u32
-    @target(os: "windows")
-    @indirect
-    fn i_unknown_release(fp: u64, this: u64) -> u32
-    @target(os: "windows")
-    @indirect
-    fn i_modal_window_show(fp: u64, this: u64, hwnd_owner: windows_core.Hwnd) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_set_options(fp: u64, this: u64, fos: u32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_get_options(fp: u64, this: u64, mut pfos: u32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_set_title(fp: u64, this: u64, @ptr psz_title: [u16]) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_get_result(fp: u64, this: u64, mut ppsi: u64) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_advise(
-        fp: u64,
-        this: u64,
-        pfde: u64,
-        mut pdw_cookie: u32,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_dialog_unadvise(fp: u64, this: u64, dw_cookie: u32) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_file_open_dialog_get_results(fp: u64, this: u64, mut ppenum: u64) -> i32
-    @target(os: "windows")
-    @indirect
-    fn i_shell_item_get_display_name(
-        fp: u64,
-        this: u64,
-        sigdn_name: i32,
-        ppsz_name: Option<std.ffi.Ptr<u64>>,
-    ) -> i32
-    @target(os: "windows")
-    @indirect
     fn id_composition_device_commit(fp: u64, this: u64) -> i32
     @target(os: "windows")
     @indirect
@@ -2581,6 +2642,200 @@ pub shareable extern service ComVtbl {
     @target(os: "windows")
     @indirect
     fn id_composition_visual_remove_all_visuals(fp: u64, this: u64) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_factory_get_system_font_collection(
+        fp: u64,
+        this: u64,
+        mut font_collection: u64,
+        check_for_updates: i32,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_factory_create_text_format(
+        fp: u64,
+        this: u64,
+        @ptr font_family_name: [u16],
+        font_collection: u64,
+        font_weight: i32,
+        font_style: i32,
+        font_stretch: i32,
+        font_size: f32,
+        @ptr locale_name: [u16],
+        mut text_format: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_factory_create_text_layout(
+        fp: u64,
+        this: u64,
+        @ptr string: [u16],
+        string_length: u32,
+        text_format: u64,
+        max_width: f32,
+        max_height: f32,
+        mut text_layout: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_format_set_text_alignment(fp: u64, this: u64, text_alignment: i32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_format_set_paragraph_alignment(fp: u64, this: u64, paragraph_alignment: i32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_format_set_word_wrapping(fp: u64, this: u64, word_wrapping: i32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_format_get_font_size(fp: u64, this: u64) -> f32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_layout_set_max_width(fp: u64, this: u64, max_width: f32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_layout_set_max_height(fp: u64, this: u64, max_height: f32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_layout_get_max_width(fp: u64, this: u64) -> f32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_layout_get_max_height(fp: u64, this: u64) -> f32
+    @target(os: "windows")
+    @indirect
+    fn id_write_text_layout_get_metrics(fp: u64, this: u64, mut text_metrics: windows_sys.win32.graphics.direct_write.DwriteTextMetrics) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_object_get_parent(
+        fp: u64,
+        this: u64,
+        riid: windows_core.Guid,
+        mut pp_parent: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_factory_enum_adapters(
+        fp: u64,
+        this: u64,
+        adapter: u32,
+        mut pp_adapter: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_adapter_get_desc(fp: u64, this: u64, mut p_desc: windows_sys.win32.graphics.dxgi.DxgiAdapterDesc) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_swap_chain_present(
+        fp: u64,
+        this: u64,
+        sync_interval: u32,
+        flags: u32,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_swap_chain_get_buffer(
+        fp: u64,
+        this: u64,
+        buffer: u32,
+        riid: windows_core.Guid,
+        mut pp_surface: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_swap_chain_get_desc(fp: u64, this: u64, mut p_desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_swap_chain_resize_buffers(
+        fp: u64,
+        this: u64,
+        buffer_count: u32,
+        width: u32,
+        height: u32,
+        new_format: u32,
+        swap_chain_flags: u32,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_factory2_create_swap_chain_for_hwnd(
+        fp: u64,
+        this: u64,
+        p_device: windows_core.IUnknown,
+        h_wnd: windows_core.Hwnd,
+        p_desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1,
+        p_fullscreen_desc: Option<std.ffi.Ptr<u8>>,
+        p_restrict_to_output: u64,
+        mut pp_swap_chain: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn idxgi_swap_chain3_get_current_back_buffer_index(fp: u64, this: u64) -> u32
+    @target(os: "windows")
+    @indirect
+    fn iwic_imaging_factory_create_decoder_from_filename(
+        fp: u64,
+        this: u64,
+        @ptr wz_filename: [u16],
+        pguid_vendor: Option<std.ffi.Ptr<windows_core.Guid>>,
+        dw_desired_access: u32,
+        metadata_options: i32,
+        mut pp_i_decoder: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_imaging_factory_create_format_converter(fp: u64, this: u64, mut pp_i_format_converter: u64) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_imaging_factory_create_bitmap_from_memory(
+        fp: u64,
+        this: u64,
+        ui_width: u32,
+        ui_height: u32,
+        pixel_format: windows_core.Guid,
+        cb_stride: u32,
+        cb_buffer_size: u32,
+        @ptr pb_buffer: [u8],
+        mut pp_i_bitmap: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_bitmap_decoder_get_frame_count(fp: u64, this: u64, mut p_count: u32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_bitmap_decoder_get_frame(
+        fp: u64,
+        this: u64,
+        index: u32,
+        mut pp_i_bitmap_frame: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_bitmap_source_get_size(
+        fp: u64,
+        this: u64,
+        mut pui_width: u32,
+        mut pui_height: u32,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_bitmap_source_copy_pixels(
+        fp: u64,
+        this: u64,
+        prc: windows_sys.win32.graphics.imaging.WicRect,
+        cb_stride: u32,
+        cb_buffer_size: u32,
+        @ptr mut pb_buffer: [u8],
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn iwic_format_converter_initialize(
+        fp: u64,
+        this: u64,
+        p_i_source: u64,
+        dst_format: windows_core.Guid,
+        dither: i32,
+        p_i_palette: u64,
+        alpha_threshold_percent: f64,
+        palette_translate: i32,
+    ) -> i32
     @target(os: "windows")
     @indirect
     fn imm_device_enumerator_get_default_audio_endpoint(
@@ -2649,6 +2904,57 @@ pub shareable extern service ComVtbl {
     @target(os: "windows")
     @indirect
     fn i_audio_capture_client_get_next_packet_size(fp: u64, this: u64, mut p_num_frames_in_next_packet: u32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_unknown_query_interface(
+        fp: u64,
+        this: u64,
+        riid: windows_core.Guid,
+        mut ppv_object: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_unknown_add_ref(fp: u64, this: u64) -> u32
+    @target(os: "windows")
+    @indirect
+    fn i_unknown_release(fp: u64, this: u64) -> u32
+    @target(os: "windows")
+    @indirect
+    fn i_modal_window_show(fp: u64, this: u64, hwnd_owner: windows_core.Hwnd) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_set_options(fp: u64, this: u64, fos: u32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_get_options(fp: u64, this: u64, mut pfos: u32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_set_title(fp: u64, this: u64, @ptr psz_title: [u16]) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_get_result(fp: u64, this: u64, mut ppsi: u64) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_advise(
+        fp: u64,
+        this: u64,
+        pfde: u64,
+        mut pdw_cookie: u32,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_dialog_unadvise(fp: u64, this: u64, dw_cookie: u32) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_file_open_dialog_get_results(fp: u64, this: u64, mut ppenum: u64) -> i32
+    @target(os: "windows")
+    @indirect
+    fn i_shell_item_get_display_name(
+        fp: u64,
+        this: u64,
+        sigdn_name: i32,
+        ppsz_name: Option<std.ffi.Ptr<u64>>,
+    ) -> i32
 }
 
 /// Reads function pointer `slot` (0-based) from a COM object's vtable.

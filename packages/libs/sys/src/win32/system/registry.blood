@@ -120,3 +120,20 @@ pub fn reg_get_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_get_value_w(hkey, lp_sub_key, lp_value, dw_flags, pdw_type, pv_data, pcb_data)
 }
+pub fn reg_set_key_value_w(
+    h_key: windows_core.Hkey,
+    lp_sub_key: Option<[u16]>,
+    lp_value_name: Option<[u16]>,
+    dw_type: u32,
+    lp_data: Option<std.ffi.Ptr<u8>>,
+    cb_data: u32,
+) -> u32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.reg_set_key_value_w(h_key, lp_sub_key, lp_value_name, dw_type, lp_data, cb_data)
+}
+pub fn reg_delete_key_value_w(
+    h_key: windows_core.Hkey,
+    lp_sub_key: Option<[u16]>,
+    lp_value_name: Option<[u16]>,
+) -> u32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.reg_delete_key_value_w(h_key, lp_sub_key, lp_value_name)
+}

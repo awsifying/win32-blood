@@ -19,6 +19,8 @@ pub const ERROR_PARTIAL_COPY: u32 = 0x12B
 pub const ERROR_MORE_DATA: u32 = 0xEA
 pub const ERROR_NO_MORE_ITEMS: u32 = 0x103
 pub const WAIT_TIMEOUT: u32 = 0x102
+pub const HANDLE_FLAG_INHERIT: u32 = 1
+pub const HANDLE_FLAG_PROTECT_FROM_CLOSE: u32 = 2
 
 @derive(Copy)
 @repr(C)
@@ -89,4 +91,11 @@ pub fn get_last_error() -> u32 needs { windows_sys.Kernel32 } {
 }
 pub fn set_last_error(dw_err_code: u32) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_last_error(dw_err_code)
+}
+pub fn set_handle_information(
+    h_object: windows_core.Handle,
+    dw_mask: u32,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.set_handle_information(h_object, dw_mask, dw_flags)
 }

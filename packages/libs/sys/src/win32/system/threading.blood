@@ -24,6 +24,11 @@ pub const CREATE_NO_WINDOW: u32 = 0x8000000
 pub const CREATE_NEW_PROCESS_GROUP: u32 = 0x200
 pub const PROCESS_NAME_WIN32: u32 = 0
 pub const PROCESS_NAME_NATIVE: u32 = 1
+pub const POWER_REQUEST_CONTEXT_SIMPLE_STRING: u32 = 1
+pub const POWER_REQUEST_CONTEXT_DETAILED_STRING: u32 = 2
+pub const THREAD_CREATE_RUN_IMMEDIATELY: u32 = 0
+pub const THREAD_CREATE_SUSPENDED: u32 = 4
+pub const STACK_SIZE_PARAM_IS_A_RESERVATION: u32 = 0x10000
 
 @repr(C)
 pub struct StartupInfoW {
@@ -54,6 +59,34 @@ pub struct ProcessInformation {
     pub h_thread: windows_core.Handle = windows_core.Handle { raw: 0 }
     pub dw_process_id: u32 = 0
     pub dw_thread_id: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct IoCounters {
+    pub read_operation_count: u64 = 0
+    pub write_operation_count: u64 = 0
+    pub other_operation_count: u64 = 0
+    pub read_transfer_count: u64 = 0
+    pub write_transfer_count: u64 = 0
+    pub other_transfer_count: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct RtlSrwLock {
+    pub ptr: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct ReasonContext {
+    pub version: u32 = 0
+    pub flags: u32 = 0
+    pub localized_reason_module: windows_core.Hinstance = windows_core.Hinstance { raw: 0 }
+    pub localized_reason_id: u32 = 0
+    pub reason_string_count: u32 = 0
+    pub reason_strings: u64 = 0
 }
 
 pub fn get_current_process() -> windows_core.Handle needs { windows_sys.Kernel32 } {
@@ -200,4 +233,47 @@ pub fn get_process_times(
     mut lp_user_time: windows_sys.win32.foundation.FileTime,
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_process_times(h_process, mut lp_creation_time, mut lp_exit_time, mut lp_kernel_time, mut lp_user_time)
+}
+pub fn acquire_srw_lock_exclusive(mut srw_lock: RtlSrwLock) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.acquire_srw_lock_exclusive(mut srw_lock)
+}
+pub fn acquire_srw_lock_shared(mut srw_lock: RtlSrwLock) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.acquire_srw_lock_shared(mut srw_lock)
+}
+pub fn release_srw_lock_exclusive(mut srw_lock: RtlSrwLock) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.release_srw_lock_exclusive(mut srw_lock)
+}
+pub fn release_srw_lock_shared(mut srw_lock: RtlSrwLock) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.release_srw_lock_shared(mut srw_lock)
+}
+pub fn wait_for_multiple_objects(
+    n_count: u32,
+    lp_handles: [windows_core.Handle],
+    b_wait_all: i32,
+    dw_milliseconds: u32,
+) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.wait_for_multiple_objects(n_count, lp_handles, b_wait_all, dw_milliseconds)
+}
+pub fn create_thread(
+    lp_thread_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>,
+    dw_stack_size: u64,
+    lp_start_address: u64,
+    lp_parameter: Option<std.ffi.Ptr<u8>>,
+    dw_creation_flags: u32,
+    lp_thread_id: Option<std.ffi.MutPtr<u32>>,
+) -> windows_core.Handle needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.create_thread(lp_thread_attributes, dw_stack_size, lp_start_address, lp_parameter, dw_creation_flags, lp_thread_id)
+}
+pub fn delete_proc_thread_attribute_list(lp_attribute_list: u64) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.delete_proc_thread_attribute_list(lp_attribute_list)
+}
+pub fn get_process_handle_count(h_process: windows_core.Handle, mut pdw_handle_count: u32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_process_handle_count(h_process, mut pdw_handle_count)
+}
+pub fn attach_thread_input(
+    id_attach: u32,
+    id_attach_to: u32,
+    f_attach: i32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.attach_thread_input(id_attach, id_attach_to, f_attach)
 }

@@ -20,3 +20,6 @@ pub fn set_clipboard_data(u_format: u32, h_mem: windows_core.Handle) -> windows_
 pub fn is_clipboard_format_available(format: u32) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.is_clipboard_format_available(format)
 }
+pub fn register_clipboard_format_w(lpsz_format: [u16]) -> u32 needs { windows_sys.User32 } {
+    windows_sys.User32.register_clipboard_format_w(lpsz_format)
+}

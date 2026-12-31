@@ -25,3 +25,6 @@ pub fn get_dpi_for_monitor(
 ) -> i32 needs { windows_sys.Shcore } {
     windows_sys.Shcore.get_dpi_for_monitor(hmonitor, dpi_type, mut dpi_x, mut dpi_y)
 }
+pub fn get_system_metrics_for_dpi(n_index: i32, dpi: u32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_system_metrics_for_dpi(n_index, dpi)
+}

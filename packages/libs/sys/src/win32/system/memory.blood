@@ -166,3 +166,6 @@ pub fn heap_free(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.heap_free(h_heap, dw_flags, lp_mem)
 }
+pub fn local_free(h_mem: i64) -> i64 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.local_free(h_mem)
+}

@@ -5,6 +5,17 @@ namespace windows_sys.win32.security
 pub const TOKEN_QUERY: u32 = 8
 pub const TOKEN_ADJUST_PRIVILEGES: u32 = 0x20
 pub const SE_PRIVILEGE_ENABLED: u32 = 2
+pub const WinNullSid: i32 = 0
+pub const WinWorldSid: i32 = 1
+pub const WinLocalSid: i32 = 2
+pub const WinCreatorOwnerSid: i32 = 3
+pub const WinNtAuthoritySid: i32 = 7
+pub const WinLocalSystemSid: i32 = 0x16
+pub const WinBuiltinAdministratorsSid: i32 = 0x1A
+pub const OWNER_SECURITY_INFORMATION: u32 = 1
+pub const GROUP_SECURITY_INFORMATION: u32 = 2
+pub const DACL_SECURITY_INFORMATION: u32 = 4
+pub const SACL_SECURITY_INFORMATION: u32 = 8
 
 @derive(Copy)
 @repr(C)
@@ -26,6 +37,28 @@ pub struct LuidAndAttributes {
 pub struct TokenPrivileges {
     pub privilege_count: u32 = 0
     pub privileges: [LuidAndAttributes; 1] = [LuidAndAttributes {}; 1]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Acl {
+    pub acl_revision: u8 = 0
+    pub sbz1: u8 = 0
+    pub acl_size: u16 = 0
+    pub ace_count: u16 = 0
+    pub sbz2: u16 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct SecurityDescriptor {
+    pub revision: u8 = 0
+    pub sbz1: u8 = 0
+    pub control: u16 = 0
+    pub owner: u64 = 0
+    pub group: u64 = 0
+    pub sacl: u64 = 0
+    pub dacl: u64 = 0
 }
 
 pub fn lookup_privilege_value_w(
@@ -53,4 +86,17 @@ pub fn get_token_information(
     mut return_length: u32,
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.get_token_information(token_handle, token_information_class, token_information, token_information_length, mut return_length)
+}
+pub fn get_ace(
+    mut p_acl: Acl,
+    dw_ace_index: u32,
+    mut p_ace: u64,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.get_ace(mut p_acl, dw_ace_index, mut p_ace)
+}
+pub fn is_valid_sid(p_sid: u64) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.is_valid_sid(p_sid)
+}
+pub fn is_well_known_sid(p_sid: u64, well_known_sid_type: i32) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.is_well_known_sid(p_sid, well_known_sid_type)
 }

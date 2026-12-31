@@ -38,6 +38,8 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hmenu>() == 8
     assert std.mem.size_of<windows_core.Hmonitor>() == 8
     assert std.mem.align_of<windows_core.Hmonitor>() == 8
+    assert std.mem.size_of<windows_core.Hpowernotify>() == 8
+    assert std.mem.align_of<windows_core.Hpowernotify>() == 8
     assert std.mem.size_of<windows_core.Hwineventhook>() == 8
     assert std.mem.align_of<windows_core.Hwineventhook>() == 8
     assert std.mem.size_of<windows_core.Hwnd>() == 8
@@ -76,26 +78,6 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.foundation.SystemTime>() == 2
     assert std.mem.size_of<windows_sys.win32.foundation.Luid>() == 8
     assert std.mem.align_of<windows_sys.win32.foundation.Luid>() == 4
-    assert std.mem.size_of<windows_sys.win32.security.SecurityAttributes>() == 24
-    assert std.mem.align_of<windows_sys.win32.security.SecurityAttributes>() == 8
-    assert std.mem.size_of<windows_sys.win32.security.LuidAndAttributes>() == 12
-    assert std.mem.align_of<windows_sys.win32.security.LuidAndAttributes>() == 4
-    assert std.mem.size_of<windows_sys.win32.security.TokenPrivileges>() == 16
-    assert std.mem.align_of<windows_sys.win32.security.TokenPrivileges>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dSizeU>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dSizeU>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dSizeF>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dSizeF>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dPoint2f>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dPoint2f>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dRectF>() == 16
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dRectF>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2d1ColorF>() == 16
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2d1ColorF>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f>() == 24
-    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct2d.D2d1FactoryOptions>() == 4
     assert std.mem.align_of<windows_sys.win32.graphics.direct2d.D2d1FactoryOptions>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties>() == 28
@@ -118,22 +100,20 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.graphics.direct2d.D2d1BitmapProperties>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct2d.D2d1LayerParameters>() == 72
     assert std.mem.align_of<windows_sys.win32.graphics.direct2d.D2d1LayerParameters>() == 8
-    assert std.mem.size_of<windows_sys.win32.graphics.direct_write.DwriteTextMetrics>() == 36
-    assert std.mem.align_of<windows_sys.win32.graphics.direct_write.DwriteTextMetrics>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.imaging.WicRect>() == 16
-    assert std.mem.align_of<windows_sys.win32.graphics.imaging.WicRect>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiRational>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiRational>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiModeDesc>() == 28
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiModeDesc>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiSampleDesc>() == 8
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiSampleDesc>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiAdapterDesc>() == 304
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiAdapterDesc>() == 8
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc>() == 72
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc>() == 8
-    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1>() == 48
-    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dSizeU>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dSizeU>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dSizeF>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dSizeF>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dPoint2f>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dPoint2f>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dRectF>() == 16
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dRectF>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2d1ColorF>() == 16
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2d1ColorF>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f>() == 24
+    assert std.mem.align_of<windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11BufferDesc>() == 24
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11BufferDesc>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11SubresourceData>() == 16
@@ -166,10 +146,20 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle>() == 8
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d12.D3d12Viewport>() == 24
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d12.D3d12Viewport>() == 4
-    assert std.mem.size_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>() == 40
-    assert std.mem.align_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>() == 4
-    assert std.mem.size_of<windows_sys.win32.ui.controls.Margins>() == 16
-    assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct_write.DwriteTextMetrics>() == 36
+    assert std.mem.align_of<windows_sys.win32.graphics.direct_write.DwriteTextMetrics>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiAdapterDesc>() == 304
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiAdapterDesc>() == 8
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc>() == 72
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc>() == 8
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1>() == 48
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc1>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiRational>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiRational>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiModeDesc>() == 28
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiModeDesc>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.dxgi.common.DxgiSampleDesc>() == 8
+    assert std.mem.align_of<windows_sys.win32.graphics.dxgi.common.DxgiSampleDesc>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.gdi.BitmapFileHeader>() == 14
     assert std.mem.align_of<windows_sys.win32.graphics.gdi.BitmapFileHeader>() == 2
     assert std.mem.size_of<windows_sys.win32.graphics.gdi.BitmapInfoHeader>() == 40
@@ -188,6 +178,12 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.graphics.gdi.DisplayDeviceW>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.gdi.DevModeW>() == 220
     assert std.mem.align_of<windows_sys.win32.graphics.gdi.DevModeW>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.imaging.WicRect>() == 16
+    assert std.mem.align_of<windows_sys.win32.graphics.imaging.WicRect>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>() == 40
+    assert std.mem.align_of<windows_sys.win32.graphics.open_gl.PixelFormatDescriptor>() == 4
+    assert std.mem.size_of<windows_sys.win32.media.audio.WaveFormatEx>() == 18
+    assert std.mem.align_of<windows_sys.win32.media.audio.WaveFormatEx>() == 1
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaData>() == 408
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaData>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>() == 16
@@ -200,6 +196,22 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.AddrInfoW>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaPollFd>() == 16
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaPollFd>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.SecurityAttributes>() == 24
+    assert std.mem.align_of<windows_sys.win32.security.SecurityAttributes>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.LuidAndAttributes>() == 12
+    assert std.mem.align_of<windows_sys.win32.security.LuidAndAttributes>() == 4
+    assert std.mem.size_of<windows_sys.win32.security.TokenPrivileges>() == 16
+    assert std.mem.align_of<windows_sys.win32.security.TokenPrivileges>() == 4
+    assert std.mem.size_of<windows_sys.win32.security.Acl>() == 8
+    assert std.mem.align_of<windows_sys.win32.security.Acl>() == 2
+    assert std.mem.size_of<windows_sys.win32.security.SecurityDescriptor>() == 40
+    assert std.mem.align_of<windows_sys.win32.security.SecurityDescriptor>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.credentials.CredentialAttributeW>() == 24
+    assert std.mem.align_of<windows_sys.win32.security.credentials.CredentialAttributeW>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.credentials.CredentialW>() == 80
+    assert std.mem.align_of<windows_sys.win32.security.credentials.CredentialW>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>() == 88
+    assert std.mem.align_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.storage.file_system.Win32FindDataW>() == 592
     assert std.mem.align_of<windows_sys.win32.storage.file_system.Win32FindDataW>() == 4
     assert std.mem.size_of<windows_sys.win32.storage.file_system.ByHandleFileInformation>() == 52
@@ -212,8 +224,18 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W>() == 8
     assert std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32>() == 28
     assert std.mem.align_of<windows_sys.win32.system.diagnostics.tool_help.ThreadEntry32>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.io.Overlapped>() == 32
+    assert std.mem.align_of<windows_sys.win32.system.io.Overlapped>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.job_objects.JobObjectBasicLimitInfo>() == 64
+    assert std.mem.align_of<windows_sys.win32.system.job_objects.JobObjectBasicLimitInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.job_objects.JobObjectExtendedLimitInfo>() == 144
+    assert std.mem.align_of<windows_sys.win32.system.job_objects.JobObjectExtendedLimitInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>() == 48
     assert std.mem.align_of<windows_sys.win32.system.memory.MemoryBasicInformation>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.power.SystemPowerStatus>() == 12
+    assert std.mem.align_of<windows_sys.win32.system.power.SystemPowerStatus>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 72
+    assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 8
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceStatus>() == 28
     assert std.mem.align_of<windows_sys.win32.system.services.ServiceStatus>() == 4
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceTableEntryW>() == 16
@@ -226,6 +248,14 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.threading.StartupInfoW>() == 8
     assert std.mem.size_of<windows_sys.win32.system.threading.ProcessInformation>() == 24
     assert std.mem.align_of<windows_sys.win32.system.threading.ProcessInformation>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.threading.IoCounters>() == 48
+    assert std.mem.align_of<windows_sys.win32.system.threading.IoCounters>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.threading.RtlSrwLock>() == 8
+    assert std.mem.align_of<windows_sys.win32.system.threading.RtlSrwLock>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.threading.ReasonContext>() == 32
+    assert std.mem.align_of<windows_sys.win32.system.threading.ReasonContext>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Margins>() == 16
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.dialogs.OpenFileNameW>() == 152
     assert std.mem.align_of<windows_sys.win32.ui.controls.dialogs.OpenFileNameW>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>() == 16
@@ -242,24 +272,6 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.input.keyboard_and_mouse.HardwareInput>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.input.keyboard_and_mouse.Input>() == 40
     assert std.mem.align_of<windows_sys.win32.ui.input.keyboard_and_mouse.Input>() == 8
-    assert std.mem.size_of<windows_sys.win32.ui.shell.NotifyIconDataW>() == 976
-    assert std.mem.align_of<windows_sys.win32.ui.shell.NotifyIconDataW>() == 8
-    assert std.mem.size_of<windows_sys.win32.ui.shell.BrowseInfoW>() == 64
-    assert std.mem.align_of<windows_sys.win32.ui.shell.BrowseInfoW>() == 8
-    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 48
-    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 8
-    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 80
-    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 8
-    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WindowPlacement>() == 44
-    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WindowPlacement>() == 4
-    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>() == 24
-    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>() == 8
-    assert std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>() == 88
-    assert std.mem.align_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>() == 8
-    assert std.mem.size_of<windows_sys.win32.system.io.Overlapped>() == 32
-    assert std.mem.align_of<windows_sys.win32.system.io.Overlapped>() == 8
-    assert std.mem.size_of<windows_sys.win32.media.audio.WaveFormatEx>() == 18
-    assert std.mem.align_of<windows_sys.win32.media.audio.WaveFormatEx>() == 1
     assert std.mem.size_of<windows_sys.win32.ui.input.xbox_controller.XInputGamepad>() == 12
     assert std.mem.align_of<windows_sys.win32.ui.input.xbox_controller.XInputGamepad>() == 2
     assert std.mem.size_of<windows_sys.win32.ui.input.xbox_controller.XInputState>() == 16
@@ -268,8 +280,24 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.input.xbox_controller.XInputVibration>() == 2
     assert std.mem.size_of<windows_sys.win32.ui.input.xbox_controller.XInputCapabilities>() == 20
     assert std.mem.align_of<windows_sys.win32.ui.input.xbox_controller.XInputCapabilities>() == 2
-    assert std.mem.size_of<windows_sys.win32.system.power.SystemPowerStatus>() == 12
-    assert std.mem.align_of<windows_sys.win32.system.power.SystemPowerStatus>() == 4
-    assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 72
-    assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.NotifyIconDataW>() == 976
+    assert std.mem.align_of<windows_sys.win32.ui.shell.NotifyIconDataW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.BrowseInfoW>() == 64
+    assert std.mem.align_of<windows_sys.win32.ui.shell.BrowseInfoW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.ShFileOpStructW>() == 56
+    assert std.mem.align_of<windows_sys.win32.ui.shell.ShFileOpStructW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.ShellExecuteInfoW>() == 112
+    assert std.mem.align_of<windows_sys.win32.ui.shell.ShellExecuteInfoW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.shell.ShQueryRbInfo>() == 24
+    assert std.mem.align_of<windows_sys.win32.ui.shell.ShQueryRbInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 48
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Msg>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 80
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WndClassExW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WindowPlacement>() == 44
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WindowPlacement>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>() == 24
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.TpmParams>() == 20
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.TpmParams>() == 4
 }
