@@ -153,6 +153,25 @@ pub const LR_DEFAULTCOLOR: u32 = 0
 pub const LR_DEFAULTSIZE: u32 = 0x40
 pub const LR_LOADFROMFILE: u32 = 0x10
 pub const LR_SHARED: u32 = 0x8000
+pub const ULW_COLORKEY: u32 = 1
+pub const ULW_ALPHA: u32 = 2
+pub const ULW_OPAQUE: u32 = 4
+pub const ULW_EX_NORESIZE: u32 = 8
+pub const DI_MASK: u32 = 1
+pub const DI_IMAGE: u32 = 2
+pub const DI_NORMAL: u32 = 3
+pub const DI_COMPAT: u32 = 4
+pub const DI_DEFAULTSIZE: u32 = 8
+pub const DI_NOMIRROR: u32 = 0x10
+pub const SPIF_UPDATEINIFILE: u32 = 1
+pub const SPIF_SENDCHANGE: u32 = 2
+pub const SPIF_SENDWININICHANGE: u32 = 2
+pub const SPI_GETWORKAREA: u32 = 0x30
+pub const SPI_GETHIGHCONTRAST: u32 = 0x42
+pub const SPI_GETNONCLIENTMETRICS: u32 = 0x29
+pub const SPI_GETWHEELSCROLLLINES: u32 = 0x68
+pub const SPI_GETANIMATION: u32 = 0x48
+pub const SPI_GETCLIENTAREAANIMATION: u32 = 0x1042
 
 @derive(Copy)
 @repr(C)
@@ -519,4 +538,58 @@ pub fn post_thread_message_w(
 }
 pub fn allow_set_foreground_window(dw_process_id: u32) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.allow_set_foreground_window(dw_process_id)
+}
+pub fn clip_cursor(lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.clip_cursor(lp_rect)
+}
+pub fn draw_icon_ex(
+    hdc: windows_core.Hdc,
+    x_left: i32,
+    y_top: i32,
+    h_icon: windows_core.Hicon,
+    cx_width: i32,
+    cy_width: i32,
+    istep_if_ani_cur: u32,
+    hbr_flicker_free_draw: windows_core.Hbrush,
+    di_flags: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.draw_icon_ex(hdc, x_left, y_top, h_icon, cx_width, cy_width, istep_if_ani_cur, hbr_flicker_free_draw, di_flags)
+}
+pub fn get_dlg_ctrl_id(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_dlg_ctrl_id(h_wnd)
+}
+pub fn kill_timer(h_wnd: windows_core.Hwnd, u_id_event: u64) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.kill_timer(h_wnd, u_id_event)
+}
+pub fn set_timer(
+    h_wnd: windows_core.Hwnd,
+    n_id_event: u64,
+    u_elapse: u32,
+    lp_timer_func: u64,
+) -> u64 needs { windows_sys.User32 } {
+    windows_sys.User32.set_timer(h_wnd, n_id_event, u_elapse, lp_timer_func)
+}
+pub fn show_cursor(b_show: i32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.show_cursor(b_show)
+}
+pub fn system_parameters_info_w(
+    ui_action: u32,
+    ui_param: u32,
+    pv_param: Option<std.ffi.MutPtr<u8>>,
+    f_win_ini: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.system_parameters_info_w(ui_action, ui_param, pv_param, f_win_ini)
+}
+pub fn update_layered_window(
+    h_wnd: windows_core.Hwnd,
+    hdc_dst: windows_core.Hdc,
+    ppt_dst: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+    psize: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Size>>,
+    hdc_src: windows_core.Hdc,
+    ppt_src: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+    cr_key: u32,
+    pblend: Option<std.ffi.MutPtr<windows_sys.win32.graphics.gdi.BlendFunction>>,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.update_layered_window(h_wnd, hdc_dst, ppt_dst, psize, hdc_src, ppt_src, cr_key, pblend, dw_flags)
 }

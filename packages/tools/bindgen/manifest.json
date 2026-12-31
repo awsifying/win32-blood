@@ -51,6 +51,29 @@
         "SetHandleInformation"
       ]
     },
+    "Win32.Globalization": {
+      "namespace": "windows_sys.win32.globalization",
+      "output": "packages/libs/sys/src/win32/globalization.blood",
+      "api": "Globalization.json",
+      "structs": [],
+      "constants": [
+        "CP_ACP",
+        "CP_UTF8",
+        "WC_ERR_INVALID_CHARS"
+      ],
+      "enum_values": {
+        "MULTI_BYTE_TO_WIDE_CHAR_FLAGS": [
+          "MB_PRECOMPOSED",
+          "MB_COMPOSITE",
+          "MB_ERR_INVALID_CHARS",
+          "MB_USEGLYPHCHARS"
+        ]
+      },
+      "functions": [
+        "MultiByteToWideChar",
+        "WideCharToMultiByte"
+      ]
+    },
     "Win32.Graphics.Direct2D": {
       "namespace": "windows_sys.win32.graphics.direct2d",
       "output": "packages/libs/sys/src/win32/graphics/direct2d.blood",
@@ -781,7 +804,8 @@
         "MONITORINFO",
         "MONITORINFOEXW",
         "DISPLAY_DEVICEW",
-        "DEVMODEW"
+        "DEVMODEW",
+        "BLENDFUNCTION"
       ],
       "enum_values": {
         "GET_STOCK_OBJECT_FLAGS": [
@@ -816,6 +840,38 @@
         "ENUM_DISPLAY_SETTINGS_MODE": [
           "ENUM_CURRENT_SETTINGS",
           "ENUM_REGISTRY_SETTINGS"
+        ],
+        "REDRAW_WINDOW_FLAGS": [
+          "RDW_INVALIDATE",
+          "RDW_INTERNALPAINT",
+          "RDW_ERASE",
+          "RDW_VALIDATE",
+          "RDW_NOINTERNALPAINT",
+          "RDW_NOERASE",
+          "RDW_NOCHILDREN",
+          "RDW_ALLCHILDREN",
+          "RDW_UPDATENOW",
+          "RDW_ERASENOW",
+          "RDW_FRAME",
+          "RDW_NOFRAME"
+        ],
+        "DRAW_TEXT_FORMAT": [
+          "DT_TOP",
+          "DT_LEFT",
+          "DT_CENTER",
+          "DT_RIGHT",
+          "DT_VCENTER",
+          "DT_BOTTOM",
+          "DT_WORDBREAK",
+          "DT_SINGLELINE",
+          "DT_EXPANDTABS",
+          "DT_NOCLIP",
+          "DT_CALCRECT",
+          "DT_NOPREFIX",
+          "DT_END_ELLIPSIS",
+          "DT_PATH_ELLIPSIS",
+          "DT_EDITCONTROL",
+          "DT_HIDEPREFIX"
         ]
       },
       "functions": [
@@ -846,7 +902,22 @@
         "EnumDisplaySettingsW",
         "CreateDIBSection",
         "GetDIBits",
-        "GdiFlush"
+        "GdiFlush",
+        "ClientToScreen",
+        "CreateBitmap",
+        "CreateFontW",
+        "DrawFocusRect",
+        "DrawTextW",
+        "InvalidateRect",
+        "MapWindowPoints",
+        "RedrawWindow",
+        "SetBkColor",
+        "SetDCBrushColor",
+        "UpdateWindow"
+      ],
+      "constants": [
+        "AC_SRC_OVER",
+        "AC_SRC_ALPHA"
       ]
     },
     "Win32.Graphics.Imaging": {
@@ -1209,7 +1280,9 @@
         "BCRYPT_OBJECT_LENGTH",
         "BCRYPT_HASH_LENGTH",
         "BCRYPT_USE_SYSTEM_PREFERRED_RNG",
-        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION"
+        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION",
+        "CRYPTPROTECT_UI_FORBIDDEN",
+        "CRYPTPROTECT_LOCAL_MACHINE"
       ],
       "enum_values": {
         "BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS": [
@@ -1217,7 +1290,9 @@
         ]
       },
       "structs": [
-        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO"
+        "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO",
+        "CRYPTOAPI_BLOB",
+        "CRYPTPROTECT_PROMPTSTRUCT"
       ],
       "functions": [
         "BCryptGenRandom",
@@ -1232,7 +1307,9 @@
         "BCryptGenerateSymmetricKey",
         "BCryptEncrypt",
         "BCryptDecrypt",
-        "BCryptDestroyKey"
+        "BCryptDestroyKey",
+        "CryptProtectData",
+        "CryptUnprotectData"
       ]
     },
     "Win32.Storage.FileSystem": {
@@ -1322,7 +1399,8 @@
         "GetVolumeInformationByHandleW",
         "GetVolumePathNameW",
         "MoveFileExW",
-        "GetFileType"
+        "GetFileType",
+        "CreateDirectoryW"
       ]
     },
     "Win32.System.Com": {
@@ -1925,6 +2003,9 @@
       "api": "System.WindowsProgramming.json",
       "constants": [
         "INFINITE"
+      ],
+      "functions": [
+        "MulDiv"
       ]
     },
     "Win32.UI.Accessibility": {
@@ -1941,7 +2022,23 @@
       "output": "packages/libs/sys/src/win32/ui/controls.blood",
       "api": "UI.Controls.json",
       "structs": [
-        "MARGINS"
+        "MARGINS",
+        "INITCOMMONCONTROLSEX"
+      ],
+      "enum_values": {
+        "INITCOMMONCONTROLSEX_ICC": [
+          "ICC_LISTVIEW_CLASSES",
+          "ICC_TREEVIEW_CLASSES",
+          "ICC_BAR_CLASSES",
+          "ICC_TAB_CLASSES",
+          "ICC_UPDOWN_CLASS",
+          "ICC_PROGRESS_CLASS",
+          "ICC_WIN95_CLASSES",
+          "ICC_STANDARD_CLASSES"
+        ]
+      },
+      "functions": [
+        "InitCommonControlsEx"
       ]
     },
     "Win32.UI.Controls.Dialogs": {
@@ -1981,7 +2078,8 @@
         "GetDpiForWindow",
         "GetDpiForSystem",
         "GetDpiForMonitor",
-        "GetSystemMetricsForDpi"
+        "GetSystemMetricsForDpi",
+        "AdjustWindowRectExForDpi"
       ],
       "enum_values": {
         "MONITOR_DPI_TYPE": [
@@ -2087,7 +2185,13 @@
         "GetKeyState",
         "RegisterHotKey",
         "UnregisterHotKey",
-        "SendInput"
+        "SendInput",
+        "GetActiveWindow",
+        "GetCapture",
+        "GetFocus",
+        "ReleaseCapture",
+        "SetCapture",
+        "SetFocus"
       ]
     },
     "Win32.UI.Input.XboxController": {
@@ -2187,7 +2291,9 @@
         "SHCreateItemFromParsingName",
         "ShellExecuteExW",
         "SHOpenFolderAndSelectItems",
-        "SHParseDisplayName"
+        "SHParseDisplayName",
+        "DefSubclassProc",
+        "SetWindowSubclass"
       ],
       "structs": [
         "NOTIFYICONDATAW",
@@ -2418,6 +2524,33 @@
           "LR_DEFAULTSIZE",
           "LR_LOADFROMFILE",
           "LR_SHARED"
+        ],
+        "UPDATE_LAYERED_WINDOW_FLAGS": [
+          "ULW_COLORKEY",
+          "ULW_ALPHA",
+          "ULW_OPAQUE",
+          "ULW_EX_NORESIZE"
+        ],
+        "DI_FLAGS": [
+          "DI_MASK",
+          "DI_IMAGE",
+          "DI_NORMAL",
+          "DI_COMPAT",
+          "DI_DEFAULTSIZE",
+          "DI_NOMIRROR"
+        ],
+        "SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS": [
+          "SPIF_UPDATEINIFILE",
+          "SPIF_SENDCHANGE",
+          "SPIF_SENDWININICHANGE"
+        ],
+        "SYSTEM_PARAMETERS_INFO_ACTION": [
+          "SPI_GETWORKAREA",
+          "SPI_GETHIGHCONTRAST",
+          "SPI_GETNONCLIENTMETRICS",
+          "SPI_GETWHEELSCROLLLINES",
+          "SPI_GETANIMATION",
+          "SPI_GETCLIENTAREAANIMATION"
         ]
       },
       "functions": [
@@ -2482,7 +2615,15 @@
         "LoadImageW",
         "RegisterWindowMessageW",
         "PostThreadMessageW",
-        "AllowSetForegroundWindow"
+        "AllowSetForegroundWindow",
+        "ClipCursor",
+        "DrawIconEx",
+        "GetDlgCtrlID",
+        "KillTimer",
+        "SetTimer",
+        "ShowCursor",
+        "SystemParametersInfoW",
+        "UpdateLayeredWindow"
       ]
     }
   }

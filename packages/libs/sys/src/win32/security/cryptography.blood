@@ -11,6 +11,8 @@ pub const BCRYPT_OBJECT_LENGTH: str = "ObjectLength"
 pub const BCRYPT_HASH_LENGTH: str = "HashDigestLength"
 pub const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 2
 pub const BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION: u32 = 1
+pub const CRYPTPROTECT_UI_FORBIDDEN: u32 = 1
+pub const CRYPTPROTECT_LOCAL_MACHINE: u32 = 4
 pub const BCRYPT_ALG_HANDLE_HMAC_FLAG: u32 = 8
 
 @repr(C)
@@ -28,6 +30,22 @@ pub struct BcryptAuthenticatedCipherModeInfo {
     pub cb_aad: u32 = 0
     pub cb_data: u64 = 0
     pub dw_flags: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct CryptoApiBlob {
+    pub cb_data: u32 = 0
+    pub pb_data: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct CryptProtectPromptStruct {
+    pub cb_size: u32 = 0
+    pub dw_prompt_flags: u32 = 0
+    pub hwnd_app: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub sz_prompt: u64 = 0
 }
 
 pub fn b_crypt_gen_random(
@@ -139,4 +157,26 @@ pub fn b_crypt_decrypt(
 }
 pub fn b_crypt_destroy_key(h_key: windows_core.BcryptKeyHandle) -> i32 needs { windows_sys.BCrypt } {
     windows_sys.BCrypt.b_crypt_destroy_key(h_key)
+}
+pub fn crypt_protect_data(
+    mut p_data_in: CryptoApiBlob,
+    sz_data_descr: Option<[u16]>,
+    p_optional_entropy: Option<std.ffi.MutPtr<CryptoApiBlob>>,
+    pv_reserved: Option<std.ffi.MutPtr<u8>>,
+    p_prompt_struct: Option<std.ffi.MutPtr<CryptProtectPromptStruct>>,
+    dw_flags: u32,
+    mut p_data_out: CryptoApiBlob,
+) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.crypt_protect_data(mut p_data_in, sz_data_descr, p_optional_entropy, pv_reserved, p_prompt_struct, dw_flags, mut p_data_out)
+}
+pub fn crypt_unprotect_data(
+    mut p_data_in: CryptoApiBlob,
+    ppsz_data_descr: Option<std.ffi.Ptr<u64>>,
+    p_optional_entropy: Option<std.ffi.MutPtr<CryptoApiBlob>>,
+    pv_reserved: Option<std.ffi.MutPtr<u8>>,
+    p_prompt_struct: Option<std.ffi.MutPtr<CryptProtectPromptStruct>>,
+    dw_flags: u32,
+    mut p_data_out: CryptoApiBlob,
+) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.crypt_unprotect_data(mut p_data_in, ppsz_data_descr, p_optional_entropy, pv_reserved, p_prompt_struct, dw_flags, mut p_data_out)
 }

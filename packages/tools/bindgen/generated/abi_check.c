@@ -36,6 +36,8 @@
 #include <sddl.h>
 #include <powrprof.h>
 #include <iphlpapi.h>
+#include <wincrypt.h>
+#include <commctrl.h>
 
 /* Struct size, alignment, and per-field offset assertions against Windows SDK. */
 _Static_assert(sizeof(POINT) == 8, "sizeof(POINT)");
@@ -429,6 +431,12 @@ _Static_assert(offsetof(DEVMODEW, dmReserved1) == 204, "offsetof(DEVMODEW, dmRes
 _Static_assert(offsetof(DEVMODEW, dmReserved2) == 208, "offsetof(DEVMODEW, dmReserved2)");
 _Static_assert(offsetof(DEVMODEW, dmPanningWidth) == 212, "offsetof(DEVMODEW, dmPanningWidth)");
 _Static_assert(offsetof(DEVMODEW, dmPanningHeight) == 216, "offsetof(DEVMODEW, dmPanningHeight)");
+_Static_assert(sizeof(BLENDFUNCTION) == 4, "sizeof(BLENDFUNCTION)");
+_Static_assert(_Alignof(BLENDFUNCTION) == 1, "alignof(BLENDFUNCTION)");
+_Static_assert(offsetof(BLENDFUNCTION, BlendOp) == 0, "offsetof(BLENDFUNCTION, BlendOp)");
+_Static_assert(offsetof(BLENDFUNCTION, BlendFlags) == 1, "offsetof(BLENDFUNCTION, BlendFlags)");
+_Static_assert(offsetof(BLENDFUNCTION, SourceConstantAlpha) == 2, "offsetof(BLENDFUNCTION, SourceConstantAlpha)");
+_Static_assert(offsetof(BLENDFUNCTION, AlphaFormat) == 3, "offsetof(BLENDFUNCTION, AlphaFormat)");
 _Static_assert(sizeof(WICRect) == 16, "sizeof(WICRect)");
 _Static_assert(_Alignof(WICRect) == 4, "alignof(WICRect)");
 _Static_assert(offsetof(WICRect, X) == 0, "offsetof(WICRect, X)");
@@ -580,6 +588,16 @@ _Static_assert(offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, cbMacContext) == 
 _Static_assert(offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, cbAAD) == 68, "offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, cbAAD)");
 _Static_assert(offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, cbData) == 72, "offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, cbData)");
 _Static_assert(offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, dwFlags) == 80, "offsetof(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO, dwFlags)");
+_Static_assert(sizeof(DATA_BLOB) == 16, "sizeof(DATA_BLOB)");
+_Static_assert(_Alignof(DATA_BLOB) == 8, "alignof(DATA_BLOB)");
+_Static_assert(offsetof(DATA_BLOB, cbData) == 0, "offsetof(DATA_BLOB, cbData)");
+_Static_assert(offsetof(DATA_BLOB, pbData) == 8, "offsetof(DATA_BLOB, pbData)");
+_Static_assert(sizeof(CRYPTPROTECT_PROMPTSTRUCT) == 24, "sizeof(CRYPTPROTECT_PROMPTSTRUCT)");
+_Static_assert(_Alignof(CRYPTPROTECT_PROMPTSTRUCT) == 8, "alignof(CRYPTPROTECT_PROMPTSTRUCT)");
+_Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, cbSize) == 0, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, cbSize)");
+_Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, dwPromptFlags) == 4, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, dwPromptFlags)");
+_Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, hwndApp) == 8, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, hwndApp)");
+_Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, szPrompt) == 16, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, szPrompt)");
 _Static_assert(sizeof(WIN32_FIND_DATAW) == 592, "sizeof(WIN32_FIND_DATAW)");
 _Static_assert(_Alignof(WIN32_FIND_DATAW) == 4, "alignof(WIN32_FIND_DATAW)");
 _Static_assert(offsetof(WIN32_FIND_DATAW, dwFileAttributes) == 0, "offsetof(WIN32_FIND_DATAW, dwFileAttributes)");
@@ -786,6 +804,10 @@ _Static_assert(offsetof(MARGINS, cxLeftWidth) == 0, "offsetof(MARGINS, cxLeftWid
 _Static_assert(offsetof(MARGINS, cxRightWidth) == 4, "offsetof(MARGINS, cxRightWidth)");
 _Static_assert(offsetof(MARGINS, cyTopHeight) == 8, "offsetof(MARGINS, cyTopHeight)");
 _Static_assert(offsetof(MARGINS, cyBottomHeight) == 12, "offsetof(MARGINS, cyBottomHeight)");
+_Static_assert(sizeof(INITCOMMONCONTROLSEX) == 8, "sizeof(INITCOMMONCONTROLSEX)");
+_Static_assert(_Alignof(INITCOMMONCONTROLSEX) == 4, "alignof(INITCOMMONCONTROLSEX)");
+_Static_assert(offsetof(INITCOMMONCONTROLSEX, dwSize) == 0, "offsetof(INITCOMMONCONTROLSEX, dwSize)");
+_Static_assert(offsetof(INITCOMMONCONTROLSEX, dwICC) == 4, "offsetof(INITCOMMONCONTROLSEX, dwICC)");
 _Static_assert(sizeof(OPENFILENAMEW) == 152, "sizeof(OPENFILENAMEW)");
 _Static_assert(_Alignof(OPENFILENAMEW) == 8, "alignof(OPENFILENAMEW)");
 _Static_assert(offsetof(OPENFILENAMEW, lStructSize) == 0, "offsetof(OPENFILENAMEW, lStructSize)");
@@ -992,6 +1014,13 @@ _Static_assert((int64_t)(ERROR_NO_MORE_ITEMS) == (int64_t)(259U), "ERROR_NO_MORE
 _Static_assert((int64_t)(WAIT_TIMEOUT) == (int64_t)(258U), "WAIT_TIMEOUT");
 _Static_assert((int64_t)(HANDLE_FLAG_INHERIT) == (int64_t)(1U), "HANDLE_FLAG_INHERIT");
 _Static_assert((int64_t)(HANDLE_FLAG_PROTECT_FROM_CLOSE) == (int64_t)(2U), "HANDLE_FLAG_PROTECT_FROM_CLOSE");
+_Static_assert((int64_t)(CP_ACP) == (int64_t)(0U), "CP_ACP");
+_Static_assert((int64_t)(CP_UTF8) == (int64_t)(65001U), "CP_UTF8");
+_Static_assert((int64_t)(WC_ERR_INVALID_CHARS) == (int64_t)(128U), "WC_ERR_INVALID_CHARS");
+_Static_assert((int64_t)(MB_PRECOMPOSED) == (int64_t)(1U), "MB_PRECOMPOSED");
+_Static_assert((int64_t)(MB_COMPOSITE) == (int64_t)(2U), "MB_COMPOSITE");
+_Static_assert((int64_t)(MB_ERR_INVALID_CHARS) == (int64_t)(8U), "MB_ERR_INVALID_CHARS");
+_Static_assert((int64_t)(MB_USEGLYPHCHARS) == (int64_t)(4U), "MB_USEGLYPHCHARS");
 _Static_assert((int64_t)(D2D1_FACTORY_TYPE_SINGLE_THREADED) == (int64_t)(0), "D2D1_FACTORY_TYPE_SINGLE_THREADED");
 _Static_assert((int64_t)(D2D1_FACTORY_TYPE_MULTI_THREADED) == (int64_t)(1), "D2D1_FACTORY_TYPE_MULTI_THREADED");
 _Static_assert((int64_t)(D2D1_DEBUG_LEVEL_NONE) == (int64_t)(0), "D2D1_DEBUG_LEVEL_NONE");
@@ -1164,6 +1193,8 @@ _Static_assert((int64_t)(DXGI_MODE_SCALING_STRETCHED) == (int64_t)(2), "DXGI_MOD
 _Static_assert((int64_t)(DXGI_ALPHA_MODE_UNSPECIFIED) == (int64_t)(0U), "DXGI_ALPHA_MODE_UNSPECIFIED");
 _Static_assert((int64_t)(DXGI_ALPHA_MODE_PREMULTIPLIED) == (int64_t)(1U), "DXGI_ALPHA_MODE_PREMULTIPLIED");
 _Static_assert((int64_t)(DXGI_ALPHA_MODE_IGNORE) == (int64_t)(3U), "DXGI_ALPHA_MODE_IGNORE");
+_Static_assert((int64_t)(AC_SRC_OVER) == (int64_t)(0U), "AC_SRC_OVER");
+_Static_assert((int64_t)(AC_SRC_ALPHA) == (int64_t)(1U), "AC_SRC_ALPHA");
 _Static_assert((int64_t)(WHITE_BRUSH) == (int64_t)(0), "WHITE_BRUSH");
 _Static_assert((int64_t)(BLACK_BRUSH) == (int64_t)(4), "BLACK_BRUSH");
 _Static_assert((int64_t)(NULL_BRUSH) == (int64_t)(5), "NULL_BRUSH");
@@ -1183,6 +1214,34 @@ _Static_assert((int64_t)(DIB_RGB_COLORS) == (int64_t)(0U), "DIB_RGB_COLORS");
 _Static_assert((int64_t)(DIB_PAL_COLORS) == (int64_t)(1U), "DIB_PAL_COLORS");
 _Static_assert((int64_t)(ENUM_CURRENT_SETTINGS) == (int64_t)(4294967295U), "ENUM_CURRENT_SETTINGS");
 _Static_assert((int64_t)(ENUM_REGISTRY_SETTINGS) == (int64_t)(4294967294U), "ENUM_REGISTRY_SETTINGS");
+_Static_assert((int64_t)(RDW_INVALIDATE) == (int64_t)(1U), "RDW_INVALIDATE");
+_Static_assert((int64_t)(RDW_INTERNALPAINT) == (int64_t)(2U), "RDW_INTERNALPAINT");
+_Static_assert((int64_t)(RDW_ERASE) == (int64_t)(4U), "RDW_ERASE");
+_Static_assert((int64_t)(RDW_VALIDATE) == (int64_t)(8U), "RDW_VALIDATE");
+_Static_assert((int64_t)(RDW_NOINTERNALPAINT) == (int64_t)(16U), "RDW_NOINTERNALPAINT");
+_Static_assert((int64_t)(RDW_NOERASE) == (int64_t)(32U), "RDW_NOERASE");
+_Static_assert((int64_t)(RDW_NOCHILDREN) == (int64_t)(64U), "RDW_NOCHILDREN");
+_Static_assert((int64_t)(RDW_ALLCHILDREN) == (int64_t)(128U), "RDW_ALLCHILDREN");
+_Static_assert((int64_t)(RDW_UPDATENOW) == (int64_t)(256U), "RDW_UPDATENOW");
+_Static_assert((int64_t)(RDW_ERASENOW) == (int64_t)(512U), "RDW_ERASENOW");
+_Static_assert((int64_t)(RDW_FRAME) == (int64_t)(1024U), "RDW_FRAME");
+_Static_assert((int64_t)(RDW_NOFRAME) == (int64_t)(2048U), "RDW_NOFRAME");
+_Static_assert((int64_t)(DT_TOP) == (int64_t)(0U), "DT_TOP");
+_Static_assert((int64_t)(DT_LEFT) == (int64_t)(0U), "DT_LEFT");
+_Static_assert((int64_t)(DT_CENTER) == (int64_t)(1U), "DT_CENTER");
+_Static_assert((int64_t)(DT_RIGHT) == (int64_t)(2U), "DT_RIGHT");
+_Static_assert((int64_t)(DT_VCENTER) == (int64_t)(4U), "DT_VCENTER");
+_Static_assert((int64_t)(DT_BOTTOM) == (int64_t)(8U), "DT_BOTTOM");
+_Static_assert((int64_t)(DT_WORDBREAK) == (int64_t)(16U), "DT_WORDBREAK");
+_Static_assert((int64_t)(DT_SINGLELINE) == (int64_t)(32U), "DT_SINGLELINE");
+_Static_assert((int64_t)(DT_EXPANDTABS) == (int64_t)(64U), "DT_EXPANDTABS");
+_Static_assert((int64_t)(DT_NOCLIP) == (int64_t)(256U), "DT_NOCLIP");
+_Static_assert((int64_t)(DT_CALCRECT) == (int64_t)(1024U), "DT_CALCRECT");
+_Static_assert((int64_t)(DT_NOPREFIX) == (int64_t)(2048U), "DT_NOPREFIX");
+_Static_assert((int64_t)(DT_END_ELLIPSIS) == (int64_t)(32768U), "DT_END_ELLIPSIS");
+_Static_assert((int64_t)(DT_PATH_ELLIPSIS) == (int64_t)(16384U), "DT_PATH_ELLIPSIS");
+_Static_assert((int64_t)(DT_EDITCONTROL) == (int64_t)(8192U), "DT_EDITCONTROL");
+_Static_assert((int64_t)(DT_HIDEPREFIX) == (int64_t)(1048576U), "DT_HIDEPREFIX");
 _Static_assert((int64_t)(WICDecodeMetadataCacheOnDemand) == (int64_t)(0), "WICDecodeMetadataCacheOnDemand");
 _Static_assert((int64_t)(WICDecodeMetadataCacheOnLoad) == (int64_t)(1), "WICDecodeMetadataCacheOnLoad");
 _Static_assert((int64_t)(WICBitmapDitherTypeNone) == (int64_t)(0), "WICBitmapDitherTypeNone");
@@ -1259,6 +1318,8 @@ _Static_assert((int64_t)(CRED_PERSIST_ENTERPRISE) == (int64_t)(3U), "CRED_PERSIS
 _Static_assert((int64_t)(CRED_ENUMERATE_ALL_CREDENTIALS) == (int64_t)(1U), "CRED_ENUMERATE_ALL_CREDENTIALS");
 _Static_assert((int64_t)(BCRYPT_USE_SYSTEM_PREFERRED_RNG) == (int64_t)(2U), "BCRYPT_USE_SYSTEM_PREFERRED_RNG");
 _Static_assert((int64_t)(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION) == (int64_t)(1U), "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION");
+_Static_assert((int64_t)(CRYPTPROTECT_UI_FORBIDDEN) == (int64_t)(1U), "CRYPTPROTECT_UI_FORBIDDEN");
+_Static_assert((int64_t)(CRYPTPROTECT_LOCAL_MACHINE) == (int64_t)(4U), "CRYPTPROTECT_LOCAL_MACHINE");
 _Static_assert((int64_t)(BCRYPT_ALG_HANDLE_HMAC_FLAG) == (int64_t)(8U), "BCRYPT_ALG_HANDLE_HMAC_FLAG");
 _Static_assert((int64_t)(FILE_GENERIC_READ) == (int64_t)(1179785U), "FILE_GENERIC_READ");
 _Static_assert((int64_t)(FILE_GENERIC_WRITE) == (int64_t)(1179926U), "FILE_GENERIC_WRITE");
@@ -1438,6 +1499,14 @@ _Static_assert((int64_t)(POWER_REQUEST_CONTEXT_SIMPLE_STRING) == (int64_t)(1U), 
 _Static_assert((int64_t)(POWER_REQUEST_CONTEXT_DETAILED_STRING) == (int64_t)(2U), "POWER_REQUEST_CONTEXT_DETAILED_STRING");
 _Static_assert((int64_t)(STACK_SIZE_PARAM_IS_A_RESERVATION) == (int64_t)(65536U), "STACK_SIZE_PARAM_IS_A_RESERVATION");
 _Static_assert((int64_t)(INFINITE) == (int64_t)(4294967295U), "INFINITE");
+_Static_assert((int64_t)(ICC_LISTVIEW_CLASSES) == (int64_t)(1U), "ICC_LISTVIEW_CLASSES");
+_Static_assert((int64_t)(ICC_TREEVIEW_CLASSES) == (int64_t)(2U), "ICC_TREEVIEW_CLASSES");
+_Static_assert((int64_t)(ICC_BAR_CLASSES) == (int64_t)(4U), "ICC_BAR_CLASSES");
+_Static_assert((int64_t)(ICC_TAB_CLASSES) == (int64_t)(8U), "ICC_TAB_CLASSES");
+_Static_assert((int64_t)(ICC_UPDOWN_CLASS) == (int64_t)(16U), "ICC_UPDOWN_CLASS");
+_Static_assert((int64_t)(ICC_PROGRESS_CLASS) == (int64_t)(32U), "ICC_PROGRESS_CLASS");
+_Static_assert((int64_t)(ICC_WIN95_CLASSES) == (int64_t)(255U), "ICC_WIN95_CLASSES");
+_Static_assert((int64_t)(ICC_STANDARD_CLASSES) == (int64_t)(16384U), "ICC_STANDARD_CLASSES");
 _Static_assert((int64_t)(OFN_READONLY) == (int64_t)(1U), "OFN_READONLY");
 _Static_assert((int64_t)(OFN_OVERWRITEPROMPT) == (int64_t)(2U), "OFN_OVERWRITEPROMPT");
 _Static_assert((int64_t)(OFN_HIDEREADONLY) == (int64_t)(4U), "OFN_HIDEREADONLY");
@@ -1681,6 +1750,25 @@ _Static_assert((int64_t)(LR_DEFAULTCOLOR) == (int64_t)(0U), "LR_DEFAULTCOLOR");
 _Static_assert((int64_t)(LR_DEFAULTSIZE) == (int64_t)(64U), "LR_DEFAULTSIZE");
 _Static_assert((int64_t)(LR_LOADFROMFILE) == (int64_t)(16U), "LR_LOADFROMFILE");
 _Static_assert((int64_t)(LR_SHARED) == (int64_t)(32768U), "LR_SHARED");
+_Static_assert((int64_t)(ULW_COLORKEY) == (int64_t)(1U), "ULW_COLORKEY");
+_Static_assert((int64_t)(ULW_ALPHA) == (int64_t)(2U), "ULW_ALPHA");
+_Static_assert((int64_t)(ULW_OPAQUE) == (int64_t)(4U), "ULW_OPAQUE");
+_Static_assert((int64_t)(ULW_EX_NORESIZE) == (int64_t)(8U), "ULW_EX_NORESIZE");
+_Static_assert((int64_t)(DI_MASK) == (int64_t)(1U), "DI_MASK");
+_Static_assert((int64_t)(DI_IMAGE) == (int64_t)(2U), "DI_IMAGE");
+_Static_assert((int64_t)(DI_NORMAL) == (int64_t)(3U), "DI_NORMAL");
+_Static_assert((int64_t)(DI_COMPAT) == (int64_t)(4U), "DI_COMPAT");
+_Static_assert((int64_t)(DI_DEFAULTSIZE) == (int64_t)(8U), "DI_DEFAULTSIZE");
+_Static_assert((int64_t)(DI_NOMIRROR) == (int64_t)(16U), "DI_NOMIRROR");
+_Static_assert((int64_t)(SPIF_UPDATEINIFILE) == (int64_t)(1U), "SPIF_UPDATEINIFILE");
+_Static_assert((int64_t)(SPIF_SENDCHANGE) == (int64_t)(2U), "SPIF_SENDCHANGE");
+_Static_assert((int64_t)(SPIF_SENDWININICHANGE) == (int64_t)(2U), "SPIF_SENDWININICHANGE");
+_Static_assert((int64_t)(SPI_GETWORKAREA) == (int64_t)(48U), "SPI_GETWORKAREA");
+_Static_assert((int64_t)(SPI_GETHIGHCONTRAST) == (int64_t)(66U), "SPI_GETHIGHCONTRAST");
+_Static_assert((int64_t)(SPI_GETNONCLIENTMETRICS) == (int64_t)(41U), "SPI_GETNONCLIENTMETRICS");
+_Static_assert((int64_t)(SPI_GETWHEELSCROLLLINES) == (int64_t)(104U), "SPI_GETWHEELSCROLLLINES");
+_Static_assert((int64_t)(SPI_GETANIMATION) == (int64_t)(72U), "SPI_GETANIMATION");
+_Static_assert((int64_t)(SPI_GETCLIENTAREAANIMATION) == (int64_t)(4162U), "SPI_GETCLIENTAREAANIMATION");
 
 _Static_assert((uint64_t)(uintptr_t)INVALID_HANDLE_VALUE == UINT64_C(0xFFFFFFFFFFFFFFFF), "INVALID_HANDLE_VALUE");
 _Static_assert((uint64_t)INVALID_SOCKET == UINT64_C(0xFFFFFFFFFFFFFFFF), "INVALID_SOCKET");
@@ -1935,6 +2023,6 @@ int main(void) {
     if (memcmp(&c_FileOpenDialog, &CLSID_FileOpenDialog, sizeof(GUID)) != 0) { return 3; }
     const GUID c_FileSaveDialog = { 0xC0B4E2F3U, 0xBA21U, 0x4773U, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
     if (memcmp(&c_FileSaveDialog, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) { return 3; }
-    printf("ok: verified 117 structs, 767 constants, 95 COM vtbl slots, 11 GUIDs, and 41 DLL exports against Windows SDK\n");
+    printf("ok: verified 121 structs, 833 constants, 95 COM vtbl slots, 11 GUIDs, and 41 DLL exports against Windows SDK\n");
     return 0;
 }

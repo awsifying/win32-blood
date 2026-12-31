@@ -185,6 +185,20 @@ pub struct Hpowernotify {
     pub raw: u64
 }
 
+/// GDI font handle (`HFONT`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hfont {
+    pub raw: u64
+}
+
+/// GDI region handle (`HRGN`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hrgn {
+    pub raw: u64
+}
+
 pub fn Handle.null() -> Handle { Handle { raw: 0 } }
 pub fn Handle.invalid() -> Handle { Handle { raw: INVALID_HANDLE_VALUE } }
 pub fn Handle.from_raw(raw: u64) -> Handle { Handle { raw } }
@@ -319,3 +333,13 @@ pub fn Hpowernotify.null() -> Hpowernotify { Hpowernotify { raw: 0 } }
 pub fn Hpowernotify.from_raw(raw: u64) -> Hpowernotify { Hpowernotify { raw } }
 pub fn Hpowernotify.raw(h: Hpowernotify) -> u64 { h.raw }
 pub fn Hpowernotify.is_null(h: Hpowernotify) -> bool { h.raw == 0 }
+
+pub fn Hfont.null() -> Hfont { Hfont { raw: 0 } }
+pub fn Hfont.from_raw(raw: u64) -> Hfont { Hfont { raw } }
+pub fn Hfont.raw(h: Hfont) -> u64 { h.raw }
+pub fn Hfont.is_null(h: Hfont) -> bool { h.raw == 0 }
+
+pub fn Hrgn.null() -> Hrgn { Hrgn { raw: 0 } }
+pub fn Hrgn.from_raw(raw: u64) -> Hrgn { Hrgn { raw } }
+pub fn Hrgn.raw(h: Hrgn) -> u64 { h.raw }
+pub fn Hrgn.is_null(h: Hrgn) -> bool { h.raw == 0 }

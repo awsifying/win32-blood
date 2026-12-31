@@ -60,6 +60,10 @@ test "distinct handle null checks" {
     assert !windows_core.HeapHandle.from_raw(17).is_null()
     assert windows_core.Hpowernotify.null().is_null()
     assert !windows_core.Hpowernotify.from_raw(18).is_null()
+    assert windows_core.Hfont.null().is_null()
+    assert !windows_core.Hfont.from_raw(19).is_null()
+    assert windows_core.Hrgn.null().is_null()
+    assert !windows_core.Hrgn.from_raw(20).is_null()
 }
 
 test "BOOL and Boolean helpers" {

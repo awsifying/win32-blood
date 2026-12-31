@@ -2,6 +2,8 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.gdi
 
+pub const AC_SRC_OVER: u32 = 0
+pub const AC_SRC_ALPHA: u32 = 1
 pub const WHITE_BRUSH: i32 = 0
 pub const BLACK_BRUSH: i32 = 4
 pub const NULL_BRUSH: i32 = 5
@@ -21,6 +23,34 @@ pub const DIB_RGB_COLORS: u32 = 0
 pub const DIB_PAL_COLORS: u32 = 1
 pub const ENUM_CURRENT_SETTINGS: u32 = 0xFFFFFFFF
 pub const ENUM_REGISTRY_SETTINGS: u32 = 0xFFFFFFFE
+pub const RDW_INVALIDATE: u32 = 1
+pub const RDW_INTERNALPAINT: u32 = 2
+pub const RDW_ERASE: u32 = 4
+pub const RDW_VALIDATE: u32 = 8
+pub const RDW_NOINTERNALPAINT: u32 = 0x10
+pub const RDW_NOERASE: u32 = 0x20
+pub const RDW_NOCHILDREN: u32 = 0x40
+pub const RDW_ALLCHILDREN: u32 = 0x80
+pub const RDW_UPDATENOW: u32 = 0x100
+pub const RDW_ERASENOW: u32 = 0x200
+pub const RDW_FRAME: u32 = 0x400
+pub const RDW_NOFRAME: u32 = 0x800
+pub const DT_TOP: u32 = 0
+pub const DT_LEFT: u32 = 0
+pub const DT_CENTER: u32 = 1
+pub const DT_RIGHT: u32 = 2
+pub const DT_VCENTER: u32 = 4
+pub const DT_BOTTOM: u32 = 8
+pub const DT_WORDBREAK: u32 = 0x10
+pub const DT_SINGLELINE: u32 = 0x20
+pub const DT_EXPANDTABS: u32 = 0x40
+pub const DT_NOCLIP: u32 = 0x100
+pub const DT_CALCRECT: u32 = 0x400
+pub const DT_NOPREFIX: u32 = 0x800
+pub const DT_END_ELLIPSIS: u32 = 0x8000
+pub const DT_PATH_ELLIPSIS: u32 = 0x4000
+pub const DT_EDITCONTROL: u32 = 0x2000
+pub const DT_HIDEPREFIX: u32 = 0x100000
 
 /// `#pragma pack(2)`: sizeof = 14, align = 2.
 @derive(Copy)
@@ -134,6 +164,15 @@ pub struct DevModeW {
     pub dm_reserved2: u32 = 0
     pub dm_panning_width: u32 = 0
     pub dm_panning_height: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct BlendFunction {
+    pub blend_op: u8 = 0
+    pub blend_flags: u8 = 0
+    pub source_constant_alpha: u8 = 0
+    pub alpha_format: u8 = 0
 }
 
 pub fn get_dc(h_wnd: windows_core.Hwnd) -> windows_core.Hdc needs { windows_sys.User32 } {
@@ -281,4 +320,78 @@ pub fn get_di_bits(
 }
 pub fn gdi_flush() -> i32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.gdi_flush()
+}
+pub fn client_to_screen(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.client_to_screen(h_wnd, mut lp_point)
+}
+pub fn create_bitmap(
+    n_width: i32,
+    n_height: i32,
+    n_planes: u32,
+    n_bit_count: u32,
+    lp_bits: Option<std.ffi.Ptr<u8>>,
+) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.create_bitmap(n_width, n_height, n_planes, n_bit_count, lp_bits)
+}
+pub fn create_font_w(
+    c_height: i32,
+    c_width: i32,
+    c_escapement: i32,
+    c_orientation: i32,
+    c_weight: i32,
+    b_italic: u32,
+    b_underline: u32,
+    b_strike_out: u32,
+    i_char_set: u32,
+    i_out_precision: u32,
+    i_clip_precision: u32,
+    i_quality: u32,
+    i_pitch_and_family: u32,
+    psz_face_name: Option<[u16]>,
+) -> windows_core.Hfont needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.create_font_w(c_height, c_width, c_escapement, c_orientation, c_weight, b_italic, b_underline, b_strike_out, i_char_set, i_out_precision, i_clip_precision, i_quality, i_pitch_and_family, psz_face_name)
+}
+pub fn draw_focus_rect(h_dc: windows_core.Hdc, lprc: windows_sys.win32.foundation.Rect) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.draw_focus_rect(h_dc, lprc)
+}
+pub fn draw_text_w(
+    hdc: windows_core.Hdc,
+    lpch_text: [u16],
+    cch_text: i32,
+    mut lprc: windows_sys.win32.foundation.Rect,
+    format: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.draw_text_w(hdc, lpch_text, cch_text, mut lprc, format)
+}
+pub fn invalidate_rect(
+    h_wnd: windows_core.Hwnd,
+    lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+    b_erase: i32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.invalidate_rect(h_wnd, lp_rect, b_erase)
+}
+pub fn map_window_points(
+    h_wnd_from: windows_core.Hwnd,
+    h_wnd_to: windows_core.Hwnd,
+    lp_points: [windows_sys.win32.foundation.Point],
+    c_points: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.map_window_points(h_wnd_from, h_wnd_to, lp_points, c_points)
+}
+pub fn redraw_window(
+    h_wnd: windows_core.Hwnd,
+    lprc_update: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+    hrgn_update: windows_core.Hrgn,
+    flags: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.redraw_window(h_wnd, lprc_update, hrgn_update, flags)
+}
+pub fn set_bk_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.set_bk_color(hdc, color)
+}
+pub fn set_dc_brush_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.set_dc_brush_color(hdc, color)
+}
+pub fn update_window(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.update_window(h_wnd)
 }

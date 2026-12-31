@@ -2,13 +2,13 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **395 functions** across 23 DLLs, **117 `@repr(C)` structs**, **767 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **55 official `Win32.*` modules**.
+Covers **430 functions** across 25 DLLs, **121 `@repr(C)` structs**, **833 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **56 official `Win32.*` modules**.
 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood

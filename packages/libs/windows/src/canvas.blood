@@ -238,7 +238,7 @@ pub fn HwndRenderTarget.resize(
     }
     let sz: windows_sys.win32.graphics.direct2d.common.D2dSizeU =
         windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height }
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_hwnd_render_target_resize(fp, rt.ptr.raw(), sz)
+    let hr: i32 = windows_sys.ComVtbl.id2_d1_hwnd_render_target_resize(fp, rt.ptr.raw(), mut sz)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1HwndRenderTarget::Resize" }
     }

@@ -256,3 +256,19 @@ pub fn sh_parse_display_name(
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_parse_display_name(psz_name, pbc, mut ppidl, sfgao_in, psfgao_out)
 }
+pub fn def_subclass_proc(
+    h_wnd: windows_core.Hwnd,
+    u_msg: u32,
+    w_param: u64,
+    l_param: i64,
+) -> i64 needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.def_subclass_proc(h_wnd, u_msg, w_param, l_param)
+}
+pub fn set_window_subclass(
+    h_wnd: windows_core.Hwnd,
+    pfn_subclass: u64,
+    u_id_subclass: u64,
+    dw_ref_data: u64,
+) -> i32 needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.set_window_subclass(h_wnd, pfn_subclass, u_id_subclass, dw_ref_data)
+}

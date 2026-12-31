@@ -3,3 +3,11 @@
 namespace windows_sys.win32.system.windows_programming
 
 pub const INFINITE: u32 = 0xFFFFFFFF
+
+pub fn mul_div(
+    n_number: i32,
+    n_numerator: i32,
+    n_denominator: i32,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.mul_div(n_number, n_numerator, n_denominator)
+}

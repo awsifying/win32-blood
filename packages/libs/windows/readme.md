@@ -5,9 +5,9 @@ Idiomatic, validated safe wrappers over [`windows_sys`](../sys/readme.md), mirro
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood

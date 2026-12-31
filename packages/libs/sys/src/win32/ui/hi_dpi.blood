@@ -28,3 +28,12 @@ pub fn get_dpi_for_monitor(
 pub fn get_system_metrics_for_dpi(n_index: i32, dpi: u32) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.get_system_metrics_for_dpi(n_index, dpi)
 }
+pub fn adjust_window_rect_ex_for_dpi(
+    mut lp_rect: windows_sys.win32.foundation.Rect,
+    dw_style: u32,
+    b_menu: i32,
+    dw_ex_style: u32,
+    dpi: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.adjust_window_rect_ex_for_dpi(mut lp_rect, dw_style, b_menu, dw_ex_style, dpi)
+}

@@ -208,3 +208,6 @@ pub fn move_file_ex_w(
 pub fn get_file_type(h_file: windows_core.Handle) -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_file_type(h_file)
 }
+pub fn create_directory_w(lp_path_name: [u16], lp_security_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.create_directory_w(lp_path_name, lp_security_attributes)
+}

@@ -2,8 +2,8 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.time
 
-pub fn file_time_to_system_time(lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 needs { windows_sys.Kernel32 } {
-    windows_sys.Kernel32.file_time_to_system_time(lp_file_time, mut lp_system_time)
+pub fn file_time_to_system_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.file_time_to_system_time(mut lp_file_time, mut lp_system_time)
 }
 pub fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.system_time_to_file_time(lp_system_time, mut lp_file_time)

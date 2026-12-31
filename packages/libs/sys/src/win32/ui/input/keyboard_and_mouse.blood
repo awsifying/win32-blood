@@ -105,3 +105,21 @@ pub fn send_input(
 ) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.send_input(c_inputs, p_inputs, cb_size)
 }
+pub fn get_active_window() -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_active_window()
+}
+pub fn get_capture() -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_capture()
+}
+pub fn get_focus() -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_focus()
+}
+pub fn release_capture() -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.release_capture()
+}
+pub fn set_capture(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.set_capture(h_wnd)
+}
+pub fn set_focus(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.set_focus(h_wnd)
+}

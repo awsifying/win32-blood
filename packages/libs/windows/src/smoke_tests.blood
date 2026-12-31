@@ -1494,3 +1494,173 @@ test "Job objects, SRW locks, popup menus, DPI metrics, disk, recycle bin, IpHlp
         assert windows_sys.win32.foundation.get_last_error() == 1168
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
+    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.User32, windows_sys.Gdi32, windows_sys.ComCtl32, windows_sys.Crypt32 } {
+        // MulDiv
+        assert windows_sys.win32.system.windows_programming.mul_div(100, 144, 96) == 150
+
+        // MultiByteToWideChar / WideCharToMultiByte (UTF-8)
+        let utf8_in: [u8; 5] = [119, 105, 110, 51, 50]
+        let wide_out: Vec<u16> = [0, 0, 0, 0, 0, 0, 0, 0]
+        let wlen: i32 = windows_sys.win32.globalization.multi_byte_to_wide_char(
+            windows_sys.win32.globalization.CP_UTF8,
+            windows_sys.win32.globalization.MB_ERR_INVALID_CHARS,
+            utf8_in,
+            5,
+            mut wide_out.slice_mut(0, 8),
+            8,
+        )
+        assert wlen == 5
+        assert wide_out[0] == 119 && wide_out[4] == 50
+        let mlen: i32 = windows_sys.win32.globalization.wide_char_to_multi_byte(
+            windows_sys.win32.globalization.CP_UTF8,
+            windows_sys.win32.globalization.WC_ERR_INVALID_CHARS,
+            wide_out.view_of(),
+            wlen,
+            .None,
+            0,
+            .None,
+            .None,
+        )
+        assert mlen == 5
+
+        // AdjustWindowRectExForDpi
+        let rc: windows_sys.win32.foundation.Rect =
+            windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 320, bottom: 240 }
+        let adj_ok: i32 = windows_sys.win32.ui.hi_dpi.adjust_window_rect_ex_for_dpi(
+            mut rc,
+            windows_sys.win32.ui.windows_and_messaging.WS_OVERLAPPEDWINDOW,
+            0,
+            0,
+            96,
+        )
+        assert windows_core.is_true(adj_ok)
+        assert (rc.right - rc.left) > 320
+        assert (rc.bottom - rc.top) > 240
+
+        // Input query APIs + thread timer create/kill
+        let _active: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_active_window()
+        let _cap: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_capture()
+        let _foc: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_focus()
+        let tid: u64 = windows_sys.win32.ui.windows_and_messaging.set_timer(
+            windows_core.Hwnd.null(),
+            0,
+            1000,
+            0,
+        )
+        assert tid != 0
+        assert windows_core.is_true(
+            windows_sys.win32.ui.windows_and_messaging.kill_timer(windows_core.Hwnd.null(), tid),
+        )
+
+        // GDI CreateBitmap, CreateFontW, SetBkColor, SetDCBrushColor, DrawTextW (DT_CALCRECT)
+        let dc: windows_core.Hdc =
+            windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
+        assert !dc.is_null()
+        let bmp: windows_core.Hbitmap =
+            windows_sys.win32.graphics.gdi.create_bitmap(16, 16, 1, 1, .None)
+        assert !bmp.is_null()
+        let font: windows_core.Hfont = windows_sys.win32.graphics.gdi.create_font_w(
+            -14, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, .None,
+        )
+        assert !font.is_null()
+        let prev_bk: u32 = windows_sys.win32.graphics.gdi.set_bk_color(dc, 0x00102030)
+        assert prev_bk != 0xFFFFFFFF
+        let prev_br: u32 = windows_sys.win32.graphics.gdi.set_dc_brush_color(dc, 0x00304050)
+        assert prev_br != 0xFFFFFFFF
+        let old_font: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.select_object(
+            dc,
+            windows_core.Hgdiobj.from_raw(font.raw()),
+        )
+        let calc_rc: windows_sys.win32.foundation.Rect =
+            windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 0, bottom: 0 }
+        let dt_h: i32 = windows_sys.win32.graphics.gdi.draw_text_w(
+            dc,
+            wide_out.view_of(),
+            wlen,
+            mut calc_rc,
+            windows_sys.win32.graphics.gdi.DT_CALCRECT | windows_sys.win32.graphics.gdi.DT_SINGLELINE,
+        )
+        assert dt_h > 0
+        assert calc_rc.right > 0
+        let _ = windows_sys.win32.graphics.gdi.select_object(dc, old_font)
+        assert windows_sys.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(font.raw())) != 0
+        assert windows_sys.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(bmp.raw())) != 0
+        assert windows_sys.win32.graphics.gdi.delete_dc(dc) != 0
+
+        // InitCommonControlsEx (ICC_WIN95_CLASSES works without a ComCtl32 v6 manifest;
+        // ICC_STANDARD_CLASSES returns 0 on unmanifested console binaries).
+        let icc: windows_sys.win32.ui.controls.InitCommonControlsEx =
+            windows_sys.win32.ui.controls.InitCommonControlsEx {
+                dw_size: std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>().to_u32(),
+                dw_icc: windows_sys.win32.ui.controls.ICC_WIN95_CLASSES,
+            }
+        assert icc.dw_size == 8
+        assert windows_core.is_true(windows_sys.win32.ui.controls.init_common_controls_ex(mut icc))
+
+        // Verify FileTimeToSystemTime (also takes const 8-byte struct pointer)
+        let now_st: windows_sys.win32.foundation.SystemTime = windows.time.DateTime.now().to_system_time()?
+        assert now_st.w_year >= 2024
+
+        // DPAPI CryptProtectData / CryptUnprotectData round-trip
+        let dpapi_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            4096,
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        dpapi_mem.write_at(0, 102)
+        dpapi_mem.write_at(1, 111)
+        dpapi_mem.write_at(2, 120)
+        dpapi_mem.write_at(3, 45)
+        dpapi_mem.write_at(4, 100)
+        dpapi_mem.write_at(5, 112)
+        dpapi_mem.write_at(6, 97)
+        dpapi_mem.write_at(7, 112)
+        dpapi_mem.write_at(8, 105)
+        let in_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
+            windows_sys.win32.security.cryptography.CryptoApiBlob {
+                cb_data: 9,
+                pb_data: dpapi_mem.raw(),
+            }
+        let enc_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
+            windows_sys.win32.security.cryptography.CryptoApiBlob {}
+        let prot_ok: i32 = windows_sys.win32.security.cryptography.crypt_protect_data(
+            mut in_blob,
+            .None,
+            .None,
+            .None,
+            .None,
+            windows_sys.win32.security.cryptography.CRYPTPROTECT_UI_FORBIDDEN,
+            mut enc_blob,
+        )
+        assert windows_core.is_true(prot_ok)
+        assert enc_blob.cb_data > 9 && enc_blob.pb_data != 0
+
+        let dec_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
+            windows_sys.win32.security.cryptography.CryptoApiBlob {}
+        let unprot_ok: i32 = windows_sys.win32.security.cryptography.crypt_unprotect_data(
+            mut enc_blob,
+            .None,
+            .None,
+            .None,
+            .None,
+            windows_sys.win32.security.cryptography.CRYPTPROTECT_UI_FORBIDDEN,
+            mut dec_blob,
+        )
+        assert windows_core.is_true(unprot_ok)
+        assert dec_blob.cb_data == 9 && dec_blob.pb_data != 0
+        let dec_ptr: std.ffi.Ptr<u8> = std.ffi.Ptr.from_raw<u8>(dec_blob.pb_data)
+        assert dec_ptr.read_at(0) == 102 && dec_ptr.read_at(4) == 100 && dec_ptr.read_at(8) == 105
+        assert windows_sys.win32.system.memory.local_free(enc_blob.pb_data.to_i64()) == 0
+        assert windows_sys.win32.system.memory.local_free(dec_blob.pb_data.to_i64()) == 0
+        windows.win32.system.memory.virtual_free(
+            dpapi_mem,
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )?
+    }
+}

@@ -82,6 +82,8 @@ HANDLE_TYPES: dict[str, str] = {
     "HWINEVENTHOOK": "windows_core.Hwineventhook",
     "HeapHandle": "windows_core.HeapHandle",
     "HPOWERNOTIFY": "windows_core.Hpowernotify",
+    "HFONT": "windows_core.Hfont",
+    "HRGN": "windows_core.Hrgn",
     "CreatedHDC": "windows_core.Hdc",
     "FindFileHandle": "windows_core.FindFileHandle",
 }
@@ -204,6 +206,10 @@ STRUCT_NAMES: dict[str, str] = {
     "SHFILEOPSTRUCTW": "ShFileOpStructW",
     "SHELLEXECUTEINFOW": "ShellExecuteInfoW",
     "SHQUERYRBINFO": "ShQueryRbInfo",
+    "BLENDFUNCTION": "BlendFunction",
+    "CRYPTOAPI_BLOB": "CryptoApiBlob",
+    "CRYPTPROTECT_PROMPTSTRUCT": "CryptProtectPromptStruct",
+    "INITCOMMONCONTROLSEX": "InitCommonControlsEx",
 }
 
 STRUCT_NAMESPACES: dict[str, str] = {
@@ -324,10 +330,15 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "SHFILEOPSTRUCTW": "windows_sys.win32.ui.shell",
     "SHELLEXECUTEINFOW": "windows_sys.win32.ui.shell",
     "SHQUERYRBINFO": "windows_sys.win32.ui.shell",
+    "BLENDFUNCTION": "windows_sys.win32.graphics.gdi",
+    "CRYPTOAPI_BLOB": "windows_sys.win32.security.cryptography",
+    "CRYPTPROTECT_PROMPTSTRUCT": "windows_sys.win32.security.cryptography",
+    "INITCOMMONCONTROLSEX": "windows_sys.win32.ui.controls",
 }
 
 C_STRUCT_TYPE_OVERRIDES: dict[str, str] = {
     "WSAData": "WSADATA",
+    "CRYPTOAPI_BLOB": "DATA_BLOB",
 }
 
 ENUM_BASE_OVERRIDE: dict[str, str] = {
@@ -449,6 +460,18 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "DXGI_ALPHA_MODE": "u32",
     "BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS": "u32",
     "NCRYPT_FLAGS": "u32",
+    "MULTI_BYTE_TO_WIDE_CHAR_FLAGS": "u32",
+    "DRAW_TEXT_FORMAT": "u32",
+    "FONT_CLIP_PRECISION": "u32",
+    "FONT_OUTPUT_PRECISION": "u32",
+    "FONT_PITCH_AND_FAMILY": "u32",
+    "FONT_QUALITY": "u32",
+    "REDRAW_WINDOW_FLAGS": "u32",
+    "DI_FLAGS": "u32",
+    "SYSTEM_PARAMETERS_INFO_ACTION": "u32",
+    "SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS": "u32",
+    "UPDATE_LAYERED_WINDOW_FLAGS": "u32",
+    "INITCOMMONCONTROLSEX_ICC": "u32",
     "WINHTTP_ACCESS_TYPE": "u32",
     "WINHTTP_OPEN_REQUEST_FLAGS": "u32",
     "INTERNET_PORT": "u16",
@@ -536,6 +559,8 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "api-ms-win-shcore-scaling-l1-1-1.dll": "Shcore",
     "POWRPROF.dll": "PowrProf",
     "IPHLPAPI.dll": "IpHlpApi",
+    "CRYPT32.dll": "Crypt32",
+    "COMCTL32.dll": "ComCtl32",
 }
 
 DLL_LINK_LIBS: dict[str, str] = {
@@ -562,6 +587,8 @@ DLL_LINK_LIBS: dict[str, str] = {
     "api-ms-win-shcore-scaling-l1-1-1.dll": "shcore",
     "POWRPROF.dll": "powrprof",
     "IPHLPAPI.dll": "iphlpapi",
+    "CRYPT32.dll": "crypt32",
+    "COMCTL32.dll": "comctl32",
 }
 
 REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
@@ -780,6 +807,8 @@ FUNCTION_POINTER_TYPES: dict[str, str] = {
     "PROC": "u64",
     "WINEVENTPROC": "u64",
     "BFFCALLBACK": "u64",
+    "TIMERPROC": "u64",
+    "SUBCLASSPROC": "u64",
 }
 
 MAX_COPY_STRUCT_BYTES = 64
@@ -1399,6 +1428,10 @@ def resolve_pointer_param(
                 decl = f"{name}: Option<std.ffi.{ptr_kind}<{sname}>>"
                 return ParamSpec(name, decl, decl, name)
             if is_const:
+                struct_spec = build_struct_spec(ref_name, types, STRUCT_NAMESPACES[ref_name])
+                if struct_spec.size in (1, 2, 4, 8):
+                    decl = f"mut {name}: {sname}"
+                    return ParamSpec(name, decl, decl, f"mut {name}")
                 decl = f"{name}: {sname}"
                 return ParamSpec(name, decl, decl, name)
             decl = f"mut {name}: {sname}"
@@ -1993,6 +2026,8 @@ def render_abi_check_c(
         "#include <sddl.h>",
         "#include <powrprof.h>",
         "#include <iphlpapi.h>",
+        "#include <wincrypt.h>",
+        "#include <commctrl.h>",
         "",
         "/* Struct size, alignment, and per-field offset assertions against Windows SDK. */",
     ]

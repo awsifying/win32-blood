@@ -101,7 +101,7 @@ pub fn DateTime.now_precise() -> DateTime needs { windows_sys.Kernel32 } {
 pub fn DateTime.to_system_time(dt: DateTime) -> windows_sys.win32.foundation.SystemTime needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let ft: windows_sys.win32.foundation.FileTime = dt.to_file_time()
     let st: windows_sys.win32.foundation.SystemTime = windows_sys.win32.foundation.SystemTime {}
-    let ok: i32 = windows_sys.win32.system.time.file_time_to_system_time(ft, mut st)
+    let ok: i32 = windows_sys.win32.system.time.file_time_to_system_time(mut ft, mut st)
     if ok == 0 {
         fail windows_core.Error {
             code: windows_sys.win32.foundation.get_last_error(),

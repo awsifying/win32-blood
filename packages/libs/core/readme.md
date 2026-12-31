@@ -7,7 +7,7 @@ Contains zero `extern` declarations and requires no `allow_ffi` flag. For live C
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.2 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
 ```
 
 ```blood

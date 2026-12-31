@@ -297,6 +297,25 @@ pub shareable extern service BCrypt {
     fn b_crypt_destroy_key(h_key: windows_core.BcryptKeyHandle) -> i32 = "BCryptDestroyKey"
 }
 
+pub shareable extern service ComCtl32 {
+    @target(os: "windows")
+    fn init_common_controls_ex(mut picce: windows_sys.win32.ui.controls.InitCommonControlsEx) -> i32 = "InitCommonControlsEx"
+    @target(os: "windows")
+    fn def_subclass_proc(
+        h_wnd: windows_core.Hwnd,
+        u_msg: u32,
+        w_param: u64,
+        l_param: i64,
+    ) -> i64 = "DefSubclassProc"
+    @target(os: "windows")
+    fn set_window_subclass(
+        h_wnd: windows_core.Hwnd,
+        pfn_subclass: u64,
+        u_id_subclass: u64,
+        dw_ref_data: u64,
+    ) -> i32 = "SetWindowSubclass"
+}
+
 pub shareable extern service Comdlg32 {
     @target(os: "windows")
     fn get_open_file_name_w(mut param0: windows_sys.win32.ui.controls.dialogs.OpenFileNameW) -> i32 = "GetOpenFileNameW"
@@ -304,6 +323,29 @@ pub shareable extern service Comdlg32 {
     fn get_save_file_name_w(mut param0: windows_sys.win32.ui.controls.dialogs.OpenFileNameW) -> i32 = "GetSaveFileNameW"
     @target(os: "windows")
     fn comm_dlg_extended_error() -> u32 = "CommDlgExtendedError"
+}
+
+pub shareable extern service Crypt32 {
+    @target(os: "windows")
+    fn crypt_protect_data(
+        mut p_data_in: windows_sys.win32.security.cryptography.CryptoApiBlob,
+        @ptr sz_data_descr: Option<[u16]>,
+        p_optional_entropy: Option<std.ffi.MutPtr<windows_sys.win32.security.cryptography.CryptoApiBlob>>,
+        pv_reserved: Option<std.ffi.MutPtr<u8>>,
+        p_prompt_struct: Option<std.ffi.MutPtr<windows_sys.win32.security.cryptography.CryptProtectPromptStruct>>,
+        dw_flags: u32,
+        mut p_data_out: windows_sys.win32.security.cryptography.CryptoApiBlob,
+    ) -> i32 = "CryptProtectData"
+    @target(os: "windows")
+    fn crypt_unprotect_data(
+        mut p_data_in: windows_sys.win32.security.cryptography.CryptoApiBlob,
+        ppsz_data_descr: Option<std.ffi.Ptr<u64>>,
+        p_optional_entropy: Option<std.ffi.MutPtr<windows_sys.win32.security.cryptography.CryptoApiBlob>>,
+        pv_reserved: Option<std.ffi.MutPtr<u8>>,
+        p_prompt_struct: Option<std.ffi.MutPtr<windows_sys.win32.security.cryptography.CryptProtectPromptStruct>>,
+        dw_flags: u32,
+        mut p_data_out: windows_sys.win32.security.cryptography.CryptoApiBlob,
+    ) -> i32 = "CryptUnprotectData"
 }
 
 pub shareable extern service D2d1 {
@@ -504,6 +546,35 @@ pub shareable extern service Gdi32 {
     @target(os: "windows")
     fn gdi_flush() -> i32 = "GdiFlush"
     @target(os: "windows")
+    fn create_bitmap(
+        n_width: i32,
+        n_height: i32,
+        n_planes: u32,
+        n_bit_count: u32,
+        lp_bits: Option<std.ffi.Ptr<u8>>,
+    ) -> windows_core.Hbitmap = "CreateBitmap"
+    @target(os: "windows")
+    fn create_font_w(
+        c_height: i32,
+        c_width: i32,
+        c_escapement: i32,
+        c_orientation: i32,
+        c_weight: i32,
+        b_italic: u32,
+        b_underline: u32,
+        b_strike_out: u32,
+        i_char_set: u32,
+        i_out_precision: u32,
+        i_clip_precision: u32,
+        i_quality: u32,
+        i_pitch_and_family: u32,
+        @ptr psz_face_name: Option<[u16]>,
+    ) -> windows_core.Hfont = "CreateFontW"
+    @target(os: "windows")
+    fn set_bk_color(hdc: windows_core.Hdc, color: u32) -> u32 = "SetBkColor"
+    @target(os: "windows")
+    fn set_dc_brush_color(hdc: windows_core.Hdc, color: u32) -> u32 = "SetDCBrushColor"
+    @target(os: "windows")
     fn choose_pixel_format(hdc: windows_core.Hdc, ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor) -> i32 = "ChoosePixelFormat"
     @target(os: "windows")
     fn set_pixel_format(
@@ -543,6 +614,26 @@ pub shareable extern service Kernel32 {
         dw_mask: u32,
         dw_flags: u32,
     ) -> i32 = "SetHandleInformation"
+    @target(os: "windows")
+    fn multi_byte_to_wide_char(
+        code_page: u32,
+        dw_flags: u32,
+        @ptr lp_multi_byte_str: [u8],
+        cb_multi_byte: i32,
+        @ptr mut lp_wide_char_str: [u16],
+        cch_wide_char: i32,
+    ) -> i32 = "MultiByteToWideChar"
+    @target(os: "windows")
+    fn wide_char_to_multi_byte(
+        code_page: u32,
+        dw_flags: u32,
+        @ptr lp_wide_char_str: [u16],
+        cch_wide_char: i32,
+        lp_multi_byte_str: Option<std.ffi.CStr>,
+        cb_multi_byte: i32,
+        lp_default_char: Option<std.ffi.CStr>,
+        lp_used_default_char: Option<std.ffi.MutPtr<i32>>,
+    ) -> i32 = "WideCharToMultiByte"
     @target(os: "windows")
     fn create_file_w(
         @ptr lp_file_name: [u16],
@@ -653,6 +744,8 @@ pub shareable extern service Kernel32 {
     ) -> i32 = "MoveFileExW"
     @target(os: "windows")
     fn get_file_type(h_file: windows_core.Handle) -> u32 = "GetFileType"
+    @target(os: "windows")
+    fn create_directory_w(@ptr lp_path_name: [u16], lp_security_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>) -> i32 = "CreateDirectoryW"
     @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
@@ -1111,9 +1204,15 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn get_process_handle_count(h_process: windows_core.Handle, mut pdw_handle_count: u32) -> i32 = "GetProcessHandleCount"
     @target(os: "windows")
-    fn file_time_to_system_time(lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
+    fn file_time_to_system_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
     @target(os: "windows")
     fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 = "SystemTimeToFileTime"
+    @target(os: "windows")
+    fn mul_div(
+        n_number: i32,
+        n_numerator: i32,
+        n_denominator: i32,
+    ) -> i32 = "MulDiv"
 }
 
 pub shareable extern service Ole32 {
@@ -1298,6 +1397,40 @@ pub shareable extern service User32 {
         mut lp_dev_mode: windows_sys.win32.graphics.gdi.DevModeW,
     ) -> i32 = "EnumDisplaySettingsW"
     @target(os: "windows")
+    fn client_to_screen(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 = "ClientToScreen"
+    @target(os: "windows")
+    fn draw_focus_rect(h_dc: windows_core.Hdc, lprc: windows_sys.win32.foundation.Rect) -> i32 = "DrawFocusRect"
+    @target(os: "windows")
+    fn draw_text_w(
+        hdc: windows_core.Hdc,
+        @ptr lpch_text: [u16],
+        cch_text: i32,
+        mut lprc: windows_sys.win32.foundation.Rect,
+        format: u32,
+    ) -> i32 = "DrawTextW"
+    @target(os: "windows")
+    fn invalidate_rect(
+        h_wnd: windows_core.Hwnd,
+        lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+        b_erase: i32,
+    ) -> i32 = "InvalidateRect"
+    @target(os: "windows")
+    fn map_window_points(
+        h_wnd_from: windows_core.Hwnd,
+        h_wnd_to: windows_core.Hwnd,
+        @ptr lp_points: [windows_sys.win32.foundation.Point],
+        c_points: u32,
+    ) -> i32 = "MapWindowPoints"
+    @target(os: "windows")
+    fn redraw_window(
+        h_wnd: windows_core.Hwnd,
+        lprc_update: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+        hrgn_update: windows_core.Hrgn,
+        flags: u32,
+    ) -> i32 = "RedrawWindow"
+    @target(os: "windows")
+    fn update_window(h_wnd: windows_core.Hwnd) -> i32 = "UpdateWindow"
+    @target(os: "windows")
     fn open_clipboard(h_wnd_new_owner: windows_core.Hwnd) -> i32 = "OpenClipboard"
     @target(os: "windows")
     fn close_clipboard() -> i32 = "CloseClipboard"
@@ -1338,6 +1471,14 @@ pub shareable extern service User32 {
     @target(os: "windows")
     fn get_system_metrics_for_dpi(n_index: i32, dpi: u32) -> i32 = "GetSystemMetricsForDpi"
     @target(os: "windows")
+    fn adjust_window_rect_ex_for_dpi(
+        mut lp_rect: windows_sys.win32.foundation.Rect,
+        dw_style: u32,
+        b_menu: i32,
+        dw_ex_style: u32,
+        dpi: u32,
+    ) -> i32 = "AdjustWindowRectExForDpi"
+    @target(os: "windows")
     fn get_raw_input_device_list(
         p_raw_input_device_list: Option<std.ffi.MutPtr<u8>>,
         mut pui_num_devices: u32,
@@ -1376,6 +1517,18 @@ pub shareable extern service User32 {
         @ptr p_inputs: [windows_sys.win32.ui.input.keyboard_and_mouse.Input],
         cb_size: i32,
     ) -> u32 = "SendInput"
+    @target(os: "windows")
+    fn get_active_window() -> windows_core.Hwnd = "GetActiveWindow"
+    @target(os: "windows")
+    fn get_capture() -> windows_core.Hwnd = "GetCapture"
+    @target(os: "windows")
+    fn get_focus() -> windows_core.Hwnd = "GetFocus"
+    @target(os: "windows")
+    fn release_capture() -> i32 = "ReleaseCapture"
+    @target(os: "windows")
+    fn set_capture(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "SetCapture"
+    @target(os: "windows")
+    fn set_focus(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "SetFocus"
     @target(os: "windows")
     fn message_box_w(
         h_wnd: windows_core.Hwnd,
@@ -1626,6 +1779,52 @@ pub shareable extern service User32 {
     ) -> i32 = "PostThreadMessageW"
     @target(os: "windows")
     fn allow_set_foreground_window(dw_process_id: u32) -> i32 = "AllowSetForegroundWindow"
+    @target(os: "windows")
+    fn clip_cursor(lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>) -> i32 = "ClipCursor"
+    @target(os: "windows")
+    fn draw_icon_ex(
+        hdc: windows_core.Hdc,
+        x_left: i32,
+        y_top: i32,
+        h_icon: windows_core.Hicon,
+        cx_width: i32,
+        cy_width: i32,
+        istep_if_ani_cur: u32,
+        hbr_flicker_free_draw: windows_core.Hbrush,
+        di_flags: u32,
+    ) -> i32 = "DrawIconEx"
+    @target(os: "windows")
+    fn get_dlg_ctrl_id(h_wnd: windows_core.Hwnd) -> i32 = "GetDlgCtrlID"
+    @target(os: "windows")
+    fn kill_timer(h_wnd: windows_core.Hwnd, u_id_event: u64) -> i32 = "KillTimer"
+    @target(os: "windows")
+    fn set_timer(
+        h_wnd: windows_core.Hwnd,
+        n_id_event: u64,
+        u_elapse: u32,
+        lp_timer_func: u64,
+    ) -> u64 = "SetTimer"
+    @target(os: "windows")
+    fn show_cursor(b_show: i32) -> i32 = "ShowCursor"
+    @target(os: "windows")
+    fn system_parameters_info_w(
+        ui_action: u32,
+        ui_param: u32,
+        pv_param: Option<std.ffi.MutPtr<u8>>,
+        f_win_ini: u32,
+    ) -> i32 = "SystemParametersInfoW"
+    @target(os: "windows")
+    fn update_layered_window(
+        h_wnd: windows_core.Hwnd,
+        hdc_dst: windows_core.Hdc,
+        ppt_dst: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+        psize: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Size>>,
+        hdc_src: windows_core.Hdc,
+        ppt_src: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+        cr_key: u32,
+        pblend: Option<std.ffi.MutPtr<windows_sys.win32.graphics.gdi.BlendFunction>>,
+        dw_flags: u32,
+    ) -> i32 = "UpdateLayeredWindow"
 }
 
 pub shareable extern service WinHttp {
@@ -2093,7 +2292,7 @@ pub shareable extern service ComVtbl {
     fn id2_d1_render_target_get_pixel_size(fp: u64, this: u64, mut ret_val: windows_sys.win32.graphics.direct2d.common.D2dSizeU) -> u64
     @target(os: "windows")
     @indirect
-    fn id2_d1_hwnd_render_target_resize(fp: u64, this: u64, pixel_size: windows_sys.win32.graphics.direct2d.common.D2dSizeU) -> i32
+    fn id2_d1_hwnd_render_target_resize(fp: u64, this: u64, mut pixel_size: windows_sys.win32.graphics.direct2d.common.D2dSizeU) -> i32
     @target(os: "windows")
     @indirect
     fn id2_d1_hwnd_render_target_get_hwnd(fp: u64, this: u64) -> windows_core.Hwnd
