@@ -93,6 +93,16 @@ pub shareable extern service Advapi32 {
         lpcb_data: Option<std.ffi.MutPtr<u32>>,
     ) -> u32 = "RegEnumValueW"
     @target(os: "windows")
+    fn reg_get_value_w(
+        hkey: windows_core.Hkey,
+        @ptr lp_sub_key: Option<[u16]>,
+        @ptr lp_value: Option<[u16]>,
+        dw_flags: u32,
+        pdw_type: Option<std.ffi.MutPtr<u32>>,
+        pv_data: Option<std.ffi.MutPtr<u8>>,
+        pcb_data: Option<std.ffi.MutPtr<u32>>,
+    ) -> u32 = "RegGetValueW"
+    @target(os: "windows")
     fn open_sc_manager_w(
         @ptr lp_machine_name: Option<[u16]>,
         @ptr lp_database_name: Option<[u16]>,
@@ -318,6 +328,22 @@ pub shareable extern service Dwmapi {
     fn dwm_extend_frame_into_client_area(h_wnd: windows_core.Hwnd, p_mar_inset: windows_sys.win32.ui.controls.Margins) -> i32 = "DwmExtendFrameIntoClientArea"
     @target(os: "windows")
     fn dwm_is_composition_enabled(mut pf_enabled: i32) -> i32 = "DwmIsCompositionEnabled"
+    @target(os: "windows")
+    fn dwm_get_window_attribute(
+        hwnd: windows_core.Hwnd,
+        dw_attribute: i32,
+        pv_attribute: Option<std.ffi.MutPtr<u8>>,
+        cb_attribute: u32,
+    ) -> i32 = "DwmGetWindowAttribute"
+    @target(os: "windows")
+    fn dwm_set_window_attribute(
+        hwnd: windows_core.Hwnd,
+        dw_attribute: i32,
+        pv_attribute: Option<std.ffi.Ptr<u8>>,
+        cb_attribute: u32,
+    ) -> i32 = "DwmSetWindowAttribute"
+    @target(os: "windows")
+    fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 = "DwmGetColorizationColor"
 }
 
 pub shareable extern service Dxgi {
@@ -397,6 +423,27 @@ pub shareable extern service Gdi32 {
         y: i32,
         color: u32,
     ) -> u32 = "SetPixel"
+    @target(os: "windows")
+    fn create_dib_section(
+        hdc: windows_core.Hdc,
+        pbmi: windows_sys.win32.graphics.gdi.BitmapInfo,
+        usage: u32,
+        mut ppv_bits: u64,
+        h_section: windows_core.Handle,
+        offset: u32,
+    ) -> windows_core.Hbitmap = "CreateDIBSection"
+    @target(os: "windows")
+    fn get_di_bits(
+        hdc: windows_core.Hdc,
+        hbm: windows_core.Hbitmap,
+        start: u32,
+        c_lines: u32,
+        lpv_bits: Option<std.ffi.MutPtr<u8>>,
+        mut lpbmi: windows_sys.win32.graphics.gdi.BitmapInfo,
+        usage: u32,
+    ) -> i32 = "GetDIBits"
+    @target(os: "windows")
+    fn gdi_flush() -> i32 = "GdiFlush"
 }
 
 pub shareable extern service Kernel32 {
@@ -472,6 +519,17 @@ pub shareable extern service Kernel32 {
         lp_overlapped: Option<std.ffi.Ptr<u8>>,
         lp_completion_routine: u64,
     ) -> i32 = "ReadDirectoryChangesW"
+    @target(os: "windows")
+    fn flush_file_buffers(h_file: windows_core.Handle) -> i32 = "FlushFileBuffers"
+    @target(os: "windows")
+    fn get_file_information_by_handle(h_file: windows_core.Handle, mut lp_file_information: windows_sys.win32.storage.file_system.ByHandleFileInformation) -> i32 = "GetFileInformationByHandle"
+    @target(os: "windows")
+    fn set_file_information_by_handle(
+        h_file: windows_core.Handle,
+        file_information_class: i32,
+        lp_file_information: Option<std.ffi.Ptr<u8>>,
+        dw_buffer_size: u32,
+    ) -> i32 = "SetFileInformationByHandle"
     @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
@@ -640,6 +698,20 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn flush_view_of_file(lp_base_address: Option<std.ffi.Ptr<u8>>, dw_number_of_bytes_to_flush: u64) -> i32 = "FlushViewOfFile"
     @target(os: "windows")
+    fn get_process_heap() -> windows_core.HeapHandle = "GetProcessHeap"
+    @target(os: "windows")
+    fn heap_alloc(
+        h_heap: windows_core.HeapHandle,
+        dw_flags: u32,
+        dw_bytes: u64,
+    ) -> Option<std.ffi.MutPtr<u8>> = "HeapAlloc"
+    @target(os: "windows")
+    fn heap_free(
+        h_heap: windows_core.HeapHandle,
+        dw_flags: u32,
+        lp_mem: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "HeapFree"
+    @target(os: "windows")
     fn query_performance_counter(mut lp_performance_count: i64) -> i32 = "QueryPerformanceCounter"
     @target(os: "windows")
     fn query_performance_frequency(mut lp_frequency: i64) -> i32 = "QueryPerformanceFrequency"
@@ -651,6 +723,8 @@ pub shareable extern service Kernel32 {
     fn get_system_time_as_file_time(mut lp_system_time_as_file_time: windows_sys.win32.foundation.FileTime) = "GetSystemTimeAsFileTime"
     @target(os: "windows")
     fn get_system_time_precise_as_file_time(mut lp_system_time_as_file_time: windows_sys.win32.foundation.FileTime) = "GetSystemTimePreciseAsFileTime"
+    @target(os: "windows")
+    fn get_local_time(mut lp_system_time: windows_sys.win32.foundation.SystemTime) = "GetLocalTime"
     @target(os: "windows")
     fn get_current_process() -> windows_core.Handle = "GetCurrentProcess"
     @target(os: "windows")
@@ -746,6 +820,21 @@ pub shareable extern service Kernel32 {
         dw_thread_id: u32,
     ) -> windows_core.Handle = "OpenThread"
     @target(os: "windows")
+    fn query_full_process_image_name_w(
+        h_process: windows_core.Handle,
+        dw_flags: u32,
+        @ptr mut lp_exe_name: [u16],
+        mut lpdw_size: u32,
+    ) -> i32 = "QueryFullProcessImageNameW"
+    @target(os: "windows")
+    fn get_process_times(
+        h_process: windows_core.Handle,
+        mut lp_creation_time: windows_sys.win32.foundation.FileTime,
+        mut lp_exit_time: windows_sys.win32.foundation.FileTime,
+        mut lp_kernel_time: windows_sys.win32.foundation.FileTime,
+        mut lp_user_time: windows_sys.win32.foundation.FileTime,
+    ) -> i32 = "GetProcessTimes"
+    @target(os: "windows")
     fn file_time_to_system_time(lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
     @target(os: "windows")
     fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 = "SystemTimeToFileTime"
@@ -812,6 +901,16 @@ pub shareable extern service Kernel32 {
     ) -> u32 = "GetEnvironmentVariableW"
     @target(os: "windows")
     fn set_environment_variable_w(@ptr lp_name: [u16], @ptr lp_value: Option<[u16]>) -> i32 = "SetEnvironmentVariableW"
+    @target(os: "windows")
+    fn get_system_power_status(mut lp_system_power_status: windows_sys.win32.system.power.SystemPowerStatus) -> i32 = "GetSystemPowerStatus"
+    @target(os: "windows")
+    fn set_thread_execution_state(es_flags: u32) -> u32 = "SetThreadExecutionState"
+    @target(os: "windows")
+    fn k32_get_process_memory_info(
+        process: windows_core.Handle,
+        mut ppsmem_counters: windows_sys.win32.system.process_status.ProcessMemoryCounters,
+        cb: u32,
+    ) -> i32 = "K32GetProcessMemoryInfo"
 }
 
 pub shareable extern service Ole32 {
@@ -829,6 +928,10 @@ pub shareable extern service Ole32 {
         riid: windows_core.Guid,
         mut ppv: u64,
     ) -> i32 = "CoCreateInstance"
+    @target(os: "windows")
+    fn ole_initialize(pv_reserved: Option<std.ffi.Ptr<u8>>) -> i32 = "OleInitialize"
+    @target(os: "windows")
+    fn ole_uninitialize() = "OleUninitialize"
 }
 
 pub shareable extern service OpenGl32 {
@@ -866,6 +969,16 @@ pub shareable extern service OpenGl32 {
     fn gl_get_string(name: u32) -> Option<std.ffi.Ptr<u8>> = "glGetString"
 }
 
+pub shareable extern service Shcore {
+    @target(os: "windows")
+    fn get_dpi_for_monitor(
+        hmonitor: windows_core.Hmonitor,
+        dpi_type: i32,
+        mut dpi_x: u32,
+        mut dpi_y: u32,
+    ) -> i32 = "GetDpiForMonitor"
+}
+
 pub shareable extern service Shell32 {
     @target(os: "windows")
     fn shell_execute_w(
@@ -885,6 +998,12 @@ pub shareable extern service Shell32 {
         h_token: windows_core.Handle,
         ppsz_path: Option<std.ffi.Ptr<u64>>,
     ) -> i32 = "SHGetKnownFolderPath"
+    @target(os: "windows")
+    fn sh_query_user_notification_state(mut pquns: i32) -> i32 = "SHQueryUserNotificationState"
+    @target(os: "windows")
+    fn sh_browse_for_folder_w(mut lpbi: windows_sys.win32.ui.shell.BrowseInfoW) -> u64 = "SHBrowseForFolderW"
+    @target(os: "windows")
+    fn sh_get_path_from_id_list_w(pidl: Option<std.ffi.Ptr<u8>>, @ptr mut psz_path: [u16]) -> i32 = "SHGetPathFromIDListW"
 }
 
 pub shareable extern service User32 {
@@ -913,6 +1032,23 @@ pub shareable extern service User32 {
         lpfn_enum: u64,
         dw_data: i64,
     ) -> i32 = "EnumDisplayMonitors"
+    @target(os: "windows")
+    fn get_monitor_info_w(h_monitor: windows_core.Hmonitor, mut lpmi: windows_sys.win32.graphics.gdi.MonitorInfo) -> i32 = "GetMonitorInfoW"
+    @target(os: "windows")
+    fn monitor_from_point(pt: u64, dw_flags: u32) -> windows_core.Hmonitor = "MonitorFromPoint"
+    @target(os: "windows")
+    fn enum_display_devices_w(
+        @ptr lp_device: Option<[u16]>,
+        i_dev_num: u32,
+        mut lp_display_device: windows_sys.win32.graphics.gdi.DisplayDeviceW,
+        dw_flags: u32,
+    ) -> i32 = "EnumDisplayDevicesW"
+    @target(os: "windows")
+    fn enum_display_settings_w(
+        @ptr lpsz_device_name: Option<[u16]>,
+        i_mode_num: u32,
+        mut lp_dev_mode: windows_sys.win32.graphics.gdi.DevModeW,
+    ) -> i32 = "EnumDisplaySettingsW"
     @target(os: "windows")
     fn open_clipboard(h_wnd_new_owner: windows_core.Hwnd) -> i32 = "OpenClipboard"
     @target(os: "windows")
@@ -1118,11 +1254,72 @@ pub shareable extern service User32 {
         dw_new_long: i64,
     ) -> i64 = "SetWindowLongPtrW"
     @target(os: "windows")
+    fn find_window_ex_w(
+        h_wnd_parent: windows_core.Hwnd,
+        h_wnd_child_after: windows_core.Hwnd,
+        @ptr lpsz_class: Option<[u16]>,
+        @ptr lpsz_window: Option<[u16]>,
+    ) -> windows_core.Hwnd = "FindWindowExW"
+    @target(os: "windows")
+    fn enum_thread_windows(
+        dw_thread_id: u32,
+        lpfn: u64,
+        l_param: i64,
+    ) -> i32 = "EnumThreadWindows"
+    @target(os: "windows")
+    fn set_foreground_window(h_wnd: windows_core.Hwnd) -> i32 = "SetForegroundWindow"
+    @target(os: "windows")
+    fn bring_window_to_top(h_wnd: windows_core.Hwnd) -> i32 = "BringWindowToTop"
+    @target(os: "windows")
+    fn show_window_async(h_wnd: windows_core.Hwnd, n_cmd_show: i32) -> i32 = "ShowWindowAsync"
+    @target(os: "windows")
+    fn is_zoomed(h_wnd: windows_core.Hwnd) -> i32 = "IsZoomed"
+    @target(os: "windows")
+    fn is_iconic(h_wnd: windows_core.Hwnd) -> i32 = "IsIconic"
+    @target(os: "windows")
+    fn is_hung_app_window(hwnd: windows_core.Hwnd) -> i32 = "IsHungAppWindow"
+    @target(os: "windows")
+    fn get_window(h_wnd: windows_core.Hwnd, u_cmd: u32) -> windows_core.Hwnd = "GetWindow"
+    @target(os: "windows")
+    fn get_ancestor(hwnd: windows_core.Hwnd, ga_flags: u32) -> windows_core.Hwnd = "GetAncestor"
+    @target(os: "windows")
+    fn get_last_active_popup(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "GetLastActivePopup"
+    @target(os: "windows")
+    fn get_shell_window() -> windows_core.Hwnd = "GetShellWindow"
+    @target(os: "windows")
+    fn send_message_timeout_w(
+        h_wnd: windows_core.Hwnd,
+        msg: u32,
+        w_param: u64,
+        l_param: i64,
+        fu_flags: u32,
+        u_timeout: u32,
+        lpdw_result: Option<std.ffi.MutPtr<u64>>,
+    ) -> i64 = "SendMessageTimeoutW"
+    @target(os: "windows")
+    fn set_window_display_affinity(h_wnd: windows_core.Hwnd, dw_affinity: u32) -> i32 = "SetWindowDisplayAffinity"
+    @target(os: "windows")
+    fn get_window_long_w(h_wnd: windows_core.Hwnd, n_index: i32) -> i32 = "GetWindowLongW"
+    @target(os: "windows")
+    fn get_cursor_info(mut pci: windows_sys.win32.ui.windows_and_messaging.CursorInfo) -> i32 = "GetCursorInfo"
+    @target(os: "windows")
     fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 = "SetProcessDpiAwarenessContext"
     @target(os: "windows")
     fn get_dpi_for_window(hwnd: windows_core.Hwnd) -> u32 = "GetDpiForWindow"
     @target(os: "windows")
     fn get_dpi_for_system() -> u32 = "GetDpiForSystem"
+    @target(os: "windows")
+    fn set_win_event_hook(
+        event_min: u32,
+        event_max: u32,
+        hmod_win_event_proc: windows_core.Hinstance,
+        pfn_win_event_proc: u64,
+        id_process: u32,
+        id_thread: u32,
+        dw_flags: u32,
+    ) -> windows_core.Hwineventhook = "SetWinEventHook"
+    @target(os: "windows")
+    fn unhook_win_event(h_win_event_hook: windows_core.Hwineventhook) -> i32 = "UnhookWinEvent"
 }
 
 pub shareable extern service WinHttp {

@@ -2,6 +2,8 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.shell
 
+pub const BIF_RETURNONLYFSDIRS: u32 = 1
+pub const BIF_NEWDIALOGSTYLE: u32 = 0x40
 pub const FOS_OVERWRITEPROMPT: u32 = 2
 pub const FOS_NOCHANGEDIR: u32 = 8
 pub const FOS_PICKFOLDERS: u32 = 0x20
@@ -15,6 +17,13 @@ pub const NIF_MESSAGE: u32 = 1
 pub const NIF_ICON: u32 = 2
 pub const NIF_TIP: u32 = 4
 pub const SIGDN_FILESYSPATH: i32 = -2147123200
+pub const QUNS_NOT_PRESENT: i32 = 1
+pub const QUNS_BUSY: i32 = 2
+pub const QUNS_RUNNING_D3D_FULL_SCREEN: i32 = 3
+pub const QUNS_PRESENTATION_MODE: i32 = 4
+pub const QUNS_ACCEPTS_NOTIFICATIONS: i32 = 5
+pub const QUNS_QUIET_TIME: i32 = 6
+pub const QUNS_APP: i32 = 7
 
 pub const CLSID_FILE_OPEN_DIALOG: windows_core.Guid = windows_core.Guid { data1: 0xDC1C5A9C, data2: 0xE88A, data3: 0x4DDE, data4: [0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7] }
 pub const CLSID_FILE_SAVE_DIALOG: windows_core.Guid = windows_core.Guid { data1: 0xC0B4E2F3, data2: 0xBA21, data3: 0x4773, data4: [0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B] }
@@ -36,6 +45,19 @@ pub struct NotifyIconDataW {
     pub dw_info_flags: u32 = 0
     pub guid_item: windows_core.Guid = windows_core.Guid {}
     pub h_balloon_icon: windows_core.Hicon = windows_core.Hicon { raw: 0 }
+}
+
+@derive(Copy)
+@repr(C)
+pub struct BrowseInfoW {
+    pub hwnd_owner: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub pidl_root: u64 = 0
+    pub psz_display_name: u64 = 0
+    pub lpsz_title: u64 = 0
+    pub ul_flags: u32 = 0
+    pub lpfn: u64 = 0
+    pub l_param: i64 = 0
+    pub i_image: i32 = 0
 }
 
 pub const IID_I_MODAL_WINDOW: windows_core.Guid = windows_core.Guid { data1: 0xB4DB1657, data2: 0x70D7, data3: 0x485E, data4: [0x8E, 0x3E, 0x6F, 0xCB, 0x5A, 0x5C, 0x18, 0x02] }
@@ -139,4 +161,13 @@ pub fn sh_get_known_folder_path(
     ppsz_path: Option<std.ffi.Ptr<u64>>,
 ) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.sh_get_known_folder_path(rfid, dw_flags, h_token, ppsz_path)
+}
+pub fn sh_query_user_notification_state(mut pquns: i32) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_query_user_notification_state(mut pquns)
+}
+pub fn sh_browse_for_folder_w(mut lpbi: BrowseInfoW) -> u64 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_browse_for_folder_w(mut lpbi)
+}
+pub fn sh_get_path_from_id_list_w(pidl: Option<std.ffi.Ptr<u8>>, mut psz_path: [u16]) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_get_path_from_id_list_w(pidl, mut psz_path)
 }

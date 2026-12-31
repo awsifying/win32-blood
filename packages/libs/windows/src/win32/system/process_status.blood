@@ -1,0 +1,19 @@
+namespace windows.win32.system.process_status
+
+pub fn process_memory_info(
+    process: windows_core.Handle,
+) -> windows_sys.win32.system.process_status.ProcessMemoryCounters needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    let info: windows_sys.win32.system.process_status.ProcessMemoryCounters =
+        windows_sys.win32.system.process_status.ProcessMemoryCounters {}
+    let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>().to_u32()
+    info.cb = cb
+    let ok: i32 = windows_sys.win32.system.process_status.k32_get_process_memory_info(
+        process,
+        mut info,
+        cb,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("K32GetProcessMemoryInfo")
+    }
+    info
+}

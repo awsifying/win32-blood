@@ -144,3 +144,24 @@ pub fn get_pixel(dc: windows_core.Hdc, x: i32, y: i32) -> u32 needs { windows_sy
 pub fn set_pixel(dc: windows_core.Hdc, x: i32, y: i32, color: u32) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.win32.graphics.gdi.set_pixel(dc, x, y, color)
 }
+
+pub fn monitor_from_point(x: i32, y: i32, flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
+    let pt_packed: u64 = (x.to_u32().to_u64()) | (y.to_u32().to_u64() << 32)
+    windows_sys.win32.graphics.gdi.monitor_from_point(pt_packed, flags)
+}
+
+pub fn monitor_info(
+    monitor: windows_core.Hmonitor,
+) -> windows_sys.win32.graphics.gdi.MonitorInfo needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if monitor.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetMonitorInfoW" }
+    }
+    let info: windows_sys.win32.graphics.gdi.MonitorInfo =
+        windows_sys.win32.graphics.gdi.MonitorInfo {}
+    info.cb_size = std.mem.size_of<windows_sys.win32.graphics.gdi.MonitorInfo>().to_u32()
+    let ok: i32 = windows_sys.win32.graphics.gdi.get_monitor_info_w(monitor, mut info)
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("GetMonitorInfoW")
+    }
+    info
+}

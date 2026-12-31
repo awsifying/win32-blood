@@ -7,5 +7,5 @@ Most Win32 consumers do not need this package. Keep it separate from `windows_co
 ## Install
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_com_server --path packages/libs/com_server --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.2.1 --name windows_com_server --path packages/libs/com_server --allow-ffi
 ```

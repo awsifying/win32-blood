@@ -10,11 +10,17 @@ pub const SRCCOPY: u32 = 0xCC0020
 pub const BLACKNESS: u32 = 0x42
 pub const WHITENESS: u32 = 0xFF0062
 pub const PATCOPY: u32 = 0xF00021
+pub const CAPTUREBLT: u32 = 0x40000000
 pub const TRANSPARENT: u32 = 1
 pub const OPAQUE: u32 = 2
 pub const MONITOR_DEFAULTTONULL: u32 = 0
 pub const MONITOR_DEFAULTTOPRIMARY: u32 = 1
 pub const MONITOR_DEFAULTTONEAREST: u32 = 2
+pub const BI_RGB: u32 = 0
+pub const DIB_RGB_COLORS: u32 = 0
+pub const DIB_PAL_COLORS: u32 = 1
+pub const ENUM_CURRENT_SETTINGS: u32 = 0xFFFFFFFF
+pub const ENUM_REGISTRY_SETTINGS: u32 = 0xFFFFFFFE
 
 /// `#pragma pack(2)`: sizeof = 14, align = 2.
 @derive(Copy)
@@ -51,6 +57,83 @@ pub struct PaintStruct {
     pub f_restore: i32 = 0
     pub f_inc_update: i32 = 0
     pub rgb_reserved: [u8; 32] = [0; 32]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct RgbQuad {
+    pub rgb_blue: u8 = 0
+    pub rgb_green: u8 = 0
+    pub rgb_red: u8 = 0
+    pub rgb_reserved: u8 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct BitmapInfo {
+    pub bmi_header: BitmapInfoHeader = BitmapInfoHeader {}
+    pub bmi_colors: [RgbQuad; 1] = [RgbQuad {}; 1]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct MonitorInfo {
+    pub cb_size: u32 = 0
+    pub rc_monitor: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub rc_work: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub dw_flags: u32 = 0
+}
+
+@repr(C)
+pub struct MonitorInfoExW {
+    pub cb_size: u32 = 0
+    pub rc_monitor: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub rc_work: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub dw_flags: u32 = 0
+    pub sz_device: [u16; 32] = [0; 32]
+}
+
+@repr(C)
+pub struct DisplayDeviceW {
+    pub cb: u32 = 0
+    pub device_name: [u16; 32] = [0; 32]
+    pub device_string: [u16; 128] = [0; 128]
+    pub state_flags: u32 = 0
+    pub device_id: [u16; 128] = [0; 128]
+    pub device_key: [u16; 128] = [0; 128]
+}
+
+@repr(C)
+pub struct DevModeW {
+    pub dm_device_name: [u16; 32] = [0; 32]
+    pub dm_spec_version: u16 = 0
+    pub dm_driver_version: u16 = 0
+    pub dm_size: u16 = 0
+    pub dm_driver_extra: u16 = 0
+    pub dm_fields: u32 = 0
+    pub dm_position: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub dm_display_orientation: u32 = 0
+    pub dm_display_fixed_output: u32 = 0
+    pub dm_color: i16 = 0
+    pub dm_duplex: i16 = 0
+    pub dm_y_resolution: i16 = 0
+    pub dm_tt_option: i16 = 0
+    pub dm_collate: i16 = 0
+    pub dm_form_name: [u16; 32] = [0; 32]
+    pub dm_log_pixels: u16 = 0
+    pub dm_bits_per_pel: u32 = 0
+    pub dm_pels_width: u32 = 0
+    pub dm_pels_height: u32 = 0
+    pub dm_display_flags: u32 = 0
+    pub dm_display_frequency: u32 = 0
+    pub dm_icm_method: u32 = 0
+    pub dm_icm_intent: u32 = 0
+    pub dm_media_type: u32 = 0
+    pub dm_dither_type: u32 = 0
+    pub dm_reserved1: u32 = 0
+    pub dm_reserved2: u32 = 0
+    pub dm_panning_width: u32 = 0
+    pub dm_panning_height: u32 = 0
 }
 
 pub fn get_dc(h_wnd: windows_core.Hwnd) -> windows_core.Hdc needs { windows_sys.User32 } {
@@ -153,4 +236,49 @@ pub fn enum_display_monitors(
     dw_data: i64,
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.enum_display_monitors(hdc, lprc_clip, lpfn_enum, dw_data)
+}
+pub fn get_monitor_info_w(h_monitor: windows_core.Hmonitor, mut lpmi: MonitorInfo) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_monitor_info_w(h_monitor, mut lpmi)
+}
+pub fn monitor_from_point(pt: u64, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
+    windows_sys.User32.monitor_from_point(pt, dw_flags)
+}
+pub fn enum_display_devices_w(
+    lp_device: Option<[u16]>,
+    i_dev_num: u32,
+    mut lp_display_device: DisplayDeviceW,
+    dw_flags: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enum_display_devices_w(lp_device, i_dev_num, mut lp_display_device, dw_flags)
+}
+pub fn enum_display_settings_w(
+    lpsz_device_name: Option<[u16]>,
+    i_mode_num: u32,
+    mut lp_dev_mode: DevModeW,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enum_display_settings_w(lpsz_device_name, i_mode_num, mut lp_dev_mode)
+}
+pub fn create_dib_section(
+    hdc: windows_core.Hdc,
+    pbmi: BitmapInfo,
+    usage: u32,
+    mut ppv_bits: u64,
+    h_section: windows_core.Handle,
+    offset: u32,
+) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.create_dib_section(hdc, pbmi, usage, mut ppv_bits, h_section, offset)
+}
+pub fn get_di_bits(
+    hdc: windows_core.Hdc,
+    hbm: windows_core.Hbitmap,
+    start: u32,
+    c_lines: u32,
+    lpv_bits: Option<std.ffi.MutPtr<u8>>,
+    mut lpbmi: BitmapInfo,
+    usage: u32,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.get_di_bits(hdc, hbm, start, c_lines, lpv_bits, mut lpbmi, usage)
+}
+pub fn gdi_flush() -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.gdi_flush()
 }

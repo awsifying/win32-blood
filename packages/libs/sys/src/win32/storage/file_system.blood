@@ -31,6 +31,11 @@ pub const FILE_NOTIFY_CHANGE_LAST_WRITE: u32 = 0x10
 pub const FILE_NOTIFY_CHANGE_LAST_ACCESS: u32 = 0x20
 pub const FILE_NOTIFY_CHANGE_CREATION: u32 = 0x40
 pub const FILE_NOTIFY_CHANGE_SECURITY: u32 = 0x100
+pub const FileBasicInfo: i32 = 0
+pub const FileStandardInfo: i32 = 1
+pub const FileNameInfo: i32 = 2
+pub const FileRenameInfo: i32 = 3
+pub const FileDispositionInfo: i32 = 4
 
 @repr(C)
 pub struct Win32FindDataW {
@@ -44,6 +49,27 @@ pub struct Win32FindDataW {
     pub dw_reserved1: u32 = 0
     pub c_file_name: [u16; 260] = [0; 260]
     pub c_alternate_file_name: [u16; 14] = [0; 14]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct ByHandleFileInformation {
+    pub dw_file_attributes: u32 = 0
+    pub ft_creation_time: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    pub ft_last_access_time: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    pub ft_last_write_time: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    pub dw_volume_serial_number: u32 = 0
+    pub n_file_size_high: u32 = 0
+    pub n_file_size_low: u32 = 0
+    pub n_number_of_links: u32 = 0
+    pub n_file_index_high: u32 = 0
+    pub n_file_index_low: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct FileDispositionInfoData {
+    pub delete_file: u8 = 0
 }
 
 pub fn create_file_w(
@@ -112,4 +138,18 @@ pub fn read_directory_changes_w(
     lp_completion_routine: u64,
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.read_directory_changes_w(h_directory, mut lp_buffer, n_buffer_length, b_watch_subtree, dw_notify_filter, lp_bytes_returned, lp_overlapped, lp_completion_routine)
+}
+pub fn flush_file_buffers(h_file: windows_core.Handle) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.flush_file_buffers(h_file)
+}
+pub fn get_file_information_by_handle(h_file: windows_core.Handle, mut lp_file_information: ByHandleFileInformation) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_file_information_by_handle(h_file, mut lp_file_information)
+}
+pub fn set_file_information_by_handle(
+    h_file: windows_core.Handle,
+    file_information_class: i32,
+    lp_file_information: Option<std.ffi.Ptr<u8>>,
+    dw_buffer_size: u32,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.set_file_information_by_handle(h_file, file_information_class, lp_file_information, dw_buffer_size)
 }

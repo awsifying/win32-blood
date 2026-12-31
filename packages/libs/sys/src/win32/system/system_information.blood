@@ -45,3 +45,6 @@ pub fn get_system_time_as_file_time(mut lp_system_time_as_file_time: windows_sys
 pub fn get_system_time_precise_as_file_time(mut lp_system_time_as_file_time: windows_sys.win32.foundation.FileTime) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_time_precise_as_file_time(mut lp_system_time_as_file_time)
 }
+pub fn get_local_time(mut lp_system_time: windows_sys.win32.foundation.SystemTime) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_local_time(mut lp_system_time)
+}

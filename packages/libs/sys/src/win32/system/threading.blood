@@ -22,6 +22,8 @@ pub const DETACHED_PROCESS: u32 = 8
 pub const CREATE_NEW_CONSOLE: u32 = 0x10
 pub const CREATE_NO_WINDOW: u32 = 0x8000000
 pub const CREATE_NEW_PROCESS_GROUP: u32 = 0x200
+pub const PROCESS_NAME_WIN32: u32 = 0
+pub const PROCESS_NAME_NATIVE: u32 = 1
 
 @repr(C)
 pub struct StartupInfoW {
@@ -181,4 +183,21 @@ pub fn open_process_token(
     mut token_handle: windows_core.Handle,
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.open_process_token(process_handle, desired_access, mut token_handle)
+}
+pub fn query_full_process_image_name_w(
+    h_process: windows_core.Handle,
+    dw_flags: u32,
+    mut lp_exe_name: [u16],
+    mut lpdw_size: u32,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.query_full_process_image_name_w(h_process, dw_flags, mut lp_exe_name, mut lpdw_size)
+}
+pub fn get_process_times(
+    h_process: windows_core.Handle,
+    mut lp_creation_time: windows_sys.win32.foundation.FileTime,
+    mut lp_exit_time: windows_sys.win32.foundation.FileTime,
+    mut lp_kernel_time: windows_sys.win32.foundation.FileTime,
+    mut lp_user_time: windows_sys.win32.foundation.FileTime,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_process_times(h_process, mut lp_creation_time, mut lp_exit_time, mut lp_kernel_time, mut lp_user_time)
 }

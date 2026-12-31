@@ -18,3 +18,25 @@ pub fn dpi_for_window(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.User32
 pub fn dpi_for_system() -> u32 needs { windows_sys.User32 } {
     windows_sys.win32.ui.hi_dpi.get_dpi_for_system()
 }
+
+/// Returns `(dpi_x, dpi_y)` for a monitor handle via `GetDpiForMonitor`.
+pub fn dpi_for_monitor(
+    monitor: windows_core.Hmonitor,
+    dpi_type: i32,
+) -> (u32, u32) needs { windows_sys.Shcore } fails { windows_core.Error } {
+    if monitor.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetDpiForMonitor" }
+    }
+    let dpi_x: u32 = 0
+    let dpi_y: u32 = 0
+    let hr: i32 = windows_sys.win32.ui.hi_dpi.get_dpi_for_monitor(
+        monitor,
+        dpi_type,
+        mut dpi_x,
+        mut dpi_y,
+    )
+    if hr < 0 {
+        fail windows_core.Error { code: hr.to_u32(), api: "GetDpiForMonitor" }
+    }
+    (dpi_x, dpi_y)
+}

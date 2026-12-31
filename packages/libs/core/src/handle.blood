@@ -164,6 +164,20 @@ pub struct Hmonitor {
     pub raw: u64
 }
 
+/// WinEvent hook handle (`HWINEVENTHOOK`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hwineventhook {
+    pub raw: u64
+}
+
+/// Process heap handle (`HeapHandle`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct HeapHandle {
+    pub raw: u64
+}
+
 pub fn Handle.null() -> Handle { Handle { raw: 0 } }
 pub fn Handle.invalid() -> Handle { Handle { raw: INVALID_HANDLE_VALUE } }
 pub fn Handle.from_raw(raw: u64) -> Handle { Handle { raw } }
@@ -283,3 +297,13 @@ pub fn Hmonitor.null() -> Hmonitor { Hmonitor { raw: 0 } }
 pub fn Hmonitor.from_raw(raw: u64) -> Hmonitor { Hmonitor { raw } }
 pub fn Hmonitor.raw(h: Hmonitor) -> u64 { h.raw }
 pub fn Hmonitor.is_null(h: Hmonitor) -> bool { h.raw == 0 }
+
+pub fn Hwineventhook.null() -> Hwineventhook { Hwineventhook { raw: 0 } }
+pub fn Hwineventhook.from_raw(raw: u64) -> Hwineventhook { Hwineventhook { raw } }
+pub fn Hwineventhook.raw(h: Hwineventhook) -> u64 { h.raw }
+pub fn Hwineventhook.is_null(h: Hwineventhook) -> bool { h.raw == 0 }
+
+pub fn HeapHandle.null() -> HeapHandle { HeapHandle { raw: 0 } }
+pub fn HeapHandle.from_raw(raw: u64) -> HeapHandle { HeapHandle { raw } }
+pub fn HeapHandle.raw(h: HeapHandle) -> u64 { h.raw }
+pub fn HeapHandle.is_null(h: HeapHandle) -> bool { h.raw == 0 }

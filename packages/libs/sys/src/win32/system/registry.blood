@@ -27,6 +27,12 @@ pub const REG_OPTION_NON_VOLATILE: u32 = 0
 pub const REG_OPTION_VOLATILE: u32 = 1
 pub const REG_CREATED_NEW_KEY: u32 = 1
 pub const REG_OPENED_EXISTING_KEY: u32 = 2
+pub const RRF_RT_ANY: u32 = 0xFFFF
+pub const RRF_RT_REG_SZ: u32 = 2
+pub const RRF_RT_REG_EXPAND_SZ: u32 = 4
+pub const RRF_RT_REG_DWORD: u32 = 0x10
+pub const RRF_RT_REG_QWORD: u32 = 0x40
+pub const RRF_RT_REG_BINARY: u32 = 8
 
 pub fn reg_open_key_ex_w(
     h_key: windows_core.Hkey,
@@ -102,4 +108,15 @@ pub fn reg_enum_value_w(
     lpcb_data: Option<std.ffi.MutPtr<u32>>,
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_enum_value_w(h_key, dw_index, mut lp_value_name, mut lpcch_value_name, lp_reserved, mut lp_type, lp_data, lpcb_data)
+}
+pub fn reg_get_value_w(
+    hkey: windows_core.Hkey,
+    lp_sub_key: Option<[u16]>,
+    lp_value: Option<[u16]>,
+    dw_flags: u32,
+    pdw_type: Option<std.ffi.MutPtr<u32>>,
+    pv_data: Option<std.ffi.MutPtr<u8>>,
+    pcb_data: Option<std.ffi.MutPtr<u32>>,
+) -> u32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.reg_get_value_w(hkey, lp_sub_key, lp_value, dw_flags, pdw_type, pv_data, pcb_data)
 }

@@ -22,6 +22,8 @@ pub const GPTR: u32 = 0x40
 pub const FILE_MAP_ALL_ACCESS: u32 = 0xF001F
 pub const FILE_MAP_READ: u32 = 4
 pub const FILE_MAP_WRITE: u32 = 2
+pub const HEAP_NONE: u32 = 0
+pub const HEAP_ZERO_MEMORY: u32 = 8
 
 @derive(Copy)
 @repr(C)
@@ -146,4 +148,21 @@ pub fn unmap_view_of_file(lp_base_address: Option<std.ffi.Ptr<u8>>) -> i32 needs
 }
 pub fn flush_view_of_file(lp_base_address: Option<std.ffi.Ptr<u8>>, dw_number_of_bytes_to_flush: u64) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.flush_view_of_file(lp_base_address, dw_number_of_bytes_to_flush)
+}
+pub fn get_process_heap() -> windows_core.HeapHandle needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_process_heap()
+}
+pub fn heap_alloc(
+    h_heap: windows_core.HeapHandle,
+    dw_flags: u32,
+    dw_bytes: u64,
+) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.heap_alloc(h_heap, dw_flags, dw_bytes)
+}
+pub fn heap_free(
+    h_heap: windows_core.HeapHandle,
+    dw_flags: u32,
+    lp_mem: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.heap_free(h_heap, dw_flags, lp_mem)
 }

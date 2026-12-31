@@ -3,6 +3,10 @@
 namespace windows_sys.win32.ui.hi_dpi
 
 pub const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2: windows_core.DpiAwarenessContext = windows_core.DpiAwarenessContext { raw: 0xFFFFFFFFFFFFFFFC }
+pub const MDT_EFFECTIVE_DPI: i32 = 0
+pub const MDT_ANGULAR_DPI: i32 = 1
+pub const MDT_RAW_DPI: i32 = 2
+pub const MDT_DEFAULT: i32 = 0
 
 pub fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.set_process_dpi_awareness_context(value)
@@ -12,4 +16,12 @@ pub fn get_dpi_for_window(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.Us
 }
 pub fn get_dpi_for_system() -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.get_dpi_for_system()
+}
+pub fn get_dpi_for_monitor(
+    hmonitor: windows_core.Hmonitor,
+    dpi_type: i32,
+    mut dpi_x: u32,
+    mut dpi_y: u32,
+) -> i32 needs { windows_sys.Shcore } {
+    windows_sys.Shcore.get_dpi_for_monitor(hmonitor, dpi_type, mut dpi_x, mut dpi_y)
 }

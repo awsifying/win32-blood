@@ -54,6 +54,10 @@ test "distinct handle null checks" {
     assert windows_core.FindFileHandle.from_raw(14).is_valid()
     assert windows_core.IUnknown.null().is_null()
     assert !windows_core.IUnknown.from_raw(15).is_null()
+    assert windows_core.Hwineventhook.null().is_null()
+    assert !windows_core.Hwineventhook.from_raw(16).is_null()
+    assert windows_core.HeapHandle.null().is_null()
+    assert !windows_core.HeapHandle.from_raw(17).is_null()
 }
 
 test "BOOL and Boolean helpers" {

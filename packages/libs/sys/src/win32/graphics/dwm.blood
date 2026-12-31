@@ -2,9 +2,38 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.graphics.dwm
 
+pub const DWMWA_COLOR_DEFAULT: u32 = 0xFFFFFFFF
+pub const DWMWA_COLOR_NONE: u32 = 0xFFFFFFFE
+pub const DWMWA_EXTENDED_FRAME_BOUNDS: i32 = 9
+pub const DWMWA_CLOAKED: i32 = 14
+pub const DWMWA_USE_IMMERSIVE_DARK_MODE: i32 = 0x14
+pub const DWMWA_WINDOW_CORNER_PREFERENCE: i32 = 0x21
+pub const DWMWA_BORDER_COLOR: i32 = 0x22
+pub const DWMWA_CAPTION_COLOR: i32 = 0x23
+pub const DWMWA_TEXT_COLOR: i32 = 0x24
+
 pub fn dwm_extend_frame_into_client_area(h_wnd: windows_core.Hwnd, p_mar_inset: windows_sys.win32.ui.controls.Margins) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_extend_frame_into_client_area(h_wnd, p_mar_inset)
 }
 pub fn dwm_is_composition_enabled(mut pf_enabled: i32) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_is_composition_enabled(mut pf_enabled)
+}
+pub fn dwm_get_window_attribute(
+    hwnd: windows_core.Hwnd,
+    dw_attribute: i32,
+    pv_attribute: Option<std.ffi.MutPtr<u8>>,
+    cb_attribute: u32,
+) -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_get_window_attribute(hwnd, dw_attribute, pv_attribute, cb_attribute)
+}
+pub fn dwm_set_window_attribute(
+    hwnd: windows_core.Hwnd,
+    dw_attribute: i32,
+    pv_attribute: Option<std.ffi.Ptr<u8>>,
+    cb_attribute: u32,
+) -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_set_window_attribute(hwnd, dw_attribute, pv_attribute, cb_attribute)
+}
+pub fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_get_colorization_color(mut pcr_colorization, mut pf_opaque_blend)
 }

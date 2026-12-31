@@ -126,6 +126,7 @@ def run_abi_check() -> int:
         "dwrite.lib",
         "dxgi.lib",
         "shell32.lib",
+        "shcore.lib",
         "dwmapi.lib",
         "windowscodecs.lib",
         "d3d11.lib",

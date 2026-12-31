@@ -1322,3 +1322,88 @@ test "empty and interior-NUL names are rejected" {
         assert nul_failed
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "monitor, DPI, display settings, and cursor info queries succeed" {
+    provide { windows_sys.User32, windows_sys.Kernel32, windows_sys.Shcore } {
+        let mon: windows_core.Hmonitor = windows.win32.graphics.gdi.monitor_from_point(
+            0,
+            0,
+            windows_sys.win32.graphics.gdi.MONITOR_DEFAULTTOPRIMARY,
+        )
+        assert !mon.is_null()
+
+        let info: windows_sys.win32.graphics.gdi.MonitorInfo =
+            windows.win32.graphics.gdi.monitor_info(mon)?
+        assert info.cb_size == 40
+        assert info.rc_monitor.right > info.rc_monitor.left
+        assert info.rc_monitor.bottom > info.rc_monitor.top
+
+        let (dpi_x, dpi_y) = windows.win32.ui.hi_dpi.dpi_for_monitor(
+            mon,
+            windows_sys.win32.ui.hi_dpi.MDT_EFFECTIVE_DPI,
+        )?
+        assert dpi_x >= 96 && dpi_y >= 96
+
+        let dm: windows_sys.win32.graphics.gdi.DevModeW =
+            windows_sys.win32.graphics.gdi.DevModeW {}
+        dm.dm_size = std.mem.size_of<windows_sys.win32.graphics.gdi.DevModeW>().to_u16()
+        let dm_ok: i32 = windows_sys.win32.graphics.gdi.enum_display_settings_w(
+            .None,
+            windows_sys.win32.graphics.gdi.ENUM_CURRENT_SETTINGS,
+            mut dm,
+        )
+        assert windows_core.is_true(dm_ok)
+        assert dm.dm_pels_width > 0 && dm.dm_pels_height > 0 && dm.dm_display_frequency > 0
+
+        let ci: windows_sys.win32.ui.windows_and_messaging.CursorInfo =
+            windows_sys.win32.ui.windows_and_messaging.CursorInfo {}
+        ci.cb_size = std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>().to_u32()
+        assert ci.cb_size == 24
+        let ci_ok: i32 = windows_sys.win32.ui.windows_and_messaging.get_cursor_info(mut ci)
+        assert windows_core.is_true(ci_ok)
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DWM, shell notification state, power, process memory, image path, local time, and heap APIs succeed" {
+    provide { windows_sys.Dwmapi, windows_sys.User32, windows_sys.Shell32, windows_sys.Kernel32 } {
+        let (_color, _opaque) = windows.win32.graphics.dwm.colorization_color()?
+
+        let _shell_hwnd: windows_core.Hwnd =
+            windows_sys.win32.ui.windows_and_messaging.get_shell_window()
+
+        let quns: i32 = windows.win32.ui.shell.user_notification_state()?
+        assert quns >= 1 && quns <= 7
+
+        let _pwr: windows_sys.win32.system.power.SystemPowerStatus =
+            windows.win32.system.power.system_power_status()?
+
+        let self_proc: windows_core.Handle =
+            windows_sys.win32.system.threading.get_current_process()
+        let mem: windows_sys.win32.system.process_status.ProcessMemoryCounters =
+            windows.win32.system.process_status.process_memory_info(self_proc)?
+        assert mem.working_set_size > 0
+
+        let buf: Vec<u16> = Vec.filled(512, 0)
+        let sz: u32 = 512
+        let path_ok: i32 = windows_sys.win32.system.threading.query_full_process_image_name_w(
+            self_proc,
+            windows_sys.win32.system.threading.PROCESS_NAME_WIN32,
+            mut buf.items.slice_mut(0, 512),
+            mut sz,
+        )
+        assert windows_core.is_true(path_ok)
+        assert sz > 0
+
+        let st: windows_sys.win32.foundation.SystemTime =
+            windows_sys.win32.foundation.SystemTime {}
+        windows_sys.win32.system.system_information.get_local_time(mut st)
+        assert st.w_year >= 2024
+
+        let heap: windows_core.HeapHandle = windows_sys.win32.system.memory.get_process_heap()
+        assert !heap.is_null()
+    }
+}

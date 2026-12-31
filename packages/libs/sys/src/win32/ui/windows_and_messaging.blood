@@ -24,6 +24,20 @@ pub const WM_MOUSEWHEEL: u32 = 0x20A
 pub const WM_HOTKEY: u32 = 0x312
 pub const WM_COMMAND: u32 = 0x111
 pub const WM_USER: u32 = 0x400
+pub const WINEVENT_OUTOFCONTEXT: u32 = 0
+pub const WINEVENT_SKIPOWNPROCESS: u32 = 2
+pub const EVENT_SYSTEM_FOREGROUND: u32 = 3
+pub const EVENT_SYSTEM_MOVESIZESTART: u32 = 10
+pub const EVENT_SYSTEM_MOVESIZEEND: u32 = 11
+pub const EVENT_SYSTEM_MINIMIZESTART: u32 = 0x16
+pub const EVENT_SYSTEM_MINIMIZEEND: u32 = 0x17
+pub const EVENT_OBJECT_DESTROY: u32 = 0x8001
+pub const EVENT_OBJECT_SHOW: u32 = 0x8002
+pub const EVENT_OBJECT_HIDE: u32 = 0x8003
+pub const EVENT_OBJECT_LOCATIONCHANGE: u32 = 0x800B
+pub const EVENT_OBJECT_CLOAKED: u32 = 0x8017
+pub const EVENT_OBJECT_UNCLOAKED: u32 = 0x8018
+pub const MONITORINFOF_PRIMARY: u32 = 1
 pub const MB_OK: u32 = 0
 pub const MB_OKCANCEL: u32 = 1
 pub const MB_YESNO: u32 = 4
@@ -47,6 +61,9 @@ pub const SM_CXSCREEN: i32 = 0
 pub const SM_CYSCREEN: i32 = 1
 pub const SM_CXVIRTUALSCREEN: i32 = 0x4E
 pub const SM_CYVIRTUALSCREEN: i32 = 0x4F
+pub const SM_XVIRTUALSCREEN: i32 = 0x4C
+pub const SM_YVIRTUALSCREEN: i32 = 0x4D
+pub const SM_CMONITORS: i32 = 0x50
 pub const PM_NOREMOVE: u32 = 0
 pub const PM_REMOVE: u32 = 1
 pub const CS_VREDRAW: u32 = 1
@@ -75,6 +92,8 @@ pub const SWP_NOZORDER: u32 = 4
 pub const SWP_NOACTIVATE: u32 = 0x10
 pub const SWP_SHOWWINDOW: u32 = 0x40
 pub const SWP_HIDEWINDOW: u32 = 0x80
+pub const SWP_FRAMECHANGED: u32 = 0x20
+pub const SWP_ASYNCWINDOWPOS: u32 = 0x4000
 pub const LWA_ALPHA: u32 = 2
 pub const LWA_COLORKEY: u32 = 1
 pub const GWL_STYLE: i32 = -16
@@ -84,6 +103,29 @@ pub const GWLP_HINSTANCE: i32 = -6
 pub const GWLP_HWNDPARENT: i32 = -8
 pub const GWLP_ID: i32 = -12
 pub const GWLP_USERDATA: i32 = -21
+pub const WDA_NONE: u32 = 0
+pub const WDA_MONITOR: u32 = 1
+pub const WDA_EXCLUDEFROMCAPTURE: u32 = 0x11
+pub const GW_HWNDFIRST: u32 = 0
+pub const GW_HWNDLAST: u32 = 1
+pub const GW_HWNDNEXT: u32 = 2
+pub const GW_HWNDPREV: u32 = 3
+pub const GW_OWNER: u32 = 4
+pub const GW_CHILD: u32 = 5
+pub const GW_ENABLEDPOPUP: u32 = 6
+pub const GA_PARENT: u32 = 1
+pub const GA_ROOT: u32 = 2
+pub const GA_ROOTOWNER: u32 = 3
+pub const SMTO_NORMAL: u32 = 0
+pub const SMTO_BLOCK: u32 = 1
+pub const SMTO_ABORTIFHUNG: u32 = 2
+pub const SMTO_NOTIMEOUTIFNOTHUNG: u32 = 8
+pub const SMTO_ERRORONEXIT: u32 = 0x20
+pub const CURSOR_SHOWING: u32 = 1
+pub const CURSOR_SUPPRESSED: u32 = 2
+pub const WPF_SETMINPOSITION: u32 = 1
+pub const WPF_RESTORETOMAXIMIZED: u32 = 2
+pub const WPF_ASYNCWINDOWPLACEMENT: u32 = 4
 
 @derive(Copy)
 @repr(C)
@@ -110,6 +152,26 @@ pub struct WndClassExW {
     pub lpsz_menu_name: u64 = 0
     pub lpsz_class_name: u64 = 0
     pub h_icon_sm: windows_core.Hicon = windows_core.Hicon { raw: 0 }
+}
+
+@derive(Copy)
+@repr(C)
+pub struct WindowPlacement {
+    pub length: u32 = 0
+    pub flags: u32 = 0
+    pub show_cmd: i32 = 0
+    pub pt_min_position: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub pt_max_position: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub rc_normal_position: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct CursorInfo {
+    pub cb_size: u32 = 0
+    pub flags: u32 = 0
+    pub h_cursor: windows_core.Hcursor = windows_core.Hcursor { raw: 0 }
+    pub pt_screen_pos: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
 }
 
 pub fn message_box_w(
@@ -300,4 +362,69 @@ pub fn set_window_long_ptr_w(
     dw_new_long: i64,
 ) -> i64 needs { windows_sys.User32 } {
     windows_sys.User32.set_window_long_ptr_w(h_wnd, n_index, dw_new_long)
+}
+pub fn find_window_ex_w(
+    h_wnd_parent: windows_core.Hwnd,
+    h_wnd_child_after: windows_core.Hwnd,
+    lpsz_class: Option<[u16]>,
+    lpsz_window: Option<[u16]>,
+) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.find_window_ex_w(h_wnd_parent, h_wnd_child_after, lpsz_class, lpsz_window)
+}
+pub fn enum_thread_windows(
+    dw_thread_id: u32,
+    lpfn: u64,
+    l_param: i64,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enum_thread_windows(dw_thread_id, lpfn, l_param)
+}
+pub fn set_foreground_window(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_foreground_window(h_wnd)
+}
+pub fn bring_window_to_top(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.bring_window_to_top(h_wnd)
+}
+pub fn show_window_async(h_wnd: windows_core.Hwnd, n_cmd_show: i32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.show_window_async(h_wnd, n_cmd_show)
+}
+pub fn is_zoomed(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.is_zoomed(h_wnd)
+}
+pub fn is_iconic(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.is_iconic(h_wnd)
+}
+pub fn is_hung_app_window(hwnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.is_hung_app_window(hwnd)
+}
+pub fn get_window(h_wnd: windows_core.Hwnd, u_cmd: u32) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_window(h_wnd, u_cmd)
+}
+pub fn get_ancestor(hwnd: windows_core.Hwnd, ga_flags: u32) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_ancestor(hwnd, ga_flags)
+}
+pub fn get_last_active_popup(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_last_active_popup(h_wnd)
+}
+pub fn get_shell_window() -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_shell_window()
+}
+pub fn send_message_timeout_w(
+    h_wnd: windows_core.Hwnd,
+    msg: u32,
+    w_param: u64,
+    l_param: i64,
+    fu_flags: u32,
+    u_timeout: u32,
+    lpdw_result: Option<std.ffi.MutPtr<u64>>,
+) -> i64 needs { windows_sys.User32 } {
+    windows_sys.User32.send_message_timeout_w(h_wnd, msg, w_param, l_param, fu_flags, u_timeout, lpdw_result)
+}
+pub fn set_window_display_affinity(h_wnd: windows_core.Hwnd, dw_affinity: u32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_window_display_affinity(h_wnd, dw_affinity)
+}
+pub fn get_window_long_w(h_wnd: windows_core.Hwnd, n_index: i32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_window_long_w(h_wnd, n_index)
+}
+pub fn get_cursor_info(mut pci: CursorInfo) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_cursor_info(mut pci)
 }

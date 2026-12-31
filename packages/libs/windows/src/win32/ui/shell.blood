@@ -188,3 +188,12 @@ pub fn shell_item_display_name(
     }
     windows_core.wide.decode_lossy(units.view_of())
 }
+
+pub fn user_notification_state() -> i32 needs { windows_sys.Shell32 } fails { windows_core.Error } {
+    let state: i32 = 0
+    let hr: i32 = windows_sys.win32.ui.shell.sh_query_user_notification_state(mut state)
+    if hr < 0 {
+        fail windows_core.Error { code: hr.to_u32(), api: "SHQueryUserNotificationState" }
+    }
+    state
+}

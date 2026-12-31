@@ -79,6 +79,8 @@ HANDLE_TYPES: dict[str, str] = {
     "BCRYPT_KEY_HANDLE": "windows_core.BcryptKeyHandle",
     "DPI_AWARENESS_CONTEXT": "windows_core.DpiAwarenessContext",
     "HMONITOR": "windows_core.Hmonitor",
+    "HWINEVENTHOOK": "windows_core.Hwineventhook",
+    "HeapHandle": "windows_core.HeapHandle",
     "CreatedHDC": "windows_core.Hdc",
     "FindFileHandle": "windows_core.FindFileHandle",
 }
@@ -93,6 +95,19 @@ STRUCT_NAMES: dict[str, str] = {
     "SECURITY_ATTRIBUTES": "SecurityAttributes",
     "BITMAPFILEHEADER": "BitmapFileHeader",
     "BITMAPINFOHEADER": "BitmapInfoHeader",
+    "RGBQUAD": "RgbQuad",
+    "BITMAPINFO": "BitmapInfo",
+    "MONITORINFO": "MonitorInfo",
+    "MONITORINFOEXW": "MonitorInfoExW",
+    "DISPLAY_DEVICEW": "DisplayDeviceW",
+    "DEVMODEW": "DevModeW",
+    "WINDOWPLACEMENT": "WindowPlacement",
+    "CURSORINFO": "CursorInfo",
+    "BY_HANDLE_FILE_INFORMATION": "ByHandleFileInformation",
+    "FILE_DISPOSITION_INFO": "FileDispositionInfoData",
+    "SYSTEM_POWER_STATUS": "SystemPowerStatus",
+    "PROCESS_MEMORY_COUNTERS": "ProcessMemoryCounters",
+    "BROWSEINFOW": "BrowseInfoW",
     "PAINTSTRUCT": "PaintStruct",
     "D2D1_FACTORY_OPTIONS": "D2d1FactoryOptions",
     "DXGI_ADAPTER_DESC": "DxgiAdapterDesc",
@@ -187,6 +202,19 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "SECURITY_ATTRIBUTES": "windows_sys.win32.security",
     "BITMAPFILEHEADER": "windows_sys.win32.graphics.gdi",
     "BITMAPINFOHEADER": "windows_sys.win32.graphics.gdi",
+    "RGBQUAD": "windows_sys.win32.graphics.gdi",
+    "BITMAPINFO": "windows_sys.win32.graphics.gdi",
+    "MONITORINFO": "windows_sys.win32.graphics.gdi",
+    "MONITORINFOEXW": "windows_sys.win32.graphics.gdi",
+    "DISPLAY_DEVICEW": "windows_sys.win32.graphics.gdi",
+    "DEVMODEW": "windows_sys.win32.graphics.gdi",
+    "WINDOWPLACEMENT": "windows_sys.win32.ui.windows_and_messaging",
+    "CURSORINFO": "windows_sys.win32.ui.windows_and_messaging",
+    "BY_HANDLE_FILE_INFORMATION": "windows_sys.win32.storage.file_system",
+    "FILE_DISPOSITION_INFO": "windows_sys.win32.storage.file_system",
+    "SYSTEM_POWER_STATUS": "windows_sys.win32.system.power",
+    "PROCESS_MEMORY_COUNTERS": "windows_sys.win32.system.process_status",
+    "BROWSEINFOW": "windows_sys.win32.ui.shell",
     "PAINTSTRUCT": "windows_sys.win32.graphics.gdi",
     "D2D1_FACTORY_OPTIONS": "windows_sys.win32.graphics.direct2d",
     "DXGI_ADAPTER_DESC": "windows_sys.win32.graphics.dxgi",
@@ -419,6 +447,23 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "KEYBD_EVENT_FLAGS": "u32",
     "MOUSE_EVENT_FLAGS": "u32",
     "RID_DEVICE_INFO_TYPE": "u32",
+    "DWMWINDOWATTRIBUTE": "i32",
+    "DIB_USAGE": "u32",
+    "ENUM_DISPLAY_SETTINGS_MODE": "u32",
+    "FILE_INFO_BY_HANDLE_CLASS": "i32",
+    "HEAP_FLAGS": "u32",
+    "EXECUTION_STATE": "u32",
+    "RRF_RT": "u32",
+    "PROCESS_NAME_FORMAT": "u32",
+    "MONITOR_DPI_TYPE": "i32",
+    "QUERY_USER_NOTIFICATION_STATE": "i32",
+    "QUEUE_STATUS_FLAGS": "u32",
+    "SEND_MESSAGE_TIMEOUT_FLAGS": "u32",
+    "GET_WINDOW_CMD": "u32",
+    "GET_ANCESTOR_FLAGS": "u32",
+    "WINDOW_DISPLAY_AFFINITY": "u32",
+    "CURSORINFO_FLAGS": "u32",
+    "WINDOWPLACEMENT_FLAGS": "u32",
 }
 
 DLL_SERVICE_NAMES: dict[str, str] = {
@@ -442,6 +487,7 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "WINHTTP.dll": "WinHttp",
     "XINPUTUAP.dll": "XInput",
     "dcomp.dll": "DComp",
+    "api-ms-win-shcore-scaling-l1-1-1.dll": "Shcore",
 }
 
 DLL_LINK_LIBS: dict[str, str] = {
@@ -465,6 +511,7 @@ DLL_LINK_LIBS: dict[str, str] = {
     "WINHTTP.dll": "winhttp",
     "XINPUTUAP.dll": "xinput",
     "dcomp.dll": "dcomp",
+    "api-ms-win-shcore-scaling-l1-1-1.dll": "shcore",
 }
 
 REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
@@ -571,6 +618,7 @@ OPAQUE_OPT_PTR_PARAMS: set[tuple[str, str]] = {
     ("ID3D11DeviceContext.OMSetBlendState", "BlendFactor"),
     ("ReadDirectoryChangesW", "lpBytesReturned"),
     ("ReadDirectoryChangesW", "lpOverlapped"),
+    ("OleInitialize", "pvReserved"),
 }
 
 FLOAT_SLICE_PARAMS: set[tuple[str, str]] = {
@@ -644,6 +692,20 @@ STRUCT_UNION_EXPANSIONS: dict[tuple[str, str], list[tuple[str, str, str, str]]] 
     ("NOTIFYICONDATAW", "Anonymous"): [
         ("u_timeout_or_version", "u32", "0", "uVersion"),
     ],
+    ("MONITORINFOEXW", "monitorInfo"): [
+        ("cb_size", "u32", "0", "cbSize"),
+        ("rc_monitor", "windows_sys.win32.foundation.Rect", "windows_sys.win32.foundation.Rect {}", "rcMonitor"),
+        ("rc_work", "windows_sys.win32.foundation.Rect", "windows_sys.win32.foundation.Rect {}", "rcWork"),
+        ("dw_flags", "u32", "0", "dwFlags"),
+    ],
+    ("DEVMODEW", "Anonymous1"): [
+        ("dm_position", "windows_sys.win32.foundation.Point", "windows_sys.win32.foundation.Point {}", "dmPosition"),
+        ("dm_display_orientation", "u32", "0", "dmDisplayOrientation"),
+        ("dm_display_fixed_output", "u32", "0", "dmDisplayFixedOutput"),
+    ],
+    ("DEVMODEW", "Anonymous2"): [
+        ("dm_display_flags", "u32", "0", "dmDisplayFlags"),
+    ],
 }
 
 FUNCTION_POINTER_TYPES: dict[str, str] = {
@@ -657,6 +719,8 @@ FUNCTION_POINTER_TYPES: dict[str, str] = {
     "PTP_SIMPLE_CALLBACK": "u64",
     "LPTHREAD_START_ROUTINE": "u64",
     "PROC": "u64",
+    "WINEVENTPROC": "u64",
+    "BFFCALLBACK": "u64",
 }
 
 MAX_COPY_STRUCT_BYTES = 64
@@ -966,7 +1030,7 @@ def build_struct_spec(c_name: str, types: dict[str, Any], current_ns: str) -> St
                 if blood_type in SCALAR_LAYOUT:
                     size, align = SCALAR_LAYOUT[blood_type]
                 else:
-                    match_c = next((cn for cn, bn in STRUCT_NAMES.items() if bn == blood_type), None)
+                    match_c = next((cn for cn, bn in STRUCT_NAMES.items() if bn == blood_type or f"{STRUCT_NAMESPACES[cn]}.{bn}" == blood_type), None)
                     if match_c is None:
                         raise ValueError(f"Unknown union expansion type {blood_type}")
                     nested = build_struct_spec(match_c, types, current_ns)
@@ -1158,7 +1222,7 @@ def resolve_apiref_param(
     if ref_name == "PSTR":
         decl = f"{name}: Option<std.ffi.CStr>" if is_optional else f"{name}: std.ffi.CStr"
         return ParamSpec(name, decl, decl, name)
-    if ref_name in ("D2D_POINT_2F", "D2D_SIZE_U", "D3D12_CPU_DESCRIPTOR_HANDLE"):
+    if ref_name in ("D2D_POINT_2F", "D2D_SIZE_U", "D3D12_CPU_DESCRIPTOR_HANDLE", "POINT"):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
     if ref_name in ("BCRYPT_HANDLE", "HRAWINPUT"):
@@ -1239,6 +1303,9 @@ def resolve_pointer_param(
             return format_scalar_ptr_param(name, "i32", is_optional, is_const, is_out)
         if ref_name == "OVERLAPPED":
             decl = f"{name}: Option<std.ffi.MutPtr<u8>>"
+            return ParamSpec(name, decl, decl, name)
+        if ref_name == "ITEMIDLIST":
+            decl = f"{name}: Option<std.ffi.Ptr<u8>>"
             return ParamSpec(name, decl, decl, name)
         if ref_name == "TP_WORK":
             decl = f"{name}: windows_core.PtpWork"
@@ -1815,7 +1882,10 @@ def render_abi_check_c(
         "#include <winsock2.h>",
         "#include <ws2tcpip.h>",
         "#include <windows.h>",
+        "#include <psapi.h>",
         "#include <shellapi.h>",
+        "#include <shellscalingapi.h>",
+        "#include <shlobj.h>",
         "#include <tlhelp32.h>",
         "#include <commdlg.h>",
         "#include <objbase.h>",
@@ -1876,6 +1946,8 @@ def render_abi_check_c(
         "DWRITE_WORD_WRAPPING_EMERGENCY_BREAK", "DWRITE_WORD_WRAPPING_WHOLE_WORD",
         "DWRITE_WORD_WRAPPING_CHARACTER",
         "FIONBIO",
+        "HEAP_NONE",
+        "PROCESS_NAME_WIN32",
     }
     for c in consts:
         if c.c_name in skip_c_const or c.blood_type in ("windows_core.Guid", "str", "windows_core.DpiAwarenessContext"):
