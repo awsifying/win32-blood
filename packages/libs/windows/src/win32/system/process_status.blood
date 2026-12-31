@@ -38,3 +38,20 @@ pub fn process_memory_info_ex(
     }
     info
 }
+
+/// Retrieves system-wide performance information via `K32GetPerformanceInfo`.
+pub fn performance_info(
+) -> windows_sys.win32.system.process_status.PerformanceInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    let info: windows_sys.win32.system.process_status.PerformanceInformation =
+        windows_sys.win32.system.process_status.PerformanceInformation {}
+    let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.PerformanceInformation>().to_u32()
+    info.cb = cb
+    let ok: i32 = windows_sys.win32.system.process_status.k32_get_performance_info(
+        mut info,
+        cb,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("K32GetPerformanceInfo")
+    }
+    info
+}

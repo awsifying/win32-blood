@@ -6,6 +6,30 @@ namespace windows_sys_core.win32.system.diagnostics.debug
 pub const FORMAT_MESSAGE_FROM_SYSTEM: u32 = 0x1000
 /// Win32 `FORMAT_MESSAGE_OPTIONS` value `FORMAT_MESSAGE_IGNORE_INSERTS`.
 pub const FORMAT_MESSAGE_IGNORE_INSERTS: u32 = 0x200
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpNormal`.
+pub const MiniDumpNormal: u32 = 0
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithDataSegs`.
+pub const MiniDumpWithDataSegs: u32 = 1
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithFullMemory`.
+pub const MiniDumpWithFullMemory: u32 = 2
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithHandleData`.
+pub const MiniDumpWithHandleData: u32 = 4
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpFilterMemory`.
+pub const MiniDumpFilterMemory: u32 = 8
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpScanMemory`.
+pub const MiniDumpScanMemory: u32 = 0x10
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithUnloadedModules`.
+pub const MiniDumpWithUnloadedModules: u32 = 0x20
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithIndirectlyReferencedMemory`.
+pub const MiniDumpWithIndirectlyReferencedMemory: u32 = 0x40
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithProcessThreadData`.
+pub const MiniDumpWithProcessThreadData: u32 = 0x100
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithPrivateReadWriteMemory`.
+pub const MiniDumpWithPrivateReadWriteMemory: u32 = 0x200
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithFullMemoryInfo`.
+pub const MiniDumpWithFullMemoryInfo: u32 = 0x800
+/// Win32 `MINIDUMP_TYPE` value `MiniDumpWithThreadInfo`.
+pub const MiniDumpWithThreadInfo: u32 = 0x1000
 
 /// Win32 `FormatMessageW` (`KERNEL32.dll`), sets LastError on failure.
 pub fn format_message_w(
@@ -58,4 +82,24 @@ pub fn flush_instruction_cache(
     dw_size: u64,
 ) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.flush_instruction_cache(h_process, lp_base_address, dw_size)
+}
+/// Win32 `GetThreadContext` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_thread_context(h_thread: windows_core.Handle, lp_context: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_thread_context(h_thread, lp_context)
+}
+/// Win32 `SetThreadContext` (`KERNEL32.dll`), sets LastError on failure.
+pub fn set_thread_context(h_thread: windows_core.Handle, lp_context: Option<std.ffi.Ptr<u8>>) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.set_thread_context(h_thread, lp_context)
+}
+/// Win32 `MiniDumpWriteDump` (`dbghelp.dll`), sets LastError on failure.
+pub fn mini_dump_write_dump(
+    h_process: windows_core.Handle,
+    process_id: u32,
+    h_file: windows_core.Handle,
+    dump_type: u32,
+    exception_param: Option<std.ffi.MutPtr<u8>>,
+    user_stream_param: Option<std.ffi.MutPtr<u8>>,
+    callback_param: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys_core.DbgHelp } {
+    windows_sys_core.DbgHelp.mini_dump_write_dump(h_process, process_id, h_file, dump_type, exception_param, user_stream_param, callback_param)
 }

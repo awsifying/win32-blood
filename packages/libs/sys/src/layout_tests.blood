@@ -226,6 +226,10 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid>() == 4
     assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdp6tableOwnerPid>() == 32
     assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibUdp6tableOwnerPid>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcprowLh>() == 20
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcprowLh>() == 4
+    assert std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcp6row>() == 52
+    assert std.mem.align_of<windows_sys.win32.network_management.ip_helper.MibTcp6row>() == 4
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaData>() == 408
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaData>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>() == 16
@@ -238,6 +242,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.AddrInfoW>() == 8
     assert std.mem.size_of<windows_sys.win32.networking.win_sock.WsaPollFd>() == 16
     assert std.mem.align_of<windows_sys.win32.networking.win_sock.WsaPollFd>() == 8
+    assert std.mem.size_of<windows_sys.win32.networking.win_sock.In6Addr>() == 16
+    assert std.mem.align_of<windows_sys.win32.networking.win_sock.In6Addr>() == 2
     assert std.mem.size_of<windows_sys.win32.security.SecurityAttributes>() == 24
     assert std.mem.align_of<windows_sys.win32.security.SecurityAttributes>() == 8
     assert std.mem.size_of<windows_sys.win32.security.LuidAndAttributes>() == 12
@@ -276,6 +282,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.storage.file_system.FileDispositionInfoData>() == 1
     assert std.mem.size_of<windows_sys.win32.storage.file_system.Win32FileAttributeData>() == 36
     assert std.mem.align_of<windows_sys.win32.storage.file_system.Win32FileAttributeData>() == 4
+    assert std.mem.size_of<windows_sys.win32.storage.file_system.VsFixedfileinfo>() == 52
+    assert std.mem.align_of<windows_sys.win32.storage.file_system.VsFixedfileinfo>() == 4
     assert std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W>() == 568
     assert std.mem.align_of<windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W>() == 8
     assert std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W>() == 1080
@@ -290,12 +298,18 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.job_objects.JobObjectExtendedLimitInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>() == 48
     assert std.mem.align_of<windows_sys.win32.system.memory.MemoryBasicInformation>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.performance.PdhFmtCountervalue>() == 16
+    assert std.mem.align_of<windows_sys.win32.system.performance.PdhFmtCountervalue>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.performance.PdhFmtCountervalueItemW>() == 24
+    assert std.mem.align_of<windows_sys.win32.system.performance.PdhFmtCountervalueItemW>() == 8
     assert std.mem.size_of<windows_sys.win32.system.power.SystemPowerStatus>() == 12
     assert std.mem.align_of<windows_sys.win32.system.power.SystemPowerStatus>() == 4
     assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 72
     assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>() == 8
     assert std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>() == 80
     assert std.mem.align_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.process_status.PerformanceInformation>() == 104
+    assert std.mem.align_of<windows_sys.win32.system.process_status.PerformanceInformation>() == 8
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceStatus>() == 28
     assert std.mem.align_of<windows_sys.win32.system.services.ServiceStatus>() == 4
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceTableEntryW>() == 16
@@ -308,6 +322,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.services.QueryServiceConfigw>() == 8
     assert std.mem.size_of<windows_sys.win32.system.services.ServiceDescriptionw>() == 8
     assert std.mem.align_of<windows_sys.win32.system.services.ServiceDescriptionw>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.services.EnumServiceStatusw>() == 48
+    assert std.mem.align_of<windows_sys.win32.system.services.EnumServiceStatusw>() == 8
     assert std.mem.size_of<windows_sys.win32.system.system_information.SystemInfo>() == 48
     assert std.mem.align_of<windows_sys.win32.system.system_information.SystemInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.system.system_information.OsVersionInfoExW>() == 284
@@ -332,6 +348,10 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.time.DynamicTimeZoneInformation>() == 4
     assert std.mem.size_of<windows_sys.win32.system.windows_programming.SystemProcessInformation>() == 256
     assert std.mem.align_of<windows_sys.win32.system.windows_programming.SystemProcessInformation>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.windows_programming.PublicObjectBasicInformation>() == 56
+    assert std.mem.align_of<windows_sys.win32.system.windows_programming.PublicObjectBasicInformation>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.windows_programming.PublicObjectTypeInformation>() == 104
+    assert std.mem.align_of<windows_sys.win32.system.windows_programming.PublicObjectTypeInformation>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.controls.Margins>() == 16
     assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>() == 8
@@ -398,4 +418,12 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.input.ime.CandidateForm>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.input.ime.CompositionForm>() == 28
     assert std.mem.align_of<windows_sys.win32.ui.input.ime.CompositionForm>() == 4
+    assert std.mem.size_of<windows_sys.win32.security.win_trust.WintrustFileInfo>() == 32
+    assert std.mem.align_of<windows_sys.win32.security.win_trust.WintrustFileInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.win_trust.WintrustCatalogInfo>() == 72
+    assert std.mem.align_of<windows_sys.win32.security.win_trust.WintrustCatalogInfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.win_trust.WintrustData>() == 88
+    assert std.mem.align_of<windows_sys.win32.security.win_trust.WintrustData>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.cryptography.catalog.CatalogInfo>() == 524
+    assert std.mem.align_of<windows_sys.win32.security.cryptography.catalog.CatalogInfo>() == 4
 }

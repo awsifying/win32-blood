@@ -207,3 +207,20 @@ pub fn get_security_descriptor_dacl(
 ) -> i32 needs { windows_sys_core.Advapi32 } {
     windows_sys_core.Advapi32.get_security_descriptor_dacl(p_security_descriptor, mut lpb_dacl_present, mut p_dacl, mut lpb_dacl_defaulted)
 }
+/// Win32 `LookupPrivilegeNameW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn lookup_privilege_name_w(
+    lp_system_name: Option<[u16]>,
+    mut lp_luid: windows_sys_core.win32.foundation.Luid,
+    lp_name: Option<std.ffi.MutPtr<u16>>,
+    mut cch_name: u32,
+) -> i32 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.lookup_privilege_name_w(lp_system_name, mut lp_luid, lp_name, mut cch_name)
+}
+/// Win32 `GetSidSubAuthority` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_sid_sub_authority(p_sid: u64, n_sub_authority: u32) -> u64 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.get_sid_sub_authority(p_sid, n_sub_authority)
+}
+/// Win32 `GetSidSubAuthorityCount` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_sid_sub_authority_count(p_sid: u64) -> Option<std.ffi.Ptr<u8>> needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.get_sid_sub_authority_count(p_sid)
+}

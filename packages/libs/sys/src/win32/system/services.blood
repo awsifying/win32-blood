@@ -32,6 +32,12 @@ pub const SERVICE_CONTROL_STOP: u32 = 1
 pub const SERVICE_CONTROL_PAUSE: u32 = 2
 /// Win32 constant `SERVICE_CONTROL_CONTINUE`.
 pub const SERVICE_CONTROL_CONTINUE: u32 = 3
+/// Win32 constant `SERVICE_NO_CHANGE`.
+pub const SERVICE_NO_CHANGE: u32 = 0xFFFFFFFF
+/// Win32 constant `SERVICE_CHANGE_CONFIG`.
+pub const SERVICE_CHANGE_CONFIG: u32 = 2
+/// Win32 constant `SERVICE_ENUMERATE_DEPENDENTS`.
+pub const SERVICE_ENUMERATE_DEPENDENTS: u32 = 8
 /// Win32 `SC_ENUM_TYPE` value `SC_ENUM_PROCESS_INFO`.
 pub const SC_ENUM_PROCESS_INFO: i32 = 0
 /// Win32 `ENUM_SERVICE_STATE` value `SERVICE_ACTIVE`.
@@ -68,6 +74,12 @@ pub const SERVICE_PAUSE_PENDING: u32 = 6
 pub const SERVICE_PAUSED: u32 = 7
 /// Win32 `SERVICE_CONFIG` value `SERVICE_CONFIG_DESCRIPTION`.
 pub const SERVICE_CONFIG_DESCRIPTION: u32 = 1
+/// Win32 `SERVICE_CONFIG` value `SERVICE_CONFIG_FAILURE_ACTIONS`.
+pub const SERVICE_CONFIG_FAILURE_ACTIONS: u32 = 2
+/// Win32 `SERVICE_CONFIG` value `SERVICE_CONFIG_DELAYED_AUTO_START_INFO`.
+pub const SERVICE_CONFIG_DELAYED_AUTO_START_INFO: u32 = 3
+/// Win32 `SERVICE_CONFIG` value `SERVICE_CONFIG_FAILURE_ACTIONS_FLAG`.
+pub const SERVICE_CONFIG_FAILURE_ACTIONS_FLAG: u32 = 4
 /// Win32 `SERVICE_START_TYPE` value `SERVICE_BOOT_START`.
 pub const SERVICE_BOOT_START: u32 = 0
 /// Win32 `SERVICE_START_TYPE` value `SERVICE_SYSTEM_START`.
@@ -78,6 +90,16 @@ pub const SERVICE_AUTO_START: u32 = 2
 pub const SERVICE_DEMAND_START: u32 = 3
 /// Win32 `SERVICE_START_TYPE` value `SERVICE_DISABLED`.
 pub const SERVICE_DISABLED: u32 = 4
+/// Win32 `SC_STATUS_TYPE` value `SC_STATUS_PROCESS_INFO`.
+pub const SC_STATUS_PROCESS_INFO: i32 = 0
+/// Win32 `SERVICE_ERROR` value `SERVICE_ERROR_IGNORE`.
+pub const SERVICE_ERROR_IGNORE: u32 = 0
+/// Win32 `SERVICE_ERROR` value `SERVICE_ERROR_NORMAL`.
+pub const SERVICE_ERROR_NORMAL: u32 = 1
+/// Win32 `SERVICE_ERROR` value `SERVICE_ERROR_SEVERE`.
+pub const SERVICE_ERROR_SEVERE: u32 = 2
+/// Win32 `SERVICE_ERROR` value `SERVICE_ERROR_CRITICAL`.
+pub const SERVICE_ERROR_CRITICAL: u32 = 3
 
 @derive(Copy)
 @repr(C)
@@ -138,6 +160,14 @@ pub struct QueryServiceConfigw {
 @repr(C)
 pub struct ServiceDescriptionw {
     pub lp_description: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct EnumServiceStatusw {
+    pub lp_service_name: u64 = 0
+    pub lp_display_name: u64 = 0
+    pub service_status: ServiceStatus = ServiceStatus {}
 }
 
 /// Win32 `OpenSCManagerW` (`ADVAPI32.dll`), sets LastError on failure.
@@ -217,4 +247,53 @@ pub fn query_service_config2_w(
     mut pcb_bytes_needed: u32,
 ) -> i32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.query_service_config2_w(h_service, dw_info_level, lp_buffer, cb_buf_size, mut pcb_bytes_needed)
+}
+/// Win32 `ChangeServiceConfigW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn change_service_config_w(
+    h_service: windows_core.ScHandle,
+    dw_service_type: u32,
+    dw_start_type: u32,
+    dw_error_control: u32,
+    lp_binary_path_name: Option<[u16]>,
+    lp_load_order_group: Option<[u16]>,
+    lpdw_tag_id: Option<std.ffi.MutPtr<u32>>,
+    lp_dependencies: Option<[u16]>,
+    lp_service_start_name: Option<[u16]>,
+    lp_password: Option<[u16]>,
+    lp_display_name: Option<[u16]>,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.change_service_config_w(h_service, dw_service_type, dw_start_type, dw_error_control, lp_binary_path_name, lp_load_order_group, lpdw_tag_id, lp_dependencies, lp_service_start_name, lp_password, lp_display_name)
+}
+/// Win32 `ChangeServiceConfig2W` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn change_service_config2_w(
+    h_service: windows_core.ScHandle,
+    dw_info_level: u32,
+    lp_info: Option<std.ffi.Ptr<u8>>,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.change_service_config2_w(h_service, dw_info_level, lp_info)
+}
+/// Win32 `DeleteService` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn delete_service(h_service: windows_core.ScHandle) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.delete_service(h_service)
+}
+/// Win32 `EnumDependentServicesW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn enum_dependent_services_w(
+    h_service: windows_core.ScHandle,
+    dw_service_state: u32,
+    lp_services: Option<std.ffi.MutPtr<EnumServiceStatusw>>,
+    cb_buf_size: u32,
+    mut pcb_bytes_needed: u32,
+    mut lp_services_returned: u32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.enum_dependent_services_w(h_service, dw_service_state, lp_services, cb_buf_size, mut pcb_bytes_needed, mut lp_services_returned)
+}
+/// Win32 `QueryServiceStatusEx` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn query_service_status_ex(
+    h_service: windows_core.ScHandle,
+    info_level: i32,
+    lp_buffer: Option<std.ffi.MutPtr<u8>>,
+    cb_buf_size: u32,
+    mut pcb_bytes_needed: u32,
+) -> i32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.query_service_status_ex(h_service, info_level, lp_buffer, cb_buf_size, mut pcb_bytes_needed)
 }

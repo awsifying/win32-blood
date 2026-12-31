@@ -72,6 +72,36 @@ pub const THREAD_CREATE_SUSPENDED: u32 = 4
 pub const STACK_SIZE_PARAM_IS_A_RESERVATION: u32 = 0x10000
 /// Win32 `PROCESSINFOCLASS` value `ProcessBasicInformation`.
 pub const PROCESS_BASIC_INFORMATION: i32 = 0
+/// Win32 `THREADINFOCLASS` value `ThreadIsIoPending`.
+pub const ThreadIsIoPending: i32 = 0x10
+/// Win32 `THREADINFOCLASS` value `ThreadNameInformation`.
+pub const ThreadNameInformation: i32 = 0x26
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_IDLE`.
+pub const THREAD_PRIORITY_IDLE: i32 = -15
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_LOWEST`.
+pub const THREAD_PRIORITY_LOWEST: i32 = -2
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_BELOW_NORMAL`.
+pub const THREAD_PRIORITY_BELOW_NORMAL: i32 = -1
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_NORMAL`.
+pub const THREAD_PRIORITY_NORMAL: i32 = 0
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_ABOVE_NORMAL`.
+pub const THREAD_PRIORITY_ABOVE_NORMAL: i32 = 1
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_HIGHEST`.
+pub const THREAD_PRIORITY_HIGHEST: i32 = 2
+/// Win32 `THREAD_PRIORITY` value `THREAD_PRIORITY_TIME_CRITICAL`.
+pub const THREAD_PRIORITY_TIME_CRITICAL: i32 = 15
+/// Win32 `THREAD_PRIORITY` value `THREAD_MODE_BACKGROUND_BEGIN`.
+pub const THREAD_MODE_BACKGROUND_BEGIN: i32 = 0x10000
+/// Win32 `THREAD_PRIORITY` value `THREAD_MODE_BACKGROUND_END`.
+pub const THREAD_MODE_BACKGROUND_END: i32 = 0x20000
+/// Win32 `GET_GUI_RESOURCES_FLAGS` value `GR_GDIOBJECTS`.
+pub const GR_GDIOBJECTS: u32 = 0
+/// Win32 `GET_GUI_RESOURCES_FLAGS` value `GR_USEROBJECTS`.
+pub const GR_USEROBJECTS: u32 = 1
+/// Win32 `GET_GUI_RESOURCES_FLAGS` value `GR_GDIOBJECTS_PEAK`.
+pub const GR_GDIOBJECTS_PEAK: u32 = 2
+/// Win32 `GET_GUI_RESOURCES_FLAGS` value `GR_USEROBJECTS_PEAK`.
+pub const GR_USEROBJECTS_PEAK: u32 = 4
 
 @repr(C)
 pub struct StartupInfoW {
@@ -518,4 +548,46 @@ pub fn set_waitable_timer(
 /// Win32 `CancelWaitableTimer` (`KERNEL32.dll`), sets LastError on failure.
 pub fn cancel_waitable_timer(h_timer: windows_core.Handle) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.cancel_waitable_timer(h_timer)
+}
+/// Win32 `NtQueryInformationThread` (`ntdll.dll`).
+pub fn nt_query_information_thread(
+    thread_handle: windows_core.Handle,
+    thread_information_class: i32,
+    thread_information: Option<std.ffi.MutPtr<u8>>,
+    thread_information_length: u32,
+    mut return_length: u32,
+) -> i32 needs { windows_sys_core.Ntdll } {
+    windows_sys_core.Ntdll.nt_query_information_thread(thread_handle, thread_information_class, thread_information, thread_information_length, mut return_length)
+}
+/// Win32 `TerminateThread` (`KERNEL32.dll`), sets LastError on failure.
+pub fn terminate_thread(h_thread: windows_core.Handle, dw_exit_code: u32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.terminate_thread(h_thread, dw_exit_code)
+}
+/// Win32 `GetExitCodeThread` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_exit_code_thread(h_thread: windows_core.Handle, mut lp_exit_code: u32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_exit_code_thread(h_thread, mut lp_exit_code)
+}
+/// Win32 `GetThreadPriority` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_thread_priority(h_thread: windows_core.Handle) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_thread_priority(h_thread)
+}
+/// Win32 `SetThreadPriority` (`KERNEL32.dll`), sets LastError on failure.
+pub fn set_thread_priority(h_thread: windows_core.Handle, n_priority: i32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.set_thread_priority(h_thread, n_priority)
+}
+/// Win32 `SetThreadAffinityMask` (`KERNEL32.dll`), sets LastError on failure.
+pub fn set_thread_affinity_mask(h_thread: windows_core.Handle, dw_thread_affinity_mask: u64) -> u64 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.set_thread_affinity_mask(h_thread, dw_thread_affinity_mask)
+}
+/// Win32 `GetThreadId` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_thread_id(thread: windows_core.Handle) -> u32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.get_thread_id(thread)
+}
+/// Win32 `IsWow64Process` (`KERNEL32.dll`), sets LastError on failure.
+pub fn is_wow64_process(h_process: windows_core.Handle, mut wow64_process: i32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.is_wow64_process(h_process, mut wow64_process)
+}
+/// Win32 `GetGuiResources` (`USER32.dll`), sets LastError on failure.
+pub fn get_gui_resources(h_process: windows_core.Handle, ui_flags: u32) -> u32 needs { windows_sys_core.User32 } {
+    windows_sys_core.User32.get_gui_resources(h_process, ui_flags)
 }

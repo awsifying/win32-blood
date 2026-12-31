@@ -2,6 +2,19 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.system.system_information
 
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationProcessorCore`.
+pub const RelationProcessorCore: i32 = 0
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationNumaNode`.
+pub const RelationNumaNode: i32 = 1
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationCache`.
+pub const RelationCache: i32 = 2
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationProcessorPackage`.
+pub const RelationProcessorPackage: i32 = 3
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationGroup`.
+pub const RelationGroup: i32 = 4
+/// Win32 `LOGICAL_PROCESSOR_RELATIONSHIP` value `RelationAll`.
+pub const RelationAll: i32 = 0xFFFF
+
 @derive(Copy)
 @repr(C)
 pub struct SystemInfo {
@@ -74,4 +87,12 @@ pub fn get_system_directory_w(mut lp_buffer: [u16], u_size: u32) -> u32 needs { 
 /// Win32 `GlobalMemoryStatusEx` (`KERNEL32.dll`), sets LastError on failure.
 pub fn global_memory_status_ex(mut lp_buffer: MemoryStatusEx) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.global_memory_status_ex(mut lp_buffer)
+}
+/// Win32 `GetLogicalProcessorInformationEx` (`KERNEL32.dll`), sets LastError on failure.
+pub fn get_logical_processor_information_ex(
+    relationship_type: i32,
+    buffer: Option<std.ffi.MutPtr<u8>>,
+    mut returned_length: u32,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_logical_processor_information_ex(relationship_type, buffer, mut returned_length)
 }

@@ -241,3 +241,118 @@ pub fn thread_times(
         user: file_time_to_u64(user),
     }
 }
+
+/// Terminates a thread with `exit_code` (`TerminateThread`).
+pub fn terminate_thread(
+    thread: windows_core.Handle,
+    exit_code: u32,
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "TerminateThread" }
+    }
+    if windows_sys.win32.system.threading.terminate_thread(thread, exit_code) == 0 {
+        fail windows.win32.foundation.last_error("TerminateThread")
+    }
+}
+
+/// Retrieves the termination status of `thread` (`GetExitCodeThread`).
+pub fn exit_code_thread(
+    thread: windows_core.Handle,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetExitCodeThread" }
+    }
+    let code: u32 = 0
+    if windows_sys.win32.system.threading.get_exit_code_thread(thread, mut code) == 0 {
+        fail windows.win32.foundation.last_error("GetExitCodeThread")
+    }
+    code
+}
+
+/// Retrieves the priority value for `thread` (`GetThreadPriority`).
+pub fn thread_priority(
+    thread: windows_core.Handle,
+) -> i32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadPriority" }
+    }
+    let prio: i32 = windows_sys.win32.system.threading.get_thread_priority(thread)
+    if prio == 2147483647 {
+        fail windows.win32.foundation.last_error("GetThreadPriority")
+    }
+    prio
+}
+
+/// Sets the priority value for `thread` (`SetThreadPriority`).
+pub fn set_thread_priority(
+    thread: windows_core.Handle,
+    priority: i32,
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetThreadPriority" }
+    }
+    if windows_sys.win32.system.threading.set_thread_priority(thread, priority) == 0 {
+        fail windows.win32.foundation.last_error("SetThreadPriority")
+    }
+}
+
+/// Sets a processor affinity mask for `thread` and returns its previous mask (`SetThreadAffinityMask`).
+pub fn set_thread_affinity_mask(
+    thread: windows_core.Handle,
+    mask: u64,
+) -> u64 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetThreadAffinityMask" }
+    }
+    let prev: u64 = windows_sys.win32.system.threading.set_thread_affinity_mask(thread, mask)
+    if prev == 0 {
+        fail windows.win32.foundation.last_error("SetThreadAffinityMask")
+    }
+    prev
+}
+
+/// Retrieves the thread identifier for `thread` (`GetThreadId`).
+pub fn thread_id(
+    thread: windows_core.Handle,
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if thread.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadId" }
+    }
+    let id: u32 = windows_sys.win32.system.threading.get_thread_id(thread)
+    if id == 0 {
+        fail windows.win32.foundation.last_error("GetThreadId")
+    }
+    id
+}
+
+/// Determines whether `process` is running under WOW64 (`IsWow64Process`).
+pub fn is_wow64_process(
+    process: windows_core.Handle,
+) -> bool needs { windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IsWow64Process" }
+    }
+    let wow64: i32 = 0
+    if windows_sys.win32.system.threading.is_wow64_process(process, mut wow64) == 0 {
+        fail windows.win32.foundation.last_error("IsWow64Process")
+    }
+    windows_core.is_true(wow64)
+}
+
+/// Retrieves the count of handles to GUI objects in use by `process` (`GetGuiResources`).
+pub fn gui_resources(
+    process: windows_core.Handle,
+    flags: u32,
+) -> u32 needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if process.is_null() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetGuiResources" }
+    }
+    let count: u32 = windows_sys.win32.system.threading.get_gui_resources(process, flags)
+    if count == 0 {
+        let err: u32 = windows_sys.win32.foundation.get_last_error()
+        if err != windows_core.ERROR_SUCCESS {
+            fail windows_core.Error { code: err, api: "GetGuiResources" }
+        }
+    }
+    count
+}

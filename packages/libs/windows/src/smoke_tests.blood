@@ -2032,3 +2032,196 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
     }
 }
 
+@target(os: "windows")
+@tag("ffi")
+test "Process Hacker Block A and Block B Win32 APIs smoke test" {
+    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Advapi32, windows_sys.User32, windows_sys.IpHlpApi, windows_sys.Ntdll, windows_sys.Version, windows_sys.Pdh, windows_sys.WinTrust } {
+        let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
+        let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
+
+        // Threading & GUI resources
+        let tid: u32 = windows.win32.system.threading.thread_id(self_thread)?
+        assert tid == windows.win32.system.threading.current_thread_id()
+        let _tprio: i32 = windows.win32.system.threading.thread_priority(self_thread)?
+        let wow64: bool = windows.win32.system.threading.is_wow64_process(self_proc)?
+        assert !wow64
+        let _gdi: u32 = windows.win32.system.threading.gui_resources(
+            self_proc,
+            windows_sys.win32.system.threading.GR_GDIOBJECTS,
+        )?
+
+        // K32GetPerformanceInfo
+        let perf: windows_sys.win32.system.process_status.PerformanceInformation =
+            windows.win32.system.process_status.performance_info()?
+        assert perf.commit_limit > 0 && perf.page_size == 4096 && perf.process_count > 0 && perf.handle_count > 0
+
+        // GetLogicalProcessorInformationEx size probe
+        let cpu_needed: u32 = 0
+        let cpu_ok: i32 = windows_sys.win32.system.system_information.get_logical_processor_information_ex(
+            windows_sys.win32.system.system_information.RelationProcessorCore,
+            .None,
+            mut cpu_needed,
+        )
+        assert cpu_ok == 0 && cpu_needed > 0
+
+        // LookupPrivilegeNameW + SID subauthority helpers
+        let luid: windows_sys.win32.foundation.Luid =
+            windows.win32.security.lookup_privilege_value("SeChangeNotifyPrivilege")?
+        let priv_name: str = windows.win32.security.lookup_privilege_name(luid)?
+        assert priv_name == "SeChangeNotifyPrivilege"
+
+        let tok: windows.win32.security.ProcessToken = windows.win32.security.ProcessToken.open_process(
+            self_proc,
+            windows_sys.win32.security.TOKEN_QUERY,
+        )?
+        let il_needed: u32 = 0
+        let _il_probe: i32 = windows_sys.win32.security.get_token_information(
+            tok.handle,
+            windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL,
+            .None,
+            0,
+            mut il_needed,
+        )
+        assert il_needed >= 8
+        let il_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            il_needed.to_u64(),
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        defer {
+            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+                .Some(il_buf),
+                0,
+                windows_sys.win32.system.memory.MEM_RELEASE,
+            )
+        }
+        let il_actual: u32 = 0
+        let il_ok: i32 = windows_sys.win32.security.get_token_information(
+            tok.handle,
+            windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL,
+            .Some(std.ffi.Ptr.as_const(il_buf)),
+            il_needed,
+            mut il_actual,
+        )
+        assert il_ok != 0
+        let il_sid: u64 = std.ffi.Ptr.from_raw<u64>(il_buf.raw()).read()
+        let sub_count: u8 = windows.win32.security.sid_sub_authority_count(il_sid)?
+        assert sub_count >= 1
+        let rid: u32 = windows.win32.security.sid_sub_authority(il_sid, sub_count.to_u32() - 1)?
+        assert rid >= 0x1000
+        tok.close()?
+
+        // GetIfTable2 + FreeMibTable
+        let if_table: u64 = 0
+        let if_st: i32 = windows_sys.win32.network_management.ip_helper.get_if_table2(mut if_table)
+        assert if_st == 0 && if_table != 0
+        let if_count: u32 = std.ffi.Ptr.from_raw<u32>(if_table).read()
+        assert if_count > 0
+        windows_sys.win32.network_management.ip_helper.free_mib_table(
+            .Some(std.ffi.Ptr.from_raw<u8>(if_table)),
+        )
+
+        // ntdll NtQueryObject + NtQueryInformationThread
+        let obj_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            64,
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        defer {
+            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+                .Some(obj_buf),
+                0,
+                windows_sys.win32.system.memory.MEM_RELEASE,
+            )
+        }
+        let st_obj: i32 = windows_sys.win32.system.windows_programming.nt_query_object(
+            self_proc,
+            windows_sys.win32.system.windows_programming.ObjectBasicInformation,
+            .Some(obj_buf),
+            std.mem.size_of<windows_sys.win32.system.windows_programming.PublicObjectBasicInformation>().to_u32(),
+            .Some(std.ffi.MutPtr.from_raw<u32>(obj_buf.raw() + 60)),
+        )
+        assert st_obj == 0
+
+        let thr_ret: u32 = 0
+        let st_thr: i32 = windows_sys.win32.system.threading.nt_query_information_thread(
+            self_thread,
+            windows_sys.win32.system.threading.ThreadIsIoPending,
+            .Some(obj_buf),
+            4,
+            mut thr_ret,
+        )
+        assert st_thr == 0
+
+        // version.dll
+        let k32_path: Vec<u16> = windows_core.wide.encode("C:\\Windows\\System32\\kernel32.dll")
+        let ver_size: u32 = windows_sys.win32.storage.file_system.get_file_version_info_size_w(
+            k32_path.view_of(),
+            .None,
+        )
+        assert ver_size > 0
+        let ver_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            ver_size.to_u64(),
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        defer {
+            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+                .Some(ver_buf),
+                0,
+                windows_sys.win32.system.memory.MEM_RELEASE,
+            )
+        }
+        assert windows_sys.win32.storage.file_system.get_file_version_info_w(
+            k32_path.view_of(),
+            0,
+            ver_size,
+            .Some(ver_buf),
+        ) != 0
+        let root_sub: Vec<u16> = windows_core.wide.encode("\\")
+        let ffi_ptr: u64 = 0
+        let ffi_len: u32 = 0
+        assert windows_sys.win32.storage.file_system.ver_query_value_w(
+            .Some(std.ffi.Ptr.as_const(ver_buf)),
+            root_sub.view_of(),
+            mut ffi_ptr,
+            mut ffi_len,
+        ) != 0
+        assert ffi_ptr != 0 && ffi_len >= 4
+        let vs_sig: u32 = std.ffi.Ptr.from_raw<u32>(ffi_ptr).read()
+        assert vs_sig == windows_sys.win32.storage.file_system.VS_FFI_SIGNATURE
+
+        // pdh.dll
+        let pdh_q: i64 = 0
+        assert windows_sys.win32.system.performance.pdh_open_query_w(.None, 0, mut pdh_q) == 0
+        assert pdh_q != 0
+        let pdh_c: i64 = 0
+        let ctr_path: Vec<u16> = windows_core.wide.encode("\\Processor(_Total)\\% Processor Time")
+        assert windows_sys.win32.system.performance.pdh_add_english_counter_w(
+            pdh_q,
+            ctr_path.view_of(),
+            0,
+            mut pdh_c,
+        ) == 0
+        assert pdh_c != 0
+        assert windows_sys.win32.system.performance.pdh_collect_query_data(pdh_q) == 0
+        assert windows_sys.win32.system.performance.pdh_close_query(pdh_q) == 0
+
+        // wintrust.dll catalog context
+        let h_cat: i64 = 0
+        assert windows_sys.win32.security.cryptography.catalog.crypt_cat_admin_acquire_context(
+            mut h_cat,
+            .None,
+            0,
+        ) != 0
+        assert h_cat != 0
+        assert windows_sys.win32.security.cryptography.catalog.crypt_cat_admin_release_context(
+            h_cat,
+            0,
+        ) != 0
+    }
+}
+

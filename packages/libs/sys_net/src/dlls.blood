@@ -31,6 +31,58 @@ pub shareable extern service IpHlpApi {
         table_class: i32,
         reserved: u32,
     ) -> u32 = "GetExtendedUdpTable"
+    @target(os: "windows")
+    fn set_tcp_entry(mut p_tcp_row: windows_sys_net.win32.network_management.ip_helper.MibTcprowLh) -> u32 = "SetTcpEntry"
+    @target(os: "windows")
+    fn get_if_table2(mut table: u64) -> i32 = "GetIfTable2"
+    @target(os: "windows")
+    fn free_mib_table(memory: Option<std.ffi.Ptr<u8>>) = "FreeMibTable"
+    @target(os: "windows")
+    fn get_per_tcp_connection_e_stats(
+        mut row: windows_sys_net.win32.network_management.ip_helper.MibTcprowLh,
+        estats_type: i32,
+        rw: Option<std.ffi.MutPtr<u8>>,
+        rw_version: u32,
+        rw_size: u32,
+        ros: Option<std.ffi.MutPtr<u8>>,
+        ros_version: u32,
+        ros_size: u32,
+        rod: Option<std.ffi.MutPtr<u8>>,
+        rod_version: u32,
+        rod_size: u32,
+    ) -> u32 = "GetPerTcpConnectionEStats"
+    @target(os: "windows")
+    fn set_per_tcp_connection_e_stats(
+        mut row: windows_sys_net.win32.network_management.ip_helper.MibTcprowLh,
+        estats_type: i32,
+        @ptr rw: [u8],
+        rw_version: u32,
+        rw_size: u32,
+        offset: u32,
+    ) -> u32 = "SetPerTcpConnectionEStats"
+    @target(os: "windows")
+    fn get_per_tcp6_connection_e_stats(
+        mut row: windows_sys_net.win32.network_management.ip_helper.MibTcp6row,
+        estats_type: i32,
+        rw: Option<std.ffi.MutPtr<u8>>,
+        rw_version: u32,
+        rw_size: u32,
+        ros: Option<std.ffi.MutPtr<u8>>,
+        ros_version: u32,
+        ros_size: u32,
+        rod: Option<std.ffi.MutPtr<u8>>,
+        rod_version: u32,
+        rod_size: u32,
+    ) -> u32 = "GetPerTcp6ConnectionEStats"
+    @target(os: "windows")
+    fn set_per_tcp6_connection_e_stats(
+        mut row: windows_sys_net.win32.network_management.ip_helper.MibTcp6row,
+        estats_type: i32,
+        @ptr rw: [u8],
+        rw_version: u32,
+        rw_size: u32,
+        offset: u32,
+    ) -> u32 = "SetPerTcp6ConnectionEStats"
 }
 
 pub shareable extern service WinHttp {

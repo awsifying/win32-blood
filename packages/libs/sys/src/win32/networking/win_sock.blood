@@ -100,6 +100,12 @@ pub struct WsaPollFd {
     pub revents: i16 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct In6Addr {
+    pub word: [u16; 8] = [0; 8]
+}
+
 /// Win32 `WSAStartup` (`WS2_32.dll`).
 pub fn wsa_startup(w_version_requested: u16, mut lp_wsa_data: WsaData) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.wsa_startup(w_version_requested, mut lp_wsa_data)

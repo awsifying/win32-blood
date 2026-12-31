@@ -24,14 +24,14 @@
 
 ---
 
-Blood ships `pkg/objc` and `pkg/jni`, but has no Windows SDK layer yet. `win32-blood` gives you metadata-generated Win32 &amp; COM bindings `_Static_assert`-checked against real `windows.h` via MSVC x64: **`616` functions across `36` DLLs (`35` import libs), `156` `@repr(C)` structs, `941` constants, and `64` COM interfaces (`175` methods, `3` classes)** across **6 lightweight domain packages** (`3`–`10` libs each, `/DELAYLOAD` on `gfx`/`media`) — with **0 lines of C** in `windows_core`, `windows_sys*`, and `windows`.
+Blood ships `pkg/objc` and `pkg/jni`, but has no Windows SDK layer yet. `win32-blood` gives you metadata-generated Win32 &amp; COM bindings `_Static_assert`-checked against real `windows.h` via MSVC x64: **`663` functions across `40` DLLs (`39` import libs), `170` `@repr(C)` structs, `1017` constants, and `64` COM interfaces (`175` methods, `3` classes)** across **6 lightweight domain packages** (`3`–`11` libs each, `/DELAYLOAD` on `gfx`/`media`) — with **0 lines of C** in `windows_core`, `windows_sys*`, and `windows`.
 
 | Approach | Trade-off |
 | --- | --- |
 | **One-off `.c` shims** | C build glue per repo, manual UTF-16/ABI maintenance, hidden from `blood map` and `needs`/`fails` effects. |
 | **Hand-rolled `extern` FFI** | Duplicated declarations and COM vtables — one wrong field offset means silent corruption or `0xC0000005`. |
 | **Stock `pkg/ui` &amp; `pkg/*` only** | Leaves out Registry writes, SCM, Job Objects, DPAPI/CredMan (`CredentialHost.Live` is `Unsupported` on Windows), tray icons, WinEvent hooks, WASAPI, WinHTTP/IOCP, Media Foundation, WinRT, and raw D3D11/12/DXGI. |
-| **`win32-blood`** | Generated from `win32json` with `///` docs, verified against Windows SDK `windows.h` (`156` structs, `941` constants, `96` COM vtbl slots, `11` GUIDs, `71` DLL exports), and tested in Windows CI (`28` VM + `104` native tests). |
+| **`win32-blood`** | Generated from `win32json` with `///` docs, verified against Windows SDK `windows.h` (`170` structs, `1017` constants, `96` COM vtbl slots, `11` GUIDs, `118` DLL exports), and tested in Windows CI (`28` VM + `105` native tests). |
 
 ## Quick Start
 
@@ -107,7 +107,7 @@ Full per-module breakdown lives in [windows_sys](packages/libs/sys/readme.md).
 | Package | C lines | Role |
 | --- | :---: | --- |
 | [windows](packages/libs/windows/readme.md) | `0` | Safe idiomatic wrappers (`43` modules) for Win32, Registry, Services, Time, OS Version, Direct2D, DirectWrite. |
-| [windows_sys](packages/libs/sys/readme.md) | `0` | Backwards-compatible umbrella of raw `Win32.*` bindings across all `36` DLLs (`35` libs). |
+| [windows_sys](packages/libs/sys/readme.md) | `0` | Backwards-compatible umbrella of raw `Win32.*` bindings across all `40` DLLs (`39` libs). |
 | [windows_core](packages/libs/core/readme.md) | `0` | Pure Blood handles (`handles_gen.blood`), `BOOL`, `Guid`, `IUnknown`, `Error`/`Hresult`, UTF-16 (`caps: []`). |
 | [windows_window](packages/libs/window/readme.md) | `126` | Opt-in window registration, overlapped/DWM overlay windows, custom `WndProc`, event queue. |
 | [windows_pickers](packages/libs/pickers/readme.md) | `91` | Opt-in Open/Save common dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
@@ -120,9 +120,9 @@ Lightweight subsets of `windows_sys` (**0 lines of C** each) — pull only the d
 
 | Package | Role |
 | --- | --- |
-| [windows_sys_core](packages/libs/sys_core/readme.md) | `25` mods, `263` fns, `7` libs — Foundation, FileSystem, Registry, SCM, Threading, Pipes, Security/ACL, `ntdll`. |
+| [windows_sys_core](packages/libs/sys_core/readme.md) | `27` mods, `303` fns, `11` libs — Foundation, FileSystem, Registry, SCM, Threading, Pipes, Security/ACL, `ntdll`, `dbghelp`, `version`, `pdh`, `wintrust`. |
 | [windows_sys_crypto](packages/libs/sys_crypto/readme.md) | `2` mods, `30` fns, `3` libs — BCrypt CNG, CryptoAPI `Cert*`, DPAPI, CredMan. |
-| [windows_sys_net](packages/libs/sys_net/readme.md) | `3` mods, `45` fns, `3` libs — WinSock2, WinHTTP, IP Helper. |
+| [windows_sys_net](packages/libs/sys_net/readme.md) | `3` mods, `52` fns, `3` libs — WinSock2, WinHTTP, IP Helper. |
 | [windows_sys_ui](packages/libs/sys_ui/readme.md) | `15` mods, `218` fns, `7` COM, `10` libs — User32, GDI, DWM, Shell, ComCtl32, ComDlg32, IME, Shlwapi, OLE. |
 | [windows_sys_gfx](packages/libs/sys_gfx/readme.md) | `14` mods, `29` fns, `52` COM, `10` libs (`7` `/DELAYLOAD`) — D3D11/12, D2D1, DWrite, DComp, DXGI, WIC, OpenGL. |
 | [windows_sys_media](packages/libs/sys_media/readme.md) | `5` mods, `31` fns, `5` COM, `6` libs (`3` `/DELAYLOAD`) — Media Foundation, WASAPI, WinMM, WinRT, XInput. |

@@ -9,11 +9,18 @@ Package {
     ffi: Ffi {
         symbols: [
             "FreeAddrInfoW",
+            "FreeMibTable",
             "GetAdaptersAddresses",
             "GetAddrInfoW",
             "GetBestInterface",
             "GetExtendedTcpTable",
             "GetExtendedUdpTable",
+            "GetIfTable2",
+            "GetPerTcp6ConnectionEStats",
+            "GetPerTcpConnectionEStats",
+            "SetPerTcp6ConnectionEStats",
+            "SetPerTcpConnectionEStats",
+            "SetTcpEntry",
             "WSACleanup",
             "WSADuplicateSocketW",
             "WSAGetLastError",

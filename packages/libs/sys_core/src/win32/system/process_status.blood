@@ -31,6 +31,24 @@ pub struct ProcessMemoryCountersEx {
     pub private_usage: u64 = 0
 }
 
+@repr(C)
+pub struct PerformanceInformation {
+    pub cb: u32 = 0
+    pub commit_total: u64 = 0
+    pub commit_limit: u64 = 0
+    pub commit_peak: u64 = 0
+    pub physical_total: u64 = 0
+    pub physical_available: u64 = 0
+    pub system_cache: u64 = 0
+    pub kernel_total: u64 = 0
+    pub kernel_paged: u64 = 0
+    pub kernel_nonpaged: u64 = 0
+    pub page_size: u64 = 0
+    pub handle_count: u32 = 0
+    pub process_count: u32 = 0
+    pub thread_count: u32 = 0
+}
+
 /// Win32 `K32GetProcessMemoryInfo` (`KERNEL32.dll`).
 pub fn k32_get_process_memory_info(
     process: windows_core.Handle,
@@ -38,6 +56,10 @@ pub fn k32_get_process_memory_info(
     cb: u32,
 ) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.k32_get_process_memory_info(process, mut ppsmem_counters, cb)
+}
+/// Win32 `K32GetPerformanceInfo` (`KERNEL32.dll`).
+pub fn k32_get_performance_info(mut p_performance_information: PerformanceInformation, cb: u32) -> i32 needs { windows_sys_core.Kernel32 } {
+    windows_sys_core.Kernel32.k32_get_performance_info(mut p_performance_information, cb)
 }
 /// Win32 `K32GetProcessMemoryInfo` (`KERNEL32.dll`) typed for `PROCESS_MEMORY_COUNTERS_EX`.
 pub fn k32_get_process_memory_info_ex(

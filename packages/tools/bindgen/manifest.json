@@ -1108,13 +1108,22 @@
         "MIB_TCP6ROW_OWNER_PID",
         "MIB_TCP6TABLE_OWNER_PID",
         "MIB_UDP6ROW_OWNER_PID",
-        "MIB_UDP6TABLE_OWNER_PID"
+        "MIB_UDP6TABLE_OWNER_PID",
+        "MIB_TCPROW_LH",
+        "MIB_TCP6ROW"
       ],
       "functions": [
         "GetBestInterface",
         "GetAdaptersAddresses",
         "GetExtendedTcpTable",
-        "GetExtendedUdpTable"
+        "GetExtendedUdpTable",
+        "SetTcpEntry",
+        "GetIfTable2",
+        "FreeMibTable",
+        "GetPerTcpConnectionEStats",
+        "SetPerTcpConnectionEStats",
+        "GetPerTcp6ConnectionEStats",
+        "SetPerTcp6ConnectionEStats"
       ],
       "constants": [],
       "enum_values": {
@@ -1140,6 +1149,17 @@
           "MIB_TCP_STATE_LAST_ACK",
           "MIB_TCP_STATE_TIME_WAIT",
           "MIB_TCP_STATE_DELETE_TCB"
+        ],
+        "TCP_ESTATS_TYPE": [
+          "TcpConnectionEstatsSynOpts",
+          "TcpConnectionEstatsData",
+          "TcpConnectionEstatsSndCong",
+          "TcpConnectionEstatsPath",
+          "TcpConnectionEstatsSendBuff",
+          "TcpConnectionEstatsRec",
+          "TcpConnectionEstatsObsRec",
+          "TcpConnectionEstatsBandwidth",
+          "TcpConnectionEstatsFineRtt"
         ]
       }
     },
@@ -1187,7 +1207,8 @@
         "SOCKADDR_IN",
         "ADDRINFOA",
         "ADDRINFOW",
-        "WSAPOLLFD"
+        "WSAPOLLFD",
+        "IN6_ADDR"
       ],
       "constants": [
         "INVALID_SOCKET",
@@ -1307,7 +1328,10 @@
         "GetAclInformation",
         "GetLengthSid",
         "GetSecurityDescriptorControl",
-        "GetSecurityDescriptorDacl"
+        "GetSecurityDescriptorDacl",
+        "LookupPrivilegeNameW",
+        "GetSidSubAuthority",
+        "GetSidSubAuthorityCount"
       ]
     },
     "Win32.Security.Authorization": {
@@ -1437,7 +1461,8 @@
         "WIN32_FIND_DATAW",
         "BY_HANDLE_FILE_INFORMATION",
         "FILE_DISPOSITION_INFO",
-        "WIN32_FILE_ATTRIBUTE_DATA"
+        "WIN32_FILE_ATTRIBUTE_DATA",
+        "VS_FIXEDFILEINFO"
       ],
       "enum_values": {
         "FILE_ACCESS_FLAGS": [
@@ -1538,9 +1563,14 @@
         "SetEndOfFile",
         "SetFileAttributesW",
         "SetFileTime",
-        "GetLogicalDrives"
+        "GetLogicalDrives",
+        "GetFileVersionInfoSizeW",
+        "GetFileVersionInfoW",
+        "VerQueryValueW"
       ],
-      "constants": []
+      "constants": [
+        "VS_FFI_SIGNATURE"
+      ]
     },
     "Win32.System.Com": {
       "namespace": "windows_sys.win32.system.com",
@@ -1623,6 +1653,20 @@
         "FORMAT_MESSAGE_OPTIONS": [
           "FORMAT_MESSAGE_FROM_SYSTEM",
           "FORMAT_MESSAGE_IGNORE_INSERTS"
+        ],
+        "MINIDUMP_TYPE": [
+          "MiniDumpNormal",
+          "MiniDumpWithDataSegs",
+          "MiniDumpWithFullMemory",
+          "MiniDumpWithHandleData",
+          "MiniDumpFilterMemory",
+          "MiniDumpScanMemory",
+          "MiniDumpWithUnloadedModules",
+          "MiniDumpWithIndirectlyReferencedMemory",
+          "MiniDumpWithProcessThreadData",
+          "MiniDumpWithPrivateReadWriteMemory",
+          "MiniDumpWithFullMemoryInfo",
+          "MiniDumpWithThreadInfo"
         ]
       },
       "functions": [
@@ -1632,8 +1676,12 @@
         "IsDebuggerPresent",
         "CheckRemoteDebuggerPresent",
         "OutputDebugStringW",
-        "FlushInstructionCache"
-      ]
+        "FlushInstructionCache",
+        "GetThreadContext",
+        "SetThreadContext",
+        "MiniDumpWriteDump"
+      ],
+      "constants": []
     },
     "Win32.System.Diagnostics.ToolHelp": {
       "namespace": "windows_sys.win32.system.diagnostics.tool_help",
@@ -1836,8 +1884,29 @@
       "api": "System.Performance.json",
       "functions": [
         "QueryPerformanceCounter",
-        "QueryPerformanceFrequency"
-      ]
+        "QueryPerformanceFrequency",
+        "PdhOpenQueryW",
+        "PdhAddEnglishCounterW",
+        "PdhCollectQueryData",
+        "PdhGetFormattedCounterArrayW",
+        "PdhCloseQuery"
+      ],
+      "structs": [
+        "PDH_FMT_COUNTERVALUE",
+        "PDH_FMT_COUNTERVALUE_ITEM_W"
+      ],
+      "constants": [
+        "PDH_MORE_DATA",
+        "PDH_CSTATUS_VALID_DATA",
+        "PDH_CSTATUS_NEW_DATA"
+      ],
+      "enum_values": {
+        "PDH_FMT": [
+          "PDH_FMT_DOUBLE",
+          "PDH_FMT_LARGE",
+          "PDH_FMT_LONG"
+        ]
+      }
     },
     "Win32.System.Pipes": {
       "namespace": "windows_sys.win32.system.pipes",
@@ -1904,10 +1973,12 @@
       "api": "System.ProcessStatus.json",
       "structs": [
         "PROCESS_MEMORY_COUNTERS",
-        "PROCESS_MEMORY_COUNTERS_EX"
+        "PROCESS_MEMORY_COUNTERS_EX",
+        "PERFORMANCE_INFORMATION"
       ],
       "functions": [
-        "K32GetProcessMemoryInfo"
+        "K32GetProcessMemoryInfo",
+        "K32GetPerformanceInfo"
       ]
     },
     "Win32.System.Registry": {
@@ -1985,7 +2056,8 @@
         "SERVICE_STATUS_PROCESS",
         "ENUM_SERVICE_STATUS_PROCESSW",
         "QUERY_SERVICE_CONFIGW",
-        "SERVICE_DESCRIPTIONW"
+        "SERVICE_DESCRIPTIONW",
+        "ENUM_SERVICE_STATUSW"
       ],
       "constants": [
         "SC_MANAGER_CONNECT",
@@ -2002,7 +2074,10 @@
         "SERVICE_ACCEPT_PAUSE_CONTINUE",
         "SERVICE_CONTROL_STOP",
         "SERVICE_CONTROL_PAUSE",
-        "SERVICE_CONTROL_CONTINUE"
+        "SERVICE_CONTROL_CONTINUE",
+        "SERVICE_NO_CHANGE",
+        "SERVICE_CHANGE_CONFIG",
+        "SERVICE_ENUMERATE_DEPENDENTS"
       ],
       "enum_values": {
         "SC_ENUM_TYPE": [
@@ -2031,7 +2106,10 @@
           "SERVICE_PAUSED"
         ],
         "SERVICE_CONFIG": [
-          "SERVICE_CONFIG_DESCRIPTION"
+          "SERVICE_CONFIG_DESCRIPTION",
+          "SERVICE_CONFIG_FAILURE_ACTIONS",
+          "SERVICE_CONFIG_DELAYED_AUTO_START_INFO",
+          "SERVICE_CONFIG_FAILURE_ACTIONS_FLAG"
         ],
         "SERVICE_START_TYPE": [
           "SERVICE_BOOT_START",
@@ -2039,6 +2117,15 @@
           "SERVICE_AUTO_START",
           "SERVICE_DEMAND_START",
           "SERVICE_DISABLED"
+        ],
+        "SC_STATUS_TYPE": [
+          "SC_STATUS_PROCESS_INFO"
+        ],
+        "SERVICE_ERROR": [
+          "SERVICE_ERROR_IGNORE",
+          "SERVICE_ERROR_NORMAL",
+          "SERVICE_ERROR_SEVERE",
+          "SERVICE_ERROR_CRITICAL"
         ]
       },
       "functions": [
@@ -2051,7 +2138,12 @@
         "StartServiceW",
         "ControlService",
         "QueryServiceConfigW",
-        "QueryServiceConfig2W"
+        "QueryServiceConfig2W",
+        "ChangeServiceConfigW",
+        "ChangeServiceConfig2W",
+        "DeleteService",
+        "EnumDependentServicesW",
+        "QueryServiceStatusEx"
       ]
     },
     "Win32.System.SystemInformation": {
@@ -2070,8 +2162,20 @@
         "GetSystemTimePreciseAsFileTime",
         "GetLocalTime",
         "GetSystemDirectoryW",
-        "GlobalMemoryStatusEx"
-      ]
+        "GlobalMemoryStatusEx",
+        "GetLogicalProcessorInformationEx"
+      ],
+      "constants": [],
+      "enum_values": {
+        "LOGICAL_PROCESSOR_RELATIONSHIP": [
+          "RelationProcessorCore",
+          "RelationNumaNode",
+          "RelationCache",
+          "RelationProcessorPackage",
+          "RelationGroup",
+          "RelationAll"
+        ]
+      }
     },
     "Win32.System.SystemServices": {
       "namespace": "windows_sys.win32.system.system_services",
@@ -2151,6 +2255,27 @@
         ],
         "PROCESSINFOCLASS": [
           "ProcessBasicInformation"
+        ],
+        "THREADINFOCLASS": [
+          "ThreadIsIoPending",
+          "ThreadNameInformation"
+        ],
+        "THREAD_PRIORITY": [
+          "THREAD_PRIORITY_IDLE",
+          "THREAD_PRIORITY_LOWEST",
+          "THREAD_PRIORITY_BELOW_NORMAL",
+          "THREAD_PRIORITY_NORMAL",
+          "THREAD_PRIORITY_ABOVE_NORMAL",
+          "THREAD_PRIORITY_HIGHEST",
+          "THREAD_PRIORITY_TIME_CRITICAL",
+          "THREAD_MODE_BACKGROUND_BEGIN",
+          "THREAD_MODE_BACKGROUND_END"
+        ],
+        "GET_GUI_RESOURCES_FLAGS": [
+          "GR_GDIOBJECTS",
+          "GR_USEROBJECTS",
+          "GR_GDIOBJECTS_PEAK",
+          "GR_USEROBJECTS_PEAK"
         ]
       },
       "functions": [
@@ -2214,8 +2339,18 @@
         "AvRevertMmThreadCharacteristics",
         "CreateWaitableTimerExW",
         "SetWaitableTimer",
-        "CancelWaitableTimer"
-      ]
+        "CancelWaitableTimer",
+        "NtQueryInformationThread",
+        "TerminateThread",
+        "GetExitCodeThread",
+        "GetThreadPriority",
+        "SetThreadPriority",
+        "SetThreadAffinityMask",
+        "GetThreadId",
+        "IsWow64Process",
+        "GetGuiResources"
+      ],
+      "constants": []
     },
     "Win32.System.Time": {
       "namespace": "windows_sys.win32.system.time",
@@ -2237,7 +2372,9 @@
       "output": "packages/libs/sys/src/win32/system/windows_programming.blood",
       "api": "System.WindowsProgramming.json",
       "structs": [
-        "SYSTEM_PROCESS_INFORMATION"
+        "SYSTEM_PROCESS_INFORMATION",
+        "PUBLIC_OBJECT_BASIC_INFORMATION",
+        "PUBLIC_OBJECT_TYPE_INFORMATION"
       ],
       "constants": [
         "INFINITE"
@@ -2245,12 +2382,17 @@
       "enum_values": {
         "SYSTEM_INFORMATION_CLASS": [
           "SystemProcessInformation"
+        ],
+        "OBJECT_INFORMATION_CLASS": [
+          "ObjectBasicInformation",
+          "ObjectTypeInformation"
         ]
       },
       "functions": [
         "MulDiv",
         "GetComputerNameW",
-        "NtQuerySystemInformation"
+        "NtQuerySystemInformation",
+        "NtQueryObject"
       ]
     },
     "Win32.UI.Accessibility": {
@@ -3074,6 +3216,68 @@
       "functions": [
         "CreateDirect3D11DeviceFromDXGIDevice"
       ]
+    },
+    "Win32.Security.WinTrust": {
+      "api": "Security.WinTrust.json",
+      "namespace": "windows_sys.win32.security.win_trust",
+      "output": "packages/libs/sys/src/win32/security/win_trust.blood",
+      "structs": [
+        "WINTRUST_FILE_INFO",
+        "WINTRUST_CATALOG_INFO",
+        "WINTRUST_DATA"
+      ],
+      "constants": [],
+      "functions": [
+        "WinVerifyTrust"
+      ],
+      "enum_values": {
+        "WINTRUST_DATA_UICHOICE": [
+          "WTD_UI_NONE"
+        ],
+        "WINTRUST_DATA_REVOCATION_CHECKS": [
+          "WTD_REVOKE_NONE",
+          "WTD_REVOKE_WHOLECHAIN"
+        ],
+        "WINTRUST_DATA_UNION_CHOICE": [
+          "WTD_CHOICE_FILE",
+          "WTD_CHOICE_CATALOG"
+        ],
+        "WINTRUST_DATA_STATE_ACTION": [
+          "WTD_STATEACTION_IGNORE",
+          "WTD_STATEACTION_VERIFY",
+          "WTD_STATEACTION_CLOSE"
+        ],
+        "WINTRUST_DATA_PROVIDER_FLAGS": [
+          "WTD_REVOCATION_CHECK_NONE",
+          "WTD_REVOCATION_CHECK_END_CERT",
+          "WTD_REVOCATION_CHECK_CHAIN",
+          "WTD_SAFER_FLAG",
+          "WTD_CACHE_ONLY_URL_RETRIEVAL"
+        ],
+        "WINTRUST_DATA_UICONTEXT": [
+          "WTD_UICONTEXT_EXECUTE"
+        ]
+      }
+    },
+    "Win32.Security.Cryptography.Catalog": {
+      "api": "Security.Cryptography.Catalog.json",
+      "namespace": "windows_sys.win32.security.cryptography.catalog",
+      "output": "packages/libs/sys/src/win32/security/cryptography/catalog.blood",
+      "structs": [
+        "CATALOG_INFO"
+      ],
+      "constants": [],
+      "functions": [
+        "CryptCATAdminAcquireContext",
+        "CryptCATAdminAcquireContext2",
+        "CryptCATAdminCalcHashFromFileHandle",
+        "CryptCATAdminCalcHashFromFileHandle2",
+        "CryptCATAdminEnumCatalogFromHash",
+        "CryptCATCatalogInfoFromContext",
+        "CryptCATAdminReleaseCatalogContext",
+        "CryptCATAdminReleaseContext"
+      ],
+      "enum_values": {}
     }
   }
 }

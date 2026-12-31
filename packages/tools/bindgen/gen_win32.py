@@ -255,6 +255,8 @@ DLL_SERVICE_NAME_OVERRIDES: dict[str, str] = {
     "MFReadWrite.dll": "MfReadWrite",
     "api-ms-win-core-winrt-l1-1-0.dll": "WinRt",
     "api-ms-win-core-winrt-string-l1-1-0.dll": "WinRtString",
+    "dbghelp.dll": "DbgHelp",
+    "WINTRUST.dll": "WinTrust",
 }
 
 # Only DLLs whose Windows SDK import library name is not `dll.removesuffix(".dll").lower()`.
@@ -354,6 +356,8 @@ NON_OPTIONAL_CONST_PARAMS: set[tuple[str, str]] = {
 
 OPTIONAL_GUID_PTR_PARAMS: set[tuple[str, str]] = {
     ("IWICImagingFactory.CreateDecoderFromFilename", "pguidVendor"),
+    ("CryptCATAdminAcquireContext", "pgSubsystem"),
+    ("CryptCATAdminAcquireContext2", "pgSubsystem"),
 }
 
 OPTIONAL_CONST_STRUCT_PTR_PARAMS: set[tuple[str, str]] = {
@@ -415,6 +419,16 @@ OPTIONAL_RAW_OUT_BUF_PARAMS: set[tuple[str, str]] = {
     ("QueryServiceConfig2W", "lpBuffer"),
     ("LookupAccountSidW", "Name"),
     ("LookupAccountSidW", "ReferencedDomainName"),
+    ("LookupPrivilegeNameW", "lpName"),
+    ("QueryServiceStatusEx", "lpBuffer"),
+    ("GetPerTcpConnectionEStats", "Rw"),
+    ("GetPerTcpConnectionEStats", "Ros"),
+    ("GetPerTcpConnectionEStats", "Rod"),
+    ("GetPerTcp6ConnectionEStats", "Rw"),
+    ("GetPerTcp6ConnectionEStats", "Ros"),
+    ("GetPerTcp6ConnectionEStats", "Rod"),
+    ("CryptCATAdminCalcHashFromFileHandle", "pbHash"),
+    ("CryptCATAdminCalcHashFromFileHandle2", "pbHash"),
 }
 
 BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
@@ -441,6 +455,9 @@ BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
     ("getsockopt", "optval"): False,
     ("WinHttpReadData", "lpBuffer"): False,
     ("ReadDirectoryChangesW", "lpBuffer"): False,
+    ("SetPerTcpConnectionEStats", "Rw"): True,
+    ("SetPerTcp6ConnectionEStats", "Rw"): True,
+    ("CryptCATAdminEnumCatalogFromHash", "pbHash"): True,
 }
 
 # SYSTEM_INFO begins with a 4-byte anonymous union:
@@ -495,6 +512,18 @@ STRUCT_UNION_EXPANSIONS: dict[tuple[str, str], list[tuple[str, str, str, str]]] 
     ("SHELLEXECUTEINFOW", "Anonymous"): [
         ("h_icon", "windows_core.Handle", "windows_core.Handle { raw: 0 }", "hIcon"),
     ],
+    ("MIB_TCPROW_LH", "Anonymous"): [
+        ("dw_state", "u32", "0", "dwState"),
+    ],
+    ("IN6_ADDR", "u"): [
+        ("word", "[u16; 8]", "[0; 8]", "u.Word"),
+    ],
+    ("PDH_FMT_COUNTERVALUE", "Anonymous"): [
+        ("double_value", "f64", "0.0", "doubleValue"),
+    ],
+    ("WINTRUST_DATA", "Anonymous"): [
+        ("p_file", "u64", "0", "pFile"),
+    ],
 }
 
 MAX_COPY_STRUCT_BYTES = 64
@@ -513,6 +542,7 @@ CONSTANT_TYPE_OVERRIDES: dict[str, str] = {
     "IDC_HAND": "u64",
     "IDC_SIZEWE": "u64",
     "IDC_SIZENS": "u64",
+    "VS_FFI_SIGNATURE": "u32",
 }
 
 # Rename enum/constant Blood identifiers that collide with structs in the same namespace.
@@ -1009,6 +1039,13 @@ def build_struct_spec(c_name: str, types: dict[str, Any], current_ns: str) -> St
                     size, align = SCALAR_LAYOUT[blood_type]
                 elif blood_type in HANDLE_TYPES.values():
                     size, align = 8, 8
+                elif blood_type.startswith("[") and blood_type.endswith("]") and ";" in blood_type:
+                    elem_t, count_s = blood_type[1:-1].split(";", 1)
+                    elem_t = elem_t.strip()
+                    if elem_t not in SCALAR_LAYOUT:
+                        raise ValueError(f"Unknown union expansion array element type {blood_type}")
+                    elem_size, elem_align = SCALAR_LAYOUT[elem_t]
+                    size, align = elem_size * int(count_s.strip()), elem_align
                 else:
                     match_c = next((cn for cn, bn in STRUCT_NAMES.items() if bn == blood_type or f"{STRUCT_NAMESPACES[cn]}.{bn}" == blood_type), None)
                     if match_c is None:
@@ -2055,6 +2092,13 @@ def render_abi_check_c(
         "#include <mfreadwrite.h>",
         "#include <roapi.h>",
         "#include <winstring.h>",
+        "#include <winver.h>",
+        "#include <dbghelp.h>",
+        "#include <pdh.h>",
+        "#include <pdhmsg.h>",
+        "#include <wintrust.h>",
+        "#include <softpub.h>",
+        "#include <mscat.h>",
     ]
     seen_hdrs = {line.strip() for line in lines}
     for hdr in extra_headers:
@@ -2112,6 +2156,7 @@ def render_abi_check_c(
         "IDC_HAND",
         "IDC_SIZEWE",
         "IDC_SIZENS",
+        "PDH_MORE_DATA",
     }
     for c in consts:
         if c.c_name in skip_c_const or c.blood_type in ("windows_core.Guid", "str", "windows_core.DpiAwarenessContext"):
@@ -2130,6 +2175,7 @@ def render_abi_check_c(
         '_Static_assert((uint64_t)(uintptr_t)HWND_MESSAGE == UINT64_C(0xFFFFFFFFFFFFFFFD), "HWND_MESSAGE");',
         '_Static_assert((int32_t)CW_USEDEFAULT == (int32_t)0x80000000, "CW_USEDEFAULT");',
         '_Static_assert((int32_t)FIONBIO == (int32_t)(-2147195266), "FIONBIO");',
+        '_Static_assert((int32_t)PDH_MORE_DATA == (int32_t)(-2147481646), "PDH_MORE_DATA");',
         '_Static_assert((uint32_t)STD_INPUT_HANDLE == (uint32_t)-10, "STD_INPUT_HANDLE");',
         '_Static_assert((uint32_t)STD_OUTPUT_HANDLE == (uint32_t)-11, "STD_OUTPUT_HANDLE");',
         '_Static_assert((uint32_t)STD_ERROR_HANDLE == (uint32_t)-12, "STD_ERROR_HANDLE");',
@@ -2261,6 +2307,53 @@ def render_abi_check_c(
         "typedef UINT(WINAPI *PFN_ExtractIconExW)(LPCWSTR, int, HICON *, HICON *, UINT);",
         "typedef NTSTATUS(NTAPI *PFN_NtQuerySystemInformation)(SYSTEM_INFORMATION_CLASS, PVOID, ULONG, PULONG);",
         "typedef NTSTATUS(NTAPI *PFN_NtQueryInformationProcess)(HANDLE, PROCESSINFOCLASS, PVOID, ULONG, PULONG);",
+        "typedef NTSTATUS(NTAPI *PFN_NtQueryObject)(HANDLE, OBJECT_INFORMATION_CLASS, PVOID, ULONG, PULONG);",
+        "typedef NTSTATUS(NTAPI *PFN_NtQueryInformationThread)(HANDLE, THREADINFOCLASS, PVOID, ULONG, PULONG);",
+        "typedef BOOL(WINAPI *PFN_TerminateThread)(HANDLE, DWORD);",
+        "typedef BOOL(WINAPI *PFN_GetThreadContext)(HANDLE, LPCONTEXT);",
+        "typedef BOOL(WINAPI *PFN_SetThreadContext)(HANDLE, const CONTEXT *);",
+        "typedef BOOL(WINAPI *PFN_GetExitCodeThread)(HANDLE, LPDWORD);",
+        "typedef int(WINAPI *PFN_GetThreadPriority)(HANDLE);",
+        "typedef BOOL(WINAPI *PFN_SetThreadPriority)(HANDLE, int);",
+        "typedef DWORD_PTR(WINAPI *PFN_SetThreadAffinityMask)(HANDLE, DWORD_PTR);",
+        "typedef DWORD(WINAPI *PFN_GetThreadId)(HANDLE);",
+        "typedef BOOL(WINAPI *PFN_IsWow64Process)(HANDLE, PBOOL);",
+        "typedef BOOL(WINAPI *PFN_GetLogicalProcessorInformationEx)(LOGICAL_PROCESSOR_RELATIONSHIP, PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX, PDWORD);",
+        "typedef BOOL(WINAPI *PFN_K32GetPerformanceInfo)(PPERFORMANCE_INFORMATION, DWORD);",
+        "typedef DWORD(WINAPI *PFN_GetGuiResources)(HANDLE, DWORD);",
+        "typedef BOOL(WINAPI *PFN_ChangeServiceConfigW)(SC_HANDLE, DWORD, DWORD, DWORD, LPCWSTR, LPCWSTR, LPDWORD, LPCWSTR, LPCWSTR, LPCWSTR, LPCWSTR);",
+        "typedef BOOL(WINAPI *PFN_ChangeServiceConfig2W)(SC_HANDLE, DWORD, LPVOID);",
+        "typedef BOOL(WINAPI *PFN_DeleteService)(SC_HANDLE);",
+        "typedef BOOL(WINAPI *PFN_EnumDependentServicesW)(SC_HANDLE, DWORD, LPENUM_SERVICE_STATUSW, DWORD, LPDWORD, LPDWORD);",
+        "typedef BOOL(WINAPI *PFN_QueryServiceStatusEx)(SC_HANDLE, SC_STATUS_TYPE, LPBYTE, DWORD, LPDWORD);",
+        "typedef BOOL(WINAPI *PFN_LookupPrivilegeNameW)(LPCWSTR, PLUID, LPWSTR, LPDWORD);",
+        "typedef PDWORD(WINAPI *PFN_GetSidSubAuthority)(PSID, DWORD);",
+        "typedef PUCHAR(WINAPI *PFN_GetSidSubAuthorityCount)(PSID);",
+        "typedef DWORD(WINAPI *PFN_SetTcpEntry)(PMIB_TCPROW);",
+        "typedef NETIO_STATUS(WINAPI *PFN_GetIfTable2)(PMIB_IF_TABLE2 *);",
+        "typedef VOID(WINAPI *PFN_FreeMibTable)(PVOID);",
+        "typedef ULONG(WINAPI *PFN_GetPerTcpConnectionEStats)(PMIB_TCPROW, TCP_ESTATS_TYPE, PUCHAR, ULONG, ULONG, PUCHAR, ULONG, ULONG, PUCHAR, ULONG, ULONG);",
+        "typedef ULONG(WINAPI *PFN_SetPerTcpConnectionEStats)(PMIB_TCPROW, TCP_ESTATS_TYPE, PUCHAR, ULONG, ULONG, ULONG);",
+        "typedef ULONG(WINAPI *PFN_GetPerTcp6ConnectionEStats)(PMIB_TCP6ROW, TCP_ESTATS_TYPE, PUCHAR, ULONG, ULONG, PUCHAR, ULONG, ULONG, PUCHAR, ULONG, ULONG);",
+        "typedef ULONG(WINAPI *PFN_SetPerTcp6ConnectionEStats)(PMIB_TCP6ROW, TCP_ESTATS_TYPE, PUCHAR, ULONG, ULONG, ULONG);",
+        "typedef BOOL(WINAPI *PFN_MiniDumpWriteDump)(HANDLE, DWORD, HANDLE, MINIDUMP_TYPE, PMINIDUMP_EXCEPTION_INFORMATION, PMINIDUMP_USER_STREAM_INFORMATION, PMINIDUMP_CALLBACK_INFORMATION);",
+        "typedef DWORD(WINAPI *PFN_GetFileVersionInfoSizeW)(LPCWSTR, LPDWORD);",
+        "typedef BOOL(WINAPI *PFN_GetFileVersionInfoW)(LPCWSTR, DWORD, DWORD, LPVOID);",
+        "typedef BOOL(WINAPI *PFN_VerQueryValueW)(LPCVOID, LPCWSTR, LPVOID *, PUINT);",
+        "typedef PDH_STATUS(WINAPI *PFN_PdhOpenQueryW)(LPCWSTR, DWORD_PTR, PDH_HQUERY *);",
+        "typedef PDH_STATUS(WINAPI *PFN_PdhAddEnglishCounterW)(PDH_HQUERY, LPCWSTR, DWORD_PTR, PDH_HCOUNTER *);",
+        "typedef PDH_STATUS(WINAPI *PFN_PdhCollectQueryData)(PDH_HQUERY);",
+        "typedef PDH_STATUS(WINAPI *PFN_PdhGetFormattedCounterArrayW)(PDH_HCOUNTER, DWORD, LPDWORD, LPDWORD, PPDH_FMT_COUNTERVALUE_ITEM_W);",
+        "typedef PDH_STATUS(WINAPI *PFN_PdhCloseQuery)(PDH_HQUERY);",
+        "typedef LONG(WINAPI *PFN_WinVerifyTrust)(HWND, GUID *, LPVOID);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminAcquireContext)(HCATADMIN *, const GUID *, DWORD);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminAcquireContext2)(HCATADMIN *, const GUID *, PCWSTR, PCCERT_STRONG_SIGN_PARA, DWORD);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminCalcHashFromFileHandle)(HANDLE, DWORD *, BYTE *, DWORD);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminCalcHashFromFileHandle2)(HCATADMIN, HANDLE, DWORD *, BYTE *, DWORD);",
+        "typedef HCATINFO(WINAPI *PFN_CryptCATAdminEnumCatalogFromHash)(HCATADMIN, BYTE *, DWORD, DWORD, HCATINFO *);",
+        "typedef BOOL(WINAPI *PFN_CryptCATCatalogInfoFromContext)(HCATINFO, CATALOG_INFO *, DWORD);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminReleaseCatalogContext)(HCATADMIN, HCATINFO, DWORD);",
+        "typedef BOOL(WINAPI *PFN_CryptCATAdminReleaseContext)(HCATADMIN, DWORD);",
         "",
         "int main(void) {",
         "    volatile PFN_CloseHandle p1 = &CloseHandle;",
@@ -2334,7 +2427,54 @@ def render_abi_check_c(
         "    volatile PFN_ExtractIconExW p69 = &ExtractIconExW;",
         "    volatile PFN_NtQuerySystemInformation p70 = &NtQuerySystemInformation;",
         "    volatile PFN_NtQueryInformationProcess p71 = &NtQueryInformationProcess;",
-        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51 || !p52 || !p53 || !p54 || !p55 || !p56 || !p57 || !p58 || !p59 || !p60 || !p61 || !p62 || !p63 || !p64 || !p65 || !p66 || !p67 || !p68 || !p69 || !p70 || !p71) {",
+        "    volatile PFN_NtQueryObject p72 = &NtQueryObject;",
+        "    volatile PFN_NtQueryInformationThread p73 = &NtQueryInformationThread;",
+        "    volatile PFN_TerminateThread p74 = &TerminateThread;",
+        "    volatile PFN_GetThreadContext p75 = &GetThreadContext;",
+        "    volatile PFN_SetThreadContext p76 = &SetThreadContext;",
+        "    volatile PFN_GetExitCodeThread p77 = &GetExitCodeThread;",
+        "    volatile PFN_GetThreadPriority p78 = &GetThreadPriority;",
+        "    volatile PFN_SetThreadPriority p79 = &SetThreadPriority;",
+        "    volatile PFN_SetThreadAffinityMask p80 = &SetThreadAffinityMask;",
+        "    volatile PFN_GetThreadId p81 = &GetThreadId;",
+        "    volatile PFN_IsWow64Process p82 = &IsWow64Process;",
+        "    volatile PFN_GetLogicalProcessorInformationEx p83 = &GetLogicalProcessorInformationEx;",
+        "    volatile PFN_K32GetPerformanceInfo p84 = &K32GetPerformanceInfo;",
+        "    volatile PFN_GetGuiResources p85 = &GetGuiResources;",
+        "    volatile PFN_ChangeServiceConfigW p86 = &ChangeServiceConfigW;",
+        "    volatile PFN_ChangeServiceConfig2W p87 = &ChangeServiceConfig2W;",
+        "    volatile PFN_DeleteService p88 = &DeleteService;",
+        "    volatile PFN_EnumDependentServicesW p89 = &EnumDependentServicesW;",
+        "    volatile PFN_QueryServiceStatusEx p90 = &QueryServiceStatusEx;",
+        "    volatile PFN_LookupPrivilegeNameW p91 = &LookupPrivilegeNameW;",
+        "    volatile PFN_GetSidSubAuthority p92 = &GetSidSubAuthority;",
+        "    volatile PFN_GetSidSubAuthorityCount p93 = &GetSidSubAuthorityCount;",
+        "    volatile PFN_SetTcpEntry p94 = &SetTcpEntry;",
+        "    volatile PFN_GetIfTable2 p95 = &GetIfTable2;",
+        "    volatile PFN_FreeMibTable p96 = &FreeMibTable;",
+        "    volatile PFN_GetPerTcpConnectionEStats p97 = &GetPerTcpConnectionEStats;",
+        "    volatile PFN_SetPerTcpConnectionEStats p98 = &SetPerTcpConnectionEStats;",
+        "    volatile PFN_GetPerTcp6ConnectionEStats p99 = &GetPerTcp6ConnectionEStats;",
+        "    volatile PFN_SetPerTcp6ConnectionEStats p100 = &SetPerTcp6ConnectionEStats;",
+        "    volatile PFN_MiniDumpWriteDump p101 = &MiniDumpWriteDump;",
+        "    volatile PFN_GetFileVersionInfoSizeW p102 = &GetFileVersionInfoSizeW;",
+        "    volatile PFN_GetFileVersionInfoW p103 = &GetFileVersionInfoW;",
+        "    volatile PFN_VerQueryValueW p104 = &VerQueryValueW;",
+        "    volatile PFN_PdhOpenQueryW p105 = &PdhOpenQueryW;",
+        "    volatile PFN_PdhAddEnglishCounterW p106 = &PdhAddEnglishCounterW;",
+        "    volatile PFN_PdhCollectQueryData p107 = &PdhCollectQueryData;",
+        "    volatile PFN_PdhGetFormattedCounterArrayW p108 = &PdhGetFormattedCounterArrayW;",
+        "    volatile PFN_PdhCloseQuery p109 = &PdhCloseQuery;",
+        "    volatile PFN_WinVerifyTrust p110 = &WinVerifyTrust;",
+        "    volatile PFN_CryptCATAdminAcquireContext p111 = &CryptCATAdminAcquireContext;",
+        "    volatile PFN_CryptCATAdminAcquireContext2 p112 = &CryptCATAdminAcquireContext2;",
+        "    volatile PFN_CryptCATAdminCalcHashFromFileHandle p113 = &CryptCATAdminCalcHashFromFileHandle;",
+        "    volatile PFN_CryptCATAdminCalcHashFromFileHandle2 p114 = &CryptCATAdminCalcHashFromFileHandle2;",
+        "    volatile PFN_CryptCATAdminEnumCatalogFromHash p115 = &CryptCATAdminEnumCatalogFromHash;",
+        "    volatile PFN_CryptCATCatalogInfoFromContext p116 = &CryptCATCatalogInfoFromContext;",
+        "    volatile PFN_CryptCATAdminReleaseCatalogContext p117 = &CryptCATAdminReleaseCatalogContext;",
+        "    volatile PFN_CryptCATAdminReleaseContext p118 = &CryptCATAdminReleaseContext;",
+        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51 || !p52 || !p53 || !p54 || !p55 || !p56 || !p57 || !p58 || !p59 || !p60 || !p61 || !p62 || !p63 || !p64 || !p65 || !p66 || !p67 || !p68 || !p69 || !p70 || !p71 || !p72 || !p73 || !p74 || !p75 || !p76 || !p77 || !p78 || !p79 || !p80 || !p81 || !p82 || !p83 || !p84 || !p85 || !p86 || !p87 || !p88 || !p89 || !p90 || !p91 || !p92 || !p93 || !p94 || !p95 || !p96 || !p97 || !p98 || !p99 || !p100 || !p101 || !p102 || !p103 || !p104 || !p105 || !p106 || !p107 || !p108 || !p109 || !p110 || !p111 || !p112 || !p113 || !p114 || !p115 || !p116 || !p117 || !p118) {",
         "        return 1;",
         "    }",
         "    if ((uintptr_t)IDC_ARROW != 32512U || (uintptr_t)IDC_HAND != 32649U || (uintptr_t)IDC_SIZEWE != 32644U || (uintptr_t)IDC_SIZENS != 32645U) {",
@@ -2373,7 +2513,7 @@ def render_abi_check_c(
             lines.append(f"    if (memcmp(&c_{cls.c_name}, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) {{ return 3; }}")
             guid_checks += 1
     lines.extend([
-        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 71 DLL exports against Windows SDK\\n");',
+        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 118 DLL exports against Windows SDK\\n");',
         "    return 0;",
         "}",
         "",

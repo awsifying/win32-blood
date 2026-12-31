@@ -54,6 +54,18 @@ test "enumerate Win32 services and query EventLog config and description" {
         assert cfg.display_name.len() > 0
         let _desc: str = svc.query_description()?
         svc.close()?
+
+        let svc_st: windows.services.Service = scm.open_service(
+            "EventLog",
+            windows_sys.win32.system.services.SERVICE_QUERY_STATUS
+                | windows_sys.win32.system.services.SERVICE_ENUMERATE_DEPENDENTS,
+        )?
+        let ssp: windows_sys.win32.system.services.ServiceStatusProcess = svc_st.query_status_process()?
+        assert ssp.dw_current_state == windows_sys.win32.system.services.SERVICE_RUNNING
+        assert ssp.dw_process_id > 0
+        let _deps: Vec<windows.services.DependentServiceInfo> =
+            svc_st.enum_dependents(windows_sys.win32.system.services.SERVICE_ACTIVE)?
+        svc_st.close()?
         scm.close()?
     }
 }

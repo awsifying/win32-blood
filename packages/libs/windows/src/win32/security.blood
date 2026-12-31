@@ -314,3 +314,88 @@ pub fn ProcessToken.integrity_sid_string(
     }
     windows_core.wide.decode_lossy(units.view_of())
 }
+
+/// Resolves a privilege `LUID` to its Windows name via `LookupPrivilegeNameW`.
+pub fn lookup_privilege_name(
+    luid: windows_sys.win32.foundation.Luid,
+) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let luid_arg: windows_sys.win32.foundation.Luid = luid
+    let cch: u32 = 0
+    let _probe: i32 = windows_sys.win32.security.lookup_privilege_name_w(
+        .None,
+        mut luid_arg,
+        .None,
+        mut cch,
+    )
+    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    if cch == 0 {
+        fail windows_core.Error { code: probe_err, api: "LookupPrivilegeNameW" }
+    }
+    let cap: u64 = cch.to_u64()
+    if cap > 1024 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "LookupPrivilegeNameW" }
+    }
+    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        .None,
+        cap * 2,
+        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+        windows_sys.win32.system.memory.PAGE_READWRITE,
+    )?
+    defer {
+        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            .Some(buf),
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )
+    }
+    let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(buf.raw())
+    let ok: i32 = windows_sys.win32.security.lookup_privilege_name_w(
+        .None,
+        mut luid_arg,
+        .Some(name_ptr),
+        mut cch,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("LookupPrivilegeNameW")
+    }
+    let units: Vec<u16> = Vec.with_capacity(cch.to_u64())
+    let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(buf.raw())
+    for i in 0..cch.to_u64() {
+        let ch: u16 = p.read_at(i)
+        if ch == 0 {
+            break
+        }
+        units.push(ch)
+    }
+    windows_core.wide.decode_lossy(units.view_of())
+}
+
+/// Returns the subauthority count of a valid SID (`GetSidSubAuthorityCount`).
+pub fn sid_sub_authority_count(
+    sid: u64,
+) -> u8 needs { std.Unsafe, windows_sys.Advapi32 } fails { windows_core.Error } {
+    if sid == 0 || !windows_core.is_true(windows_sys.win32.security.is_valid_sid(sid)) {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthorityCount" }
+    }
+    let ptr_opt: Option<std.ffi.Ptr<u8>> = windows_sys.win32.security.get_sid_sub_authority_count(sid)
+    match ptr_opt {
+        .Some(p) => p.read(),
+        .None => fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthorityCount" },
+    }
+}
+
+/// Returns the subauthority value at `index` for a valid SID (`GetSidSubAuthority`).
+pub fn sid_sub_authority(
+    sid: u64,
+    index: u32,
+) -> u32 needs { std.Unsafe, windows_sys.Advapi32 } fails { windows_core.Error } {
+    let count: u8 = sid_sub_authority_count(sid)?
+    if index >= count.to_u32() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthority" }
+    }
+    let raw_ptr: u64 = windows_sys.win32.security.get_sid_sub_authority(sid, index)
+    if raw_ptr == 0 {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthority" }
+    }
+    std.ffi.Ptr.from_raw<u32>(raw_ptr).read()
+}

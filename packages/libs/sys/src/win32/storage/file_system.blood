@@ -2,6 +2,8 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.storage.file_system
 
+/// Win32 constant `VS_FFI_SIGNATURE`.
+pub const VS_FFI_SIGNATURE: u32 = 0xFEEF04BD
 /// Win32 `FILE_ACCESS_FLAGS` value `FILE_GENERIC_READ`.
 pub const FILE_GENERIC_READ: u32 = 0x120089
 /// Win32 `FILE_ACCESS_FLAGS` value `FILE_GENERIC_WRITE`.
@@ -131,6 +133,24 @@ pub struct Win32FileAttributeData {
     pub ft_last_write_time: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
     pub n_file_size_high: u32 = 0
     pub n_file_size_low: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct VsFixedfileinfo {
+    pub dw_signature: u32 = 0
+    pub dw_struc_version: u32 = 0
+    pub dw_file_version_ms: u32 = 0
+    pub dw_file_version_ls: u32 = 0
+    pub dw_product_version_ms: u32 = 0
+    pub dw_product_version_ls: u32 = 0
+    pub dw_file_flags_mask: u32 = 0
+    pub dw_file_flags: u32 = 0
+    pub dw_file_os: i32 = 0
+    pub dw_file_type: i32 = 0
+    pub dw_file_subtype: i32 = 0
+    pub dw_file_date_ms: u32 = 0
+    pub dw_file_date_ls: u32 = 0
 }
 
 /// Win32 `CreateFileW` (`KERNEL32.dll`), sets LastError on failure.
@@ -364,4 +384,26 @@ pub fn set_file_time(
 /// Win32 `GetLogicalDrives` (`KERNEL32.dll`), sets LastError on failure.
 pub fn get_logical_drives() -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_logical_drives()
+}
+/// Win32 `GetFileVersionInfoSizeW` (`VERSION.dll`), sets LastError on failure.
+pub fn get_file_version_info_size_w(lptstr_filename: [u16], lpdw_handle: Option<std.ffi.MutPtr<u32>>) -> u32 needs { windows_sys.Version } {
+    windows_sys.Version.get_file_version_info_size_w(lptstr_filename, lpdw_handle)
+}
+/// Win32 `GetFileVersionInfoW` (`VERSION.dll`), sets LastError on failure.
+pub fn get_file_version_info_w(
+    lptstr_filename: [u16],
+    dw_handle: u32,
+    dw_len: u32,
+    lp_data: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys.Version } {
+    windows_sys.Version.get_file_version_info_w(lptstr_filename, dw_handle, dw_len, lp_data)
+}
+/// Win32 `VerQueryValueW` (`VERSION.dll`).
+pub fn ver_query_value_w(
+    p_block: Option<std.ffi.Ptr<u8>>,
+    lp_sub_block: [u16],
+    mut lplp_buffer: u64,
+    mut pu_len: u32,
+) -> i32 needs { windows_sys.Version } {
+    windows_sys.Version.ver_query_value_w(p_block, lp_sub_block, mut lplp_buffer, mut pu_len)
 }

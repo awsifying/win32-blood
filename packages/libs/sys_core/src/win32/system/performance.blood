@@ -2,6 +2,33 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys_core.win32.system.performance
 
+/// Win32 constant `PDH_MORE_DATA`.
+pub const PDH_MORE_DATA: i32 = -2147481646
+/// Win32 constant `PDH_CSTATUS_VALID_DATA`.
+pub const PDH_CSTATUS_VALID_DATA: i32 = 0
+/// Win32 constant `PDH_CSTATUS_NEW_DATA`.
+pub const PDH_CSTATUS_NEW_DATA: i32 = 1
+/// Win32 `PDH_FMT` value `PDH_FMT_DOUBLE`.
+pub const PDH_FMT_DOUBLE: u32 = 0x200
+/// Win32 `PDH_FMT` value `PDH_FMT_LARGE`.
+pub const PDH_FMT_LARGE: u32 = 0x400
+/// Win32 `PDH_FMT` value `PDH_FMT_LONG`.
+pub const PDH_FMT_LONG: u32 = 0x100
+
+@derive(Copy)
+@repr(C)
+pub struct PdhFmtCountervalue {
+    pub c_status: u32 = 0
+    pub double_value: f64 = 0.0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct PdhFmtCountervalueItemW {
+    pub sz_name: u64 = 0
+    pub fmt_value: PdhFmtCountervalue = PdhFmtCountervalue {}
+}
+
 /// Win32 `QueryPerformanceCounter` (`KERNEL32.dll`), sets LastError on failure.
 pub fn query_performance_counter(mut lp_performance_count: i64) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.query_performance_counter(mut lp_performance_count)
@@ -9,4 +36,39 @@ pub fn query_performance_counter(mut lp_performance_count: i64) -> i32 needs { w
 /// Win32 `QueryPerformanceFrequency` (`KERNEL32.dll`), sets LastError on failure.
 pub fn query_performance_frequency(mut lp_frequency: i64) -> i32 needs { windows_sys_core.Kernel32 } {
     windows_sys_core.Kernel32.query_performance_frequency(mut lp_frequency)
+}
+/// Win32 `PdhOpenQueryW` (`pdh.dll`).
+pub fn pdh_open_query_w(
+    sz_data_source: Option<[u16]>,
+    dw_user_data: u64,
+    mut ph_query: i64,
+) -> i32 needs { windows_sys_core.Pdh } {
+    windows_sys_core.Pdh.pdh_open_query_w(sz_data_source, dw_user_data, mut ph_query)
+}
+/// Win32 `PdhAddEnglishCounterW` (`pdh.dll`).
+pub fn pdh_add_english_counter_w(
+    h_query: i64,
+    sz_full_counter_path: [u16],
+    dw_user_data: u64,
+    mut ph_counter: i64,
+) -> i32 needs { windows_sys_core.Pdh } {
+    windows_sys_core.Pdh.pdh_add_english_counter_w(h_query, sz_full_counter_path, dw_user_data, mut ph_counter)
+}
+/// Win32 `PdhCollectQueryData` (`pdh.dll`).
+pub fn pdh_collect_query_data(h_query: i64) -> i32 needs { windows_sys_core.Pdh } {
+    windows_sys_core.Pdh.pdh_collect_query_data(h_query)
+}
+/// Win32 `PdhGetFormattedCounterArrayW` (`pdh.dll`).
+pub fn pdh_get_formatted_counter_array_w(
+    h_counter: i64,
+    dw_format: u32,
+    mut lpdw_buffer_size: u32,
+    mut lpdw_item_count: u32,
+    item_buffer: Option<std.ffi.MutPtr<PdhFmtCountervalueItemW>>,
+) -> i32 needs { windows_sys_core.Pdh } {
+    windows_sys_core.Pdh.pdh_get_formatted_counter_array_w(h_counter, dw_format, mut lpdw_buffer_size, mut lpdw_item_count, item_buffer)
+}
+/// Win32 `PdhCloseQuery` (`pdh.dll`).
+pub fn pdh_close_query(h_query: i64) -> i32 needs { windows_sys_core.Pdh } {
+    windows_sys_core.Pdh.pdh_close_query(h_query)
 }

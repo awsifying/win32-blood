@@ -6,12 +6,12 @@ Core Win32 FFI bindings (Foundation, Globalization, FileSystem, Security, System
 
 ## Summary
 
-- **Modules**: 25
-- **Functions**: 263
-- **Structs**: 48
+- **Modules**: 27
+- **Functions**: 303
+- **Structs**: 59
 - **COM interfaces**: 0
 - **Dependencies**: `windows_core`
-- **Linked import libraries (7)**: `advapi32`, `avrt`, `kernel32`, `ntdll`, `oleaut32`, `powrprof`, `user32`
+- **Linked import libraries (11)**: `advapi32`, `avrt`, `dbghelp`, `kernel32`, `ntdll`, `oleaut32`, `pdh`, `powrprof`, `user32`, `version`, `wintrust`
 
 ## Modules
 
@@ -19,6 +19,8 @@ Core Win32 FFI bindings (Foundation, Globalization, FileSystem, Security, System
 - `Win32.Globalization`
 - `Win32.Security`
 - `Win32.Security.Authorization`
+- `Win32.Security.Cryptography.Catalog`
+- `Win32.Security.WinTrust`
 - `Win32.Storage.FileSystem`
 - `Win32.System.Console`
 - `Win32.System.DataExchange`

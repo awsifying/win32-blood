@@ -77,6 +77,17 @@ pub shareable extern service Advapi32 {
         mut lpb_dacl_defaulted: i32,
     ) -> i32 = "GetSecurityDescriptorDacl"
     @target(os: "windows")
+    fn lookup_privilege_name_w(
+        @ptr lp_system_name: Option<[u16]>,
+        mut lp_luid: windows_sys_core.win32.foundation.Luid,
+        lp_name: Option<std.ffi.MutPtr<u16>>,
+        mut cch_name: u32,
+    ) -> i32 = "LookupPrivilegeNameW"
+    @target(os: "windows")
+    fn get_sid_sub_authority(p_sid: u64, n_sub_authority: u32) -> u64 = "GetSidSubAuthority"
+    @target(os: "windows")
+    fn get_sid_sub_authority_count(p_sid: u64) -> Option<std.ffi.Ptr<u8>> = "GetSidSubAuthorityCount"
+    @target(os: "windows")
     fn convert_sid_to_string_sid_w(sid: u64, mut string_sid: u64) -> i32 = "ConvertSidToStringSidW"
     @target(os: "windows")
     fn convert_string_security_descriptor_to_security_descriptor_w(
@@ -262,6 +273,45 @@ pub shareable extern service Advapi32 {
         mut pcb_bytes_needed: u32,
     ) -> i32 = "QueryServiceConfig2W"
     @target(os: "windows")
+    fn change_service_config_w(
+        h_service: windows_core.ScHandle,
+        dw_service_type: u32,
+        dw_start_type: u32,
+        dw_error_control: u32,
+        @ptr lp_binary_path_name: Option<[u16]>,
+        @ptr lp_load_order_group: Option<[u16]>,
+        lpdw_tag_id: Option<std.ffi.MutPtr<u32>>,
+        @ptr lp_dependencies: Option<[u16]>,
+        @ptr lp_service_start_name: Option<[u16]>,
+        @ptr lp_password: Option<[u16]>,
+        @ptr lp_display_name: Option<[u16]>,
+    ) -> i32 = "ChangeServiceConfigW"
+    @target(os: "windows")
+    fn change_service_config2_w(
+        h_service: windows_core.ScHandle,
+        dw_info_level: u32,
+        lp_info: Option<std.ffi.Ptr<u8>>,
+    ) -> i32 = "ChangeServiceConfig2W"
+    @target(os: "windows")
+    fn delete_service(h_service: windows_core.ScHandle) -> i32 = "DeleteService"
+    @target(os: "windows")
+    fn enum_dependent_services_w(
+        h_service: windows_core.ScHandle,
+        dw_service_state: u32,
+        lp_services: Option<std.ffi.MutPtr<windows_sys_core.win32.system.services.EnumServiceStatusw>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+        mut lp_services_returned: u32,
+    ) -> i32 = "EnumDependentServicesW"
+    @target(os: "windows")
+    fn query_service_status_ex(
+        h_service: windows_core.ScHandle,
+        info_level: i32,
+        lp_buffer: Option<std.ffi.MutPtr<u8>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+    ) -> i32 = "QueryServiceStatusEx"
+    @target(os: "windows")
     fn open_process_token(
         process_handle: windows_core.Handle,
         desired_access: u32,
@@ -274,6 +324,19 @@ pub shareable extern service Avrt {
     fn av_set_mm_thread_characteristics_w(@ptr task_name: [u16], mut task_index: u32) -> windows_core.Handle = "AvSetMmThreadCharacteristicsW"
     @target(os: "windows")
     fn av_revert_mm_thread_characteristics(avrt_handle: windows_core.Handle) -> i32 = "AvRevertMmThreadCharacteristics"
+}
+
+pub shareable extern service DbgHelp {
+    @target(os: "windows")
+    fn mini_dump_write_dump(
+        h_process: windows_core.Handle,
+        process_id: u32,
+        h_file: windows_core.Handle,
+        dump_type: u32,
+        exception_param: Option<std.ffi.MutPtr<u8>>,
+        user_stream_param: Option<std.ffi.MutPtr<u8>>,
+        callback_param: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "MiniDumpWriteDump"
 }
 
 pub shareable extern service Kernel32 {
@@ -541,6 +604,10 @@ pub shareable extern service Kernel32 {
         lp_base_address: Option<std.ffi.Ptr<u8>>,
         dw_size: u64,
     ) -> i32 = "FlushInstructionCache"
+    @target(os: "windows")
+    fn get_thread_context(h_thread: windows_core.Handle, lp_context: Option<std.ffi.MutPtr<u8>>) -> i32 = "GetThreadContext"
+    @target(os: "windows")
+    fn set_thread_context(h_thread: windows_core.Handle, lp_context: Option<std.ffi.Ptr<u8>>) -> i32 = "SetThreadContext"
     @target(os: "windows")
     fn create_toolhelp32_snapshot(dw_flags: u32, th32_process_id: u32) -> windows_core.Handle = "CreateToolhelp32Snapshot"
     @target(os: "windows")
@@ -843,6 +910,8 @@ pub shareable extern service Kernel32 {
         cb: u32,
     ) -> i32 = "K32GetProcessMemoryInfo"
     @target(os: "windows")
+    fn k32_get_performance_info(mut p_performance_information: windows_sys_core.win32.system.process_status.PerformanceInformation, cb: u32) -> i32 = "K32GetPerformanceInfo"
+    @target(os: "windows")
     fn k32_get_process_memory_info_ex(
         process: windows_core.Handle,
         mut ppsmem_counters: windows_sys_core.win32.system.process_status.ProcessMemoryCountersEx,
@@ -862,6 +931,12 @@ pub shareable extern service Kernel32 {
     fn get_system_directory_w(@ptr mut lp_buffer: [u16], u_size: u32) -> u32 = "GetSystemDirectoryW"
     @target(os: "windows")
     fn global_memory_status_ex(mut lp_buffer: windows_sys_core.win32.system.system_information.MemoryStatusEx) -> i32 = "GlobalMemoryStatusEx"
+    @target(os: "windows")
+    fn get_logical_processor_information_ex(
+        relationship_type: i32,
+        buffer: Option<std.ffi.MutPtr<u8>>,
+        mut returned_length: u32,
+    ) -> i32 = "GetLogicalProcessorInformationEx"
     @target(os: "windows")
     fn get_current_process() -> windows_core.Handle = "GetCurrentProcess"
     @target(os: "windows")
@@ -1094,6 +1169,20 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn cancel_waitable_timer(h_timer: windows_core.Handle) -> i32 = "CancelWaitableTimer"
     @target(os: "windows")
+    fn terminate_thread(h_thread: windows_core.Handle, dw_exit_code: u32) -> i32 = "TerminateThread"
+    @target(os: "windows")
+    fn get_exit_code_thread(h_thread: windows_core.Handle, mut lp_exit_code: u32) -> i32 = "GetExitCodeThread"
+    @target(os: "windows")
+    fn get_thread_priority(h_thread: windows_core.Handle) -> i32 = "GetThreadPriority"
+    @target(os: "windows")
+    fn set_thread_priority(h_thread: windows_core.Handle, n_priority: i32) -> i32 = "SetThreadPriority"
+    @target(os: "windows")
+    fn set_thread_affinity_mask(h_thread: windows_core.Handle, dw_thread_affinity_mask: u64) -> u64 = "SetThreadAffinityMask"
+    @target(os: "windows")
+    fn get_thread_id(thread: windows_core.Handle) -> u32 = "GetThreadId"
+    @target(os: "windows")
+    fn is_wow64_process(h_process: windows_core.Handle, mut wow64_process: i32) -> i32 = "IsWow64Process"
+    @target(os: "windows")
     fn file_time_to_system_time(mut lp_file_time: windows_sys_core.win32.foundation.FileTime, mut lp_system_time: windows_sys_core.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
     @target(os: "windows")
     fn system_time_to_file_time(lp_system_time: windows_sys_core.win32.foundation.SystemTime, mut lp_file_time: windows_sys_core.win32.foundation.FileTime) -> i32 = "SystemTimeToFileTime"
@@ -1125,12 +1214,28 @@ pub shareable extern service Ntdll {
         mut return_length: u32,
     ) -> i32 = "NtQueryInformationProcess"
     @target(os: "windows")
+    fn nt_query_information_thread(
+        thread_handle: windows_core.Handle,
+        thread_information_class: i32,
+        thread_information: Option<std.ffi.MutPtr<u8>>,
+        thread_information_length: u32,
+        mut return_length: u32,
+    ) -> i32 = "NtQueryInformationThread"
+    @target(os: "windows")
     fn nt_query_system_information(
         system_information_class: i32,
         system_information: Option<std.ffi.MutPtr<u8>>,
         system_information_length: u32,
         mut return_length: u32,
     ) -> i32 = "NtQuerySystemInformation"
+    @target(os: "windows")
+    fn nt_query_object(
+        handle: windows_core.Handle,
+        object_information_class: i32,
+        object_information: Option<std.ffi.MutPtr<u8>>,
+        object_information_length: u32,
+        return_length: Option<std.ffi.MutPtr<u32>>,
+    ) -> i32 = "NtQueryObject"
 }
 
 pub shareable extern service OleAut32 {
@@ -1138,6 +1243,34 @@ pub shareable extern service OleAut32 {
     fn sys_alloc_string(@ptr psz: Option<[u16]>) -> u64 = "SysAllocString"
     @target(os: "windows")
     fn sys_free_string(bstr_string: u64) = "SysFreeString"
+}
+
+pub shareable extern service Pdh {
+    @target(os: "windows")
+    fn pdh_open_query_w(
+        @ptr sz_data_source: Option<[u16]>,
+        dw_user_data: u64,
+        mut ph_query: i64,
+    ) -> i32 = "PdhOpenQueryW"
+    @target(os: "windows")
+    fn pdh_add_english_counter_w(
+        h_query: i64,
+        @ptr sz_full_counter_path: [u16],
+        dw_user_data: u64,
+        mut ph_counter: i64,
+    ) -> i32 = "PdhAddEnglishCounterW"
+    @target(os: "windows")
+    fn pdh_collect_query_data(h_query: i64) -> i32 = "PdhCollectQueryData"
+    @target(os: "windows")
+    fn pdh_get_formatted_counter_array_w(
+        h_counter: i64,
+        dw_format: u32,
+        mut lpdw_buffer_size: u32,
+        mut lpdw_item_count: u32,
+        item_buffer: Option<std.ffi.MutPtr<windows_sys_core.win32.system.performance.PdhFmtCountervalueItemW>>,
+    ) -> i32 = "PdhGetFormattedCounterArrayW"
+    @target(os: "windows")
+    fn pdh_close_query(h_query: i64) -> i32 = "PdhCloseQuery"
 }
 
 pub shareable extern service PowrProf {
@@ -1178,4 +1311,85 @@ pub shareable extern service User32 {
         id_attach_to: u32,
         f_attach: i32,
     ) -> i32 = "AttachThreadInput"
+    @target(os: "windows")
+    fn get_gui_resources(h_process: windows_core.Handle, ui_flags: u32) -> u32 = "GetGuiResources"
+}
+
+pub shareable extern service Version {
+    @target(os: "windows")
+    fn get_file_version_info_size_w(@ptr lptstr_filename: [u16], lpdw_handle: Option<std.ffi.MutPtr<u32>>) -> u32 = "GetFileVersionInfoSizeW"
+    @target(os: "windows")
+    fn get_file_version_info_w(
+        @ptr lptstr_filename: [u16],
+        dw_handle: u32,
+        dw_len: u32,
+        lp_data: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "GetFileVersionInfoW"
+    @target(os: "windows")
+    fn ver_query_value_w(
+        p_block: Option<std.ffi.Ptr<u8>>,
+        @ptr lp_sub_block: [u16],
+        mut lplp_buffer: u64,
+        mut pu_len: u32,
+    ) -> i32 = "VerQueryValueW"
+}
+
+pub shareable extern service WinTrust {
+    @target(os: "windows")
+    fn win_verify_trust(
+        hwnd: windows_core.Hwnd,
+        pg_action_id: windows_core.Guid,
+        p_wvt_data: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "WinVerifyTrust"
+    @target(os: "windows")
+    fn crypt_cat_admin_acquire_context(
+        mut ph_cat_admin: i64,
+        pg_subsystem: Option<std.ffi.Ptr<windows_core.Guid>>,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATAdminAcquireContext"
+    @target(os: "windows")
+    fn crypt_cat_admin_acquire_context2(
+        mut ph_cat_admin: i64,
+        pg_subsystem: Option<std.ffi.Ptr<windows_core.Guid>>,
+        @ptr pwsz_hash_algorithm: Option<[u16]>,
+        p_strong_hash_policy: Option<std.ffi.MutPtr<u8>>,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATAdminAcquireContext2"
+    @target(os: "windows")
+    fn crypt_cat_admin_calc_hash_from_file_handle(
+        h_file: windows_core.Handle,
+        mut pcb_hash: u32,
+        pb_hash: Option<std.ffi.MutPtr<u8>>,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATAdminCalcHashFromFileHandle"
+    @target(os: "windows")
+    fn crypt_cat_admin_calc_hash_from_file_handle2(
+        h_cat_admin: i64,
+        h_file: windows_core.Handle,
+        mut pcb_hash: u32,
+        pb_hash: Option<std.ffi.MutPtr<u8>>,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATAdminCalcHashFromFileHandle2"
+    @target(os: "windows")
+    fn crypt_cat_admin_enum_catalog_from_hash(
+        h_cat_admin: i64,
+        @ptr pb_hash: [u8],
+        cb_hash: u32,
+        dw_flags: u32,
+        ph_prev_cat_info: Option<std.ffi.MutPtr<i64>>,
+    ) -> i64 = "CryptCATAdminEnumCatalogFromHash"
+    @target(os: "windows")
+    fn crypt_cat_catalog_info_from_context(
+        h_cat_info: i64,
+        mut ps_cat_info: windows_sys_core.win32.security.cryptography.catalog.CatalogInfo,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATCatalogInfoFromContext"
+    @target(os: "windows")
+    fn crypt_cat_admin_release_catalog_context(
+        h_cat_admin: i64,
+        h_cat_info: i64,
+        dw_flags: u32,
+    ) -> i32 = "CryptCATAdminReleaseCatalogContext"
+    @target(os: "windows")
+    fn crypt_cat_admin_release_context(h_cat_admin: i64, dw_flags: u32) -> i32 = "CryptCATAdminReleaseContext"
 }
