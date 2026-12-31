@@ -1,0 +1,31 @@
+namespace windows.version_tests
+
+test "OsVersion comparisons and Show formatting" {
+    let win10: windows.version.OsVersion = windows.version.OsVersion {
+        major: 10, minor: 0, pack: 0, build: 19045, product_type: 1,
+    }
+    assert win10.is_workstation()
+    assert !win10.is_server()
+    assert win10.is_windows_10()
+    assert !win10.is_windows_11()
+    assert win10.is_at_least(10, 0, 19045)
+    assert !win10.is_at_least(10, 0, 19046)
+    assert "$win10" == "10.0.19045"
+
+    let win11: windows.version.OsVersion = windows.version.OsVersion {
+        major: 10, minor: 0, pack: 0, build: 26100, product_type: 3,
+    }
+    assert win11.is_windows_11()
+    assert win11.is_server()
+    assert !win11.is_workstation()
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "OsVersion.current reports live Windows 10/11 build" {
+    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.ComVtbl } {
+        let v: windows.version.OsVersion = windows.version.OsVersion.current()?
+        assert v.major >= 10
+        assert v.build >= 10240
+    }
+}

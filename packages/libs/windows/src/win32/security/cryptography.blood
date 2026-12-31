@@ -7,8 +7,8 @@ pub struct AesGcmCiphertext {
     pub tag: Vec<u8>
 }
 
-priv fn ntstatus_error(status: i32, api: str) -> windows_result.Error {
-    windows_result.Error {
+priv fn ntstatus_error(status: i32, api: str) -> windows_core.Error {
+    windows_core.Error {
         code: status.to_u32(),
         api: api.clone(),
     }
@@ -115,8 +115,8 @@ priv fn free_scratch_quiet(ptr: std.ffi.MutPtr<u8>) needs { windows_sys.Kernel32
 priv fn get_u32_property(
     alg: windows_core.BcryptAlgHandle,
     prop_name: str,
-) -> u32 needs { windows_sys.BCrypt } fails { windows_result.Error, std.Malformed } {
-    let prop_w: Vec<u16> = windows_strings.wide.encode_checked(prop_name)?
+) -> u32 needs { windows_sys.BCrypt } fails { windows_core.Error, std.Malformed } {
+    let prop_w: Vec<u16> = windows_core.wide.encode_checked(prop_name)?
     let buf: Vec<u8> = Vec.filled(4, 0)
     let cb_result: u32 = 0
     let status: i32 = windows_sys.win32.security.cryptography.b_crypt_get_property(
@@ -131,7 +131,7 @@ priv fn get_u32_property(
         fail ntstatus_error(status, "BCryptGetProperty")
     }
     if cb_result < 4 {
-        fail windows_result.Error { code: windows_result.ERROR_INSUFFICIENT_BUFFER, api: "BCryptGetProperty" }
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "BCryptGetProperty" }
     }
     read_u32_le(buf.view_of())
 }
@@ -141,8 +141,8 @@ priv fn hash_with_algorithm(
     key: [u8],
     data: [u8],
     alg_flags: u32,
-) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let alg_w: Vec<u16> = windows_strings.wide.encode_checked(alg_name)?
+) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let alg_w: Vec<u16> = windows_core.wide.encode_checked(alg_name)?
     let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
     let st_open: i32 = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
         mut alg,
@@ -209,8 +209,8 @@ priv fn hash_with_algorithm(
     digest
 }
 
-priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_sys.BCrypt } fails { windows_result.Error, std.Malformed } {
-    let alg_w: Vec<u16> = windows_strings.wide.encode_checked(
+priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_sys.BCrypt } fails { windows_core.Error, std.Malformed } {
+    let alg_w: Vec<u16> = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_AES_ALGORITHM,
     )?
     let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
@@ -223,10 +223,10 @@ priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_
     if st_open < 0 {
         fail ntstatus_error(st_open, "BCryptOpenAlgorithmProvider")
     }
-    let prop_w: Vec<u16> = windows_strings.wide.encode_checked(
+    let prop_w: Vec<u16> = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_CHAINING_MODE,
     )?
-    let mode_w: Vec<u16> = windows_strings.wide.encode_checked(
+    let mode_w: Vec<u16> = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_CHAIN_MODE_GCM,
     )?
     let mode_bytes: Vec<u8> = wide_bytes_le(mode_w.view_of())
@@ -244,7 +244,7 @@ priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_
     alg
 }
 
-pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { windows_result.Error } {
+pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { windows_core.Error } {
     if count == 0 {
         return []
     }
@@ -261,7 +261,7 @@ pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { 
     buf
 }
 
-pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let empty: Vec<u8> = []
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
@@ -271,7 +271,7 @@ pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, win
     )?
 }
 
-pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let empty: Vec<u8> = []
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA512_ALGORITHM,
@@ -281,7 +281,7 @@ pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, win
     )?
 }
 
-pub fn hmac_sha256(key: [u8], data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+pub fn hmac_sha256(key: [u8], data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
         key,
@@ -295,7 +295,7 @@ pub fn aes_gcm_encrypt(
     nonce: [u8],
     aad: [u8],
     plaintext: [u8],
-) -> AesGcmCiphertext needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> AesGcmCiphertext needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?
     defer close_alg_quiet(alg)
 
@@ -403,9 +403,9 @@ pub fn aes_gcm_decrypt(
     aad: [u8],
     ciphertext: [u8],
     tag: [u8],
-) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     if tag.len() == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "BCryptDecrypt" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "BCryptDecrypt" }
     }
 
     let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?

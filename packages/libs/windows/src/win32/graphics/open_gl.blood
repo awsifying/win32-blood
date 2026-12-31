@@ -18,7 +18,7 @@ pub fn default_rgba_pfd() -> windows_sys.win32.graphics.open_gl.PixelFormatDescr
 pub fn choose_and_set_pixel_format(
     hdc: windows_core.Hdc,
     pfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor,
-) -> i32 needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> i32 needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let fmt: i32 = windows_sys.win32.graphics.open_gl.choose_pixel_format(hdc, pfd)
     if fmt == 0 {
         fail windows.win32.foundation.last_error("ChoosePixelFormat")
@@ -31,7 +31,7 @@ pub fn choose_and_set_pixel_format(
 
 pub fn create_context(
     hdc: windows_core.Hdc,
-) -> windows_core.Hglrc needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> windows_core.Hglrc needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let rc: windows_core.Hglrc = windows_sys.win32.graphics.open_gl.wgl_create_context(hdc)
     if rc.is_null() {
         fail windows.win32.foundation.last_error("wglCreateContext")
@@ -42,7 +42,7 @@ pub fn create_context(
 pub fn make_current(
     hdc: windows_core.Hdc,
     hglrc: windows_core.Hglrc,
-) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.graphics.open_gl.wgl_make_current(hdc, hglrc) == 0 {
         fail windows.win32.foundation.last_error("wglMakeCurrent")
     }
@@ -50,16 +50,16 @@ pub fn make_current(
 
 pub fn delete_context(
     hglrc: windows_core.Hglrc,
-) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.OpenGl32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if hglrc.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "wglDeleteContext" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "wglDeleteContext" }
     }
     if windows_sys.win32.graphics.open_gl.wgl_delete_context(hglrc) == 0 {
         fail windows.win32.foundation.last_error("wglDeleteContext")
     }
 }
 
-pub fn swap_buffers(hdc: windows_core.Hdc) needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn swap_buffers(hdc: windows_core.Hdc) needs { windows_sys.Gdi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.graphics.open_gl.swap_buffers(hdc) == 0 {
         fail windows.win32.foundation.last_error("SwapBuffers")
     }

@@ -1,5 +1,0 @@
-Package {
-    name: "windows_result"
-    version: "0.1.0"
-    caps: []
-}

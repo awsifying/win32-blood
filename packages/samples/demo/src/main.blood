@@ -9,7 +9,7 @@ priv fn has_popup_flag(args: Vec<str>) -> bool {
     false
 }
 
-priv fn state_label(state: windows_services.ServiceState) -> str {
+priv fn state_label(state: windows.services.ServiceState) -> str {
     match state {
         .Running => "Running"
         .Stopped => "Stopped"
@@ -17,13 +17,10 @@ priv fn state_label(state: windows_services.ServiceState) -> str {
     }
 }
 
-pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error } {
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error } {
     provide {
         std.sys.Host,
         std.Unsafe,
-        windows_core.ComUnknown,
-        windows_link.LinkLoader,
-        windows_version.NtDll,
         windows_threading.ThreadingShim,
         windows_window.WindowShim,
         windows_sys.Kernel32,
@@ -37,11 +34,11 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error
         let show_popup: bool = has_popup_flag(std.os.args())
 
         // 1. OS version & UTC time
-        let ver: windows_version.OsVersion = windows_version.OsVersion.current()?
-        let now: windows_time.DateTime = windows_time.DateTime.now()
+        let ver: windows.version.OsVersion = windows.version.OsVersion.current()?
+        let now: windows.time.DateTime = windows.time.DateTime.now()
 
         // 2. Registry (HKLM) — CPU name
-        let cpu_key: windows_registry.Key = windows_registry.local_machine().open(
+        let cpu_key: windows.registry.Key = windows.registry.local_machine().open(
             "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
         )?
         let cpu: str = cpu_key.get_string("ProcessorNameString")?
@@ -53,28 +50,28 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error
         let adapter: windows_sys.win32.graphics.dxgi.IdxgiAdapter =
             windows.win32.graphics.dxgi.enum_adapter(dxgi_factory, 0)?
         let gpu: str = windows.win32.graphics.dxgi.adapter_description(adapter)?
-        let _r_adapter: u32 = adapter.as_unknown().release()
-        let _r_factory: u32 = dxgi_factory.as_unknown().release()
+        let _r_adapter: u32 = windows_sys.com_release(adapter.as_unknown())
+        let _r_factory: u32 = windows_sys.com_release(dxgi_factory.as_unknown())
 
         // 4. Direct2D (COM) — desktop DPI
-        let d2d: windows_canvas.Factory = windows_canvas.Factory.create_single_threaded()?
+        let d2d: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
         let (dpi_x, dpi_y) = d2d.desktop_dpi()?
         d2d.close()
 
         // 5. DirectWrite (COM) — system font collection
-        let dw: windows_text.Factory = windows_text.Factory.create_shared()?
+        let dw: windows.text.Factory = windows.text.Factory.create_shared()?
         let fonts: windows_core.IUnknown = dw.system_font_collection(false)?
         assert !fonts.is_null()
-        let _r_fonts: u32 = fonts.release()
+        let _r_fonts: u32 = windows_sys.com_release(fonts)
         dw.close()
 
         // 6. Windows Service Control Manager — EventLog status
-        let scm: windows_services.ServiceManager = windows_services.ServiceManager.connect()?
-        let svc: windows_services.Service = scm.open_service(
+        let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect()?
+        let svc: windows.services.Service = scm.open_service(
             "EventLog",
             windows_sys.win32.system.services.SERVICE_QUERY_STATUS,
         )?
-        let status: windows_services.ServiceStatusInfo = svc.query_status()?
+        let status: windows.services.ServiceStatusInfo = svc.query_status()?
         let eventlog_state: str = state_label(status.state)
         svc.close()?
         scm.close()?

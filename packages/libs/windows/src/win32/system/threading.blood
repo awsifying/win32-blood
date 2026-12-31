@@ -4,7 +4,7 @@ pub fn open_process(
     access: u32,
     inherit_handles: bool,
     pid: u32,
-) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let inherit_flag: i32 = windows_core.to_bool_i32(inherit_handles)
     let handle: windows_core.Handle = windows_sys.win32.system.threading.open_process(access, inherit_flag, pid)
     if !handle.is_valid() {
@@ -36,8 +36,8 @@ pub struct ProcessHandles {
 pub fn create_process(
     command_line: str,
     creation_flags: u32,
-) -> ProcessHandles needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let cmd_w: Vec<u16> = windows_strings.wide.encode_checked(command_line)?
+) -> ProcessHandles needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let cmd_w: Vec<u16> = windows_core.wide.encode_checked(command_line)?
     let si: windows_sys.win32.system.threading.StartupInfoW =
         windows_sys.win32.system.threading.StartupInfoW {
             cb: std.mem.size_of<windows_sys.win32.system.threading.StartupInfoW>().to_u32(),
@@ -70,9 +70,9 @@ pub fn create_process(
 pub fn wait_for_single_object(
     handle: windows_core.Handle,
     timeout_ms: u32,
-) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WaitForSingleObject" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WaitForSingleObject" }
     }
     let rc: u32 = windows_sys.win32.system.threading.wait_for_single_object(handle, timeout_ms)
     if rc == 0xFFFFFFFF {
@@ -83,9 +83,9 @@ pub fn wait_for_single_object(
 
 pub fn exit_code_process(
     process: windows_core.Handle,
-) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !process.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetExitCodeProcess" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetExitCodeProcess" }
     }
     let code: u32 = 0
     if windows_sys.win32.system.threading.get_exit_code_process(process, mut code) == 0 {

@@ -1,18 +1,18 @@
 namespace windows.win32.system.console
 
-pub fn alloc_console() needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn alloc_console() needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.system.console.alloc_console() == 0 {
         fail windows.win32.foundation.last_error("AllocConsole")
     }
 }
 
-pub fn free_console() needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn free_console() needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.system.console.free_console() == 0 {
         fail windows.win32.foundation.last_error("FreeConsole")
     }
 }
 
-pub fn std_handle(which: u32) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn std_handle(which: u32) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let h: windows_core.Handle = windows_sys.win32.system.console.get_std_handle(which)
     if h.is_invalid() {
         fail windows.win32.foundation.last_error("GetStdHandle")
@@ -20,8 +20,8 @@ pub fn std_handle(which: u32) -> windows_core.Handle needs { windows_sys.Kernel3
     h
 }
 
-pub fn set_console_title(title: str) needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_strings.wide.encode_checked(title)?
+pub fn set_console_title(title: str) needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_core.wide.encode_checked(title)?
     if windows_sys.win32.system.console.set_console_title_w(wide.view_of()) == 0 {
         fail windows.win32.foundation.last_error("SetConsoleTitleW")
     }

@@ -17,9 +17,9 @@ priv fn to_ptr(h: WinHttpHandle) -> Option<std.ffi.MutPtr<u8>> needs { std.Unsaf
     }
 }
 
-pub fn WinHttpHandle.close(h: WinHttpHandle) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn WinHttpHandle.close(h: WinHttpHandle) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error } {
     if h.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpCloseHandle" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpCloseHandle" }
     }
     let ok: i32 = windows_sys.win32.networking.win_http.win_http_close_handle(to_ptr(h))
     if !windows_core.is_true(ok) {
@@ -30,8 +30,8 @@ pub fn WinHttpHandle.close(h: WinHttpHandle) needs { std.Unsafe, windows_sys.Win
 pub fn open_session(
     user_agent: str,
     access_type: u32,
-) -> WinHttpHandle needs { windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let agent_w: Vec<u16> = windows_strings.wide.encode_checked(user_agent)?
+) -> WinHttpHandle needs { windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let agent_w: Vec<u16> = windows_core.wide.encode_checked(user_agent)?
     let h: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.networking.win_http.win_http_open(
         .Some(agent_w.view_of()),
         access_type,
@@ -49,11 +49,11 @@ pub fn connect(
     session: WinHttpHandle,
     host: str,
     port: u16,
-) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     if session.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpConnect" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpConnect" }
     }
-    let host_w: Vec<u16> = windows_strings.wide.encode_checked(host)?
+    let host_w: Vec<u16> = windows_core.wide.encode_checked(host)?
     let h: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.networking.win_http.win_http_connect(
         to_ptr(session),
         host_w.view_of(),
@@ -71,12 +71,12 @@ pub fn open_request(
     verb: str,
     path: str,
     secure: bool,
-) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> WinHttpHandle needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     if conn.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpOpenRequest" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpOpenRequest" }
     }
-    let verb_w: Vec<u16> = windows_strings.wide.encode_checked(verb)?
-    let path_w: Vec<u16> = windows_strings.wide.encode_checked(path)?
+    let verb_w: Vec<u16> = windows_core.wide.encode_checked(verb)?
+    let path_w: Vec<u16> = windows_core.wide.encode_checked(path)?
     let empty_w: Vec<u16> = [0]
     let flags: u32 = if secure {
         windows_sys.win32.networking.win_http.WINHTTP_FLAG_SECURE
@@ -101,9 +101,9 @@ pub fn open_request(
 pub fn send_request(
     req: WinHttpHandle,
     headers: str,
-) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     if req.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpSendRequest" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpSendRequest" }
     }
     let ok: i32 = if headers.len() == 0 {
         windows_sys.win32.networking.win_http.win_http_send_request(
@@ -116,7 +116,7 @@ pub fn send_request(
             0,
         )
     } else {
-        let headers_w: Vec<u16> = windows_strings.wide.encode_checked(headers)?
+        let headers_w: Vec<u16> = windows_core.wide.encode_checked(headers)?
         let hdr_len: u32 = if headers_w.len() > 0 {
             (headers_w.len() - 1).to_u32()
         } else {
@@ -139,9 +139,9 @@ pub fn send_request(
 
 pub fn receive_response(
     req: WinHttpHandle,
-) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error } {
     if req.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpReceiveResponse" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpReceiveResponse" }
     }
     let ok: i32 = windows_sys.win32.networking.win_http.win_http_receive_response(
         to_ptr(req),
@@ -154,9 +154,9 @@ pub fn receive_response(
 
 pub fn query_status_code(
     req: WinHttpHandle,
-) -> u32 needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> u32 needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error } {
     if req.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpQueryHeaders" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpQueryHeaders" }
     }
     let buf: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
         .None,
@@ -196,9 +196,9 @@ pub fn query_status_code(
 
 pub fn read_available(
     req: WinHttpHandle,
-) -> Vec<u8> needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> Vec<u8> needs { std.Unsafe, windows_sys.WinHttp, windows_sys.Kernel32 } fails { windows_core.Error } {
     if req.raw == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "WinHttpReadData" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WinHttpReadData" }
     }
     let out: Vec<u8> = []
     loop {

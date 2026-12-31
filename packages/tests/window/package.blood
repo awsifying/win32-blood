@@ -1,9 +1,0 @@
-Package {
-    name: "windows_window_tests"
-    version: "0.1.0"
-    deps: [
-        Dep { name: "windows_window", source: .Path { path: "../../libs/window" }, allow_ffi: true },
-        Dep { name: "windows_link", source: .Path { path: "../../libs/link" }, allow_ffi: true },
-        Dep { name: "windows_sys", source: .Path { path: "../../libs/sys" }, allow_ffi: true }
-    ]
-}

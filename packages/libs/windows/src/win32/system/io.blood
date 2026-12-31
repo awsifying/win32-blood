@@ -15,7 +15,7 @@ pub struct IoCompletionPort {
 
 pub fn IoCompletionPort.create(
     max_concurrency: u32,
-) -> IoCompletionPort needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> IoCompletionPort needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let h: windows_core.Handle = windows_sys.win32.system.io.create_io_completion_port(
         windows_core.Handle.invalid(),
         windows_core.Handle.null(),
@@ -32,9 +32,9 @@ pub fn IoCompletionPort.associate(
     port: IoCompletionPort,
     file_handle: windows_core.Handle,
     key: u64,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !port.handle.is_valid() || !file_handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CreateIoCompletionPort" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CreateIoCompletionPort" }
     }
     let h: windows_core.Handle = windows_sys.win32.system.io.create_io_completion_port(
         file_handle,
@@ -51,9 +51,9 @@ pub fn IoCompletionPort.post(
     port: IoCompletionPort,
     bytes: u32,
     key: u64,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !port.handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "PostQueuedCompletionStatus" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "PostQueuedCompletionStatus" }
     }
     let ok: i32 = windows_sys.win32.system.io.post_queued_completion_status(
         port.handle,
@@ -69,9 +69,9 @@ pub fn IoCompletionPort.post(
 pub fn IoCompletionPort.get_queued(
     port: IoCompletionPort,
     timeout_ms: u32,
-) -> Option<IoCompletionPacket> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> Option<IoCompletionPacket> needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !port.handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetQueuedCompletionStatus" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetQueuedCompletionStatus" }
     }
     let bytes: u32 = 0
     let key: u64 = 0
@@ -84,7 +84,7 @@ pub fn IoCompletionPort.get_queued(
         timeout_ms,
     )
     if !windows_core.is_true(ok) {
-        let err: windows_result.Error = windows.win32.foundation.last_error("GetQueuedCompletionStatus")
+        let err: windows_core.Error = windows.win32.foundation.last_error("GetQueuedCompletionStatus")
         if overlapped_raw == 0 && err.code == windows_sys.win32.foundation.WAIT_TIMEOUT {
             return .None
         }

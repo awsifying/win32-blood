@@ -5,9 +5,9 @@ pub fn message_box(
     text: str,
     caption: str,
     style: u32,
-) -> i32 needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_result.Error } {
-    let wide_text: Vec<u16> = windows_strings.wide.encode(text)
-    let wide_caption: Vec<u16> = windows_strings.wide.encode(caption)
+) -> i32 needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_core.Error } {
+    let wide_text: Vec<u16> = windows_core.wide.encode(text)
+    let wide_caption: Vec<u16> = windows_core.wide.encode(caption)
     let res: i32 = windows_sys.win32.ui.windows_and_messaging.message_box_w(
         owner,
         .Some(wide_text.view_of()),
@@ -25,11 +25,11 @@ pub fn find_window(
     window_name: Option<str>,
 ) -> Option<windows_core.Hwnd> needs { windows_sys.User32 } {
     let cls_buf: Vec<u16> = match class_name {
-        .Some(s) => windows_strings.wide.encode(s)
+        .Some(s) => windows_core.wide.encode(s)
         .None => []
     }
     let title_buf: Vec<u16> = match window_name {
-        .Some(s) => windows_strings.wide.encode(s)
+        .Some(s) => windows_core.wide.encode(s)
         .None => []
     }
     let cls_arg: Option<[u16]> = if class_name.is_some() { .Some(cls_buf.view_of()) } else { .None }
@@ -38,9 +38,9 @@ pub fn find_window(
     if hwnd.is_null() { .None } else { .Some(hwnd) }
 }
 
-pub fn window_text(hwnd: windows_core.Hwnd) -> str needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_result.Error, std.Malformed } {
+pub fn window_text(hwnd: windows_core.Hwnd) -> str needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_core.Error, std.Malformed } {
     if hwnd.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetWindowTextW" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetWindowTextW" }
     }
     let len: i32 = windows_sys.win32.ui.windows_and_messaging.get_window_text_length_w(hwnd)
     if len <= 0 {
@@ -48,7 +48,7 @@ pub fn window_text(hwnd: windows_core.Hwnd) -> str needs { windows_sys.Kernel32,
     }
     let cap: u64 = len.to_u64() + 1
     let buf: Vec<u16> = Vec.filled(cap, 0)
-    windows_sys.win32.foundation.set_last_error(windows_result.ERROR_SUCCESS)
+    windows_sys.win32.foundation.set_last_error(windows_core.ERROR_SUCCESS)
     let copied: i32 = windows_sys.win32.ui.windows_and_messaging.get_window_text_w(
         hwnd,
         mut buf.items.slice_mut(0, cap),
@@ -56,15 +56,15 @@ pub fn window_text(hwnd: windows_core.Hwnd) -> str needs { windows_sys.Kernel32,
     )
     if copied == 0 {
         let code: u32 = windows_sys.win32.foundation.get_last_error()
-        if code != windows_result.ERROR_SUCCESS {
-            fail windows_result.Error { code, api: "GetWindowTextW" }
+        if code != windows_core.ERROR_SUCCESS {
+            fail windows_core.Error { code, api: "GetWindowTextW" }
         }
         return ""
     }
-    windows_strings.wide.decode(buf.view_of()[..copied.to_u64()])?
+    windows_core.wide.decode(buf.view_of()[..copied.to_u64()])?
 }
 
-pub fn window_rect(hwnd: windows_core.Hwnd) -> windows_sys.win32.foundation.Rect needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_result.Error } {
+pub fn window_rect(hwnd: windows_core.Hwnd) -> windows_sys.win32.foundation.Rect needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_core.Error } {
     let rect: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
     let ok: i32 = windows_sys.win32.ui.windows_and_messaging.get_window_rect(hwnd, mut rect)
     if !windows_core.is_true(ok) {
@@ -73,9 +73,9 @@ pub fn window_rect(hwnd: windows_core.Hwnd) -> windows_sys.win32.foundation.Rect
     rect
 }
 
-pub fn window_thread_id(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_result.Error } {
+pub fn window_thread_id(hwnd: windows_core.Hwnd) -> u32 needs { windows_sys.Kernel32, windows_sys.User32 } fails { windows_core.Error } {
     if hwnd.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "GetWindowThreadProcessId" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetWindowThreadProcessId" }
     }
     let tid: u32 = windows_sys.win32.ui.windows_and_messaging.get_window_thread_process_id(hwnd, .None)
     if tid == 0 {

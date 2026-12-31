@@ -2,16 +2,16 @@ namespace windows.win32.foundation
 
 const FORMAT_MESSAGE_BUFFER_UNITS: u64 = 512
 
-pub fn last_error(api: str) -> windows_result.Error needs { windows_sys.Kernel32 } {
-    windows_result.Error {
+pub fn last_error(api: str) -> windows_core.Error needs { windows_sys.Kernel32 } {
+    windows_core.Error {
         code: windows_sys.win32.foundation.get_last_error(),
         api: api.clone(),
     }
 }
 
-pub fn close_handle(handle: windows_core.Handle) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn close_handle(handle: windows_core.Handle) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "CloseHandle" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CloseHandle" }
     }
     let ok: i32 = windows_sys.win32.foundation.close_handle(handle)
     if !windows_core.is_true(ok) {
@@ -39,8 +39,8 @@ pub fn format_error(code: u32) -> str needs { windows_sys.Kernel32 } {
         .None,
     )
     if written == 0 {
-        return windows_result.error_name(code)
+        return windows_core.error_name(code)
     }
-    let decoded: str = windows_strings.wide.decode_lossy(buf.view_of()[..written.to_u64()])
+    let decoded: str = windows_core.wide.decode_lossy(buf.view_of()[..written.to_u64()])
     decoded.trim()
 }

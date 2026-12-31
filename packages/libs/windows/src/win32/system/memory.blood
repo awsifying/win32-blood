@@ -5,7 +5,7 @@ pub fn virtual_alloc(
     size: u64,
     allocation_type: u32,
     protect: u32,
-) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     match windows_sys.win32.system.memory.virtual_alloc(address, size, allocation_type, protect) {
         .Some(ptr) => ptr,
         .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
@@ -16,9 +16,9 @@ pub fn virtual_free(
     address: std.ffi.MutPtr<u8>,
     size: u64,
     free_type: u32,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if address.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualFree" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "VirtualFree" }
     }
     if windows_sys.win32.system.memory.virtual_free(.Some(address), size, free_type) == 0 {
         fail windows.win32.foundation.last_error("VirtualFree")
@@ -29,9 +29,9 @@ pub fn virtual_protect(
     address: std.ffi.Ptr<u8>,
     size: u64,
     new_protect: u32,
-) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if address.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualProtect" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "VirtualProtect" }
     }
     let old_protect: u32 = 0
     if windows_sys.win32.system.memory.virtual_protect(.Some(address), size, new_protect, mut old_protect) == 0 {
@@ -42,7 +42,7 @@ pub fn virtual_protect(
 
 pub fn virtual_query(
     address: std.ffi.Ptr<u8>,
-) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let info: windows_sys.win32.system.memory.MemoryBasicInformation =
         windows_sys.win32.system.memory.MemoryBasicInformation {}
     let mbi_size: u64 = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
@@ -59,9 +59,9 @@ pub fn virtual_alloc_ex(
     size: u64,
     allocation_type: u32,
     protect: u32,
-) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> std.ffi.MutPtr<u8> needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if process.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "VirtualAllocEx" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "VirtualAllocEx" }
     }
     match windows_sys.win32.system.memory.virtual_alloc_ex(process, address, size, allocation_type, protect) {
         .Some(ptr) => ptr,
@@ -74,9 +74,9 @@ pub fn virtual_free_ex(
     address: std.ffi.MutPtr<u8>,
     size: u64,
     free_type: u32,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if process.is_null() || address.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualFreeEx" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "VirtualFreeEx" }
     }
     if windows_sys.win32.system.memory.virtual_free_ex(process, .Some(address), size, free_type) == 0 {
         fail windows.win32.foundation.last_error("VirtualFreeEx")
@@ -88,9 +88,9 @@ pub fn virtual_protect_ex(
     address: std.ffi.Ptr<u8>,
     size: u64,
     new_protect: u32,
-) -> u32 needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if process.is_null() || address.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "VirtualProtectEx" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "VirtualProtectEx" }
     }
     let old_protect: u32 = 0
     if windows_sys.win32.system.memory.virtual_protect_ex(process, .Some(address), size, new_protect, mut old_protect) == 0 {
@@ -102,9 +102,9 @@ pub fn virtual_protect_ex(
 pub fn virtual_query_ex(
     process: windows_core.Handle,
     address: std.ffi.Ptr<u8>,
-) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if process.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "VirtualQueryEx" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "VirtualQueryEx" }
     }
     let info: windows_sys.win32.system.memory.MemoryBasicInformation =
         windows_sys.win32.system.memory.MemoryBasicInformation {}
@@ -125,9 +125,9 @@ pub struct MappedView {
 pub fn MappedView.flush(
     view: MappedView,
     len: u64,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if view.ptr.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "FlushViewOfFile" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "FlushViewOfFile" }
     }
     let ok: i32 = windows_sys.win32.system.memory.flush_view_of_file(
         .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
@@ -140,9 +140,9 @@ pub fn MappedView.flush(
 
 pub fn MappedView.unmap(
     view: MappedView,
-) needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if view.ptr.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_PARAMETER, api: "UnmapViewOfFile" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "UnmapViewOfFile" }
     }
     let ok: i32 = windows_sys.win32.system.memory.unmap_view_of_file(
         .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
@@ -161,12 +161,12 @@ pub fn FileMapping.create(
     size: u64,
     protect: u32,
     name: Option<str>,
-) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let high: u32 = (size >> 32).to_u32()
     let low: u32 = (size & 0xFFFFFFFF).to_u32()
     let handle: windows_core.Handle = match name {
         .Some(n) => {
-            let name_w: Vec<u16> = windows_strings.wide.encode_checked(n)?
+            let name_w: Vec<u16> = windows_core.wide.encode_checked(n)?
             windows_sys.win32.system.memory.create_file_mapping_w(
                 windows_core.Handle.invalid(),
                 .None,
@@ -196,8 +196,8 @@ pub fn FileMapping.create(
 pub fn FileMapping.open(
     access: u32,
     name: str,
-) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let name_w: Vec<u16> = windows_strings.wide.encode_checked(name)?
+) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let name_w: Vec<u16> = windows_core.wide.encode_checked(name)?
     let handle: windows_core.Handle = windows_sys.win32.system.memory.open_file_mapping_w(
         access,
         0,
@@ -214,9 +214,9 @@ pub fn FileMapping.map_view(
     access: u32,
     offset: u64,
     bytes: u64,
-) -> MappedView needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> MappedView needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if !mapping.handle.is_valid() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "MapViewOfFile" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "MapViewOfFile" }
     }
     let off_high: u32 = (offset >> 32).to_u32()
     let off_low: u32 = (offset & 0xFFFFFFFF).to_u32()

@@ -11,7 +11,7 @@ pub fn register_hot_key(
     id: i32,
     modifiers: u32,
     vk: u32,
-) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let ok: i32 = windows_sys.win32.ui.input.keyboard_and_mouse.register_hot_key(
         hwnd,
         id,
@@ -27,7 +27,7 @@ pub fn register_hot_key(
 pub fn unregister_hot_key(
     hwnd: windows_core.Hwnd,
     id: i32,
-) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let ok: i32 = windows_sys.win32.ui.input.keyboard_and_mouse.unregister_hot_key(hwnd, id)
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("UnregisterHotKey")

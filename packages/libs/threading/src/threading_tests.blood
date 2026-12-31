@@ -1,0 +1,55 @@
+namespace windows_threading.threading_tests
+
+@target(os: "windows")
+@tag("ffi")
+test "Event signal, wait, timeout, reset, and close" {
+    provide { windows_sys.Kernel32 } {
+        let ev: windows_threading.Event = windows_threading.Event.create(.Manual, .Nonsignaled)?
+        assert !ev.wait_timeout(0)?
+        ev.set()?
+        assert ev.wait_timeout(0)?
+        ev.wait()?
+        ev.reset()?
+        assert !ev.wait_timeout(0)?
+        ev.close()?
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "Mutex create, lock, unlock, and close" {
+    provide { windows_sys.Kernel32 } {
+        let m: windows_threading.Mutex = windows_threading.Mutex.create(false)?
+        assert m.try_lock(100)?
+        m.unlock()?
+        m.lock()?
+        m.unlock()?
+        m.close()?
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "Pool create, configure thread limits, and close" {
+    provide { windows_sys.Kernel32 } {
+        let pool: windows_threading.Pool = windows_threading.Pool.new()?
+        assert !pool.raw().is_null()
+        pool.set_thread_limits(1, 4)?
+        pool.close()
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "Work submits Blood @c_fn callback to Windows thread pool" {
+    provide { windows_threading.ThreadingShim, windows_sys.Kernel32 } {
+        windows_threading.tp_counter_reset()
+        let work: windows_threading.Work = windows_threading.Work.create(
+            windows_threading.tp_work_cb_addr(),
+        )?
+        work.submit()
+        work.wait(false)
+        work.close()
+        assert windows_threading.tp_counter_get() == 1
+    }
+}

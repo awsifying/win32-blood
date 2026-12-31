@@ -14,11 +14,11 @@ priv fn parse_process_entry(entry: windows_sys.win32.system.diagnostics.tool_hel
         pid: entry.th32_process_id,
         parent_pid: entry.th32_parent_process_id,
         thread_count: entry.cnt_threads,
-        exe_name: windows_strings.wide.decode_nul(entry.sz_exe_file)?,
+        exe_name: windows_core.wide.decode_nul(entry.sz_exe_file)?,
     }
 }
 
-pub fn list_processes() -> Vec<ProcessInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+pub fn list_processes() -> Vec<ProcessInfo> needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let snap: windows_core.Handle = windows_sys.win32.system.diagnostics.tool_help.create_toolhelp32_snapshot(
         windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPPROCESS,
         0,
@@ -34,8 +34,8 @@ pub fn list_processes() -> Vec<ProcessInfo> needs { windows_sys.Kernel32 } fails
         }
     let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.process32_first_w(snap, mut entry)
     if !windows_core.is_true(first_ok) {
-        let err: windows_result.Error = windows.win32.foundation.last_error("Process32FirstW")
-        if err.code == windows_result.ERROR_NO_MORE_FILES {
+        let err: windows_core.Error = windows.win32.foundation.last_error("Process32FirstW")
+        if err.code == windows_core.ERROR_NO_MORE_FILES {
             return []
         }
         fail err
@@ -69,15 +69,15 @@ priv fn parse_module_entry(
         base_address: entry.mod_base_addr,
         base_size: entry.mod_base_size,
         handle: entry.h_module,
-        module_name: windows_strings.wide.decode_nul(entry.sz_module)?,
-        exe_path: windows_strings.wide.decode_nul(entry.sz_exe_path)?,
+        module_name: windows_core.wide.decode_nul(entry.sz_module)?,
+        exe_path: windows_core.wide.decode_nul(entry.sz_exe_path)?,
     }
 }
 
 /// Lists loaded modules for `pid` (pass `0` for the current process).
 pub fn list_modules(
     pid: u32,
-) -> Vec<ModuleInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> Vec<ModuleInfo> needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let flags: u32 = windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPMODULE
         | windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPMODULE32
     let snap: windows_core.Handle =
@@ -93,8 +93,8 @@ pub fn list_modules(
         }
     let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.module32_first_w(snap, mut entry)
     if !windows_core.is_true(first_ok) {
-        let err: windows_result.Error = windows.win32.foundation.last_error("Module32FirstW")
-        if err.code == windows_result.ERROR_NO_MORE_FILES {
+        let err: windows_core.Error = windows.win32.foundation.last_error("Module32FirstW")
+        if err.code == windows_core.ERROR_NO_MORE_FILES {
             return []
         }
         fail err
@@ -121,7 +121,7 @@ pub struct ThreadInfo {
 /// Lists threads belonging to `pid` (pass `0` to include threads from all processes).
 pub fn list_threads(
     pid: u32,
-) -> Vec<ThreadInfo> needs { windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> Vec<ThreadInfo> needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let snap: windows_core.Handle =
         windows_sys.win32.system.diagnostics.tool_help.create_toolhelp32_snapshot(
             windows_sys.win32.system.diagnostics.tool_help.TH32CS_SNAPTHREAD,
@@ -138,8 +138,8 @@ pub fn list_threads(
         }
     let first_ok: i32 = windows_sys.win32.system.diagnostics.tool_help.thread32_first(snap, mut entry)
     if !windows_core.is_true(first_ok) {
-        let err: windows_result.Error = windows.win32.foundation.last_error("Thread32First")
-        if err.code == windows_result.ERROR_NO_MORE_FILES {
+        let err: windows_core.Error = windows.win32.foundation.last_error("Thread32First")
+        if err.code == windows_core.ERROR_NO_MORE_FILES {
             return []
         }
         fail err

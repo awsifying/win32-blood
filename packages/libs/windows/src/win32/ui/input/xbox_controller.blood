@@ -6,17 +6,17 @@ pub const ERROR_DEVICE_NOT_CONNECTED: u32 = 1167
 /// Returns `.None` if the controller is not connected (`ERROR_DEVICE_NOT_CONNECTED`).
 pub fn get_state(
     user_index: u32,
-) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputState> needs { windows_sys.XInput } fails { windows_result.Error } {
+) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputState> needs { windows_sys.XInput } fails { windows_core.Error } {
     let state: windows_sys.win32.ui.input.xbox_controller.XInputState =
         windows_sys.win32.ui.input.xbox_controller.XInputState {}
     let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_get_state(user_index, mut state)
-    if status == windows_result.ERROR_SUCCESS {
+    if status == windows_core.ERROR_SUCCESS {
         return .Some(state)
     }
     if status == ERROR_DEVICE_NOT_CONNECTED {
         return .None
     }
-    fail windows_result.Error { code: status, api: "XInputGetState" }
+    fail windows_core.Error { code: status, api: "XInputGetState" }
 }
 
 /// Sends vibration motor speeds to the specified XInput controller.
@@ -32,14 +32,14 @@ pub fn set_vibration(
             w_right_motor_speed: right_motor,
         }
     let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_set_state(user_index, mut vib)
-    status == windows_result.ERROR_SUCCESS
+    status == windows_core.ERROR_SUCCESS
 }
 
 /// Retrieves the capabilities of the specified XInput gamepad controller.
 /// Returns `.None` if the controller is not connected (`ERROR_DEVICE_NOT_CONNECTED`).
 pub fn get_capabilities(
     user_index: u32,
-) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputCapabilities> needs { windows_sys.XInput } fails { windows_result.Error } {
+) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputCapabilities> needs { windows_sys.XInput } fails { windows_core.Error } {
     let caps: windows_sys.win32.ui.input.xbox_controller.XInputCapabilities =
         windows_sys.win32.ui.input.xbox_controller.XInputCapabilities {}
     let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_get_capabilities(
@@ -47,11 +47,11 @@ pub fn get_capabilities(
         windows_sys.win32.ui.input.xbox_controller.XINPUT_FLAG_GAMEPAD,
         mut caps,
     )
-    if status == windows_result.ERROR_SUCCESS {
+    if status == windows_core.ERROR_SUCCESS {
         return .Some(caps)
     }
     if status == ERROR_DEVICE_NOT_CONNECTED {
         return .None
     }
-    fail windows_result.Error { code: status, api: "XInputGetCapabilities" }
+    fail windows_core.Error { code: status, api: "XInputGetCapabilities" }
 }

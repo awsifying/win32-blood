@@ -1,0 +1,104 @@
+namespace windows_core
+
+pub const S_OK: i32 = 0
+pub const S_FALSE: i32 = 1
+pub const E_UNEXPECTED: i32 = -2147418113
+pub const E_NOTIMPL: i32 = -2147467263
+pub const E_NOINTERFACE: i32 = -2147467262
+pub const E_POINTER: i32 = -2147467261
+pub const E_ABORT: i32 = -2147467260
+pub const E_FAIL: i32 = -2147467259
+pub const E_ACCESSDENIED: i32 = -2147024891
+pub const E_HANDLE: i32 = -2147024890
+pub const E_OUTOFMEMORY: i32 = -2147024882
+pub const E_INVALIDARG: i32 = -2147024809
+
+priv fn u32_bits_to_i32(value: u32) -> i32 {
+    if value >= 0x80000000 {
+        (value.to_i64() - 0x1_0000_0000).to_i32()
+    } else {
+        value.to_i32()
+    }
+}
+
+priv fn hex_digit_upper(nibble: u64) -> u8 {
+    let n: u64 = nibble & 0xF
+    if n < 10 { (48 + n).to_u8() } else { (55 + n).to_u8() }
+}
+
+priv fn push_hex_u32_upper(mut out: str, value: u32) {
+    let v: u64 = value.to_u64()
+    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(8)
+    buf.push_byte(hex_digit_upper(v >> 28))
+    buf.push_byte(hex_digit_upper(v >> 24))
+    buf.push_byte(hex_digit_upper(v >> 20))
+    buf.push_byte(hex_digit_upper(v >> 16))
+    buf.push_byte(hex_digit_upper(v >> 12))
+    buf.push_byte(hex_digit_upper(v >> 8))
+    buf.push_byte(hex_digit_upper(v >> 4))
+    buf.push_byte(hex_digit_upper(v))
+    out.push(buf.to_str() ?? "00000000")
+}
+
+/// Win32 / COM `HRESULT` wrapper (32-bit signed status code).
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hresult {
+    pub raw: i32
+}
+
+pub fn Hresult.from_raw(raw: i32) -> Hresult { Hresult { raw } }
+pub fn Hresult.raw(hr: Hresult) -> i32 { hr.raw }
+pub fn Hresult.ok() -> Hresult { Hresult { raw: S_OK } }
+pub fn Hresult.is_ok(hr: Hresult) -> bool { hr.raw >= 0 }
+pub fn Hresult.is_err(hr: Hresult) -> bool { hr.raw < 0 }
+
+/// Implements Windows SDK `__HRESULT_FROM_WIN32(x)`.
+pub fn Hresult.from_win32(code: u32) -> Hresult {
+    if code == 0 {
+        return Hresult { raw: S_OK }
+    }
+    if (code & 0x80000000) != 0 {
+        return Hresult { raw: u32_bits_to_i32(code) }
+    }
+    let wrapped: u32 = (code & 0xFFFF) | 0x80070000
+    Hresult { raw: u32_bits_to_i32(wrapped) }
+}
+
+pub fn Hresult.facility(hr: Hresult) -> u16 {
+    (((hr.raw.to_i64() & 0x7FFF0000) >> 16) & 0x1FFF).to_u16()
+}
+
+pub fn Hresult.code(hr: Hresult) -> u16 {
+    (hr.raw.to_i64() & 0xFFFF).to_u16()
+}
+
+pub fn succeeded(hr: i32) -> bool { hr >= 0 }
+pub fn failed(hr: i32) -> bool { hr < 0 }
+
+pub fn hresult_name(hr: i32) -> str {
+    if hr == S_OK { return "S_OK" }
+    if hr == S_FALSE { return "S_FALSE" }
+    if hr == E_UNEXPECTED { return "E_UNEXPECTED" }
+    if hr == E_NOTIMPL { return "E_NOTIMPL" }
+    if hr == E_NOINTERFACE { return "E_NOINTERFACE" }
+    if hr == E_POINTER { return "E_POINTER" }
+    if hr == E_ABORT { return "E_ABORT" }
+    if hr == E_FAIL { return "E_FAIL" }
+    if hr == E_ACCESSDENIED { return "E_ACCESSDENIED" }
+    if hr == E_HANDLE { return "E_HANDLE" }
+    if hr == E_OUTOFMEMORY { return "E_OUTOFMEMORY" }
+    if hr == E_INVALIDARG { return "E_INVALIDARG" }
+    "UNKNOWN_HRESULT"
+}
+
+impl std.Show for Hresult {
+    fn show(hr: Hresult, mut out: str) {
+        let bits: u32 = (hr.raw.to_i64() & 0xFFFFFFFF).to_u32()
+        out.push("0x")
+        push_hex_u32_upper(mut out, bits)
+        out.push(" (")
+        out.push(hresult_name(hr.raw))
+        out.push(")")
+    }
+}

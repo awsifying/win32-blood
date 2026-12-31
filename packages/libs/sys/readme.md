@@ -6,16 +6,25 @@ Covers **269 functions** across 20 DLLs, **86 `@repr(C)` structs**, **519 consta
 
 ## Setup
 
+```sh
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_sys --path packages/libs/sys --allow-ffi
+```
+
 ```blood
 Package {
     name: "my_app"
     entry: "my_app.main"
     deps: [
-        Dep { name: "windows_core", source: .Path { path: "../win32-blood/packages/libs/core" } },
-        Dep { name: "windows_sys", source: .Path { path: "../win32-blood/packages/libs/sys" }, allow_ffi: true }
+        Dep { name: "windows_core" },
+        Dep { name: "windows_sys", allow_ffi: true }
     ]
 }
 ```
+
+## Trust boundary
+
+`windows_sys` requires `allow_ffi: true` because it declares raw Win32 DLL imports and indirect COM vtable dispatch (`ComVtbl`). It contains no C shims; use `windows_core` alone when you only need pure types.
 
 ## Example
 

@@ -1,7 +1,0 @@
-Package {
-    name: "windows_strings_tests"
-    version: "0.1.0"
-    deps: [
-        Dep { name: "windows_strings", source: .Path { path: "../../libs/strings" } }
-    ]
-}

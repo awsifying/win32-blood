@@ -1,6 +1,6 @@
 namespace win32_sample_pickers
 
-pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_result.Error } {
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error } {
     provide { std.sys.Host, windows_pickers.PickersShim, windows_sys.Comdlg32 } {
         let dlg: windows_pickers.OpenFileDialog = windows_pickers.OpenFileDialog {
             title: "Select a file (win32-blood)"

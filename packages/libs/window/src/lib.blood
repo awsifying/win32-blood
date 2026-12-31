@@ -239,8 +239,8 @@ pub fn dropped_events() -> u32 needs { WindowShim } {
     WindowShim.dropped_window_events()
 }
 
-priv fn last_error(api: str) -> windows_result.Error needs { windows_sys.Kernel32 } {
-    windows_result.Error {
+priv fn last_error(api: str) -> windows_core.Error needs { windows_sys.Kernel32 } {
+    windows_core.Error {
         code: windows_sys.win32.foundation.get_last_error(),
         api: api.clone(),
     }
@@ -257,9 +257,9 @@ pub fn WindowClass.register_with_proc(
     name: str,
     wnd_proc: u64,
     style: u32,
-) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let h_inst: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(.None)
-    let wide_name: Vec<u16> = windows_strings.wide.encode_checked(name)?
+    let wide_name: Vec<u16> = windows_core.wide.encode_checked(name)?
     let atom: u16 = WindowShim.register_class_ex_w(
         style,
         wnd_proc,
@@ -279,8 +279,16 @@ pub fn WindowClass.register_with_proc(
 
 pub fn WindowClass.register(
     name: str,
-) -> WindowClass needs { WindowShim, windows_link.LinkLoader, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let def_proc: u64 = windows_link.resolve("user32.dll", "DefWindowProcW")?
+) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let user32_w: Vec<u16> = windows_core.wide.encode("user32.dll")
+    let h_user32: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(.Some(user32_w.view_of()))
+    if h_user32.is_null() {
+        fail last_error("GetModuleHandleW")
+    }
+    let def_proc: u64 = windows_sys.win32.system.library_loader.get_proc_address(h_user32, c"DefWindowProcW")
+    if def_proc == 0 {
+        fail last_error("GetProcAddress")
+    }
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
     WindowClass.register_with_proc(name, def_proc, style)?
@@ -288,7 +296,7 @@ pub fn WindowClass.register(
 
 pub fn WindowClass.register_app(
     name: str,
-) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
     WindowClass.register_with_proc(name, WindowShim.app_wnd_proc_addr(), style)?
@@ -297,7 +305,7 @@ pub fn WindowClass.register_app(
 /// Registers a window class whose `WndProc` pushes resize, keyboard, char, mouse, wheel, and close events into the queue.
 pub fn WindowClass.register_events(
     name: str,
-) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
     WindowClass.register_with_proc(name, WindowShim.events_wnd_proc_addr(), style)?
@@ -307,8 +315,8 @@ pub fn WindowClass.name(c: WindowClass) -> str { c.class_name.clone() }
 pub fn WindowClass.atom(c: WindowClass) -> u16 { c.atom }
 pub fn WindowClass.instance(c: WindowClass) -> windows_core.Hinstance { c.h_instance }
 
-pub fn WindowClass.unregister(move c: WindowClass) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_strings.wide.encode_checked(c.class_name)?
+pub fn WindowClass.unregister(move c: WindowClass) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_core.wide.encode_checked(c.class_name)?
     if windows_sys.win32.ui.windows_and_messaging.unregister_class_w(wide.view_of(), c.h_instance) == 0 {
         fail last_error("UnregisterClassW")
     }
@@ -322,9 +330,9 @@ pub struct Window {
 pub fn Window.create_message_only(
     class: WindowClass,
     title: str,
-) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide_class: Vec<u16> = windows_strings.wide.encode_checked(class.class_name)?
-    let wide_title: Vec<u16> = windows_strings.wide.encode_checked(title)?
+) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide_class: Vec<u16> = windows_core.wide.encode_checked(class.class_name)?
+    let wide_title: Vec<u16> = windows_core.wide.encode_checked(title)?
     let hwnd: windows_core.Hwnd = windows_sys.win32.ui.windows_and_messaging.create_window_ex_w(
         0,
         .Some(wide_class.view_of()),
@@ -350,9 +358,9 @@ pub fn Window.create_overlapped(
     title: str,
     width: i32,
     height: i32,
-) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide_class: Vec<u16> = windows_strings.wide.encode_checked(class.class_name)?
-    let wide_title: Vec<u16> = windows_strings.wide.encode_checked(title)?
+) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide_class: Vec<u16> = windows_core.wide.encode_checked(class.class_name)?
+    let wide_title: Vec<u16> = windows_core.wide.encode_checked(title)?
     let cw: i32 = windows_sys.win32.ui.windows_and_messaging.CW_USEDEFAULT
     let hwnd: windows_core.Hwnd = windows_sys.win32.ui.windows_and_messaging.create_window_ex_w(
         0,
@@ -376,8 +384,8 @@ pub fn Window.create_overlapped(
 
 pub fn Window.hwnd(w: Window) -> windows_core.Hwnd { w.hwnd }
 
-pub fn Window.set_title(w: Window, title: str) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_strings.wide.encode_checked(title)?
+pub fn Window.set_title(w: Window, title: str) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide: Vec<u16> = windows_core.wide.encode_checked(title)?
     if windows_sys.win32.ui.windows_and_messaging.set_window_text_w(w.hwnd, .Some(wide.view_of())) == 0 {
         fail last_error("SetWindowTextW")
     }
@@ -405,10 +413,10 @@ pub fn Window.title(w: Window) -> str needs { windows_sys.User32 } {
     for i in 0..written.to_u64() {
         out.push(buf[i])
     }
-    windows_strings.wide.decode_lossy(out.view_of())
+    windows_core.wide.decode_lossy(out.view_of())
 }
 
-pub fn Window.client_rect(w: Window) -> windows_sys.win32.foundation.Rect needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.client_rect(w: Window) -> windows_sys.win32.foundation.Rect needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let rc: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
     if windows_sys.win32.ui.windows_and_messaging.get_client_rect(w.hwnd, mut rc) == 0 {
         fail last_error("GetClientRect")
@@ -416,7 +424,7 @@ pub fn Window.client_rect(w: Window) -> windows_sys.win32.foundation.Rect needs 
     rc
 }
 
-pub fn Window.window_rect(w: Window) -> windows_sys.win32.foundation.Rect needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.window_rect(w: Window) -> windows_sys.win32.foundation.Rect needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let rc: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
     if windows_sys.win32.ui.windows_and_messaging.get_window_rect(w.hwnd, mut rc) == 0 {
         fail last_error("GetWindowRect")
@@ -432,7 +440,7 @@ pub fn Window.is_visible(w: Window) -> bool needs { windows_sys.User32 } {
     windows_core.is_true(windows_sys.win32.ui.windows_and_messaging.is_window_visible(w.hwnd))
 }
 
-pub fn Window.post_message(w: Window, msg: u32, wparam: u64, lparam: i64) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.post_message(w: Window, msg: u32, wparam: u64, lparam: i64) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.ui.windows_and_messaging.post_message_w(w.hwnd, msg, wparam, lparam) == 0 {
         fail last_error("PostMessageW")
     }
@@ -442,7 +450,7 @@ pub fn Window.send_message(w: Window, msg: u32, wparam: u64, lparam: i64) -> i64
     windows_sys.win32.ui.windows_and_messaging.send_message_w(w.hwnd, msg, wparam, lparam)
 }
 
-pub fn Window.destroy(move w: Window) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.destroy(move w: Window) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if !w.hwnd.is_null() {
         if windows_sys.win32.ui.windows_and_messaging.destroy_window(w.hwnd) == 0 {
             fail last_error("DestroyWindow")
@@ -458,9 +466,9 @@ pub fn Window.create_overlay(
     y: i32,
     width: i32,
     height: i32,
-) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let wide_class: Vec<u16> = windows_strings.wide.encode_checked(class.class_name)?
-    let wide_title: Vec<u16> = windows_strings.wide.encode_checked(title)?
+) -> Window needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let wide_class: Vec<u16> = windows_core.wide.encode_checked(class.class_name)?
+    let wide_title: Vec<u16> = windows_core.wide.encode_checked(title)?
     let ex_style: u32 = windows_sys.win32.ui.windows_and_messaging.WS_EX_TOPMOST
         | windows_sys.win32.ui.windows_and_messaging.WS_EX_TRANSPARENT
         | windows_sys.win32.ui.windows_and_messaging.WS_EX_LAYERED
@@ -485,7 +493,7 @@ pub fn Window.create_overlay(
     Window { hwnd }
 }
 
-pub fn Window.set_layered_alpha(w: Window, alpha: u8) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.set_layered_alpha(w: Window, alpha: u8) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.ui.windows_and_messaging.set_layered_window_attributes(
         w.hwnd,
         0,
@@ -496,7 +504,7 @@ pub fn Window.set_layered_alpha(w: Window, alpha: u8) needs { windows_sys.User32
     }
 }
 
-pub fn Window.set_layered_colorkey(w: Window, color_ref: u32) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+pub fn Window.set_layered_colorkey(w: Window, color_ref: u32) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if windows_sys.win32.ui.windows_and_messaging.set_layered_window_attributes(
         w.hwnd,
         color_ref,
@@ -513,7 +521,7 @@ pub fn Window.extend_frame_into_client_area(
     right: i32,
     top: i32,
     bottom: i32,
-) needs { windows_sys.Dwmapi } fails { windows_result.Error } {
+) needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     let margins: windows_sys.win32.ui.controls.Margins =
         windows_sys.win32.ui.controls.Margins {
             cx_left_width: left,
@@ -523,19 +531,19 @@ pub fn Window.extend_frame_into_client_area(
         }
     let hr: i32 = windows_sys.win32.graphics.dwm.dwm_extend_frame_into_client_area(w.hwnd, margins)
     if hr < 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "DwmExtendFrameIntoClientArea" }
+        fail windows_core.Error { code: hr.to_u32(), api: "DwmExtendFrameIntoClientArea" }
     }
 }
 
-pub fn Window.extend_frame_sheet_of_glass(w: Window) needs { windows_sys.Dwmapi } fails { windows_result.Error } {
+pub fn Window.extend_frame_sheet_of_glass(w: Window) needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     w.extend_frame_into_client_area(-1, -1, -1, -1)?
 }
 
-pub fn is_dwm_composition_enabled() -> bool needs { windows_sys.Dwmapi } fails { windows_result.Error } {
+pub fn is_dwm_composition_enabled() -> bool needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     let enabled: i32 = 0
     let hr: i32 = windows_sys.win32.graphics.dwm.dwm_is_composition_enabled(mut enabled)
     if hr < 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "DwmIsCompositionEnabled" }
+        fail windows_core.Error { code: hr.to_u32(), api: "DwmIsCompositionEnabled" }
     }
     windows_core.is_true(enabled)
 }

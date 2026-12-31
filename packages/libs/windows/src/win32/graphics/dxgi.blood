@@ -1,13 +1,13 @@
 namespace windows.win32.graphics.dxgi
 
-pub fn create_factory() -> windows_sys.win32.graphics.dxgi.IdxgiFactory needs { windows_sys.Dxgi } fails { windows_result.Error } {
+pub fn create_factory() -> windows_sys.win32.graphics.dxgi.IdxgiFactory needs { windows_sys.Dxgi } fails { windows_core.Error } {
     let raw: u64 = 0
     let hr: i32 = windows_sys.win32.graphics.dxgi.create_dxgi_factory(
         windows_sys.win32.graphics.dxgi.IID_IDXGI_FACTORY,
         mut raw,
     )
     if hr < 0 || raw == 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "CreateDXGIFactory" }
+        fail windows_core.Error { code: hr.to_u32(), api: "CreateDXGIFactory" }
     }
     windows_sys.win32.graphics.dxgi.IdxgiFactory.from_raw(raw)
 }
@@ -15,37 +15,37 @@ pub fn create_factory() -> windows_sys.win32.graphics.dxgi.IdxgiFactory needs { 
 pub fn enum_adapter(
     factory: windows_sys.win32.graphics.dxgi.IdxgiFactory,
     index: u32,
-) -> windows_sys.win32.graphics.dxgi.IdxgiAdapter needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
-    let fp: u64 = windows_core.vtable_slot(
+) -> windows_sys.win32.graphics.dxgi.IdxgiAdapter needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp: u64 = windows_sys.com_vtable_slot(
         factory.raw(),
         windows_sys.win32.graphics.dxgi.VTBL_IDXGI_FACTORY_ENUM_ADAPTERS,
     )
     if fp == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IDXGIFactory::EnumAdapters" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDXGIFactory::EnumAdapters" }
     }
     let raw: u64 = 0
     let hr: i32 = windows_sys.ComVtbl.idxgi_factory_enum_adapters(fp, factory.raw(), index, mut raw)
     if hr < 0 || raw == 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "IDXGIFactory::EnumAdapters" }
+        fail windows_core.Error { code: hr.to_u32(), api: "IDXGIFactory::EnumAdapters" }
     }
     windows_sys.win32.graphics.dxgi.IdxgiAdapter.from_raw(raw)
 }
 
 pub fn adapter_description(
     adapter: windows_sys.win32.graphics.dxgi.IdxgiAdapter,
-) -> str needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_result.Error } {
-    let fp: u64 = windows_core.vtable_slot(
+) -> str needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp: u64 = windows_sys.com_vtable_slot(
         adapter.raw(),
         windows_sys.win32.graphics.dxgi.VTBL_IDXGI_ADAPTER_GET_DESC,
     )
     if fp == 0 {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "IDXGIAdapter::GetDesc" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDXGIAdapter::GetDesc" }
     }
     let desc: windows_sys.win32.graphics.dxgi.DxgiAdapterDesc =
         windows_sys.win32.graphics.dxgi.DxgiAdapterDesc {}
     let hr: i32 = windows_sys.ComVtbl.idxgi_adapter_get_desc(fp, adapter.raw(), mut desc)
     if hr < 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "IDXGIAdapter::GetDesc" }
+        fail windows_core.Error { code: hr.to_u32(), api: "IDXGIAdapter::GetDesc" }
     }
     let units: Vec<u16> = Vec.new()
     for i in 0..128 {
@@ -55,5 +55,5 @@ pub fn adapter_description(
         }
         units.push(u)
     }
-    windows_strings.wide.decode_lossy(units.view_of())
+    windows_core.wide.decode_lossy(units.view_of())
 }

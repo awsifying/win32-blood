@@ -1,0 +1,70 @@
+namespace windows.version
+
+/// Decoded Windows OS version (`major.minor.build`, service pack, and `VER_NT_*` product type).
+@derive(Copy, Eq)
+pub struct OsVersion {
+    pub major: u32
+    pub minor: u32
+    pub pack: u16
+    pub build: u32
+    pub product_type: u8
+}
+
+/// Queries the real Windows version via `ntdll!RtlGetVersion`.
+pub fn OsVersion.current() -> OsVersion needs { std.Unsafe, windows_sys.Kernel32, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let h_ntdll: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(
+        .Some(windows_core.wide.encode("ntdll.dll").view_of())
+    )
+    if h_ntdll.is_null() {
+        fail windows.win32.foundation.last_error("GetModuleHandleW")
+    }
+    let fp: u64 = windows_sys.win32.system.library_loader.get_proc_address(h_ntdll, c"RtlGetVersion")
+    if fp == 0 {
+        fail windows.win32.foundation.last_error("GetProcAddress")
+    }
+    let info: windows_sys.win32.system.system_information.OsVersionInfoExW =
+        windows_sys.win32.system.system_information.OsVersionInfoExW {}
+    info.dw_os_version_info_size = std.mem.size_of<windows_sys.win32.system.system_information.OsVersionInfoExW>().to_u32()
+    let status: i32 = windows_sys.ComVtbl.rtl_get_version_indirect(fp, mut info)
+    if status != 0 {
+        fail windows_core.Error { code: status.to_u32(), api: "RtlGetVersion" }
+    }
+    OsVersion {
+        major: info.dw_major_version,
+        minor: info.dw_minor_version,
+        pack: info.w_service_pack_major,
+        build: info.dw_build_number,
+        product_type: info.w_product_type,
+    }
+}
+
+pub fn OsVersion.is_workstation(v: OsVersion) -> bool {
+    v.product_type.to_u32() == windows_sys.win32.system.system_services.VER_NT_WORKSTATION
+}
+
+pub fn OsVersion.is_domain_controller(v: OsVersion) -> bool {
+    v.product_type.to_u32() == windows_sys.win32.system.system_services.VER_NT_DOMAIN_CONTROLLER
+}
+
+pub fn OsVersion.is_server(v: OsVersion) -> bool {
+    v.product_type.to_u32() == windows_sys.win32.system.system_services.VER_NT_SERVER || v.is_domain_controller()
+}
+
+pub fn OsVersion.is_at_least(v: OsVersion, major: u32, minor: u32, build: u32) -> bool {
+    if v.major != major { return v.major > major }
+    if v.minor != minor { return v.minor > minor }
+    v.build >= build
+}
+
+pub fn OsVersion.is_windows_10(v: OsVersion) -> bool { v.is_at_least(10, 0, 10240) }
+pub fn OsVersion.is_windows_11(v: OsVersion) -> bool { v.is_at_least(10, 0, 22000) }
+
+impl std.Show for OsVersion {
+    fn show(v: OsVersion, mut out: str) {
+        std.text.push_u64(mut out, v.major.to_u64())
+        out.push(".")
+        std.text.push_u64(mut out, v.minor.to_u64())
+        out.push(".")
+        std.text.push_u64(mut out, v.build.to_u64())
+    }
+}

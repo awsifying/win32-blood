@@ -1,15 +1,21 @@
 # windows_core
 
-Shared Win32/COM core types for Blood (handles, `BOOL`/`BOOLEAN`, and `GUID`). Re-uses [`windows_result`](../result/readme.md) for errors/`HRESULT` and [`windows_strings`](../strings/readme.md) for UTF-16 strings.
+Pure-Blood Win32/COM core types: errors (`Error`, `Hresult`), UTF-16 string helpers (`wide`, `WideString`), typed handles, `BOOL`/`Boolean`, `GUID`, and the `IUnknown` pointer wrapper.
+
+Contains zero `extern` declarations and requires no `allow_ffi` flag. For live COM vtable dispatch use `windows_sys.ComVtbl`; for Blood-authored COM servers (`ComServerShim`) use `windows_com_server`.
 
 ## Setup
+
+```sh
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_core --path packages/libs/core
+```
 
 ```blood
 Package {
     name: "my_app"
     entry: "my_app.main"
     deps: [
-        Dep { name: "windows_core", source: .Path { path: "../win32-blood/packages/libs/core" } }
+        Dep { name: "windows_core" }
     ]
 }
 ```
@@ -34,8 +40,9 @@ assert "$g" == "12345678-1234-5678-9abc-def011223344"
 
 | File | Contents |
 | --- | --- |
-| [`src/handle.blood`](src/handle.blood) | `INVALID_HANDLE_VALUE`, `INVALID_SOCKET`, and 22 distinct `@repr(transparent)` handles: `Handle`, `Hwnd`, `Hinstance`, `Hicon`, `Hcursor`, `Hbrush`, `Hdc`, `Hmenu`, `Hgdiobj`, `Hkey`, `ScHandle`, `ServiceStatusHandle`, `PtpPool`, `PtpWork`, `Socket`, `Hbitmap`, `FindFileHandle`, `Hglrc`, `BcryptAlgHandle`, `BcryptHashHandle`, `BcryptKeyHandle`, `DpiAwarenessContext`. |
+| [`src/result.blood`](src/result.blood) | `Error`, `Hresult`, `ERROR_*`/`WAIT_*`/`S_*`/`E_*` constants, `succeeded`, `failed`, `error_name`, `hresult_name`. |
+| [`src/strings.blood`](src/strings.blood) | `wide.*` UTF-8/UTF-16LE helpers and `WideString`. |
+| [`src/handle.blood`](src/handle.blood) | `INVALID_HANDLE_VALUE`, `INVALID_SOCKET`, and 22 distinct `@repr(transparent)` handles (`Handle`, `Hwnd`, `Hinstance`, `Hicon`, `Hcursor`, `Hbrush`, `Hdc`, `Hmenu`, `Hgdiobj`, `Hkey`, `ScHandle`, `ServiceStatusHandle`, `PtpPool`, `PtpWork`, `Socket`, `Hbitmap`, `FindFileHandle`, `Hglrc`, `BcryptAlgHandle`, `BcryptHashHandle`, `BcryptKeyHandle`, `DpiAwarenessContext`). |
 | [`src/bool.blood`](src/bool.blood) | `BOOL` (`i32`) helpers (`FALSE`, `TRUE`, `is_true`, `to_bool_i32`) and 1-byte `Boolean`. |
 | [`src/guid.blood`](src/guid.blood) | `@repr(C)` `Guid` (`zero`, `from_parts`, `std.Show`). |
-| [`src/com.blood`](src/com.blood) | `IID_IUNKNOWN`, `IUnknown`, `ComUnknown` (`@indirect` vtable dispatch), and `vtable_slot`. |
-| [`src/com_server.blood`](src/com_server.blood) | Blood-authored COM server vtables (`IUnknownVtbl`, `FileDialogEventsVtbl`), `@c_fn` `QueryInterface`/`AddRef`/`Release` with atomic refcounting, `create_com_object`, and `create_file_dialog_events`. |
+| [`src/com.blood`](src/com.blood) | `IID_IUNKNOWN` and `IUnknown` (`null`, `from_raw`, `raw`, `is_null`). |

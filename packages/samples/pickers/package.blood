@@ -2,8 +2,8 @@ Package {
     name: "win32_sample_pickers"
     entry: "win32_sample_pickers.main"
     deps: [
-        Dep { name: "windows_result", source: .Path { path: "../../libs/result" } },
-        Dep { name: "windows_pickers", source: .Path { path: "../../libs/pickers" }, allow_ffi: true },
-        Dep { name: "windows_sys", source: .Path { path: "../../libs/sys" }, allow_ffi: true }
+        Dep { name: "windows_core" },
+        Dep { name: "windows_pickers", allow_ffi: true },
+        Dep { name: "windows_sys", allow_ffi: true }
     ]
 }

@@ -9,8 +9,8 @@ pub fn has_unicode_text() -> bool needs { windows_sys.User32 } {
 pub fn set_clipboard_text(
     owner: windows_core.Hwnd,
     text: str,
-) needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
-    let units: Vec<u16> = windows_strings.wide.encode_checked(text)?
+) needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+    let units: Vec<u16> = windows_core.wide.encode_checked(text)?
     let byte_len: u64 = units.len() * 2
     let hmem_raw: i64 = windows_sys.win32.system.memory.global_alloc(
         windows_sys.win32.system.memory.GMEM_MOVEABLE,
@@ -41,7 +41,7 @@ pub fn set_clipboard_text(
         fail windows.win32.foundation.last_error("OpenClipboard")
     }
     if windows_sys.win32.system.data_exchange.empty_clipboard() == 0 {
-        let err: windows_result.Error = windows.win32.foundation.last_error("EmptyClipboard")
+        let err: windows_core.Error = windows.win32.foundation.last_error("EmptyClipboard")
         let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
         let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
         fail err
@@ -52,7 +52,7 @@ pub fn set_clipboard_text(
     )
     let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
     if res.is_null() {
-        let err: windows_result.Error = windows.win32.foundation.last_error("SetClipboardData")
+        let err: windows_core.Error = windows.win32.foundation.last_error("SetClipboardData")
         let _f: i64 = windows_sys.win32.system.memory.global_free(hmem_raw)
         fail err
     }
@@ -60,7 +60,7 @@ pub fn set_clipboard_text(
 
 pub fn get_clipboard_text(
     owner: windows_core.Hwnd,
-) -> Option<str> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_result.Error } {
+) -> Option<str> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if !has_unicode_text() {
         return .None
     }
@@ -97,5 +97,5 @@ pub fn get_clipboard_text(
     }
     let _u: i32 = windows_sys.win32.system.memory.global_unlock(hmem_raw)
     let _c: i32 = windows_sys.win32.system.data_exchange.close_clipboard()
-    .Some(windows_strings.wide.decode_lossy(units.view_of()))
+    .Some(windows_core.wide.decode_lossy(units.view_of()))
 }

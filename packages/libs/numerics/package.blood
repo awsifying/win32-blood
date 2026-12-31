@@ -1,6 +1,0 @@
-/// Graphics vectors, matrices, quaternions, planes, and rectangles matching Windows numerics layouts.
-Package {
-    name: "windows_numerics"
-    version: "0.1.0"
-    caps: []
-}

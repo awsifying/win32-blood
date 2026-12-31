@@ -1,10 +1,10 @@
 namespace windows.win32.graphics.dwm
 
-pub fn is_composition_enabled() -> bool needs { windows_sys.Dwmapi } fails { windows_result.Error } {
+pub fn is_composition_enabled() -> bool needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     let enabled: i32 = 0
     let hr: i32 = windows_sys.win32.graphics.dwm.dwm_is_composition_enabled(mut enabled)
     if hr < 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "DwmIsCompositionEnabled" }
+        fail windows_core.Error { code: hr.to_u32(), api: "DwmIsCompositionEnabled" }
     }
     windows_core.is_true(enabled)
 }
@@ -15,9 +15,9 @@ pub fn extend_frame_into_client_area(
     right: i32,
     top: i32,
     bottom: i32,
-) needs { windows_sys.Dwmapi } fails { windows_result.Error } {
+) needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     if hwnd.is_null() {
-        fail windows_result.Error { code: windows_result.ERROR_INVALID_HANDLE, api: "DwmExtendFrameIntoClientArea" }
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "DwmExtendFrameIntoClientArea" }
     }
     let margins: windows_sys.win32.ui.controls.Margins =
         windows_sys.win32.ui.controls.Margins {
@@ -28,6 +28,6 @@ pub fn extend_frame_into_client_area(
         }
     let hr: i32 = windows_sys.win32.graphics.dwm.dwm_extend_frame_into_client_area(hwnd, margins)
     if hr < 0 {
-        fail windows_result.Error { code: hr.to_u32(), api: "DwmExtendFrameIntoClientArea" }
+        fail windows_core.Error { code: hr.to_u32(), api: "DwmExtendFrameIntoClientArea" }
     }
 }

@@ -4,17 +4,27 @@ Idiomatic, validated safe wrappers over [`windows_sys`](../sys/readme.md), mirro
 
 ## Setup
 
+```sh
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows --path packages/libs/windows --allow-ffi
+```
+
 ```blood
 Package {
     name: "my_app"
     entry: "my_app.main"
     deps: [
-        Dep { name: "windows_core", source: .Path { path: "../win32-blood/packages/libs/core" } },
-        Dep { name: "windows_sys", source: .Path { path: "../win32-blood/packages/libs/sys" }, allow_ffi: true },
-        Dep { name: "windows", source: .Path { path: "../win32-blood/packages/libs/windows" }, allow_ffi: true }
+        Dep { name: "windows_core" },
+        Dep { name: "windows_sys", allow_ffi: true },
+        Dep { name: "windows", allow_ffi: true }
     ]
 }
 ```
+
+## Trust boundary
+
+`windows` delegates all OS calls to `windows_sys` and requires `allow_ffi: true` transitively. It validates inputs, handles, and return codes before returning to callers.
 
 ## Example
 
@@ -72,6 +82,6 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 
 ## Conventions
 
-- Failures return `windows_result.Error { code, api }` (never silently swallowed).
-- Strings accept and return Blood UTF-8 `str`; UTF-16LE encoding/decoding is handled internally via `windows_strings.wide`.
+- Failures return `windows_core.Error { code, api }` (never silently swallowed).
+- Strings accept and return Blood UTF-8 `str`; UTF-16LE encoding/decoding is handled internally via `windows_core.wide`.
 - Handle validity checks enforce the exact Win32 sentinel (`NULL` vs `INVALID_HANDLE_VALUE`).
