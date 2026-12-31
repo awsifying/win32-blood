@@ -4,7 +4,7 @@ Package {
     version: "0.1.0"
     caps: []
     deps: [
-        Dep { name: "windows_core", source: .Path { path: "../core" }, allow_ffi: true }
+        Dep { name: "windows_core", allow_ffi: true }
     ]
     ffi: Ffi {
         symbols: [
@@ -77,6 +77,8 @@ Package {
             "DwmIsCompositionEnabled",
             "EmptyClipboard",
             "EndPaint",
+            "EnumDisplayMonitors",
+            "EnumWindows",
             "FileTimeToSystemTime",
             "FillRect",
             "FindClose",
@@ -98,9 +100,11 @@ Package {
             "GetCurrentProcessId",
             "GetCurrentThread",
             "GetCurrentThreadId",
+            "GetCursorPos",
             "GetDC",
             "GetDpiForSystem",
             "GetDpiForWindow",
+            "GetEnvironmentVariableW",
             "GetExitCodeProcess",
             "GetFileAttributesW",
             "GetFileSizeEx",
@@ -126,6 +130,7 @@ Package {
             "GetSystemTimePreciseAsFileTime",
             "GetTickCount64",
             "GetTokenInformation",
+            "GetWindowLongPtrW",
             "GetWindowRect",
             "GetWindowTextLengthW",
             "GetWindowTextW",
@@ -146,6 +151,7 @@ Package {
             "MessageBoxW",
             "Module32FirstW",
             "Module32NextW",
+            "MonitorFromWindow",
             "MoveWindow",
             "OpenClipboard",
             "OpenFileMappingW",
@@ -164,6 +170,7 @@ Package {
             "QueryPerformanceCounter",
             "QueryPerformanceFrequency",
             "QueryServiceStatus",
+            "ReadDirectoryChangesW",
             "ReadFile",
             "ReadProcessMemory",
             "RegCloseKey",
@@ -182,12 +189,16 @@ Package {
             "ReleaseMutex",
             "ResetEvent",
             "ResumeThread",
+            "SHGetKnownFolderPath",
+            "ScreenToClient",
             "SelectObject",
             "SendInput",
             "SendMessageW",
             "SetBkMode",
             "SetClipboardData",
             "SetConsoleTitleW",
+            "SetCursorPos",
+            "SetEnvironmentVariableW",
             "SetEvent",
             "SetFilePointerEx",
             "SetLastError",
@@ -199,6 +210,7 @@ Package {
             "SetTextColor",
             "SetThreadpoolThreadMaximum",
             "SetThreadpoolThreadMinimum",
+            "SetWindowLongPtrW",
             "SetWindowPos",
             "SetWindowTextW",
             "ShellExecuteW",

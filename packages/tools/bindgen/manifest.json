@@ -536,7 +536,12 @@
         "D3D11_INPUT_ELEMENT_DESC",
         "D3D11_TEXTURE2D_DESC",
         "D3D11_SAMPLER_DESC",
-        "D3D11_MAPPED_SUBRESOURCE"
+        "D3D11_MAPPED_SUBRESOURCE",
+        "D3D11_RENDER_TARGET_BLEND_DESC",
+        "D3D11_BLEND_DESC",
+        "D3D11_DEPTH_STENCILOP_DESC",
+        "D3D11_DEPTH_STENCIL_DESC",
+        "D3D11_RASTERIZER_DESC"
       ],
       "constants": [
         "D3D11_SDK_VERSION",
@@ -596,6 +601,58 @@
         "D3D11_CLEAR_FLAG": [
           "D3D11_CLEAR_DEPTH",
           "D3D11_CLEAR_STENCIL"
+        ],
+        "D3D11_BLEND": [
+          "D3D11_BLEND_ZERO",
+          "D3D11_BLEND_ONE",
+          "D3D11_BLEND_SRC_COLOR",
+          "D3D11_BLEND_INV_SRC_COLOR",
+          "D3D11_BLEND_SRC_ALPHA",
+          "D3D11_BLEND_INV_SRC_ALPHA",
+          "D3D11_BLEND_DEST_ALPHA",
+          "D3D11_BLEND_INV_DEST_ALPHA",
+          "D3D11_BLEND_DEST_COLOR",
+          "D3D11_BLEND_INV_DEST_COLOR",
+          "D3D11_BLEND_SRC_ALPHA_SAT",
+          "D3D11_BLEND_BLEND_FACTOR",
+          "D3D11_BLEND_INV_BLEND_FACTOR"
+        ],
+        "D3D11_BLEND_OP": [
+          "D3D11_BLEND_OP_ADD",
+          "D3D11_BLEND_OP_SUBTRACT",
+          "D3D11_BLEND_OP_REV_SUBTRACT",
+          "D3D11_BLEND_OP_MIN",
+          "D3D11_BLEND_OP_MAX"
+        ],
+        "D3D11_FILL_MODE": [
+          "D3D11_FILL_WIREFRAME",
+          "D3D11_FILL_SOLID"
+        ],
+        "D3D11_CULL_MODE": [
+          "D3D11_CULL_NONE",
+          "D3D11_CULL_FRONT",
+          "D3D11_CULL_BACK"
+        ],
+        "D3D11_DEPTH_WRITE_MASK": [
+          "D3D11_DEPTH_WRITE_MASK_ZERO",
+          "D3D11_DEPTH_WRITE_MASK_ALL"
+        ],
+        "D3D11_STENCIL_OP": [
+          "D3D11_STENCIL_OP_KEEP",
+          "D3D11_STENCIL_OP_ZERO",
+          "D3D11_STENCIL_OP_REPLACE",
+          "D3D11_STENCIL_OP_INCR_SAT",
+          "D3D11_STENCIL_OP_DECR_SAT",
+          "D3D11_STENCIL_OP_INVERT",
+          "D3D11_STENCIL_OP_INCR",
+          "D3D11_STENCIL_OP_DECR"
+        ],
+        "D3D11_COLOR_WRITE_ENABLE": [
+          "D3D11_COLOR_WRITE_ENABLE_RED",
+          "D3D11_COLOR_WRITE_ENABLE_GREEN",
+          "D3D11_COLOR_WRITE_ENABLE_BLUE",
+          "D3D11_COLOR_WRITE_ENABLE_ALPHA",
+          "D3D11_COLOR_WRITE_ENABLE_ALL"
         ]
       },
       "com_interfaces": {
@@ -608,6 +665,9 @@
           "CreateInputLayout",
           "CreateVertexShader",
           "CreatePixelShader",
+          "CreateBlendState",
+          "CreateDepthStencilState",
+          "CreateRasterizerState",
           "CreateSamplerState"
         ],
         "ID3D11DeviceContext": [
@@ -625,6 +685,9 @@
           "IASetIndexBuffer",
           "IASetPrimitiveTopology",
           "OMSetRenderTargets",
+          "OMSetBlendState",
+          "OMSetDepthStencilState",
+          "RSSetState",
           "RSSetViewports",
           "ClearRenderTargetView",
           "ClearDepthStencilView",
@@ -641,6 +704,9 @@
         "ID3D11InputLayout": [],
         "ID3D11VertexShader": [],
         "ID3D11PixelShader": [],
+        "ID3D11BlendState": [],
+        "ID3D11DepthStencilState": [],
+        "ID3D11RasterizerState": [],
         "ID3D11SamplerState": []
       },
       "functions": [
@@ -799,6 +865,11 @@
         "BACKGROUND_MODE": [
           "TRANSPARENT",
           "OPAQUE"
+        ],
+        "MONITOR_FROM_FLAGS": [
+          "MONITOR_DEFAULTTONULL",
+          "MONITOR_DEFAULTTOPRIMARY",
+          "MONITOR_DEFAULTTONEAREST"
         ]
       },
       "functions": [
@@ -819,7 +890,10 @@
         "SetBkMode",
         "SetTextColor",
         "GetPixel",
-        "SetPixel"
+        "SetPixel",
+        "ScreenToClient",
+        "MonitorFromWindow",
+        "EnumDisplayMonitors"
       ]
     },
     "Win32.Networking.WinSock": {
@@ -924,6 +998,16 @@
           "FILE_BEGIN",
           "FILE_CURRENT",
           "FILE_END"
+        ],
+        "FILE_NOTIFY_CHANGE": [
+          "FILE_NOTIFY_CHANGE_FILE_NAME",
+          "FILE_NOTIFY_CHANGE_DIR_NAME",
+          "FILE_NOTIFY_CHANGE_ATTRIBUTES",
+          "FILE_NOTIFY_CHANGE_SIZE",
+          "FILE_NOTIFY_CHANGE_LAST_WRITE",
+          "FILE_NOTIFY_CHANGE_LAST_ACCESS",
+          "FILE_NOTIFY_CHANGE_CREATION",
+          "FILE_NOTIFY_CHANGE_SECURITY"
         ]
       },
       "functions": [
@@ -936,7 +1020,8 @@
         "GetFileAttributesW",
         "FindFirstFileW",
         "FindNextFileW",
-        "FindClose"
+        "FindClose",
+        "ReadDirectoryChangesW"
       ]
     },
     "Win32.System.Com": {
@@ -1524,7 +1609,8 @@
       },
       "functions": [
         "ShellExecuteW",
-        "Shell_NotifyIconW"
+        "Shell_NotifyIconW",
+        "SHGetKnownFolderPath"
       ],
       "structs": [
         "NOTIFYICONDATAW"
@@ -1549,6 +1635,15 @@
         "WM_QUIT",
         "WM_KEYDOWN",
         "WM_KEYUP",
+        "WM_CHAR",
+        "WM_MOUSEMOVE",
+        "WM_LBUTTONDOWN",
+        "WM_LBUTTONUP",
+        "WM_RBUTTONDOWN",
+        "WM_RBUTTONUP",
+        "WM_MBUTTONDOWN",
+        "WM_MBUTTONUP",
+        "WM_MOUSEWHEEL",
         "WM_HOTKEY",
         "WM_COMMAND",
         "WM_USER"
@@ -1626,6 +1721,15 @@
         "LAYERED_WINDOW_ATTRIBUTES_FLAGS": [
           "LWA_ALPHA",
           "LWA_COLORKEY"
+        ],
+        "WINDOW_LONG_PTR_INDEX": [
+          "GWL_STYLE",
+          "GWL_EXSTYLE",
+          "GWLP_WNDPROC",
+          "GWLP_HINSTANCE",
+          "GWLP_HWNDPARENT",
+          "GWLP_ID",
+          "GWLP_USERDATA"
         ]
       },
       "functions": [
@@ -1659,7 +1763,12 @@
         "SetWindowPos",
         "MoveWindow",
         "LoadCursorW",
-        "SetLayeredWindowAttributes"
+        "SetLayeredWindowAttributes",
+        "EnumWindows",
+        "GetCursorPos",
+        "SetCursorPos",
+        "GetWindowLongPtrW",
+        "SetWindowLongPtrW"
       ]
     },
     "Win32.Graphics.DirectComposition": {
@@ -1886,6 +1995,15 @@
         "XInputGetState",
         "XInputSetState",
         "XInputGetCapabilities"
+      ]
+    },
+    "Win32.System.Environment": {
+      "namespace": "windows_sys.win32.system.environment",
+      "output": "packages/libs/sys/src/win32/system/environment.blood",
+      "api": "System.Environment.json",
+      "functions": [
+        "GetEnvironmentVariableW",
+        "SetEnvironmentVariableW"
       ]
     }
   }

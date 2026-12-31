@@ -23,6 +23,14 @@ pub const PIPE_ACCESS_DUPLEX: u32 = 3
 pub const FILE_BEGIN: u32 = 0
 pub const FILE_CURRENT: u32 = 1
 pub const FILE_END: u32 = 2
+pub const FILE_NOTIFY_CHANGE_FILE_NAME: u32 = 1
+pub const FILE_NOTIFY_CHANGE_DIR_NAME: u32 = 2
+pub const FILE_NOTIFY_CHANGE_ATTRIBUTES: u32 = 4
+pub const FILE_NOTIFY_CHANGE_SIZE: u32 = 8
+pub const FILE_NOTIFY_CHANGE_LAST_WRITE: u32 = 0x10
+pub const FILE_NOTIFY_CHANGE_LAST_ACCESS: u32 = 0x20
+pub const FILE_NOTIFY_CHANGE_CREATION: u32 = 0x40
+pub const FILE_NOTIFY_CHANGE_SECURITY: u32 = 0x100
 
 @repr(C)
 pub struct Win32FindDataW {
@@ -92,4 +100,16 @@ pub fn find_next_file_w(h_find_file: windows_core.FindFileHandle, mut lp_find_fi
 }
 pub fn find_close(h_find_file: windows_core.FindFileHandle) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.find_close(h_find_file)
+}
+pub fn read_directory_changes_w(
+    h_directory: windows_core.Handle,
+    mut lp_buffer: [u8],
+    n_buffer_length: u32,
+    b_watch_subtree: i32,
+    dw_notify_filter: u32,
+    lp_bytes_returned: Option<std.ffi.Ptr<u8>>,
+    lp_overlapped: Option<std.ffi.Ptr<u8>>,
+    lp_completion_routine: u64,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.read_directory_changes_w(h_directory, mut lp_buffer, n_buffer_length, b_watch_subtree, dw_notify_filter, lp_bytes_returned, lp_overlapped, lp_completion_routine)
 }

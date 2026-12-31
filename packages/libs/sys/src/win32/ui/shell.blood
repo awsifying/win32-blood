@@ -132,3 +132,11 @@ pub fn shell_execute_w(
 pub fn shell_notify_icon_w(dw_message: u32, mut lp_data: NotifyIconDataW) -> i32 needs { windows_sys.Shell32 } {
     windows_sys.Shell32.shell_notify_icon_w(dw_message, mut lp_data)
 }
+pub fn sh_get_known_folder_path(
+    rfid: windows_core.Guid,
+    dw_flags: u32,
+    h_token: windows_core.Handle,
+    ppsz_path: Option<std.ffi.Ptr<u64>>,
+) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_get_known_folder_path(rfid, dw_flags, h_token, ppsz_path)
+}

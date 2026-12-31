@@ -462,6 +462,17 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn find_close(h_find_file: windows_core.FindFileHandle) -> i32 = "FindClose"
     @target(os: "windows")
+    fn read_directory_changes_w(
+        h_directory: windows_core.Handle,
+        @ptr mut lp_buffer: [u8],
+        n_buffer_length: u32,
+        b_watch_subtree: i32,
+        dw_notify_filter: u32,
+        lp_bytes_returned: Option<std.ffi.Ptr<u8>>,
+        lp_overlapped: Option<std.ffi.Ptr<u8>>,
+        lp_completion_routine: u64,
+    ) -> i32 = "ReadDirectoryChangesW"
+    @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
     fn free_console() -> i32 = "FreeConsole"
@@ -793,6 +804,14 @@ pub shareable extern service Kernel32 {
     ) -> i32 = "GetOverlappedResult"
     @target(os: "windows")
     fn cancel_io_ex(h_file: windows_core.Handle, lp_overlapped: Option<std.ffi.MutPtr<u8>>) -> i32 = "CancelIoEx"
+    @target(os: "windows")
+    fn get_environment_variable_w(
+        @ptr lp_name: Option<[u16]>,
+        lp_buffer: Option<std.ffi.MutPtr<u16>>,
+        n_size: u32,
+    ) -> u32 = "GetEnvironmentVariableW"
+    @target(os: "windows")
+    fn set_environment_variable_w(@ptr lp_name: [u16], @ptr lp_value: Option<[u16]>) -> i32 = "SetEnvironmentVariableW"
 }
 
 pub shareable extern service Ole32 {
@@ -859,6 +878,13 @@ pub shareable extern service Shell32 {
     ) -> windows_core.Hinstance = "ShellExecuteW"
     @target(os: "windows")
     fn shell_notify_icon_w(dw_message: u32, mut lp_data: windows_sys.win32.ui.shell.NotifyIconDataW) -> i32 = "Shell_NotifyIconW"
+    @target(os: "windows")
+    fn sh_get_known_folder_path(
+        rfid: windows_core.Guid,
+        dw_flags: u32,
+        h_token: windows_core.Handle,
+        ppsz_path: Option<std.ffi.Ptr<u64>>,
+    ) -> i32 = "SHGetKnownFolderPath"
 }
 
 pub shareable extern service User32 {
@@ -876,6 +902,17 @@ pub shareable extern service User32 {
         lprc: windows_sys.win32.foundation.Rect,
         hbr: windows_core.Hbrush,
     ) -> i32 = "FillRect"
+    @target(os: "windows")
+    fn screen_to_client(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 = "ScreenToClient"
+    @target(os: "windows")
+    fn monitor_from_window(hwnd: windows_core.Hwnd, dw_flags: u32) -> windows_core.Hmonitor = "MonitorFromWindow"
+    @target(os: "windows")
+    fn enum_display_monitors(
+        hdc: windows_core.Hdc,
+        lprc_clip: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Rect>>,
+        lpfn_enum: u64,
+        dw_data: i64,
+    ) -> i32 = "EnumDisplayMonitors"
     @target(os: "windows")
     fn open_clipboard(h_wnd_new_owner: windows_core.Hwnd) -> i32 = "OpenClipboard"
     @target(os: "windows")
@@ -1066,6 +1103,20 @@ pub shareable extern service User32 {
         b_alpha: u8,
         dw_flags: u32,
     ) -> i32 = "SetLayeredWindowAttributes"
+    @target(os: "windows")
+    fn enum_windows(lp_enum_func: u64, l_param: i64) -> i32 = "EnumWindows"
+    @target(os: "windows")
+    fn get_cursor_pos(mut lp_point: windows_sys.win32.foundation.Point) -> i32 = "GetCursorPos"
+    @target(os: "windows")
+    fn set_cursor_pos(x: i32, y: i32) -> i32 = "SetCursorPos"
+    @target(os: "windows")
+    fn get_window_long_ptr_w(h_wnd: windows_core.Hwnd, n_index: i32) -> i64 = "GetWindowLongPtrW"
+    @target(os: "windows")
+    fn set_window_long_ptr_w(
+        h_wnd: windows_core.Hwnd,
+        n_index: i32,
+        dw_new_long: i64,
+    ) -> i64 = "SetWindowLongPtrW"
     @target(os: "windows")
     fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 = "SetProcessDpiAwarenessContext"
     @target(os: "windows")
@@ -1894,6 +1945,30 @@ pub shareable extern service ComVtbl {
     ) -> i32
     @target(os: "windows")
     @indirect
+    fn id3_d11_device_create_blend_state(
+        fp: u64,
+        this: u64,
+        p_blend_state_desc: windows_sys.win32.graphics.direct3d11.D3d11BlendDesc,
+        mut pp_blend_state: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id3_d11_device_create_depth_stencil_state(
+        fp: u64,
+        this: u64,
+        p_depth_stencil_desc: windows_sys.win32.graphics.direct3d11.D3d11DepthStencilDesc,
+        mut pp_depth_stencil_state: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
+    fn id3_d11_device_create_rasterizer_state(
+        fp: u64,
+        this: u64,
+        p_rasterizer_desc: windows_sys.win32.graphics.direct3d11.D3d11RasterizerDesc,
+        mut pp_rasterizer_state: u64,
+    ) -> i32
+    @target(os: "windows")
+    @indirect
     fn id3_d11_device_create_sampler_state(
         fp: u64,
         this: u64,
@@ -2016,6 +2091,26 @@ pub shareable extern service ComVtbl {
         @ptr pp_render_target_views: Option<[u64]>,
         p_depth_stencil_view: u64,
     )
+    @target(os: "windows")
+    @indirect
+    fn id3_d11_device_context_om_set_blend_state(
+        fp: u64,
+        this: u64,
+        p_blend_state: u64,
+        blend_factor: Option<std.ffi.Ptr<u8>>,
+        sample_mask: u32,
+    )
+    @target(os: "windows")
+    @indirect
+    fn id3_d11_device_context_om_set_depth_stencil_state(
+        fp: u64,
+        this: u64,
+        p_depth_stencil_state: u64,
+        stencil_ref: u32,
+    )
+    @target(os: "windows")
+    @indirect
+    fn id3_d11_device_context_rs_set_state(fp: u64, this: u64, p_rasterizer_state: u64)
     @target(os: "windows")
     @indirect
     fn id3_d11_device_context_rs_set_viewports(

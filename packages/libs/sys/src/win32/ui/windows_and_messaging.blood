@@ -12,6 +12,15 @@ pub const WM_CLOSE: u32 = 0x10
 pub const WM_QUIT: u32 = 0x12
 pub const WM_KEYDOWN: u32 = 0x100
 pub const WM_KEYUP: u32 = 0x101
+pub const WM_CHAR: u32 = 0x102
+pub const WM_MOUSEMOVE: u32 = 0x200
+pub const WM_LBUTTONDOWN: u32 = 0x201
+pub const WM_LBUTTONUP: u32 = 0x202
+pub const WM_RBUTTONDOWN: u32 = 0x204
+pub const WM_RBUTTONUP: u32 = 0x205
+pub const WM_MBUTTONDOWN: u32 = 0x207
+pub const WM_MBUTTONUP: u32 = 0x208
+pub const WM_MOUSEWHEEL: u32 = 0x20A
 pub const WM_HOTKEY: u32 = 0x312
 pub const WM_COMMAND: u32 = 0x111
 pub const WM_USER: u32 = 0x400
@@ -68,6 +77,13 @@ pub const SWP_SHOWWINDOW: u32 = 0x40
 pub const SWP_HIDEWINDOW: u32 = 0x80
 pub const LWA_ALPHA: u32 = 2
 pub const LWA_COLORKEY: u32 = 1
+pub const GWL_STYLE: i32 = -16
+pub const GWL_EXSTYLE: i32 = -20
+pub const GWLP_WNDPROC: i32 = -4
+pub const GWLP_HINSTANCE: i32 = -6
+pub const GWLP_HWNDPARENT: i32 = -8
+pub const GWLP_ID: i32 = -12
+pub const GWLP_USERDATA: i32 = -21
 
 @derive(Copy)
 @repr(C)
@@ -265,4 +281,23 @@ pub fn set_layered_window_attributes(
     dw_flags: u32,
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.set_layered_window_attributes(hwnd, cr_key, b_alpha, dw_flags)
+}
+pub fn enum_windows(lp_enum_func: u64, l_param: i64) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enum_windows(lp_enum_func, l_param)
+}
+pub fn get_cursor_pos(mut lp_point: windows_sys.win32.foundation.Point) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_cursor_pos(mut lp_point)
+}
+pub fn set_cursor_pos(x: i32, y: i32) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_cursor_pos(x, y)
+}
+pub fn get_window_long_ptr_w(h_wnd: windows_core.Hwnd, n_index: i32) -> i64 needs { windows_sys.User32 } {
+    windows_sys.User32.get_window_long_ptr_w(h_wnd, n_index)
+}
+pub fn set_window_long_ptr_w(
+    h_wnd: windows_core.Hwnd,
+    n_index: i32,
+    dw_new_long: i64,
+) -> i64 needs { windows_sys.User32 } {
+    windows_sys.User32.set_window_long_ptr_w(h_wnd, n_index, dw_new_long)
 }

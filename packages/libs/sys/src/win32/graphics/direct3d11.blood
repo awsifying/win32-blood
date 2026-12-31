@@ -38,6 +38,44 @@ pub const D3D11_MAP_WRITE_DISCARD: i32 = 4
 pub const D3D11_MAP_WRITE_NO_OVERWRITE: i32 = 5
 pub const D3D11_CLEAR_DEPTH: i32 = 1
 pub const D3D11_CLEAR_STENCIL: i32 = 2
+pub const D3D11_BLEND_ZERO: i32 = 1
+pub const D3D11_BLEND_ONE: i32 = 2
+pub const D3D11_BLEND_SRC_COLOR: i32 = 3
+pub const D3D11_BLEND_INV_SRC_COLOR: i32 = 4
+pub const D3D11_BLEND_SRC_ALPHA: i32 = 5
+pub const D3D11_BLEND_INV_SRC_ALPHA: i32 = 6
+pub const D3D11_BLEND_DEST_ALPHA: i32 = 7
+pub const D3D11_BLEND_INV_DEST_ALPHA: i32 = 8
+pub const D3D11_BLEND_DEST_COLOR: i32 = 9
+pub const D3D11_BLEND_INV_DEST_COLOR: i32 = 10
+pub const D3D11_BLEND_SRC_ALPHA_SAT: i32 = 11
+pub const D3D11_BLEND_BLEND_FACTOR: i32 = 14
+pub const D3D11_BLEND_INV_BLEND_FACTOR: i32 = 15
+pub const D3D11_BLEND_OP_ADD: i32 = 1
+pub const D3D11_BLEND_OP_SUBTRACT: i32 = 2
+pub const D3D11_BLEND_OP_REV_SUBTRACT: i32 = 3
+pub const D3D11_BLEND_OP_MIN: i32 = 4
+pub const D3D11_BLEND_OP_MAX: i32 = 5
+pub const D3D11_FILL_WIREFRAME: i32 = 2
+pub const D3D11_FILL_SOLID: i32 = 3
+pub const D3D11_CULL_NONE: i32 = 1
+pub const D3D11_CULL_FRONT: i32 = 2
+pub const D3D11_CULL_BACK: i32 = 3
+pub const D3D11_DEPTH_WRITE_MASK_ZERO: i32 = 0
+pub const D3D11_DEPTH_WRITE_MASK_ALL: i32 = 1
+pub const D3D11_STENCIL_OP_KEEP: i32 = 1
+pub const D3D11_STENCIL_OP_ZERO: i32 = 2
+pub const D3D11_STENCIL_OP_REPLACE: i32 = 3
+pub const D3D11_STENCIL_OP_INCR_SAT: i32 = 4
+pub const D3D11_STENCIL_OP_DECR_SAT: i32 = 5
+pub const D3D11_STENCIL_OP_INVERT: i32 = 6
+pub const D3D11_STENCIL_OP_INCR: i32 = 7
+pub const D3D11_STENCIL_OP_DECR: i32 = 8
+pub const D3D11_COLOR_WRITE_ENABLE_RED: i32 = 1
+pub const D3D11_COLOR_WRITE_ENABLE_GREEN: i32 = 2
+pub const D3D11_COLOR_WRITE_ENABLE_BLUE: i32 = 4
+pub const D3D11_COLOR_WRITE_ENABLE_ALPHA: i32 = 8
+pub const D3D11_COLOR_WRITE_ENABLE_ALL: i32 = 15
 
 @derive(Copy)
 @repr(C)
@@ -119,6 +157,63 @@ pub struct D3d11MappedSubresource {
     pub depth_pitch: u32 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct D3d11RenderTargetBlendDesc {
+    pub blend_enable: i32 = 0
+    pub src_blend: i32 = 0
+    pub dest_blend: i32 = 0
+    pub blend_op: i32 = 0
+    pub src_blend_alpha: i32 = 0
+    pub dest_blend_alpha: i32 = 0
+    pub blend_op_alpha: i32 = 0
+    pub render_target_write_mask: u8 = 0
+}
+
+@repr(C)
+pub struct D3d11BlendDesc {
+    pub alpha_to_coverage_enable: i32 = 0
+    pub independent_blend_enable: i32 = 0
+    pub render_target: [D3d11RenderTargetBlendDesc; 8] = [D3d11RenderTargetBlendDesc {}; 8]
+}
+
+@derive(Copy)
+@repr(C)
+pub struct D3d11DepthStencilOpDesc {
+    pub stencil_fail_op: i32 = 0
+    pub stencil_depth_fail_op: i32 = 0
+    pub stencil_pass_op: i32 = 0
+    pub stencil_func: i32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct D3d11DepthStencilDesc {
+    pub depth_enable: i32 = 0
+    pub depth_write_mask: i32 = 0
+    pub depth_func: i32 = 0
+    pub stencil_enable: i32 = 0
+    pub stencil_read_mask: u8 = 0
+    pub stencil_write_mask: u8 = 0
+    pub front_face: D3d11DepthStencilOpDesc = D3d11DepthStencilOpDesc {}
+    pub back_face: D3d11DepthStencilOpDesc = D3d11DepthStencilOpDesc {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct D3d11RasterizerDesc {
+    pub fill_mode: i32 = 0
+    pub cull_mode: i32 = 0
+    pub front_counter_clockwise: i32 = 0
+    pub depth_bias: i32 = 0
+    pub depth_bias_clamp: f32 = 0.0
+    pub slope_scaled_depth_bias: f32 = 0.0
+    pub depth_clip_enable: i32 = 0
+    pub scissor_enable: i32 = 0
+    pub multisample_enable: i32 = 0
+    pub antialiased_line_enable: i32 = 0
+}
+
 pub const IID_ID3_D11_DEVICE: windows_core.Guid = windows_core.Guid { data1: 0xDB6F6DDB, data2: 0xAC77, data3: 0x4E88, data4: [0x82, 0x53, 0x81, 0x9D, 0xF9, 0xBB, 0xF1, 0x40] }
 pub const VTBL_ID3_D11_DEVICE_CREATE_BUFFER: u32 = 3
 pub const VTBL_ID3_D11_DEVICE_CREATE_TEXTURE2_D: u32 = 5
@@ -128,6 +223,9 @@ pub const VTBL_ID3_D11_DEVICE_CREATE_DEPTH_STENCIL_VIEW: u32 = 10
 pub const VTBL_ID3_D11_DEVICE_CREATE_INPUT_LAYOUT: u32 = 11
 pub const VTBL_ID3_D11_DEVICE_CREATE_VERTEX_SHADER: u32 = 12
 pub const VTBL_ID3_D11_DEVICE_CREATE_PIXEL_SHADER: u32 = 15
+pub const VTBL_ID3_D11_DEVICE_CREATE_BLEND_STATE: u32 = 20
+pub const VTBL_ID3_D11_DEVICE_CREATE_DEPTH_STENCIL_STATE: u32 = 21
+pub const VTBL_ID3_D11_DEVICE_CREATE_RASTERIZER_STATE: u32 = 22
 pub const VTBL_ID3_D11_DEVICE_CREATE_SAMPLER_STATE: u32 = 23
 @derive(Copy, Eq, Hash)
 @repr(transparent)
@@ -155,6 +253,9 @@ pub const VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_VERTEX_BUFFERS: u32 = 18
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_INDEX_BUFFER: u32 = 19
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_PRIMITIVE_TOPOLOGY: u32 = 24
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_OM_SET_RENDER_TARGETS: u32 = 33
+pub const VTBL_ID3_D11_DEVICE_CONTEXT_OM_SET_BLEND_STATE: u32 = 35
+pub const VTBL_ID3_D11_DEVICE_CONTEXT_OM_SET_DEPTH_STENCIL_STATE: u32 = 36
+pub const VTBL_ID3_D11_DEVICE_CONTEXT_RS_SET_STATE: u32 = 43
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_RS_SET_VIEWPORTS: u32 = 44
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_CLEAR_RENDER_TARGET_VIEW: u32 = 50
 pub const VTBL_ID3_D11_DEVICE_CONTEXT_CLEAR_DEPTH_STENCIL_VIEW: u32 = 53
@@ -267,6 +368,42 @@ pub fn Id3d11PixelShader.from_raw(raw: u64) -> Id3d11PixelShader { Id3d11PixelSh
 pub fn Id3d11PixelShader.raw(p: Id3d11PixelShader) -> u64 { p.raw }
 pub fn Id3d11PixelShader.is_null(p: Id3d11PixelShader) -> bool { p.raw == 0 }
 pub fn Id3d11PixelShader.as_unknown(p: Id3d11PixelShader) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
+
+pub const IID_ID3_D11_BLEND_STATE: windows_core.Guid = windows_core.Guid { data1: 0x75B68FAA, data2: 0x347D, data3: 0x4159, data4: [0x8F, 0x45, 0xA0, 0x64, 0x0F, 0x01, 0xCD, 0x9A] }
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct ID3D11BlendState {
+    pub raw: u64
+}
+pub fn ID3D11BlendState.null() -> ID3D11BlendState { ID3D11BlendState { raw: 0 } }
+pub fn ID3D11BlendState.from_raw(raw: u64) -> ID3D11BlendState { ID3D11BlendState { raw } }
+pub fn ID3D11BlendState.raw(p: ID3D11BlendState) -> u64 { p.raw }
+pub fn ID3D11BlendState.is_null(p: ID3D11BlendState) -> bool { p.raw == 0 }
+pub fn ID3D11BlendState.as_unknown(p: ID3D11BlendState) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
+
+pub const IID_ID3_D11_DEPTH_STENCIL_STATE: windows_core.Guid = windows_core.Guid { data1: 0x03823EFB, data2: 0x8D8F, data3: 0x4E1C, data4: [0x9A, 0xA2, 0xF6, 0x4B, 0xB2, 0xCB, 0xFD, 0xF1] }
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct ID3D11DepthStencilState {
+    pub raw: u64
+}
+pub fn ID3D11DepthStencilState.null() -> ID3D11DepthStencilState { ID3D11DepthStencilState { raw: 0 } }
+pub fn ID3D11DepthStencilState.from_raw(raw: u64) -> ID3D11DepthStencilState { ID3D11DepthStencilState { raw } }
+pub fn ID3D11DepthStencilState.raw(p: ID3D11DepthStencilState) -> u64 { p.raw }
+pub fn ID3D11DepthStencilState.is_null(p: ID3D11DepthStencilState) -> bool { p.raw == 0 }
+pub fn ID3D11DepthStencilState.as_unknown(p: ID3D11DepthStencilState) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
+
+pub const IID_ID3_D11_RASTERIZER_STATE: windows_core.Guid = windows_core.Guid { data1: 0x9BB4AB81, data2: 0xAB1A, data3: 0x4D8F, data4: [0xB5, 0x06, 0xFC, 0x04, 0x20, 0x0B, 0x6E, 0xE7] }
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct ID3D11RasterizerState {
+    pub raw: u64
+}
+pub fn ID3D11RasterizerState.null() -> ID3D11RasterizerState { ID3D11RasterizerState { raw: 0 } }
+pub fn ID3D11RasterizerState.from_raw(raw: u64) -> ID3D11RasterizerState { ID3D11RasterizerState { raw } }
+pub fn ID3D11RasterizerState.raw(p: ID3D11RasterizerState) -> u64 { p.raw }
+pub fn ID3D11RasterizerState.is_null(p: ID3D11RasterizerState) -> bool { p.raw == 0 }
+pub fn ID3D11RasterizerState.as_unknown(p: ID3D11RasterizerState) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
 
 pub const IID_ID3_D11_SAMPLER_STATE: windows_core.Guid = windows_core.Guid { data1: 0xDA6FEA51, data2: 0x564C, data3: 0x4487, data4: [0x98, 0x10, 0xF0, 0xD0, 0xF9, 0xB4, 0xE3, 0xA5] }
 @derive(Copy, Eq, Hash)

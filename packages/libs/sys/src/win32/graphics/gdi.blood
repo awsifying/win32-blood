@@ -12,6 +12,9 @@ pub const WHITENESS: u32 = 0xFF0062
 pub const PATCOPY: u32 = 0xF00021
 pub const TRANSPARENT: u32 = 1
 pub const OPAQUE: u32 = 2
+pub const MONITOR_DEFAULTTONULL: u32 = 0
+pub const MONITOR_DEFAULTTOPRIMARY: u32 = 1
+pub const MONITOR_DEFAULTTONEAREST: u32 = 2
 
 /// `#pragma pack(2)`: sizeof = 14, align = 2.
 @derive(Copy)
@@ -136,4 +139,18 @@ pub fn set_pixel(
     color: u32,
 ) -> u32 needs { windows_sys.Gdi32 } {
     windows_sys.Gdi32.set_pixel(hdc, x, y, color)
+}
+pub fn screen_to_client(h_wnd: windows_core.Hwnd, mut lp_point: windows_sys.win32.foundation.Point) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.screen_to_client(h_wnd, mut lp_point)
+}
+pub fn monitor_from_window(hwnd: windows_core.Hwnd, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
+    windows_sys.User32.monitor_from_window(hwnd, dw_flags)
+}
+pub fn enum_display_monitors(
+    hdc: windows_core.Hdc,
+    lprc_clip: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Rect>>,
+    lpfn_enum: u64,
+    dw_data: i64,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enum_display_monitors(hdc, lprc_clip, lpfn_enum, dw_data)
 }

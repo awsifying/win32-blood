@@ -78,6 +78,7 @@ HANDLE_TYPES: dict[str, str] = {
     "BCRYPT_HASH_HANDLE": "windows_core.BcryptHashHandle",
     "BCRYPT_KEY_HANDLE": "windows_core.BcryptKeyHandle",
     "DPI_AWARENESS_CONTEXT": "windows_core.DpiAwarenessContext",
+    "HMONITOR": "windows_core.Hmonitor",
     "CreatedHDC": "windows_core.Hdc",
     "FindFileHandle": "windows_core.FindFileHandle",
 }
@@ -142,6 +143,11 @@ STRUCT_NAMES: dict[str, str] = {
     "D3D11_TEXTURE2D_DESC": "D3d11Texture2dDesc",
     "D3D11_SAMPLER_DESC": "D3d11SamplerDesc",
     "D3D11_MAPPED_SUBRESOURCE": "D3d11MappedSubresource",
+    "D3D11_RENDER_TARGET_BLEND_DESC": "D3d11RenderTargetBlendDesc",
+    "D3D11_BLEND_DESC": "D3d11BlendDesc",
+    "D3D11_DEPTH_STENCILOP_DESC": "D3d11DepthStencilOpDesc",
+    "D3D11_DEPTH_STENCIL_DESC": "D3d11DepthStencilDesc",
+    "D3D11_RASTERIZER_DESC": "D3d11RasterizerDesc",
     "PIXELFORMATDESCRIPTOR": "PixelFormatDescriptor",
     "D3D12_COMMAND_QUEUE_DESC": "D3d12CommandQueueDesc",
     "D3D12_DESCRIPTOR_HEAP_DESC": "D3d12DescriptorHeapDesc",
@@ -231,6 +237,11 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "D3D11_TEXTURE2D_DESC": "windows_sys.win32.graphics.direct3d11",
     "D3D11_SAMPLER_DESC": "windows_sys.win32.graphics.direct3d11",
     "D3D11_MAPPED_SUBRESOURCE": "windows_sys.win32.graphics.direct3d11",
+    "D3D11_RENDER_TARGET_BLEND_DESC": "windows_sys.win32.graphics.direct3d11",
+    "D3D11_BLEND_DESC": "windows_sys.win32.graphics.direct3d11",
+    "D3D11_DEPTH_STENCILOP_DESC": "windows_sys.win32.graphics.direct3d11",
+    "D3D11_DEPTH_STENCIL_DESC": "windows_sys.win32.graphics.direct3d11",
+    "D3D11_RASTERIZER_DESC": "windows_sys.win32.graphics.direct3d11",
     "PIXELFORMATDESCRIPTOR": "windows_sys.win32.graphics.open_gl",
     "D3D12_COMMAND_QUEUE_DESC": "windows_sys.win32.graphics.direct3d12",
     "D3D12_DESCRIPTOR_HEAP_DESC": "windows_sys.win32.graphics.direct3d12",
@@ -361,6 +372,16 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "D3D11_MAP": "i32",
     "D3D11_CLEAR_FLAG": "i32",
     "D3D11_RESOURCE_DIMENSION": "i32",
+    "D3D11_BLEND": "i32",
+    "D3D11_BLEND_OP": "i32",
+    "D3D11_FILL_MODE": "i32",
+    "D3D11_CULL_MODE": "i32",
+    "D3D11_DEPTH_WRITE_MASK": "i32",
+    "D3D11_STENCIL_OP": "i32",
+    "D3D11_COLOR_WRITE_ENABLE": "i32",
+    "MONITOR_FROM_FLAGS": "u32",
+    "WINDOW_LONG_PTR_INDEX": "i32",
+    "FILE_NOTIFY_CHANGE": "u32",
     "PFD_FLAGS": "u32",
     "PFD_PIXEL_TYPE": "i8",
     "PFD_LAYER_TYPE": "i8",
@@ -547,6 +568,9 @@ OPAQUE_OPT_PTR_PARAMS: set[tuple[str, str]] = {
     ("GetTokenInformation", "TokenInformation"),
     ("IMMDevice.Activate", "pActivationParams"),
     ("IAudioClient.Initialize", "AudioSessionGuid"),
+    ("ID3D11DeviceContext.OMSetBlendState", "BlendFactor"),
+    ("ReadDirectoryChangesW", "lpBytesReturned"),
+    ("ReadDirectoryChangesW", "lpOverlapped"),
 }
 
 FLOAT_SLICE_PARAMS: set[tuple[str, str]] = {
@@ -562,6 +586,7 @@ OPTIONAL_RAW_OUT_BUF_PARAMS: set[tuple[str, str]] = {
     ("BCryptDecrypt", "pbIV"),
     ("BCryptCreateHash", "pbHashObject"),
     ("BCryptGenerateSymmetricKey", "pbKeyObject"),
+    ("GetEnvironmentVariableW", "lpBuffer"),
 }
 
 BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
@@ -587,6 +612,7 @@ BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
     ("recvfrom", "buf"): False,
     ("getsockopt", "optval"): False,
     ("WinHttpReadData", "lpBuffer"): False,
+    ("ReadDirectoryChangesW", "lpBuffer"): False,
 }
 
 # SYSTEM_INFO begins with a 4-byte anonymous union:
@@ -622,6 +648,9 @@ STRUCT_UNION_EXPANSIONS: dict[tuple[str, str], list[tuple[str, str, str, str]]] 
 
 FUNCTION_POINTER_TYPES: dict[str, str] = {
     "WNDPROC": "u64",
+    "WNDENUMPROC": "u64",
+    "MONITORENUMPROC": "u64",
+    "LPOVERLAPPED_COMPLETION_ROUTINE": "u64",
     "LPOFNHOOKPROC": "u64",
     "LPSERVICE_MAIN_FUNCTIONW": "u64",
     "PTP_WORK_CALLBACK": "u64",
@@ -2017,7 +2046,7 @@ def render_sys_package_blood(functions: list[FunctionSpec], has_com: bool) -> st
         '    version: "0.1.0"',
         "    caps: []",
         "    deps: [",
-        '        Dep { name: "windows_core", source: .Path { path: "../core" }, allow_ffi: true }',
+        '        Dep { name: "windows_core", allow_ffi: true }',
         "    ]",
         "    ffi: Ffi {",
         "        symbols: [",

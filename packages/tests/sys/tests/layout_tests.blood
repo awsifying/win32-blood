@@ -34,6 +34,8 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hkey>() == 8
     assert std.mem.size_of<windows_core.Hmenu>() == 8
     assert std.mem.align_of<windows_core.Hmenu>() == 8
+    assert std.mem.size_of<windows_core.Hmonitor>() == 8
+    assert std.mem.align_of<windows_core.Hmonitor>() == 8
     assert std.mem.size_of<windows_core.Hwnd>() == 8
     assert std.mem.align_of<windows_core.Hwnd>() == 8
     assert std.mem.size_of<windows_core.PtpPool>() == 8
@@ -150,6 +152,16 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource>() == 16
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource>() == 8
+    assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11RenderTargetBlendDesc>() == 32
+    assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11RenderTargetBlendDesc>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11BlendDesc>() == 264
+    assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11BlendDesc>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11DepthStencilOpDesc>() == 16
+    assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11DepthStencilOpDesc>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11DepthStencilDesc>() == 52
+    assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11DepthStencilDesc>() == 4
+    assert std.mem.size_of<windows_sys.win32.graphics.direct3d11.D3d11RasterizerDesc>() == 40
+    assert std.mem.align_of<windows_sys.win32.graphics.direct3d11.D3d11RasterizerDesc>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d12.D3d12CommandQueueDesc>() == 16
     assert std.mem.align_of<windows_sys.win32.graphics.direct3d12.D3d12CommandQueueDesc>() == 4
     assert std.mem.size_of<windows_sys.win32.graphics.direct3d12.D3d12DescriptorHeapDesc>() == 16
