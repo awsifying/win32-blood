@@ -3,6 +3,7 @@
 Usage:
     python packages/tools/bindgen/gen_win32.py generate
     python packages/tools/bindgen/gen_win32.py check
+    python packages/tools/bindgen/gen_win32.py add <Symbol> [Symbol ...] [--kind auto|function|struct|constant|enum] [--with-structs] [--no-generate] [--dry-run]
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ ABI_CHECK_PATH = ROOT / "packages" / "tools" / "bindgen" / "generated" / "abi_ch
 SYS_PKG_PATH = ROOT / "packages" / "libs" / "sys" / "package.blood"
 SYS_DLLS_PATH = ROOT / "packages" / "libs" / "sys" / "src" / "dlls.blood"
 LAYOUT_TESTS_PATH = ROOT / "packages" / "libs" / "sys" / "src" / "layout_tests.blood"
+CORE_HANDLES_GEN_PATH = ROOT / "packages" / "libs" / "core" / "src" / "handles_gen.blood"
 
 NATIVE_SCALARS: dict[str, str] = {
     "Void": "u8",
@@ -95,14 +97,10 @@ HANDLE_TYPES: dict[str, str] = {
     "FindFileHandle": "windows_core.FindFileHandle",
 }
 
-STRUCT_NAMES: dict[str, str] = {
-    "POINT": "Point",
-    "RECT": "Rect",
-    "SIZE": "Size",
+# Legacy Blood struct names where existing v0.3.0 casing differs from `auto_struct_name()`.
+STRUCT_NAME_OVERRIDES: dict[str, str] = {
     "FILETIME": "FileTime",
     "SYSTEMTIME": "SystemTime",
-    "LUID": "Luid",
-    "SECURITY_ATTRIBUTES": "SecurityAttributes",
     "BITMAPFILEHEADER": "BitmapFileHeader",
     "BITMAPINFOHEADER": "BitmapInfoHeader",
     "RGBQUAD": "RgbQuad",
@@ -113,14 +111,9 @@ STRUCT_NAMES: dict[str, str] = {
     "DEVMODEW": "DevModeW",
     "WINDOWPLACEMENT": "WindowPlacement",
     "CURSORINFO": "CursorInfo",
-    "BY_HANDLE_FILE_INFORMATION": "ByHandleFileInformation",
     "FILE_DISPOSITION_INFO": "FileDispositionInfoData",
-    "SYSTEM_POWER_STATUS": "SystemPowerStatus",
-    "PROCESS_MEMORY_COUNTERS": "ProcessMemoryCounters",
     "BROWSEINFOW": "BrowseInfoW",
     "PAINTSTRUCT": "PaintStruct",
-    "D2D1_FACTORY_OPTIONS": "D2d1FactoryOptions",
-    "DXGI_ADAPTER_DESC": "DxgiAdapterDesc",
     "WIN32_FIND_DATAW": "Win32FindDataW",
     "WSAData": "WsaData",
     "SOCKADDR": "SockAddr",
@@ -130,60 +123,14 @@ STRUCT_NAMES: dict[str, str] = {
     "PROCESSENTRY32W": "ProcessEntry32W",
     "MODULEENTRY32W": "ModuleEntry32W",
     "THREADENTRY32": "ThreadEntry32",
-    "MEMORY_BASIC_INFORMATION": "MemoryBasicInformation",
-    "SYSTEM_INFO": "SystemInfo",
     "OSVERSIONINFOEXW": "OsVersionInfoExW",
-    "SERVICE_STATUS": "ServiceStatus",
     "SERVICE_TABLE_ENTRYW": "ServiceTableEntryW",
     "STARTUPINFOW": "StartupInfoW",
-    "PROCESS_INFORMATION": "ProcessInformation",
-    "D2D1_PIXEL_FORMAT": "D2d1PixelFormat",
-    "D2D_SIZE_U": "D2dSizeU",
-    "D2D_SIZE_F": "D2dSizeF",
-    "D2D_POINT_2F": "D2dPoint2f",
-    "D2D_RECT_F": "D2dRectF",
-    "D2D1_COLOR_F": "D2d1ColorF",
     "D2D_MATRIX_3X2_F": "D2dMatrix3x2f",
-    "D2D1_RENDER_TARGET_PROPERTIES": "D2d1RenderTargetProperties",
-    "D2D1_HWND_RENDER_TARGET_PROPERTIES": "D2d1HwndRenderTargetProperties",
-    "D2D1_BRUSH_PROPERTIES": "D2d1BrushProperties",
-    "D2D1_ELLIPSE": "D2d1Ellipse",
-    "D2D1_ROUNDED_RECT": "D2d1RoundedRect",
-    "D2D1_GRADIENT_STOP": "D2d1GradientStop",
-    "D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES": "D2d1LinearGradientBrushProperties",
-    "D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES": "D2d1RadialGradientBrushProperties",
-    "D2D1_BITMAP_PROPERTIES": "D2d1BitmapProperties",
-    "D2D1_LAYER_PARAMETERS": "D2d1LayerParameters",
-    "DWRITE_TEXT_METRICS": "DwriteTextMetrics",
     "WICRect": "WicRect",
-    "MARGINS": "Margins",
-    "DXGI_RATIONAL": "DxgiRational",
-    "DXGI_MODE_DESC": "DxgiModeDesc",
-    "DXGI_SAMPLE_DESC": "DxgiSampleDesc",
-    "DXGI_SWAP_CHAIN_DESC": "DxgiSwapChainDesc",
-    "D3D11_BUFFER_DESC": "D3d11BufferDesc",
-    "D3D11_SUBRESOURCE_DATA": "D3d11SubresourceData",
-    "D3D11_VIEWPORT": "D3d11Viewport",
-    "D3D11_INPUT_ELEMENT_DESC": "D3d11InputElementDesc",
-    "D3D11_TEXTURE2D_DESC": "D3d11Texture2dDesc",
-    "D3D11_SAMPLER_DESC": "D3d11SamplerDesc",
-    "D3D11_MAPPED_SUBRESOURCE": "D3d11MappedSubresource",
-    "D3D11_RENDER_TARGET_BLEND_DESC": "D3d11RenderTargetBlendDesc",
-    "D3D11_BLEND_DESC": "D3d11BlendDesc",
     "D3D11_DEPTH_STENCILOP_DESC": "D3d11DepthStencilOpDesc",
-    "D3D11_DEPTH_STENCIL_DESC": "D3d11DepthStencilDesc",
-    "D3D11_RASTERIZER_DESC": "D3d11RasterizerDesc",
     "PIXELFORMATDESCRIPTOR": "PixelFormatDescriptor",
-    "D3D12_COMMAND_QUEUE_DESC": "D3d12CommandQueueDesc",
-    "D3D12_DESCRIPTOR_HEAP_DESC": "D3d12DescriptorHeapDesc",
-    "D3D12_CPU_DESCRIPTOR_HANDLE": "D3d12CpuDescriptorHandle",
-    "D3D12_VIEWPORT": "D3d12Viewport",
-    "DXGI_SWAP_CHAIN_DESC1": "DxgiSwapChainDesc1",
-    "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO": "BcryptAuthenticatedCipherModeInfo",
     "WSAPOLLFD": "WsaPollFd",
-    "OVERLAPPED": "Overlapped",
-    "LUID_AND_ATTRIBUTES": "LuidAndAttributes",
-    "TOKEN_PRIVILEGES": "TokenPrivileges",
     "NOTIFYICONDATAW": "NotifyIconDataW",
     "RAWINPUTDEVICE": "RawInputDevice",
     "RAWINPUTHEADER": "RawInputHeader",
@@ -192,7 +139,6 @@ STRUCT_NAMES: dict[str, str] = {
     "XINPUT_STATE": "XInputState",
     "XINPUT_VIBRATION": "XInputVibration",
     "XINPUT_CAPABILITIES": "XInputCapabilities",
-    "MSG": "Msg",
     "WNDCLASSEXW": "WndClassExW",
     "WNDCLASSW": "WndClassW",
     "NCCALCSIZE_PARAMS": "NcCalcSizeParams",
@@ -204,15 +150,10 @@ STRUCT_NAMES: dict[str, str] = {
     "MOUSEINPUT": "MouseInput",
     "KEYBDINPUT": "KeybdInput",
     "HARDWAREINPUT": "HardwareInput",
-    "INPUT": "Input",
     "RAWINPUTDEVICELIST": "RawInputDeviceList",
     "CREDENTIAL_ATTRIBUTEW": "CredentialAttributeW",
     "CREDENTIALW": "CredentialW",
-    "ACL": "Acl",
-    "SECURITY_DESCRIPTOR": "SecurityDescriptor",
-    "IO_COUNTERS": "IoCounters",
     "RTL_SRWLOCK": "RtlSrwLock",
-    "REASON_CONTEXT": "ReasonContext",
     "JOBOBJECT_BASIC_LIMIT_INFORMATION": "JobObjectBasicLimitInfo",
     "JOBOBJECT_EXTENDED_LIMIT_INFORMATION": "JobObjectExtendedLimitInfo",
     "TPMPARAMS": "TpmParams",
@@ -224,363 +165,36 @@ STRUCT_NAMES: dict[str, str] = {
     "CRYPTPROTECT_PROMPTSTRUCT": "CryptProtectPromptStruct",
     "INITCOMMONCONTROLSEX": "InitCommonControlsEx",
     "MEMORYSTATUSEX": "MemoryStatusEx",
-    "TIME_ZONE_INFORMATION": "TimeZoneInformation",
-    "DYNAMIC_TIME_ZONE_INFORMATION": "DynamicTimeZoneInformation",
-    "WIN32_FILE_ATTRIBUTE_DATA": "Win32FileAttributeData",
-    "CERT_CONTEXT": "CertContext",
 }
 
-STRUCT_NAMESPACES: dict[str, str] = {
-    "POINT": "windows_sys.win32.foundation",
-    "RECT": "windows_sys.win32.foundation",
-    "SIZE": "windows_sys.win32.foundation",
-    "FILETIME": "windows_sys.win32.foundation",
-    "SYSTEMTIME": "windows_sys.win32.foundation",
-    "LUID": "windows_sys.win32.foundation",
-    "SECURITY_ATTRIBUTES": "windows_sys.win32.security",
-    "BITMAPFILEHEADER": "windows_sys.win32.graphics.gdi",
-    "BITMAPINFOHEADER": "windows_sys.win32.graphics.gdi",
-    "RGBQUAD": "windows_sys.win32.graphics.gdi",
-    "BITMAPINFO": "windows_sys.win32.graphics.gdi",
-    "MONITORINFO": "windows_sys.win32.graphics.gdi",
-    "MONITORINFOEXW": "windows_sys.win32.graphics.gdi",
-    "DISPLAY_DEVICEW": "windows_sys.win32.graphics.gdi",
-    "DEVMODEW": "windows_sys.win32.graphics.gdi",
-    "WINDOWPLACEMENT": "windows_sys.win32.ui.windows_and_messaging",
-    "CURSORINFO": "windows_sys.win32.ui.windows_and_messaging",
-    "BY_HANDLE_FILE_INFORMATION": "windows_sys.win32.storage.file_system",
-    "FILE_DISPOSITION_INFO": "windows_sys.win32.storage.file_system",
-    "SYSTEM_POWER_STATUS": "windows_sys.win32.system.power",
-    "PROCESS_MEMORY_COUNTERS": "windows_sys.win32.system.process_status",
-    "BROWSEINFOW": "windows_sys.win32.ui.shell",
-    "PAINTSTRUCT": "windows_sys.win32.graphics.gdi",
-    "D2D1_FACTORY_OPTIONS": "windows_sys.win32.graphics.direct2d",
-    "DXGI_ADAPTER_DESC": "windows_sys.win32.graphics.dxgi",
-    "WIN32_FIND_DATAW": "windows_sys.win32.storage.file_system",
-    "WSAData": "windows_sys.win32.networking.win_sock",
-    "SOCKADDR": "windows_sys.win32.networking.win_sock",
-    "SOCKADDR_IN": "windows_sys.win32.networking.win_sock",
-    "ADDRINFOA": "windows_sys.win32.networking.win_sock",
-    "ADDRINFOW": "windows_sys.win32.networking.win_sock",
-    "PROCESSENTRY32W": "windows_sys.win32.system.diagnostics.tool_help",
-    "MODULEENTRY32W": "windows_sys.win32.system.diagnostics.tool_help",
-    "THREADENTRY32": "windows_sys.win32.system.diagnostics.tool_help",
-    "MEMORY_BASIC_INFORMATION": "windows_sys.win32.system.memory",
-    "SYSTEM_INFO": "windows_sys.win32.system.system_information",
-    "OSVERSIONINFOEXW": "windows_sys.win32.system.system_information",
-    "SERVICE_STATUS": "windows_sys.win32.system.services",
-    "SERVICE_TABLE_ENTRYW": "windows_sys.win32.system.services",
-    "STARTUPINFOW": "windows_sys.win32.system.threading",
-    "PROCESS_INFORMATION": "windows_sys.win32.system.threading",
-    "D2D1_PIXEL_FORMAT": "windows_sys.win32.graphics.direct2d.common",
-    "D2D_SIZE_U": "windows_sys.win32.graphics.direct2d.common",
-    "D2D_SIZE_F": "windows_sys.win32.graphics.direct2d.common",
-    "D2D_POINT_2F": "windows_sys.win32.graphics.direct2d.common",
-    "D2D_RECT_F": "windows_sys.win32.graphics.direct2d.common",
-    "D2D1_COLOR_F": "windows_sys.win32.graphics.direct2d.common",
-    "D2D_MATRIX_3X2_F": "windows_sys.win32.graphics.direct2d.common",
-    "D2D1_RENDER_TARGET_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_HWND_RENDER_TARGET_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_BRUSH_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_ELLIPSE": "windows_sys.win32.graphics.direct2d",
-    "D2D1_ROUNDED_RECT": "windows_sys.win32.graphics.direct2d",
-    "D2D1_GRADIENT_STOP": "windows_sys.win32.graphics.direct2d",
-    "D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_BITMAP_PROPERTIES": "windows_sys.win32.graphics.direct2d",
-    "D2D1_LAYER_PARAMETERS": "windows_sys.win32.graphics.direct2d",
-    "DWRITE_TEXT_METRICS": "windows_sys.win32.graphics.direct_write",
-    "WICRect": "windows_sys.win32.graphics.imaging",
-    "MARGINS": "windows_sys.win32.ui.controls",
-    "DXGI_RATIONAL": "windows_sys.win32.graphics.dxgi.common",
-    "DXGI_MODE_DESC": "windows_sys.win32.graphics.dxgi.common",
-    "DXGI_SAMPLE_DESC": "windows_sys.win32.graphics.dxgi.common",
-    "DXGI_SWAP_CHAIN_DESC": "windows_sys.win32.graphics.dxgi",
-    "D3D11_BUFFER_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_SUBRESOURCE_DATA": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_VIEWPORT": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_INPUT_ELEMENT_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_TEXTURE2D_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_SAMPLER_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_MAPPED_SUBRESOURCE": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_RENDER_TARGET_BLEND_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_BLEND_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_DEPTH_STENCILOP_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_DEPTH_STENCIL_DESC": "windows_sys.win32.graphics.direct3d11",
-    "D3D11_RASTERIZER_DESC": "windows_sys.win32.graphics.direct3d11",
-    "PIXELFORMATDESCRIPTOR": "windows_sys.win32.graphics.open_gl",
-    "D3D12_COMMAND_QUEUE_DESC": "windows_sys.win32.graphics.direct3d12",
-    "D3D12_DESCRIPTOR_HEAP_DESC": "windows_sys.win32.graphics.direct3d12",
-    "D3D12_CPU_DESCRIPTOR_HANDLE": "windows_sys.win32.graphics.direct3d12",
-    "D3D12_VIEWPORT": "windows_sys.win32.graphics.direct3d12",
-    "DXGI_SWAP_CHAIN_DESC1": "windows_sys.win32.graphics.dxgi",
-    "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO": "windows_sys.win32.security.cryptography",
-    "WSAPOLLFD": "windows_sys.win32.networking.win_sock",
-    "OVERLAPPED": "windows_sys.win32.system.io",
-    "LUID_AND_ATTRIBUTES": "windows_sys.win32.security",
-    "TOKEN_PRIVILEGES": "windows_sys.win32.security",
-    "NOTIFYICONDATAW": "windows_sys.win32.ui.shell",
-    "RAWINPUTDEVICE": "windows_sys.win32.ui.input",
-    "RAWINPUTHEADER": "windows_sys.win32.ui.input",
-    "WAVEFORMATEX": "windows_sys.win32.media.audio",
-    "XINPUT_GAMEPAD": "windows_sys.win32.ui.input.xbox_controller",
-    "XINPUT_STATE": "windows_sys.win32.ui.input.xbox_controller",
-    "XINPUT_VIBRATION": "windows_sys.win32.ui.input.xbox_controller",
-    "XINPUT_CAPABILITIES": "windows_sys.win32.ui.input.xbox_controller",
-    "MSG": "windows_sys.win32.ui.windows_and_messaging",
-    "WNDCLASSEXW": "windows_sys.win32.ui.windows_and_messaging",
-    "WNDCLASSW": "windows_sys.win32.ui.windows_and_messaging",
-    "NCCALCSIZE_PARAMS": "windows_sys.win32.ui.windows_and_messaging",
-    "TRACKMOUSEEVENT": "windows_sys.win32.ui.input.keyboard_and_mouse",
-    "CANDIDATEFORM": "windows_sys.win32.ui.input.ime",
-    "COMPOSITIONFORM": "windows_sys.win32.ui.input.ime",
-    "DISPLAYCONFIG_DEVICE_INFO_HEADER": "windows_sys.win32.devices.display",
-    "OPENFILENAMEW": "windows_sys.win32.ui.controls.dialogs",
-    "MOUSEINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
-    "KEYBDINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
-    "HARDWAREINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
-    "INPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
-    "RAWINPUTDEVICELIST": "windows_sys.win32.ui.input",
-    "CREDENTIAL_ATTRIBUTEW": "windows_sys.win32.security.credentials",
-    "CREDENTIALW": "windows_sys.win32.security.credentials",
-    "ACL": "windows_sys.win32.security",
-    "SECURITY_DESCRIPTOR": "windows_sys.win32.security",
-    "IO_COUNTERS": "windows_sys.win32.system.threading",
-    "RTL_SRWLOCK": "windows_sys.win32.system.threading",
-    "REASON_CONTEXT": "windows_sys.win32.system.threading",
-    "JOBOBJECT_BASIC_LIMIT_INFORMATION": "windows_sys.win32.system.job_objects",
-    "JOBOBJECT_EXTENDED_LIMIT_INFORMATION": "windows_sys.win32.system.job_objects",
-    "TPMPARAMS": "windows_sys.win32.ui.windows_and_messaging",
-    "SHFILEOPSTRUCTW": "windows_sys.win32.ui.shell",
-    "SHELLEXECUTEINFOW": "windows_sys.win32.ui.shell",
-    "SHQUERYRBINFO": "windows_sys.win32.ui.shell",
-    "BLENDFUNCTION": "windows_sys.win32.graphics.gdi",
-    "CRYPTOAPI_BLOB": "windows_sys.win32.security.cryptography",
-    "CRYPTPROTECT_PROMPTSTRUCT": "windows_sys.win32.security.cryptography",
-    "INITCOMMONCONTROLSEX": "windows_sys.win32.ui.controls",
-    "MEMORYSTATUSEX": "windows_sys.win32.system.system_information",
-    "TIME_ZONE_INFORMATION": "windows_sys.win32.system.time",
-    "DYNAMIC_TIME_ZONE_INFORMATION": "windows_sys.win32.system.time",
-    "WIN32_FILE_ATTRIBUTE_DATA": "windows_sys.win32.storage.file_system",
-    "CERT_CONTEXT": "windows_sys.win32.security.cryptography",
-}
+# Populated dynamically from `manifest.json` by `register_manifest_structs()`.
+STRUCT_NAMES: dict[str, str] = {}
+STRUCT_NAMESPACES: dict[str, str] = {}
 
 C_STRUCT_TYPE_OVERRIDES: dict[str, str] = {
     "WSAData": "WSADATA",
     "CRYPTOAPI_BLOB": "DATA_BLOB",
 }
 
+# Only enums where Blood intentionally diverges from win32json's IntegerBase (or WAIT_EVENT).
 ENUM_BASE_OVERRIDE: dict[str, str] = {
-    "WIN32_ERROR": "u32",
-    "PROCESS_ACCESS_RIGHTS": "u32",
-    "THREAD_ACCESS_RIGHTS": "u32",
-    "CREATE_TOOLHELP_SNAPSHOT_FLAGS": "u32",
-    "VIRTUAL_ALLOCATION_TYPE": "u32",
-    "VIRTUAL_FREE_TYPE": "u32",
-    "PAGE_PROTECTION_FLAGS": "u32",
-    "STD_HANDLE": "u32",
     "WAIT_EVENT": "u32",
-    "FORMAT_MESSAGE_OPTIONS": "u32",
-    "MESSAGEBOX_STYLE": "u32",
-    "MESSAGEBOX_RESULT": "i32",
     "SHOW_WINDOW_CMD": "i32",
     "SYSTEM_METRICS_INDEX": "i32",
-    "HOT_KEY_MODIFIERS": "u32",
-    "VIRTUAL_KEY": "u16",
-    "PEEK_MESSAGE_REMOVE_TYPE": "u32",
-    "WNDCLASS_STYLES": "u32",
-    "WINDOW_STYLE": "u32",
-    "WINDOW_EX_STYLE": "u32",
-    "SET_WINDOW_POS_FLAGS": "u32",
-    "REG_SAM_FLAGS": "u32",
-    "REG_VALUE_TYPE": "u32",
-    "REG_OPEN_CREATE_OPTIONS": "u32",
-    "REG_CREATE_KEY_DISPOSITION": "u32",
-    "ENUM_SERVICE_TYPE": "u32",
-    "SERVICE_STATUS_CURRENT_STATE": "u32",
-    "COINIT": "u32",
-    "CLSCTX": "u32",
-    "OPEN_FILENAME_FLAGS": "u32",
-    "OPEN_FILENAME_FLAGS_EX": "u32",
-    "COMMON_DLG_ERRORS": "u32",
     "D2D1_FACTORY_TYPE": "i32",
     "D2D1_DEBUG_LEVEL": "i32",
-    "DWRITE_FACTORY_TYPE": "i32",
-    "FILEOPENDIALOGOPTIONS": "u32",
-    "FILE_ACCESS_FLAGS": "u32",
-    "FILE_SHARE_MODE": "u32",
-    "FILE_CREATION_DISPOSITION": "u32",
-    "FILE_FLAGS_AND_ATTRIBUTES": "u32",
-    "SET_FILE_POINTER_MOVE_METHOD": "u32",
     "ADDRESS_FAMILY": "u16",
-    "IPPROTO": "i32",
-    "SEND_RECV_FLAGS": "i32",
     "GET_STOCK_OBJECT_FLAGS": "i32",
     "BI_COMPRESSION": "u32",
-    "ROP_CODE": "u32",
-    "BACKGROUND_MODE": "u32",
-    "PROCESS_CREATION_FLAGS": "u32",
-    "STARTUPINFOW_FLAGS": "u32",
-    "GLOBAL_ALLOC_FLAGS": "u32",
-    "CLIPBOARD_FORMATS": "u32",
-    "DXGI_FORMAT": "u32",
-    "D2D1_ALPHA_MODE": "u32",
-    "D2D1_RENDER_TARGET_TYPE": "u32",
-    "D2D1_RENDER_TARGET_USAGE": "u32",
-    "D2D1_FEATURE_LEVEL": "u32",
-    "D2D1_PRESENT_OPTIONS": "u32",
-    "D2D1_DRAW_TEXT_OPTIONS": "u32",
-    "D2D1_EXTEND_MODE": "u32",
-    "D2D1_GAMMA": "u32",
-    "D2D1_ANTIALIAS_MODE": "u32",
-    "D2D1_BITMAP_INTERPOLATION_MODE": "u32",
-    "D2D1_LAYER_OPTIONS": "u32",
-    "D2D1_FIGURE_BEGIN": "u32",
-    "D2D1_FIGURE_END": "u32",
-    "D2D1_FILL_MODE": "u32",
-    "DWRITE_FONT_WEIGHT": "i32",
-    "DWRITE_FONT_STYLE": "i32",
-    "DWRITE_FONT_STRETCH": "i32",
-    "DWRITE_TEXT_ALIGNMENT": "i32",
-    "DWRITE_PARAGRAPH_ALIGNMENT": "i32",
-    "DWRITE_MEASURING_MODE": "i32",
-    "DWRITE_WORD_WRAPPING": "i32",
-    "WICDecodeOptions": "i32",
-    "WICBitmapDitherType": "i32",
-    "WICBitmapPaletteType": "i32",
-    "LAYERED_WINDOW_ATTRIBUTES_FLAGS": "u32",
-    "D3D_DRIVER_TYPE": "i32",
-    "D3D_FEATURE_LEVEL": "i32",
-    "D3D_PRIMITIVE_TOPOLOGY": "i32",
-    "DXGI_MODE_SCANLINE_ORDER": "i32",
-    "DXGI_MODE_SCALING": "i32",
-    "DXGI_SWAP_EFFECT": "i32",
-    "D3D11_CREATE_DEVICE_FLAG": "u32",
-    "D3D11_USAGE": "i32",
-    "D3D11_BIND_FLAG": "u32",
-    "D3D11_CPU_ACCESS_FLAG": "u32",
-    "D3D11_RESOURCE_MISC_FLAG": "u32",
-    "D3D11_INPUT_CLASSIFICATION": "i32",
-    "D3D11_FILTER": "i32",
-    "D3D11_TEXTURE_ADDRESS_MODE": "i32",
-    "D3D11_COMPARISON_FUNC": "i32",
-    "D3D11_MAP": "i32",
-    "D3D11_CLEAR_FLAG": "i32",
-    "D3D11_RESOURCE_DIMENSION": "i32",
-    "D3D11_BLEND": "i32",
-    "D3D11_BLEND_OP": "i32",
-    "D3D11_FILL_MODE": "i32",
-    "D3D11_CULL_MODE": "i32",
-    "D3D11_DEPTH_WRITE_MASK": "i32",
-    "D3D11_STENCIL_OP": "i32",
-    "D3D11_COLOR_WRITE_ENABLE": "i32",
-    "MONITOR_FROM_FLAGS": "u32",
-    "WINDOW_LONG_PTR_INDEX": "i32",
-    "FILE_NOTIFY_CHANGE": "u32",
-    "PFD_FLAGS": "u32",
-    "PFD_PIXEL_TYPE": "i8",
-    "PFD_LAYER_TYPE": "i8",
-    "D3D12_COMMAND_LIST_TYPE": "i32",
-    "D3D12_COMMAND_QUEUE_FLAGS": "u32",
-    "D3D12_FENCE_FLAGS": "u32",
-    "D3D12_DESCRIPTOR_HEAP_TYPE": "i32",
-    "D3D12_DESCRIPTOR_HEAP_FLAGS": "u32",
-    "DXGI_SCALING": "i32",
-    "DXGI_ALPHA_MODE": "u32",
-    "BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS": "u32",
-    "NCRYPT_FLAGS": "u32",
-    "MULTI_BYTE_TO_WIDE_CHAR_FLAGS": "u32",
-    "DRAW_TEXT_FORMAT": "u32",
-    "FONT_CLIP_PRECISION": "u32",
-    "FONT_OUTPUT_PRECISION": "u32",
-    "FONT_PITCH_AND_FAMILY": "u32",
-    "FONT_QUALITY": "u32",
-    "REDRAW_WINDOW_FLAGS": "u32",
-    "DI_FLAGS": "u32",
-    "SYSTEM_PARAMETERS_INFO_ACTION": "u32",
-    "SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS": "u32",
-    "UPDATE_LAYERED_WINDOW_FLAGS": "u32",
-    "INITCOMMONCONTROLSEX_ICC": "u32",
-    "WINHTTP_ACCESS_TYPE": "u32",
-    "WINHTTP_OPEN_REQUEST_FLAGS": "u32",
     "INTERNET_PORT": "u16",
-    "NAMED_PIPE_MODE": "u32",
-    "FILE_MAP": "u32",
-    "TOKEN_ACCESS_MASK": "u32",
-    "TOKEN_PRIVILEGES_ATTRIBUTES": "u32",
-    "TOKEN_INFORMATION_CLASS": "i32",
-    "NOTIFY_ICON_MESSAGE": "u32",
-    "NOTIFY_ICON_DATA_FLAGS": "u32",
-    "SIGDN": "i32",
-    "RAW_INPUT_DATA_COMMAND_FLAGS": "u32",
-    "RAWINPUTDEVICE_FLAGS": "u32",
-    "EDataFlow": "i32",
-    "ERole": "i32",
-    "AUDCLNT_SHAREMODE": "i32",
-    "XINPUT_FLAG": "u32",
     "XINPUT_DEVTYPE": "u8",
     "XINPUT_DEVSUBTYPE": "u8",
-    "XINPUT_GAMEPAD_BUTTON_FLAGS": "u16",
-    "XINPUT_CAPABILITIES_FLAGS": "u16",
-    "INPUT_TYPE": "u32",
-    "KEYBD_EVENT_FLAGS": "u32",
-    "MOUSE_EVENT_FLAGS": "u32",
-    "RID_DEVICE_INFO_TYPE": "u32",
-    "DWMWINDOWATTRIBUTE": "i32",
-    "DIB_USAGE": "u32",
-    "ENUM_DISPLAY_SETTINGS_MODE": "u32",
-    "FILE_INFO_BY_HANDLE_CLASS": "i32",
-    "HEAP_FLAGS": "u32",
-    "EXECUTION_STATE": "u32",
-    "RRF_RT": "u32",
-    "PROCESS_NAME_FORMAT": "u32",
-    "MONITOR_DPI_TYPE": "i32",
-    "QUERY_USER_NOTIFICATION_STATE": "i32",
-    "QUEUE_STATUS_FLAGS": "u32",
-    "SEND_MESSAGE_TIMEOUT_FLAGS": "u32",
-    "GET_WINDOW_CMD": "u32",
-    "GET_ANCESTOR_FLAGS": "u32",
-    "WINDOW_DISPLAY_AFFINITY": "u32",
-    "CURSORINFO_FLAGS": "u32",
-    "WINDOWPLACEMENT_FLAGS": "u32",
-    "HANDLE_FLAGS": "u32",
-    "CRED_FLAGS": "u32",
-    "CRED_TYPE": "u32",
-    "CRED_PERSIST": "u32",
-    "CRED_ENUMERATE_FLAGS": "u32",
-    "SE_OBJECT_TYPE": "i32",
-    "WELL_KNOWN_SID_TYPE": "i32",
-    "OBJECT_SECURITY_INFORMATION": "u32",
-    "JOBOBJECTINFOCLASS": "i32",
-    "JOB_OBJECT_LIMIT": "u32",
-    "MOVE_FILE_FLAGS": "u32",
-    "LOAD_LIBRARY_FLAGS": "u32",
-    "POWER_REQUEST_TYPE": "i32",
-    "POWER_REQUEST_CONTEXT_FLAGS": "u32",
-    "THREAD_CREATION_FLAGS": "u32",
-    "MENU_ITEM_FLAGS": "u32",
-    "TRACK_POPUP_MENU_FLAGS": "u32",
-    "GDI_IMAGE_TYPE": "u32",
-    "IMAGE_FLAGS": "u32",
-    "RO_INIT_TYPE": "i32",
 }
 
-DLL_SERVICE_NAMES: dict[str, str] = {
-    "KERNEL32.dll": "Kernel32",
-    "USER32.dll": "User32",
-    "ADVAPI32.dll": "Advapi32",
-    "COMDLG32.dll": "Comdlg32",
-    "OLE32.dll": "Ole32",
-    "d2d1.dll": "D2d1",
-    "DWrite.dll": "DWrite",
-    "dxgi.dll": "Dxgi",
-    "GDI32.dll": "Gdi32",
+# Legacy Blood extern service names where existing v0.3.0 casing differs from auto PascalCase.
+DLL_SERVICE_NAME_OVERRIDES: dict[str, str] = {
     "WS2_32.dll": "Ws2_32",
-    "SHELL32.dll": "Shell32",
-    "dwmapi.dll": "Dwmapi",
-    "d3d11.dll": "D3d11",
     "D3DCOMPILER_47.dll": "D3dCompiler",
-    "d3d12.dll": "D3d12",
     "OPENGL32.dll": "OpenGl32",
     "bcrypt.dll": "BCrypt",
     "WINHTTP.dll": "WinHttp",
@@ -589,11 +203,7 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "api-ms-win-shcore-scaling-l1-1-1.dll": "Shcore",
     "POWRPROF.dll": "PowrProf",
     "IPHLPAPI.dll": "IpHlpApi",
-    "CRYPT32.dll": "Crypt32",
     "COMCTL32.dll": "ComCtl32",
-    "AVRT.dll": "Avrt",
-    "IMM32.dll": "Imm32",
-    "SHLWAPI.dll": "Shlwapi",
     "OLEAUT32.dll": "OleAut32",
     "WINMM.dll": "WinMm",
     "MMDevAPI.dll": "MmDevApi",
@@ -603,43 +213,32 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "api-ms-win-core-winrt-string-l1-1-0.dll": "WinRtString",
 }
 
-DLL_LINK_LIBS: dict[str, str] = {
-    "KERNEL32.dll": "kernel32",
-    "USER32.dll": "user32",
-    "ADVAPI32.dll": "advapi32",
-    "COMDLG32.dll": "comdlg32",
-    "OLE32.dll": "ole32",
-    "d2d1.dll": "d2d1",
-    "DWrite.dll": "dwrite",
-    "dxgi.dll": "dxgi",
-    "GDI32.dll": "gdi32",
-    "WS2_32.dll": "ws2_32",
-    "SHELL32.dll": "shell32",
-    "dwmapi.dll": "dwmapi",
-    "d3d11.dll": "d3d11",
+# Only DLLs whose Windows SDK import library name is not `dll.removesuffix(".dll").lower()`.
+DLL_LINK_LIB_OVERRIDES: dict[str, str] = {
     "D3DCOMPILER_47.dll": "d3dcompiler",
-    "d3d12.dll": "d3d12",
-    "OPENGL32.dll": "opengl32",
-    "bcrypt.dll": "bcrypt",
-    "WINHTTP.dll": "winhttp",
     "XINPUTUAP.dll": "xinput",
-    "dcomp.dll": "dcomp",
     "api-ms-win-shcore-scaling-l1-1-1.dll": "shcore",
-    "POWRPROF.dll": "powrprof",
-    "IPHLPAPI.dll": "iphlpapi",
-    "CRYPT32.dll": "crypt32",
-    "COMCTL32.dll": "comctl32",
-    "AVRT.dll": "avrt",
-    "IMM32.dll": "imm32",
-    "SHLWAPI.dll": "shlwapi",
-    "OLEAUT32.dll": "oleaut32",
-    "WINMM.dll": "winmm",
-    "MMDevAPI.dll": "mmdevapi",
-    "MFPlat.dll": "mfplat",
-    "MFReadWrite.dll": "mfreadwrite",
     "api-ms-win-core-winrt-l1-1-0.dll": "runtimeobject",
     "api-ms-win-core-winrt-string-l1-1-0.dll": "runtimeobject",
 }
+
+_NON_HANDLE_TYPEDEFS: set[str] = {
+    "PWSTR",
+    "PSTR",
+    "BSTR",
+    "HRESULT",
+    "BOOL",
+    "NTSTATUS",
+    "FARPROC",
+    "BCRYPT_HANDLE",
+    "HRAWINPUT",
+    "PSID",
+    "PSECURITY_DESCRIPTOR",
+    "LPPROC_THREAD_ATTRIBUTE_LIST",
+    "HCRYPTPROV_LEGACY",
+}
+
+_AUTO_HANDLES: dict[str, str] = {}
 
 REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
     ("RegQueryValueExW", "lpType"),
@@ -845,25 +444,6 @@ STRUCT_UNION_EXPANSIONS: dict[tuple[str, str], list[tuple[str, str, str, str]]] 
     ],
 }
 
-FUNCTION_POINTER_TYPES: dict[str, str] = {
-    "WNDPROC": "u64",
-    "WNDENUMPROC": "u64",
-    "MONITORENUMPROC": "u64",
-    "LPOVERLAPPED_COMPLETION_ROUTINE": "u64",
-    "LPOFNHOOKPROC": "u64",
-    "LPSERVICE_MAIN_FUNCTIONW": "u64",
-    "PTP_WORK_CALLBACK": "u64",
-    "PTP_SIMPLE_CALLBACK": "u64",
-    "LPTHREAD_START_ROUTINE": "u64",
-    "PROC": "u64",
-    "WINEVENTPROC": "u64",
-    "BFFCALLBACK": "u64",
-    "TIMERPROC": "u64",
-    "SUBCLASSPROC": "u64",
-    "PHANDLER_ROUTINE": "u64",
-    "PINIT_ONCE_FN": "u64",
-}
-
 MAX_COPY_STRUCT_BYTES = 64
 
 CONSTANT_TYPE_OVERRIDES: dict[str, str] = {
@@ -1025,6 +605,104 @@ def load_manifest() -> dict[str, Any]:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
+def api_filename_to_namespace_and_output(api_file: str) -> tuple[str, str]:
+    """Derive Blood namespace and output path from a win32json filename (e.g. `Graphics.Direct3D11.json`)."""
+    stem = api_file[:-5] if api_file.lower().endswith(".json") else api_file
+    parts = [re.sub(r"direct(\d+)_d", r"direct\1d", to_snake_case(seg)) for seg in stem.split(".")]
+    ns = "windows_sys.win32." + ".".join(parts)
+    out = "packages/libs/sys/src/win32/" + "/".join(parts) + ".blood"
+    return ns, out
+
+
+def blood_struct_name(c_name: str) -> str:
+    return STRUCT_NAMES.get(c_name) or STRUCT_NAME_OVERRIDES.get(c_name) or auto_struct_name(c_name)
+
+
+def register_manifest_structs(manifest: dict[str, Any]) -> None:
+    """Populate `STRUCT_NAMES` and `STRUCT_NAMESPACES` dynamically from `manifest.json`."""
+    STRUCT_NAMES.clear()
+    STRUCT_NAMESPACES.clear()
+    for cfg in manifest["modules"].values():
+        ns = cfg["namespace"]
+        for s_name in cfg.get("structs", []):
+            STRUCT_NAMES[s_name] = STRUCT_NAME_OVERRIDES.get(s_name) or auto_struct_name(s_name)
+            STRUCT_NAMESPACES[s_name] = ns
+
+
+def resolve_dll_link_lib(dll_import: str) -> str:
+    if dll_import in DLL_LINK_LIB_OVERRIDES:
+        return DLL_LINK_LIB_OVERRIDES[dll_import]
+    return dll_import[:-4].lower() if dll_import.lower().endswith(".dll") else dll_import.lower()
+
+
+def resolve_dll_service_name(dll_import: str) -> str:
+    if dll_import in DLL_SERVICE_NAME_OVERRIDES:
+        return DLL_SERVICE_NAME_OVERRIDES[dll_import]
+    stem = dll_import[:-4] if dll_import.lower().endswith(".dll") else dll_import
+    parts = [seg for seg in re.split(r"[^A-Za-z0-9]+", stem) if seg]
+    return "".join(seg[0].upper() + seg[1:].lower() if seg.isupper() else seg[0].upper() + seg[1:] for seg in parts)
+
+
+def is_function_pointer(ref_name: str, types: dict[str, Any]) -> bool:
+    td = types.get(ref_name)
+    return bool(td and td.get("Kind") == "FunctionPointer")
+
+
+def resolve_enum_base(ref_name: str, types: dict[str, Any]) -> str | None:
+    if ref_name in ENUM_BASE_OVERRIDE:
+        return ENUM_BASE_OVERRIDE[ref_name]
+    td = types.get(ref_name)
+    if td and td.get("Kind") == "Enum":
+        return NATIVE_SCALARS[td["IntegerBase"]]
+    return None
+
+
+def resolve_handle_type(
+    ref_name: str,
+    types: dict[str, Any],
+    auto_handles: dict[str, str] | None = None,
+) -> str | None:
+    if ref_name in HANDLE_TYPES:
+        return HANDLE_TYPES[ref_name]
+    if ref_name in _NON_HANDLE_TYPEDEFS or ref_name in SCALAR_TYPEDEF_OVERRIDES:
+        return None
+    td = types.get(ref_name)
+    if not td or td.get("Kind") != "NativeTypedef":
+        return None
+    base = td.get("Def") or {}
+    base_kind = base.get("Kind")
+    is_ptr_sized = base_kind == "PointerTo" or (base_kind == "Native" and base.get("Name") in ("IntPtr", "UIntPtr"))
+    if not is_ptr_sized:
+        return None
+    is_win32_handle = (
+        td.get("InvalidHandleValues") is not None
+        or bool(td.get("FreeFunc"))
+        or bool(td.get("AlsoUsableFor"))
+        or (ref_name.startswith("H") and ref_name.isupper())
+    )
+    if not is_win32_handle:
+        return None
+    bt = f"windows_core.{auto_struct_name(ref_name)}"
+    target = _AUTO_HANDLES if auto_handles is None else auto_handles
+    target[ref_name] = bt
+    return bt
+
+
+def collect_linked_libs(manifest: dict[str, Any] | None = None) -> list[str]:
+    """Return sorted unique Windows SDK import library names referenced by `manifest.json`."""
+    if manifest is None:
+        manifest = load_manifest()
+    _, per_api = load_global_index(manifest)
+    libs: set[str] = set()
+    for cfg in manifest["modules"].values():
+        api_fns = per_api[cfg["api"]]["functions"]
+        for fn_name in cfg.get("functions", []):
+            fn_def = api_fns.get(fn_name)
+            if fn_def:
+                libs.add(resolve_dll_link_lib(fn_def["DllImport"]))
+    return sorted(libs)
+
+
 def read_submodule_provenance() -> tuple[str, str]:
     version_path = WIN32JSON_DIR / "version.txt"
     if not WIN32JSON_API_DIR.is_dir() or not version_path.exists():
@@ -1042,6 +720,7 @@ def read_submodule_provenance() -> tuple[str, str]:
 
 
 def load_global_index(manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    register_manifest_structs(manifest)
     arch = manifest["metadata"]["arch"]
     global_types: dict[str, Any] = {}
     per_api: dict[str, dict[str, Any]] = {}
@@ -1076,7 +755,7 @@ def load_global_index(manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[st
 def default_value_for_type(blood_type: str) -> str:
     if blood_type == "windows_core.Guid":
         return "windows_core.Guid {}"
-    if blood_type in HANDLE_TYPES.values():
+    if blood_type in HANDLE_TYPES.values() or blood_type in _AUTO_HANDLES.values():
         return f"{blood_type} {{ raw: 0 }}"
     if blood_type.startswith("windows_sys.") or blood_type in STRUCT_NAMES.values():
         return f"{blood_type} {{}}"
@@ -1128,20 +807,21 @@ def resolve_field_type(
         return f"[{child_bt}; {count}]", child_sz * count, child_al
     if kind == "ApiRef":
         ref_name = type_node["Name"]
-        if ref_name in HANDLE_TYPES:
-            return HANDLE_TYPES[ref_name], 8, 8
-        if ref_name in FUNCTION_POINTER_TYPES:
-            return FUNCTION_POINTER_TYPES[ref_name], 8, 8
+        ht = resolve_handle_type(ref_name, types)
+        if ht is not None:
+            return ht, 8, 8
+        if is_function_pointer(ref_name, types):
+            return "u64", 8, 8
         if ref_name in SCALAR_TYPEDEF_OVERRIDES:
             bt = SCALAR_TYPEDEF_OVERRIDES[ref_name]
             size, align = SCALAR_LAYOUT[bt]
             return bt, size, align
-        if ref_name in ENUM_BASE_OVERRIDE:
-            bt = ENUM_BASE_OVERRIDE[ref_name]
-            size, align = SCALAR_LAYOUT[bt]
-            return bt, size, align
-        if ref_name in STRUCT_NAMES:
-            bt = STRUCT_NAMES[ref_name]
+        enum_bt = resolve_enum_base(ref_name, types)
+        if enum_bt is not None:
+            size, align = SCALAR_LAYOUT[enum_bt]
+            return enum_bt, size, align
+        if ref_name in STRUCT_NAMESPACES:
+            bt = blood_struct_name(ref_name)
             if STRUCT_NAMESPACES[ref_name] != current_ns:
                 bt = f"{STRUCT_NAMESPACES[ref_name]}.{bt}"
             nested_spec = build_struct_spec(ref_name, types, STRUCT_NAMESPACES[ref_name])
@@ -1149,12 +829,6 @@ def resolve_field_type(
         ref_def = types.get(ref_name)
         if ref_def and ref_def["Kind"] == "NativeTypedef":
             return resolve_field_type(ref_def["Def"], attrs, types, current_ns)
-        if ref_def and ref_def["Kind"] == "Enum":
-            bt = NATIVE_SCALARS[ref_def["IntegerBase"]]
-            size, align = SCALAR_LAYOUT[bt]
-            return bt, size, align
-        if ref_def and ref_def["Kind"] == "FunctionPointer":
-            return "u64", 8, 8
         if ref_def and ref_def["Kind"] == "Com":
             return "u64", 8, 8
         if ref_name in ("PWSTR", "PSTR"):
@@ -1200,7 +874,7 @@ def build_struct_spec(c_name: str, types: dict[str, Any], current_ns: str) -> St
     size, align = compute_struct_layout(fields, packing)
     return StructSpec(
         c_name=c_name,
-        blood_name=STRUCT_NAMES[c_name],
+        blood_name=blood_struct_name(c_name),
         namespace=current_ns,
         fields=fields,
         size=size,
@@ -1257,7 +931,7 @@ def resolve_transitive_deps(
             return
         if kind == "ApiRef":
             ref_name = node.get("Name", "")
-            if ref_name in HANDLE_TYPES or ref_name in FUNCTION_POINTER_TYPES or ref_name in ENUM_BASE_OVERRIDE:
+            if ref_name in HANDLE_TYPES or is_function_pointer(ref_name, global_types) or resolve_enum_base(ref_name, global_types) is not None:
                 return
             if ref_name in ("PWSTR", "PSTR", "CHAR", "BOOL", "HRESULT", "NTSTATUS", "IUnknown"):
                 return
@@ -1266,7 +940,7 @@ def resolve_transitive_deps(
                 return
             if ref_def.get("Kind") == "Struct" and ref_name not in seen_structs:
                 if ref_name not in STRUCT_NAMES:
-                    STRUCT_NAMES[ref_name] = auto_struct_name(ref_name)
+                    STRUCT_NAMES[ref_name] = STRUCT_NAME_OVERRIDES.get(ref_name) or auto_struct_name(ref_name)
                     STRUCT_NAMESPACES[ref_name] = ns
                 seen_structs.add(ref_name)
                 if STRUCT_NAMESPACES.get(ref_name) == ns and ref_name in api_index["types"]:
@@ -1329,7 +1003,7 @@ def collect_constants(
         out.append(ConstSpec(c_name, bt, bval, cval))
     for enum_name, names in module_cfg.get("enum_values", {}).items():
         enum_def = api_index["types"].get(enum_name) or global_types[enum_name]
-        bt = ENUM_BASE_OVERRIDE.get(enum_name) or NATIVE_SCALARS[enum_def["IntegerBase"]]
+        bt = resolve_enum_base(enum_name, global_types) or NATIVE_SCALARS[enum_def["IntegerBase"]]
         by_name = {v["Name"]: v["Value"] for v in enum_def["Values"]}
         for name in names:
             if name not in by_name:
@@ -1378,14 +1052,16 @@ def resolve_apiref_param(
     if ref_name in ("BCRYPT_HANDLE", "HRAWINPUT", "PSID", "PSECURITY_DESCRIPTOR", "LPPROC_THREAD_ATTRIBUTE_LIST"):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
-    if ref_name in HANDLE_TYPES:
-        decl = f"{name}: {HANDLE_TYPES[ref_name]}"
+    ht = resolve_handle_type(ref_name, types)
+    if ht is not None:
+        decl = f"{name}: {ht}"
         return ParamSpec(name, decl, decl, name)
-    if ref_name in FUNCTION_POINTER_TYPES:
+    if is_function_pointer(ref_name, types):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
-    if ref_name in ENUM_BASE_OVERRIDE:
-        decl = f"{name}: {ENUM_BASE_OVERRIDE[ref_name]}"
+    enum_bt = resolve_enum_base(ref_name, types)
+    if enum_bt is not None:
+        decl = f"{name}: {enum_bt}"
         return ParamSpec(name, decl, decl, name)
     if ref_name == "LARGE_INTEGER":
         decl = f"{name}: i64"
@@ -1397,12 +1073,14 @@ def resolve_apiref_param(
     if ref_def and ref_def["Kind"] == "Com":
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
-    if ref_def and ref_def["Kind"] == "NativeTypedef" and ref_def["Def"]["Kind"] == "Native":
-        decl = f"{name}: {NATIVE_SCALARS[ref_def['Def']['Name']]}"
-        return ParamSpec(name, decl, decl, name)
-    if ref_def and ref_def["Kind"] == "Enum":
-        decl = f"{name}: {NATIVE_SCALARS[ref_def['IntegerBase']]}"
-        return ParamSpec(name, decl, decl, name)
+    if ref_def and ref_def["Kind"] == "NativeTypedef":
+        base = ref_def["Def"]
+        if base["Kind"] == "Native":
+            decl = f"{name}: {NATIVE_SCALARS[base['Name']]}"
+            return ParamSpec(name, decl, decl, name)
+        if base["Kind"] == "PointerTo":
+            decl = f"{name}: u64"
+            return ParamSpec(name, decl, decl, name)
     return None
 
 
@@ -1466,33 +1144,12 @@ def resolve_pointer_param(
         if ref_name == "TP_WORK":
             decl = f"{name}: windows_core.PtpWork"
             return ParamSpec(name, decl, decl, name)
-        if ref_name == "TP_CALLBACK_ENVIRON_V3":
-            decl = f"{name}: Option<std.ffi.MutPtr<u8>>"
-            return ParamSpec(name, decl, decl, name)
-        if ref_name in (
-            "RTL_RUN_ONCE",
-            "WSAPROTOCOL_INFOW",
-            "IP_ADAPTER_ADDRESSES_LH",
-            "CERT_CHAIN_PARA",
-            "CERT_CHAIN_CONTEXT",
-            "PROPVARIANT",
-            "STGMEDIUM",
-            "DISPLAYCONFIG_PATH_INFO",
-            "DISPLAYCONFIG_MODE_INFO",
-            "POINTER_PEN_INFO",
-            "POINTER_TOUCH_INFO",
-        ):
-            ptr_kind = "Ptr" if is_const else "MutPtr"
-            decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
-            return ParamSpec(name, decl, decl, name)
-        if ref_name in SCALAR_TYPEDEF_OVERRIDES or ref_name in ENUM_BASE_OVERRIDE:
-            scalar = SCALAR_TYPEDEF_OVERRIDES.get(ref_name) or ENUM_BASE_OVERRIDE[ref_name]
+        scalar = SCALAR_TYPEDEF_OVERRIDES.get(ref_name) or resolve_enum_base(ref_name, types)
+        if scalar is not None:
             return format_scalar_ptr_param(name, scalar, is_optional, is_const, is_out)
         child_def = types.get(ref_name)
-        if child_def and child_def["Kind"] == "Enum":
-            return format_scalar_ptr_param(name, NATIVE_SCALARS[child_def["IntegerBase"]], is_optional, is_const, is_out)
-        if ref_name in STRUCT_NAMES:
-            sname = STRUCT_NAMES[ref_name]
+        if ref_name in STRUCT_NAMESPACES:
+            sname = blood_struct_name(ref_name)
             if current_ns is None or STRUCT_NAMESPACES[ref_name] != current_ns:
                 sname = f"{STRUCT_NAMESPACES[ref_name]}.{sname}"
             if is_optional:
@@ -1508,12 +1165,16 @@ def resolve_pointer_param(
                 return ParamSpec(name, decl, decl, name)
             decl = f"mut {name}: {sname}"
             return ParamSpec(name, decl, decl, f"mut {name}")
+        if child_def and child_def["Kind"] in ("Struct", "Union"):
+            ptr_kind = "Ptr" if is_const else "MutPtr"
+            decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
+            return ParamSpec(name, decl, decl, name)
         if ref_name in ("BCRYPT_ALG_HANDLE", "BCRYPT_HASH_HANDLE", "BCRYPT_KEY_HANDLE"):
             ht = HANDLE_TYPES[ref_name]
             decl = f"mut {name}: {ht}"
             return ParamSpec(name, decl, decl, f"mut {name}")
-        if ref_name in HANDLE_TYPES:
-            ht = HANDLE_TYPES[ref_name]
+        ht = resolve_handle_type(ref_name, types)
+        if ht is not None:
             if is_out:
                 decl = f"mut {name}: {ht}"
                 return ParamSpec(name, decl, decl, f"mut {name}")
@@ -1612,25 +1273,26 @@ def resolve_param(
     elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"].get("TargetKind") == "Com":
         fn_decl = f"{name}: Option<[u64]>" if is_optional else f"{name}: [u64]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
-    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in ENUM_BASE_OVERRIDE:
-        bt = ENUM_BASE_OVERRIDE[t["Child"]["Name"]]
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and resolve_enum_base(t["Child"]["Name"], types) is not None:
+        bt = resolve_enum_base(t["Child"]["Name"], types)
         fn_decl = f"{name}: Option<[{bt}]>" if is_optional else f"{name}: [{bt}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
-    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in STRUCT_NAMES:
-        sname = STRUCT_NAMES[t["Child"]["Name"]]
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in STRUCT_NAMESPACES:
+        sname = blood_struct_name(t["Child"]["Name"])
         if current_ns is None or STRUCT_NAMESPACES[t["Child"]["Name"]] != current_ns:
             sname = f"{STRUCT_NAMESPACES[t['Child']['Name']]}.{sname}"
         fn_decl = f"{name}: Option<[{sname}]>" if is_optional else f"{name}: [{sname}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
-    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in (
-        "DISPLAYCONFIG_PATH_INFO",
-        "DISPLAYCONFIG_MODE_INFO",
+    elif (
+        kind == "LPArray"
+        and t["Child"]["Kind"] == "ApiRef"
+        and (types.get(t["Child"]["Name"]) or {}).get("Kind") in ("Struct", "Union")
     ):
         ptr_kind = "Ptr" if is_const else "MutPtr"
         decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
         return ParamSpec(name, decl, decl, name)
-    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in HANDLE_TYPES:
-        ht = HANDLE_TYPES[t["Child"]["Name"]]
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and resolve_handle_type(t["Child"]["Name"], types) is not None:
+        ht = resolve_handle_type(t["Child"]["Name"], types)
         fn_decl = f"{name}: Option<[{ht}]>" if is_optional else f"{name}: [{ht}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
     elif kind == "LPArray" and t["Child"]["Kind"] == "PointerTo":
@@ -1670,21 +1332,23 @@ def resolve_return_type(ret: dict[str, Any], types: dict[str, Any]) -> str | Non
             return "Option<std.ffi.Ptr<u16>>"
         if ref_name == "BSTR":
             return "u64"
-        if ref_name in HANDLE_TYPES:
-            return HANDLE_TYPES[ref_name]
-        if ref_name == "FARPROC" or ref_name in FUNCTION_POINTER_TYPES:
+        ht = resolve_handle_type(ref_name, types)
+        if ht is not None:
+            return ht
+        if ref_name == "FARPROC" or is_function_pointer(ref_name, types):
             return "u64"
         if ref_name in SCALAR_TYPEDEF_OVERRIDES:
             return SCALAR_TYPEDEF_OVERRIDES[ref_name]
-        if ref_name in ENUM_BASE_OVERRIDE:
-            return ENUM_BASE_OVERRIDE[ref_name]
+        enum_bt = resolve_enum_base(ref_name, types)
+        if enum_bt is not None:
+            return enum_bt
         ref_def = types.get(ref_name)
         if ref_def and ref_def["Kind"] == "NativeTypedef":
             base = ref_def["Def"]
             if base["Kind"] == "Native":
                 return NATIVE_SCALARS[base["Name"]]
-        if ref_def and ref_def["Kind"] == "Enum":
-            return NATIVE_SCALARS[ref_def["IntegerBase"]]
+            if base["Kind"] == "PointerTo":
+                return "u64"
         if ref_def and ref_def["Kind"] == "Com":
             return "u64"
     raise ValueError(f"Unsupported return type: {ret}")
@@ -1811,9 +1475,9 @@ def build_com_interface_spec(
         raw_ret = m_def["ReturnType"]
         params: list[ParamSpec] = []
         # MSVC x64 COM ABI: ALL struct-by-value returns take a hidden output pointer in RDX (immediately after `this` in RCX) and return that pointer in RAX.
-        if raw_ret["Kind"] == "ApiRef" and raw_ret["Name"] in STRUCT_NAMES:
+        if raw_ret["Kind"] == "ApiRef" and raw_ret["Name"] in STRUCT_NAMESPACES:
             rname = raw_ret["Name"]
-            ret_sname = f"{STRUCT_NAMESPACES[rname]}.{STRUCT_NAMES[rname]}"
+            ret_sname = f"{STRUCT_NAMESPACES[rname]}.{blood_struct_name(rname)}"
             params.append(ParamSpec("ret_val", f"mut ret_val: {ret_sname}", f"mut ret_val: {ret_sname}", "mut ret_val"))
             ret = "u64"
         else:
@@ -2002,7 +1666,7 @@ def render_namespace_module(
     for fn_name in module_cfg.get("functions", []):
         fn_def = api_index["functions"][fn_name]
         dll_import = fn_def["DllImport"]
-        service_name = DLL_SERVICE_NAMES[dll_import]
+        service_name = resolve_dll_service_name(dll_import)
         method_name = to_snake_case(fn_name)
         ret = resolve_return_type(fn_def["ReturnType"], global_types)
         dll_params = [resolve_param(p, global_types, None, fn_name) for p in fn_def["Params"]]
@@ -2034,14 +1698,40 @@ def render_namespace_module(
     return "\n".join(lines), structs, consts, fn_specs_for_dll, com_ifaces, com_classes
 
 
-def render_layout_tests(structs: list[StructSpec]) -> str:
+def render_handles_gen_blood(auto_handles: dict[str, str], commit: str, version: str, arch: str) -> str:
+    lines = [
+        "// DO NOT EDIT: generated by packages/tools/bindgen/gen_win32.py",
+        f"// Source: marlersoft/win32json@{commit} (win32metadata {version}, {arch})",
+        "namespace windows_core",
+        "",
+    ]
+    for c_name, fq_name in sorted(auto_handles.items()):
+        struct_name = fq_name.split(".")[-1]
+        lines.extend([
+            f"/// Opaque Win32 handle (`{c_name}`). Zero represents NULL.",
+            "@derive(Copy, Eq, Hash)",
+            "@repr(transparent)",
+            f"pub struct {struct_name} {{",
+            "    pub raw: u64",
+            "}",
+            f"pub fn {struct_name}.null() -> {struct_name} {{ {struct_name} {{ raw: 0 }} }}",
+            f"pub fn {struct_name}.from_raw(raw: u64) -> {struct_name} {{ {struct_name} {{ raw }} }}",
+            f"pub fn {struct_name}.raw(h: {struct_name}) -> u64 {{ h.raw }}",
+            f"pub fn {struct_name}.is_null(h: {struct_name}) -> bool {{ h.raw == 0 }}",
+            "",
+        ])
+    return "\n".join(lines)
+
+
+def render_layout_tests(structs: list[StructSpec], auto_handles: dict[str, str] | None = None) -> str:
     lines = [
         "// DO NOT EDIT: generated by packages/tools/bindgen/gen_win32.py",
         "namespace windows_sys.layout_tests",
         "",
         'test "core interop type layouts match x64 Windows ABI" {',
     ]
-    for h in sorted(set(HANDLE_TYPES.values())):
+    all_handles = set(HANDLE_TYPES.values()) | set((auto_handles or {}).values())
+    for h in sorted(all_handles):
         lines.append(f"    assert std.mem.size_of<{h}>() == 8")
         lines.append(f"    assert std.mem.align_of<{h}>() == 8")
     lines.extend([
@@ -2074,6 +1764,7 @@ def render_abi_check_c(
     consts: list[ConstSpec],
     com_ifaces: list[ComInterfaceSpec],
     com_classes: list[ComClassSpec],
+    extra_headers: list[str] | tuple[str, ...] = (),
 ) -> str:
     lines = [
         "/* DO NOT EDIT: generated by packages/tools/bindgen/gen_win32.py */",
@@ -2127,9 +1818,17 @@ def render_abi_check_c(
         "#include <mfreadwrite.h>",
         "#include <roapi.h>",
         "#include <winstring.h>",
+    ]
+    seen_hdrs = {line.strip() for line in lines}
+    for hdr in extra_headers:
+        inc = f"#include <{hdr}>"
+        if inc not in seen_hdrs:
+            lines.append(inc)
+            seen_hdrs.add(inc)
+    lines.extend([
         "",
         "/* Struct size, alignment, and per-field offset assertions against Windows SDK. */",
-    ]
+    ])
     for s in structs:
         if s.c_name == "DWRITE_TEXT_METRICS":
             continue
@@ -2402,7 +2101,7 @@ def render_sys_package_blood(functions: list[FunctionSpec], has_com: bool) -> st
     symbols = sorted({fn.c_name for fn in functions})
     if has_com:
         symbols.append("@indirect")
-    libs = sorted({DLL_LINK_LIBS[fn.dll_import] for fn in functions})
+    libs = sorted({resolve_dll_link_lib(fn.dll_import) for fn in functions})
     lines = [
         "/// Raw Win32 API FFI bindings for Blood, generated from microsoft/win32metadata.",
         "Package {",
@@ -2430,6 +2129,7 @@ def render_sys_package_blood(functions: list[FunctionSpec], has_com: bool) -> st
 
 
 def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
+    _AUTO_HANDLES.clear()
     arch = manifest["metadata"]["arch"]
     commit, version = read_submodule_provenance()
     global_types, per_api = load_global_index(manifest)
@@ -2439,9 +2139,11 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
     all_functions: list[FunctionSpec] = []
     all_com_ifaces: list[ComInterfaceSpec] = []
     all_com_classes: list[ComClassSpec] = []
+    extra_headers: list[str] = []
 
     for cfg in manifest["modules"].values():
         api_index = per_api[cfg["api"]]
+        extra_headers.extend(cfg.get("c_headers", []))
         content, structs, consts, fn_specs, com_ifaces, com_classes = render_namespace_module(
             cfg, api_index, global_types, commit, version, arch
         )
@@ -2452,10 +2154,14 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
         all_com_ifaces.extend(com_ifaces)
         all_com_classes.extend(com_classes)
 
+    if _AUTO_HANDLES:
+        outputs[CORE_HANDLES_GEN_PATH] = render_handles_gen_blood(_AUTO_HANDLES, commit, version, arch)
     outputs[SYS_DLLS_PATH] = render_dlls_blood(all_functions, all_com_ifaces, commit, version, arch)
     outputs[SYS_PKG_PATH] = render_sys_package_blood(all_functions, bool(all_com_ifaces))
-    outputs[LAYOUT_TESTS_PATH] = render_layout_tests(all_structs)
-    outputs[ABI_CHECK_PATH] = render_abi_check_c(all_structs, all_consts, all_com_ifaces, all_com_classes)
+    outputs[LAYOUT_TESTS_PATH] = render_layout_tests(all_structs, _AUTO_HANDLES)
+    outputs[ABI_CHECK_PATH] = render_abi_check_c(
+        all_structs, all_consts, all_com_ifaces, all_com_classes, extra_headers
+    )
     return outputs
 
 
@@ -2486,14 +2192,223 @@ def cmd_check(manifest: dict[str, Any]) -> int:
     return 0
 
 
+def _search_symbol_in_win32json(
+    raw_spec: str,
+    kind_filter: str,
+    arch: str,
+) -> list[dict[str, Any]]:
+    if "::" in raw_spec:
+        ns_filter, sym_name = raw_spec.split("::", 1)
+    else:
+        ns_filter, sym_name = None, raw_spec
+
+    hits: list[dict[str, Any]] = []
+    for path in sorted(WIN32JSON_API_DIR.glob("*.json")):
+        mod_key = f"Win32.{path.stem}"
+        if ns_filter and mod_key != ns_filter and path.stem != ns_filter:
+            continue
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if kind_filter in ("auto", "function"):
+            for fn in doc.get("Functions", []):
+                archs = fn.get("Architectures") or []
+                if fn["Name"] == sym_name and (not archs or arch in archs):
+                    hits.append({
+                        "kind": "function",
+                        "name": sym_name,
+                        "api": path.name,
+                        "mod_key": mod_key,
+                        "entry": fn,
+                    })
+        if kind_filter in ("auto", "struct"):
+            for t in doc.get("Types", []):
+                archs = t.get("Architectures") or []
+                if t["Name"] == sym_name and t.get("Kind") == "Struct" and (not archs or arch in archs):
+                    hits.append({
+                        "kind": "struct",
+                        "name": sym_name,
+                        "api": path.name,
+                        "mod_key": mod_key,
+                        "entry": t,
+                    })
+        if kind_filter in ("auto", "constant"):
+            for c in doc.get("Constants", []):
+                if c["Name"] == sym_name:
+                    hits.append({
+                        "kind": "constant",
+                        "name": sym_name,
+                        "api": path.name,
+                        "mod_key": mod_key,
+                        "entry": c,
+                    })
+        if kind_filter in ("auto", "enum"):
+            for t in doc.get("Types", []):
+                if t.get("Kind") == "Enum":
+                    for v in t.get("Values", []):
+                        if v["Name"] == sym_name:
+                            hits.append({
+                                "kind": "enum_value",
+                                "name": sym_name,
+                                "enum_name": t["Name"],
+                                "api": path.name,
+                                "mod_key": mod_key,
+                                "entry": v,
+                            })
+    return hits
+
+
+def _ensure_manifest_module(manifest: dict[str, Any], mod_key: str, api_file: str) -> dict[str, Any]:
+    modules = manifest["modules"]
+    if mod_key not in modules:
+        ns, out = api_filename_to_namespace_and_output(api_file)
+        modules[mod_key] = {
+            "namespace": ns,
+            "output": out,
+            "api": api_file,
+            "structs": [],
+            "constants": [],
+            "enum_values": {},
+            "functions": [],
+        }
+        manifest["modules"] = dict(sorted(modules.items()))
+    return manifest["modules"][mod_key]
+
+
+def _collect_same_ns_structs_for_entry(
+    entry: dict[str, Any],
+    api_types: dict[str, Any],
+    out: list[str],
+    seen: set[str],
+) -> None:
+    def _walk(node: dict[str, Any] | None) -> None:
+        if not node:
+            return
+        if node.get("Kind") in ("PointerTo", "LPArray", "Array"):
+            _walk(node.get("Child"))
+            return
+        if node.get("Kind") == "ApiRef":
+            rn = node.get("Name", "")
+            td = api_types.get(rn)
+            if not td or td.get("Kind") != "Struct" or rn in seen:
+                return
+            if any(
+                (f.get("Type") or {}).get("Kind") == "ApiRef"
+                and (api_types.get(f["Type"]["Name"]) or {}).get("Kind") == "Union"
+                for f in td.get("Fields", [])
+            ):
+                return
+            seen.add(rn)
+            out.append(rn)
+            for f in td.get("Fields", []):
+                _walk(f.get("Type"))
+
+    for param in entry.get("Params", []):
+        _walk(param.get("Type"))
+    for field in entry.get("Fields", []):
+        _walk(field.get("Type"))
+
+
+def cmd_add(
+    manifest: dict[str, Any],
+    symbols: list[str],
+    kind_filter: str = "auto",
+    with_structs: bool = False,
+    no_generate: bool = False,
+    dry_run: bool = False,
+) -> int:
+    arch = manifest["metadata"]["arch"]
+    updated = json.loads(json.dumps(manifest))
+    planned_changes: list[str] = []
+    api_types_cache: dict[str, dict[str, Any]] = {}
+
+    for raw_spec in symbols:
+        hits = _search_symbol_in_win32json(raw_spec, kind_filter, arch)
+        if not hits:
+            print(f"error: symbol not found in win32json: {raw_spec}", file=sys.stderr)
+            return 1
+        unique_keys = {(h["mod_key"], h["kind"], h.get("enum_name")) for h in hits}
+        if len(unique_keys) > 1:
+            choices = ", ".join(f"{h['mod_key']}::{h['name']} ({h['kind']})" for h in hits)
+            print(f"error: ambiguous symbol {raw_spec}: {choices}", file=sys.stderr)
+            return 1
+        hit = hits[0]
+        mod_cfg = _ensure_manifest_module(updated, hit["mod_key"], hit["api"])
+        kind = hit["kind"]
+        name = hit["name"]
+
+        if kind == "function":
+            fns = mod_cfg.setdefault("functions", [])
+            if name not in fns:
+                fns.append(name)
+                planned_changes.append(f"+ {hit['mod_key']} function {name} ({hit['entry']['DllImport']})")
+        elif kind == "struct":
+            structs = mod_cfg.setdefault("structs", [])
+            if name not in structs:
+                structs.append(name)
+                planned_changes.append(f"+ {hit['mod_key']} struct {name}")
+        elif kind == "constant":
+            consts = mod_cfg.setdefault("constants", [])
+            if name not in consts:
+                consts.append(name)
+                planned_changes.append(f"+ {hit['mod_key']} constant {name}")
+        elif kind == "enum_value":
+            enum_map = mod_cfg.setdefault("enum_values", {})
+            vals = enum_map.setdefault(hit["enum_name"], [])
+            if name not in vals:
+                vals.append(name)
+                planned_changes.append(f"+ {hit['mod_key']} enum {hit['enum_name']}.{name}")
+
+        if with_structs and kind in ("function", "struct"):
+            api_file = hit["api"]
+            if api_file not in api_types_cache:
+                doc = json.loads((WIN32JSON_API_DIR / api_file).read_text(encoding="utf-8"))
+                api_types_cache[api_file] = {t["Name"]: t for t in doc.get("Types", [])}
+            extra_structs: list[str] = []
+            seen = set(mod_cfg.get("structs", []))
+            _collect_same_ns_structs_for_entry(hit["entry"], api_types_cache[api_file], extra_structs, seen)
+            for s_name in extra_structs:
+                mod_cfg.setdefault("structs", []).append(s_name)
+                planned_changes.append(f"+ {hit['mod_key']} struct {s_name} (--with-structs)")
+
+    if not planned_changes:
+        print("ok: all requested symbols are already present in manifest.json")
+        return 0
+    for line in planned_changes:
+        print(line)
+    if dry_run:
+        print("dry-run: manifest.json and generated files were not modified")
+        return 0
+    MANIFEST_PATH.write_text(json.dumps(updated, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"updated {MANIFEST_PATH.relative_to(ROOT)}")
+    if no_generate:
+        return 0
+    return cmd_generate(updated)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="windows_sys Blood code generator")
-    parser.add_argument("command", choices=["generate", "check"])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("generate", help="Generate all windows_sys files and abi_check.c")
+    sub.add_parser("check", help="Verify generated files match manifest.json")
+    add_parser = sub.add_parser("add", help="Lookup Win32 symbols in win32json and add them to manifest.json")
+    add_parser.add_argument("symbols", nargs="+", help="Bare name (Beep) or qualified (Win32.System.RemoteDesktop::WTSQuerySessionInformationW)")
+    add_parser.add_argument("--kind", choices=["auto", "function", "struct", "constant", "enum"], default="auto")
+    add_parser.add_argument("--with-structs", action="store_true", help="Also add same-namespace non-union structs referenced by the symbol")
+    add_parser.add_argument("--no-generate", action="store_true", help="Update manifest.json without running generate")
+    add_parser.add_argument("--dry-run", action="store_true", help="Show planned manifest changes without writing files")
     args = parser.parse_args(argv)
     manifest = load_manifest()
     if args.command == "generate":
         return cmd_generate(manifest)
-    return cmd_check(manifest)
+    if args.command == "check":
+        return cmd_check(manifest)
+    return cmd_add(
+        manifest,
+        args.symbols,
+        kind_filter=args.kind,
+        with_structs=args.with_structs,
+        no_generate=args.no_generate,
+        dry_run=args.dry_run,
+    )
 
 
 if __name__ == "__main__":

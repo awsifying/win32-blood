@@ -8,9 +8,14 @@ import subprocess
 import sys
 
 BINDGEN_DIR = pathlib.Path(__file__).resolve().parent
+if str(BINDGEN_DIR) not in sys.path:
+    sys.path.insert(0, str(BINDGEN_DIR))
+import gen_win32
+
 ABI_CHECK_C = BINDGEN_DIR / "generated" / "abi_check.c"
 ABI_CHECK_EXE = BINDGEN_DIR / "generated" / "abi_check.exe"
 ABI_CHECK_OBJ = BINDGEN_DIR / "generated" / "abi_check.obj"
+EXTRA_ABI_CHECK_LIBS = ("windowscodecs.lib", "uuid.lib")
 
 WINDOWS_KITS_ROOT = pathlib.Path(r"C:\Program Files (x86)\Windows Kits\10")
 
@@ -106,6 +111,7 @@ def run_abi_check() -> int:
     env = build_msvc_env(msvc_dir, sdk_root, sdk_ver)
     cl_exe = msvc_dir / "bin" / "Hostx64" / "x64" / "cl.exe"
 
+    link_libs = list(dict.fromkeys([f"{lib}.lib" for lib in gen_win32.collect_linked_libs()] + list(EXTRA_ABI_CHECK_LIBS)))
     compile_cmd = [
         str(cl_exe),
         "/nologo",
@@ -116,41 +122,7 @@ def run_abi_check() -> int:
         f"/Fe{ABI_CHECK_EXE}",
         str(ABI_CHECK_C),
         "/link",
-        "kernel32.lib",
-        "user32.lib",
-        "advapi32.lib",
-        "comdlg32.lib",
-        "ole32.lib",
-        "gdi32.lib",
-        "ws2_32.lib",
-        "d2d1.lib",
-        "dwrite.lib",
-        "dxgi.lib",
-        "shell32.lib",
-        "shcore.lib",
-        "dwmapi.lib",
-        "windowscodecs.lib",
-        "d3d11.lib",
-        "d3dcompiler.lib",
-        "d3d12.lib",
-        "opengl32.lib",
-        "bcrypt.lib",
-        "winhttp.lib",
-        "xinput.lib",
-        "dcomp.lib",
-        "avrt.lib",
-        "crypt32.lib",
-        "iphlpapi.lib",
-        "imm32.lib",
-        "shlwapi.lib",
-        "comctl32.lib",
-        "oleaut32.lib",
-        "winmm.lib",
-        "mmdevapi.lib",
-        "mfplat.lib",
-        "mfreadwrite.lib",
-        "runtimeobject.lib",
-        "uuid.lib",
+        *link_libs,
     ]
     compile_proc = subprocess.run(compile_cmd, env=env, capture_output=True, text=True)
     if compile_proc.stdout:
