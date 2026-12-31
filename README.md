@@ -33,7 +33,7 @@ Use the focused packages below for everyday tasks, reach for [windows](packages/
 | Metric | Details |
 | --- | --- |
 | **No guessed FFI** | Skip hand-writing (or letting AI hallucinate) Win32 structs, GUIDs, and COM vtable indices that crash with `0xC0000005` — everything is generated from metadata and already tested, so you and your coding agent go straight to building the app. |
-| **SDK-verified ABI** | `86` `@repr(C)` structs, `519` constants, `61` COM interfaces (`168` `@indirect` vtable slots), and `269` functions across `20` DLLs — checked (`sizeof`, `alignof`, `offsetof`, GUIDs, exports) against Windows SDK `windows.h` via MSVC x64. |
+| **SDK-verified ABI** | `91` `@repr(C)` structs, `584` constants, `64` COM interfaces (`174` `@indirect` vtable slots), and `281` functions across `20` DLLs — checked (`sizeof`, `alignof`, `offsetof`, GUIDs, exports) against Windows SDK `windows.h` via MSVC x64. |
 | **Zero external C wrappers** | Talks directly to system Windows DLLs with typed Blood effects (`needs { ... } fails { ... }`). |
 | **COM client &amp; server** | `IUnknown`, `@indirect` vtable dispatch, MSVC x64 struct-return (`sret`), and Blood-authored `@c_fn` COM objects (`create_com_object` / `create_file_dialog_events`). |
 | **Layered workspace** | Clean split between generated raw bindings (`windows_sys`), safe idiomatic wrappers (`windows`), and focused domain packages (`window`, `canvas`, `text`, `pickers`, `registry`, `threading`, `services`, `version`). |
@@ -69,13 +69,15 @@ pub fn main() -> u8 fails { std.sys.IoError, windows_result.Error } {
 
 Build with `blood build my_app.main -o build\my_app.exe` (or run `blood test --engine native` inside this repo).
 
+> **Installing from Git:** All library manifests use bare workspace member names (no `.Path` sources) and propagate `allow_ffi: true` on `windows_core`, so external projects can fetch sub-packages directly with `blood pkg add github:awsifying/win32-blood --name windows --tag <tag> --path packages/libs/windows --allow-ffi` (Blood prints the exact transitive `Grant { ... }` blocks to paste into your manifest). Note that `v0.1.0` predates this fix — use the next tagged release after `v0.1.0` or this commit.
+
 ## Status
 
-> **Under construction:** `win32-blood` is actively being expanded. Everything listed under *Ready today* compiles cleanly, passes Windows SDK x64 ABI verification, and runs against live Windows (`30` VM tests + `89` native tests passing).
+> **Under construction:** `win32-blood` is actively being expanded. Everything listed under *Ready today* compiles cleanly, passes Windows SDK x64 ABI verification, and runs against live Windows (`31` VM tests + `91` native tests passing).
 
-- **Core &amp; system services:** `windows_core` (22 distinct opaque handles, `BOOL`/`BOOLEAN`, `Guid`, COM `IUnknown`, `@indirect` vtables, `@c_fn` COM servers), `windows_result`, `windows_strings`, `windows_link`, `windows_numerics`, `windows_time`, `windows_version`, `windows_threading` (`Event`, `Mutex`, Thread Pool with `@c_fn` callbacks), `windows_registry`, and `windows_services`.
-- **UI, 2D &amp; 3D graphics:** `windows_window` (overlapped, `HWND_MESSAGE`, DWM click-through overlays, custom `@c_fn` `WndProc`), `windows_pickers` (`comdlg32` + COM `IFileOpenDialog`/`IFileSaveDialog`), `windows_canvas` (Direct2D + WIC bridge + COM `sret`), `windows_text` (DirectWrite `TextFormat`/`TextLayout`), plus safe wrappers in `windows` for D3D11 (SwapChain + `D3DCompile` HLSL), D3D12, DirectComposition, DXGI 1.4, OpenGL/WGL, DWM, GDI, and WIC.
-- **Networking, security &amp; OS:** safe wrappers across `34` `Win32.*` modules including `BCrypt` (RNG, SHA-256/512, HMAC, AES-GCM), `WinHTTP`, `WinSock` (TCP/UDP/DNS/poll/nonblocking), Named/Anonymous Pipes, Async I/O &amp; IOCP, Memory &amp; FileMapping, Security tokens/privileges, ToolHelp (processes/modules/threads), Diagnostics.Debug, Console, Clipboard, ShellExecuteW &amp; TrayIcon, HiDPI, RawInput &amp; HotKeys, XInput, WASAPI audio, and COM init.
+- **Core &amp; system services:** `windows_core` (23 distinct opaque handles including `Hmonitor`, `BOOL`/`BOOLEAN`, `Guid`, COM `IUnknown`, `@indirect` vtables, `@c_fn` COM servers), `windows_result`, `windows_strings`, `windows_link`, `windows_numerics`, `windows_time`, `windows_version`, `windows_threading` (`Event`, `Mutex`, Thread Pool with `@c_fn` callbacks), `windows_registry`, and `windows_services`.
+- **UI, 2D &amp; 3D graphics:** `windows_window` (overlapped, `HWND_MESSAGE`, DWM click-through overlays, custom `@c_fn` `WndProc`, plus queued `WindowEvent` routing via `register_events` / `poll_event` / `decode_event`), `windows_pickers` (`comdlg32` + COM `IFileOpenDialog`/`IFileSaveDialog`), `windows_canvas` (Direct2D + WIC bridge + COM `sret`), `windows_text` (DirectWrite `TextFormat`/`TextLayout`), plus safe wrappers in `windows` for D3D11 (SwapChain + `D3DCompile` HLSL; raw `windows_sys` also includes Blend/DepthStencil/Rasterizer state objects), D3D12, DirectComposition, DXGI 1.4, OpenGL/WGL, DWM, GDI, and WIC.
+- **Networking, security &amp; OS:** safe wrappers across `34` `Win32.*` modules including `BCrypt` (RNG, SHA-256/512, HMAC, AES-GCM), `WinHTTP`, `WinSock` (TCP/UDP/DNS/poll/nonblocking), Named/Anonymous Pipes, Async I/O &amp; IOCP, Memory &amp; FileMapping, Security tokens/privileges, ToolHelp (processes/modules/threads), Diagnostics.Debug, Console, Clipboard, ShellExecuteW &amp; TrayIcon, HiDPI, RawInput &amp; HotKeys, XInput, WASAPI audio, and COM init. Raw `windows_sys` (`47` modules) also covers `Win32.System.Environment` (`Get/SetEnvironmentVariableW`), `ReadDirectoryChangesW`, `SHGetKnownFolderPath`, `EnumWindows`, `Get/SetCursorPos`, `ScreenToClient`, `MonitorFromWindow`, `EnumDisplayMonitors`, and `Get/SetWindowLongPtrW`.
 - **Partial / not yet covered:** `windows_webview` discovers Edge WebView2 Runtime and loads `WebView2Loader.dll` (full `ICoreWebView2*` projections need external metadata not present in `vendor/win32json`); WinRT async/collections, WinUI 3, and Vulkan (`vk.xml`) are not implemented yet.
 
 ## Packages
@@ -114,7 +116,7 @@ Build with `blood build my_app.main -o build\my_app.exe` (or run `blood test --e
 
 | Package | Status | Description |
 | --- | --- | --- |
-| [windows_window](packages/libs/window/readme.md) | Ready | Window class registration, `HWND_MESSAGE`, overlapped, and DWM click-through transparent overlay windows, custom `@c_fn` `WndProc`, message dispatch. |
+| [windows_window](packages/libs/window/readme.md) | Ready | Window class registration, `HWND_MESSAGE`, overlapped, and DWM click-through transparent overlay windows, custom `@c_fn` `WndProc`, queued `WindowEvent` routing (`WM_SIZE`, keys, `WM_CHAR`, mouse, wheel, `WM_CLOSE`), message dispatch. |
 | [windows_pickers](packages/libs/pickers/readme.md) | Ready | Windows Open/Save common file dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
 | [windows_canvas](packages/libs/canvas/readme.md) | Ready | Direct2D wrapper: `ID2D1Factory`, `ID2D1HwndRenderTarget`, solid/gradient brushes, ellipses, rounded rects, `PathGeometry`, transforms, clip, `Layer`, `Bitmap`, WIC bridge. |
 | [windows_text](packages/libs/text/readme.md) | Ready | DirectWrite wrapper: `IDWriteFactory`, `IDWriteTextFormat`, and `IDWriteTextLayout` metrics &amp; word wrapping. |
@@ -125,7 +127,7 @@ Build with `blood build my_app.main -o build\my_app.exe` (or run `blood test --e
 | Package | Status | Description |
 | --- | --- | --- |
 | [windows](packages/libs/windows/readme.md) | Under construction | Idiomatic, validated wrappers for Win32 APIs (34 `Win32.*` modules ready, including `BCrypt`, `WinHTTP`, `WinSock`, `Pipes`, `IOCP`, `FileMapping`, `D3D11`, `D3D12`, `DirectComposition`, `OpenGL`, `WIC`, `DWM`, `WASAPI`, `XInput`, `HiDPI`, `RawInput`, `Security`, `Shell`, and `ToolHelp`). |
-| [windows_sys](packages/libs/sys/readme.md) | Under construction | Raw generated bindings for C-style Win32 APIs and COM vtables (46 `Win32.*` modules / 269 functions across 20 DLLs / 61 COM interfaces ready). |
+| [windows_sys](packages/libs/sys/readme.md) | Under construction | Raw generated bindings for C-style Win32 APIs and COM vtables (47 `Win32.*` modules / 281 functions across 20 DLLs / 64 COM interfaces ready). |
 
 ### Code generation and metadata
 
@@ -151,7 +153,7 @@ Build with `blood build my_app.main -o build\my_app.exe` (or run `blood test --e
 | [windows_registry_tests](packages/tests/registry/package.blood) | Live Windows tests reading `HKLM` and round-tripping values under `HKCU`. |
 | [windows_services_tests](packages/tests/services/package.blood) | Pure VM state decoding tests and live SCM query against `EventLog`. |
 | [windows_version_tests](packages/tests/version/package.blood) | Pure VM version comparison tests and live `RtlGetVersion` test. |
-| [windows_window_tests](packages/tests/window/package.blood) | Live headless `HWND_MESSAGE` class registration, title, and message dispatch tests. |
+| [windows_window_tests](packages/tests/window/package.blood) | Pure `decode_event` tests plus live `HWND_MESSAGE` registration, title, message dispatch, and `events WndProc` queue tests. |
 | [windows_pickers_tests](packages/tests/pickers/package.blood) | Pure VM filter encoding tests, `CommDlgExtendedError`, and live COM `IFileOpenDialog` test. |
 | [windows_canvas_tests](packages/tests/canvas/package.blood) | Live Windows Direct2D tests: `ID2D1Factory`, COM sret, `HwndRenderTarget`, solid/gradient brushes, ellipses, rounded rects, `PathGeometry`, transforms, clip, `Layer`, `Bitmap`, `TextLayout` (`@tag("ffi")`). |
 | [windows_text_tests](packages/tests/text/package.blood) | Live Windows DirectWrite `IDWriteFactory`, system font collection, `IDWriteTextFormat`, and `IDWriteTextLayout` tests (`@tag("ffi")`). |
