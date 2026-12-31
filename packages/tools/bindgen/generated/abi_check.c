@@ -1132,6 +1132,7 @@ _Static_assert((int64_t)(ERROR_PARTIAL_COPY) == (int64_t)(299U), "ERROR_PARTIAL_
 _Static_assert((int64_t)(ERROR_MORE_DATA) == (int64_t)(234U), "ERROR_MORE_DATA");
 _Static_assert((int64_t)(ERROR_NO_MORE_ITEMS) == (int64_t)(259U), "ERROR_NO_MORE_ITEMS");
 _Static_assert((int64_t)(ERROR_IO_PENDING) == (int64_t)(997U), "ERROR_IO_PENDING");
+_Static_assert((int64_t)(ERROR_ALREADY_EXISTS) == (int64_t)(183U), "ERROR_ALREADY_EXISTS");
 _Static_assert((int64_t)(WAIT_TIMEOUT) == (int64_t)(258U), "WAIT_TIMEOUT");
 _Static_assert((int64_t)(HANDLE_FLAG_INHERIT) == (int64_t)(1U), "HANDLE_FLAG_INHERIT");
 _Static_assert((int64_t)(HANDLE_FLAG_PROTECT_FROM_CLOSE) == (int64_t)(2U), "HANDLE_FLAG_PROTECT_FROM_CLOSE");
@@ -1717,6 +1718,7 @@ _Static_assert((int64_t)(FOF_NOERRORUI) == (int64_t)(1024U), "FOF_NOERRORUI");
 _Static_assert((int64_t)(SEE_MASK_NOCLOSEPROCESS) == (int64_t)(64U), "SEE_MASK_NOCLOSEPROCESS");
 _Static_assert((int64_t)(SEE_MASK_FLAG_NO_UI) == (int64_t)(1024U), "SEE_MASK_FLAG_NO_UI");
 _Static_assert((int64_t)(SEE_MASK_NOASYNC) == (int64_t)(256U), "SEE_MASK_NOASYNC");
+_Static_assert((int64_t)(NIIF_INFO) == (int64_t)(1U), "NIIF_INFO");
 _Static_assert((int64_t)(FOS_OVERWRITEPROMPT) == (int64_t)(2U), "FOS_OVERWRITEPROMPT");
 _Static_assert((int64_t)(FOS_NOCHANGEDIR) == (int64_t)(8U), "FOS_NOCHANGEDIR");
 _Static_assert((int64_t)(FOS_PICKFOLDERS) == (int64_t)(32U), "FOS_PICKFOLDERS");
@@ -1729,6 +1731,7 @@ _Static_assert((int64_t)(NIM_DELETE) == (int64_t)(2U), "NIM_DELETE");
 _Static_assert((int64_t)(NIF_MESSAGE) == (int64_t)(1U), "NIF_MESSAGE");
 _Static_assert((int64_t)(NIF_ICON) == (int64_t)(2U), "NIF_ICON");
 _Static_assert((int64_t)(NIF_TIP) == (int64_t)(4U), "NIF_TIP");
+_Static_assert((int64_t)(NIF_INFO) == (int64_t)(16U), "NIF_INFO");
 _Static_assert((int64_t)(SIGDN_FILESYSPATH) == (int64_t)(-2147123200), "SIGDN_FILESYSPATH");
 _Static_assert((int64_t)(QUNS_NOT_PRESENT) == (int64_t)(1), "QUNS_NOT_PRESENT");
 _Static_assert((int64_t)(QUNS_BUSY) == (int64_t)(2), "QUNS_BUSY");
@@ -2216,6 +2219,6 @@ int main(void) {
     if (memcmp(&c_FileOpenDialog, &CLSID_FileOpenDialog, sizeof(GUID)) != 0) { return 3; }
     const GUID c_FileSaveDialog = { 0xC0B4E2F3U, 0xBA21U, 0x4773U, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
     if (memcmp(&c_FileSaveDialog, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) { return 3; }
-    printf("ok: verified 135 structs, 885 constants, 96 COM vtbl slots, 11 GUIDs, and 51 DLL exports against Windows SDK\n");
+    printf("ok: verified 135 structs, 888 constants, 96 COM vtbl slots, 11 GUIDs, and 51 DLL exports against Windows SDK\n");
     return 0;
 }

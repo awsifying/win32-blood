@@ -37,6 +37,7 @@
           "ERROR_MORE_DATA",
           "ERROR_NO_MORE_ITEMS",
           "ERROR_IO_PENDING",
+          "ERROR_ALREADY_EXISTS",
           "WAIT_TIMEOUT"
         ],
         "HANDLE_FLAGS": [
@@ -2392,7 +2393,8 @@
         "NOTIFY_ICON_DATA_FLAGS": [
           "NIF_MESSAGE",
           "NIF_ICON",
-          "NIF_TIP"
+          "NIF_TIP",
+          "NIF_INFO"
         ],
         "SIGDN": [
           "SIGDN_FILESYSPATH"
@@ -2454,7 +2456,8 @@
         "SHCreateMemStream",
         "Shell_NotifyIconGetRect",
         "DragAcceptFiles",
-        "DragFinish"
+        "DragFinish",
+        "SetCurrentProcessExplicitAppUserModelID"
       ],
       "structs": [
         "NOTIFYICONDATAW",
@@ -2477,7 +2480,8 @@
         "FOF_NOERRORUI",
         "SEE_MASK_NOCLOSEPROCESS",
         "SEE_MASK_FLAG_NO_UI",
-        "SEE_MASK_NOASYNC"
+        "SEE_MASK_NOASYNC",
+        "NIIF_INFO"
       ]
     },
     "Win32.UI.WindowsAndMessaging": {
@@ -2808,6 +2812,7 @@
         "SetMenuDefaultItem",
         "DestroyMenu",
         "LoadIconW",
+        "DestroyIcon",
         "LoadImageW",
         "RegisterWindowMessageW",
         "PostThreadMessageW",
@@ -2936,7 +2941,8 @@
         "RoInitialize",
         "RoGetActivationFactory",
         "WindowsCreateString",
-        "WindowsDeleteString"
+        "WindowsDeleteString",
+        "WindowsGetStringRawBuffer"
       ]
     },
     "Win32.System.WinRT.Direct3D11": {

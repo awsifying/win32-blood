@@ -31,3 +31,7 @@ pub fn windows_create_string(
 pub fn windows_delete_string(string: windows_core.Hstring) -> i32 needs { windows_sys_media.WinRtString } {
     windows_sys_media.WinRtString.windows_delete_string(string)
 }
+/// Win32 `WindowsGetStringRawBuffer` (`api-ms-win-core-winrt-string-l1-1-0.dll`).
+pub fn windows_get_string_raw_buffer(string: windows_core.Hstring, length: Option<std.ffi.MutPtr<u32>>) -> Option<std.ffi.Ptr<u16>> needs { windows_sys_media.WinRtString } {
+    windows_sys_media.WinRtString.windows_get_string_raw_buffer(string, length)
+}

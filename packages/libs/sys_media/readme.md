@@ -7,7 +7,7 @@ Win32 Media, MediaFoundation, Audio, WinRT, and XboxController FFI bindings.
 ## Summary
 
 - **Modules**: 5
-- **Functions**: 30
+- **Functions**: 31
 - **Structs**: 6
 - **COM interfaces**: 5
 - **Dependencies**: `windows_core`

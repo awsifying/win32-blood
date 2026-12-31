@@ -23,6 +23,7 @@ Package {
             "RoInitialize",
             "WindowsCreateString",
             "WindowsDeleteString",
+            "WindowsGetStringRawBuffer",
             "XInputGetCapabilities",
             "XInputGetState",
             "XInputSetState",

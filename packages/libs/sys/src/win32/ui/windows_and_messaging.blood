@@ -832,6 +832,10 @@ pub fn destroy_menu(h_menu: windows_core.Hmenu) -> i32 needs { windows_sys.User3
 pub fn load_icon_w(h_instance: windows_core.Hinstance, lp_icon_name: [u16]) -> windows_core.Hicon needs { windows_sys.User32 } {
     windows_sys.User32.load_icon_w(h_instance, lp_icon_name)
 }
+/// Win32 `DestroyIcon` (`USER32.dll`), sets LastError on failure.
+pub fn destroy_icon(h_icon: windows_core.Hicon) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.destroy_icon(h_icon)
+}
 /// Win32 `LoadImageW` (`USER32.dll`), sets LastError on failure.
 pub fn load_image_w(
     h_inst: windows_core.Hinstance,

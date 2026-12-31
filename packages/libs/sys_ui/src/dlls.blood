@@ -325,6 +325,8 @@ pub shareable extern service Shell32 {
     fn drag_accept_files(h_wnd: windows_core.Hwnd, f_accept: i32) = "DragAcceptFiles"
     @target(os: "windows")
     fn drag_finish(h_drop: windows_core.Hdrop) = "DragFinish"
+    @target(os: "windows")
+    fn set_current_process_explicit_app_user_model_id(@ptr app_id: [u16]) -> i32 = "SetCurrentProcessExplicitAppUserModelID"
 }
 
 pub shareable extern service Shlwapi {
@@ -744,6 +746,8 @@ pub shareable extern service User32 {
     fn destroy_menu(h_menu: windows_core.Hmenu) -> i32 = "DestroyMenu"
     @target(os: "windows")
     fn load_icon_w(h_instance: windows_core.Hinstance, @ptr lp_icon_name: [u16]) -> windows_core.Hicon = "LoadIconW"
+    @target(os: "windows")
+    fn destroy_icon(h_icon: windows_core.Hicon) -> i32 = "DestroyIcon"
     @target(os: "windows")
     fn load_image_w(
         h_inst: windows_core.Hinstance,

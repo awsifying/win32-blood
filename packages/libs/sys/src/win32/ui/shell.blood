@@ -28,6 +28,8 @@ pub const SEE_MASK_NOCLOSEPROCESS: u32 = 0x40
 pub const SEE_MASK_FLAG_NO_UI: u32 = 0x400
 /// Win32 constant `SEE_MASK_NOASYNC`.
 pub const SEE_MASK_NOASYNC: u32 = 0x100
+/// Win32 constant `NIIF_INFO`.
+pub const NIIF_INFO: u32 = 1
 /// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_OVERWRITEPROMPT`.
 pub const FOS_OVERWRITEPROMPT: u32 = 2
 /// Win32 `FILEOPENDIALOGOPTIONS` value `FOS_NOCHANGEDIR`.
@@ -52,6 +54,8 @@ pub const NIF_MESSAGE: u32 = 1
 pub const NIF_ICON: u32 = 2
 /// Win32 `NOTIFY_ICON_DATA_FLAGS` value `NIF_TIP`.
 pub const NIF_TIP: u32 = 4
+/// Win32 `NOTIFY_ICON_DATA_FLAGS` value `NIF_INFO`.
+pub const NIF_INFO: u32 = 0x10
 /// Win32 `SIGDN` value `SIGDN_FILESYSPATH`.
 pub const SIGDN_FILESYSPATH: i32 = -2147123200
 /// Win32 `QUERY_USER_NOTIFICATION_STATE` value `QUNS_NOT_PRESENT`.
@@ -389,4 +393,8 @@ pub fn drag_accept_files(h_wnd: windows_core.Hwnd, f_accept: i32) needs { window
 /// Win32 `DragFinish` (`SHELL32.dll`).
 pub fn drag_finish(h_drop: windows_core.Hdrop) needs { windows_sys.Shell32 } {
     windows_sys.Shell32.drag_finish(h_drop)
+}
+/// Win32 `SetCurrentProcessExplicitAppUserModelID` (`SHELL32.dll`).
+pub fn set_current_process_explicit_app_user_model_id(app_id: [u16]) -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.set_current_process_explicit_app_user_model_id(app_id)
 }

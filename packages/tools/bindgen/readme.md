@@ -51,4 +51,4 @@ python packages/tools/bindgen/verify_sdk_abi.py
 ## Verification scope
 
 - **Target architecture:** `X64`
-- **Verified against:** Blood `0.0.28`, MSVC `14.52.37025`, Windows SDK `10.0.26100.0` (`135` structs, `885` constants, `96` COM vtbl slots, `11` GUIDs, `51` DLL exports, `34` import libraries)
+- **Verified against:** Blood `0.0.28`, MSVC `14.52.37025`, Windows SDK `10.0.26100.0` (`135` structs, `888` constants, `96` COM vtbl slots, `11` GUIDs, `51` DLL exports, `34` import libraries)

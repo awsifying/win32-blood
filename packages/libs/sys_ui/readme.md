@@ -7,7 +7,7 @@ Win32 UI, GDI, DWM, COM, and OLE FFI bindings.
 ## Summary
 
 - **Modules**: 15
-- **Functions**: 213
+- **Functions**: 215
 - **Structs**: 37
 - **COM interfaces**: 7
 - **Dependencies**: `windows_core`, `windows_sys_core`

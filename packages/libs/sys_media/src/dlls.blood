@@ -124,6 +124,8 @@ pub shareable extern service WinRtString {
     ) -> i32 = "WindowsCreateString"
     @target(os: "windows")
     fn windows_delete_string(string: windows_core.Hstring) -> i32 = "WindowsDeleteString"
+    @target(os: "windows")
+    fn windows_get_string_raw_buffer(string: windows_core.Hstring, length: Option<std.ffi.MutPtr<u32>>) -> Option<std.ffi.Ptr<u16>> = "WindowsGetStringRawBuffer"
 }
 
 pub shareable extern service XInput {
