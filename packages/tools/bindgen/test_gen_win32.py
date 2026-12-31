@@ -83,9 +83,93 @@ class TestNamingAndLayout(unittest.TestCase):
 
     def test_sys_package_includes_all_linked_dll_libs(self) -> None:
         pkg_text = gen_win32.SYS_PKG_PATH.read_text(encoding="utf-8")
-        for lib in ("advapi32", "avrt", "bcrypt", "comctl32", "comdlg32", "crypt32", "d2d1", "d3d11", "d3d12", "d3dcompiler", "dcomp", "dwmapi", "dwrite", "dxgi", "gdi32", "imm32", "iphlpapi", "kernel32", "mfplat", "mfreadwrite", "mmdevapi", "ole32", "oleaut32", "opengl32", "runtimeobject", "shell32", "shlwapi", "user32", "winhttp", "winmm", "ws2_32", "xinput"):
+        for lib in gen_win32.collect_linked_libs(gen_win32.load_manifest()):
             self.assertIn(f'"{lib}"', pkg_text)
         self.assertIn('"@indirect"', pkg_text)
+
+    def test_auto_enum_and_function_pointer_resolution(self) -> None:
+        fake_types = {
+            "FAKE_ENUM": {"Kind": "Enum", "IntegerBase": "Int32"},
+            "FAKE_CALLBACK": {"Kind": "FunctionPointer"},
+        }
+        enum_param = {
+            "Name": "mode",
+            "Attrs": ["In"],
+            "Type": {"Kind": "ApiRef", "Name": "FAKE_ENUM"},
+        }
+        enum_array_param = {
+            "Name": "modes",
+            "Attrs": ["In", "Const"],
+            "Type": {"Kind": "LPArray", "Child": {"Kind": "ApiRef", "Name": "FAKE_ENUM"}},
+        }
+        cb_param = {
+            "Name": "callback",
+            "Attrs": ["In", "Optional"],
+            "Type": {"Kind": "ApiRef", "Name": "FAKE_CALLBACK"},
+        }
+        self.assertEqual(gen_win32.resolve_param(enum_param, fake_types, None, "FakeFn").fn_decl, "mode: i32")
+        self.assertEqual(gen_win32.resolve_param(enum_array_param, fake_types, None, "FakeFn").fn_decl, "modes: [i32]")
+        self.assertEqual(gen_win32.resolve_param(cb_param, fake_types, None, "FakeFn").fn_decl, "callback: u64")
+        self.assertEqual(gen_win32.resolve_return_type({"Kind": "ApiRef", "Name": "FAKE_CALLBACK"}, fake_types), "u64")
+
+    def test_auto_dll_service_and_link_lib(self) -> None:
+        self.assertEqual(gen_win32.resolve_dll_link_lib("WTSAPI32.dll"), "wtsapi32")
+        self.assertEqual(gen_win32.resolve_dll_service_name("WTSAPI32.dll"), "Wtsapi32")
+        self.assertEqual(gen_win32.resolve_dll_link_lib("D3DCOMPILER_47.dll"), "d3dcompiler")
+        self.assertEqual(gen_win32.resolve_dll_service_name("WS2_32.dll"), "Ws2_32")
+
+    def test_auto_opaque_struct_pointer_and_lparray(self) -> None:
+        fake_types = {
+            "UNMANIFESTED_STRUCT": {"Kind": "Struct", "Name": "UNMANIFESTED_STRUCT", "Fields": []},
+            "UNMANIFESTED_UNION": {"Kind": "Union", "Name": "UNMANIFESTED_UNION", "Fields": []},
+        }
+        p_const = {
+            "Name": "cfg",
+            "Attrs": ["In", "Const", "Optional"],
+            "Type": {"Kind": "PointerTo", "Child": {"Kind": "ApiRef", "Name": "UNMANIFESTED_STRUCT"}},
+        }
+        p_mut = {
+            "Name": "outVal",
+            "Attrs": ["In", "Out", "Optional"],
+            "Type": {"Kind": "PointerTo", "Child": {"Kind": "ApiRef", "Name": "UNMANIFESTED_UNION"}},
+        }
+        p_arr = {
+            "Name": "items",
+            "Attrs": ["Out", "Optional"],
+            "Type": {"Kind": "LPArray", "Child": {"Kind": "ApiRef", "Name": "UNMANIFESTED_STRUCT"}},
+        }
+        self.assertEqual(gen_win32.resolve_param(p_const, fake_types, None, "FakeFn").fn_decl, "cfg: Option<std.ffi.Ptr<u8>>")
+        self.assertEqual(gen_win32.resolve_param(p_mut, fake_types, None, "FakeFn").fn_decl, "out_val: Option<std.ffi.MutPtr<u8>>")
+        self.assertEqual(gen_win32.resolve_param(p_arr, fake_types, None, "FakeFn").fn_decl, "items: Option<std.ffi.MutPtr<u8>>")
+
+    def test_auto_handle_detection_and_rendering(self) -> None:
+        fake_types = {
+            "HHOOK": {
+                "Kind": "NativeTypedef",
+                "Def": {"Kind": "Native", "Name": "IntPtr"},
+                "InvalidHandleValues": [0],
+            }
+        }
+        auto_handles: dict[str, str] = {}
+        self.assertEqual(gen_win32.resolve_handle_type("HHOOK", fake_types, auto_handles), "windows_core.Hhook")
+        self.assertEqual(auto_handles, {"HHOOK": "windows_core.Hhook"})
+        rendered = gen_win32.render_handles_gen_blood(auto_handles, "0" * 40, "test", "X64")
+        self.assertIn("pub struct Hhook {", rendered)
+        self.assertIn("pub fn Hhook.null() -> Hhook", rendered)
+
+    def test_api_filename_to_namespace_matches_all_manifest_modules(self) -> None:
+        manifest = gen_win32.load_manifest()
+        for mod_key, cfg in manifest["modules"].items():
+            ns, out = gen_win32.api_filename_to_namespace_and_output(cfg["api"])
+            self.assertEqual(ns, cfg["namespace"], mod_key)
+            self.assertEqual(out, cfg["output"], mod_key)
+
+    def test_cli_add_dry_run_resolves_real_win32_symbol(self) -> None:
+        before = gen_win32.MANIFEST_PATH.read_text(encoding="utf-8")
+        rc = gen_win32.main(["add", "WTSQuerySessionInformationW", "--dry-run"])
+        after = gen_win32.MANIFEST_PATH.read_text(encoding="utf-8")
+        self.assertEqual(rc, 0)
+        self.assertEqual(before, after)
 
     def test_auto_struct_name_and_pack1_layout(self) -> None:
         self.assertEqual(gen_win32.auto_struct_name("DXGI_SWAP_CHAIN_DESC1"), "DxgiSwapChainDesc1")
