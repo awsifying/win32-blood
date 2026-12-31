@@ -366,6 +366,19 @@ class TestGenerationConsistency(unittest.TestCase):
         )
         self.assertEqual((essp.size, essp.align), (56, 8))
 
+    def test_cmd_generate_skips_unchanged_crlf_files(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp) / "sample.blood"
+            tmp_path.write_bytes(b"namespace demo\r\npub const X: u32 = 1\r\n")
+            fake_outputs = {tmp_path: "namespace demo\npub const X: u32 = 1\n"}
+            with mock.patch.object(gen_win32, "build_all_outputs", return_value=fake_outputs):
+                rc = gen_win32.cmd_generate({})
+            self.assertEqual(rc, 0)
+            self.assertEqual(tmp_path.read_bytes(), b"namespace demo\r\npub const X: u32 = 1\r\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2595,10 +2595,18 @@ def build_all_outputs(manifest: dict[str, Any]) -> dict[pathlib.Path, str]:
 
 def cmd_generate(manifest: dict[str, Any]) -> int:
     outputs = build_all_outputs(manifest)
+    written = 0
     for path, content in outputs.items():
+        if path.exists():
+            actual = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            if actual == content:
+                continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
+        written += 1
         print(f"wrote {path.relative_to(ROOT)} ({len(content)} bytes)")
+    if written == 0:
+        print(f"ok: all {len(outputs)} generated files are already up to date")
     return 0
 
 
