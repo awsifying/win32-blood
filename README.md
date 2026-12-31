@@ -15,8 +15,8 @@
 <p>
   <a href="#highlights">Highlights</a> ·
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#whats-included">What's Included</a> ·
   <a href="#packages">Packages</a> ·
-  <a href="#status">Status</a> ·
   <a href="#prerequisites">Prerequisites</a>
 </p>
 
@@ -24,85 +24,89 @@
 
 ---
 
-`win32-blood` gives Blood direct, ABI-verified access to Windows system DLLs and COM interfaces — from windowing, Direct2D/DirectWrite, and Direct3D 11/12 to registry, networking, cryptography, and services — organized into **4 trust-boundary layers** (`7` library packages total, zero extra `.Path` or unnecessary callback grants).
+`win32-blood` provides ABI-verified Windows API and COM bindings for Blood — covering windowing, Direct2D/DirectWrite, Direct3D 11/12, registry, networking, cryptography, audio, and system services.
 
-Use [windows_core](packages/libs/core/readme.md) for pure Blood types, [windows](packages/libs/windows/readme.md) for idiomatic Win32 wrappers (including `registry`, `services`, `time`, `version`, `canvas`, and `text`), [windows_sys](packages/libs/sys/readme.md) for raw generated bindings, and opt into the isolated C-shim packages only when you need Win32 callbacks.
+Start with [windows](packages/libs/windows/readme.md) for safe idiomatic wrappers, use [windows_sys](packages/libs/sys/readme.md) for raw `Win32.*` bindings, or add new APIs with [bindgen](packages/tools/bindgen/readme.md).
 
 ## Highlights
 
-| Metric | Details |
+| Feature | Details |
 | --- | --- |
-| **No guessed FFI** | Skip hand-writing (or letting AI hallucinate) Win32 structs, GUIDs, and COM vtable indices that crash with `0xC0000005` — everything is generated from metadata and already tested, so you and your coding agent go straight to building the app. |
-| **SDK-verified ABI** | `91` `@repr(C)` structs, `584` constants, `64` COM interfaces (`174` `@indirect` vtable slots), and `281` functions across `20` DLLs — checked (`sizeof`, `alignof`, `offsetof`, GUIDs, exports) against Windows SDK `windows.h` via MSVC x64. |
-| **4-layer Blood trust model** | `windows_core` is 100% pure Blood (`0` grants). `windows_sys` and `windows` need `allow_ffi: true` with `0` `allow_callbacks`. Callback permissions live exclusively in `windows_window`, `windows_threading`, and `windows_com_server`. |
-| **COM client &amp; server** | `IUnknown`, generated `com_query_interface` / `com_add_ref` / `com_release` helpers, `@indirect` vtable dispatch, MSVC x64 struct-return (`sret`), and opt-in `@c_fn` COM servers in `windows_com_server`. |
-| **Native in-package tests** | Sibling `*_tests.blood` files live directly inside each library package — no duplicate test workspace members, and external consumers never fetch `test_deps`. |
+| **No guessed FFI** | Structs, constants, GUIDs, and COM vtables are generated from metadata so neither you nor your coding agent hits `0xC0000005` from guessed layouts. |
+| **SDK-verified ABI** | `91` structs, `584` constants, `64` COM interfaces, and `281` functions across `20` DLLs checked against Windows SDK `windows.h` via MSVC x64. |
+| **Direct Win32 &amp; COM** | Talks straight to Windows system DLLs with Blood's typed effects (`needs` / `fails`), including COM vtable dispatch and Win32 callbacks. |
+| **Minimal permissions** | Core types require no FFI grants, standard wrappers require no callback permissions, and Win32 callbacks live only in opt-in packages. |
 
 ## Quick Start
 
-Add the packages you need via Git:
+Add the packages you need:
 
 ```sh
 blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows_core --path packages/libs/core
 blood pkg add github:awsifying/win32-blood@v0.2.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
-Blood prints the single transitive `Grant` block for `windows_sys` (`allow_ffi: true`, **zero** `allow_callbacks`).
-
 Then call Win32 APIs inside `provide` in `src/main.blood`:
 
 ```blood
 namespace my_app
 
-pub fn main() -> u8 fails { std.sys.IoError, windows_core.Error } {
-    provide { std.sys.Host, std.Unsafe, windows_sys.Kernel32, windows_sys.ComVtbl } {
-        let ver: windows.version.OsVersion = windows.version.OsVersion.current()?
-        std.sys.Stdio.write_out("Windows $ver\n")?
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host, windows_sys.Kernel32 } {
+        let pid: u32 = windows.win32.system.threading.current_process_id()
+        let now: windows.time.DateTime = windows.time.DateTime.now()
+        std.sys.Stdio.write_out("PID: $pid\nUTC: $now\n")?
         0
     }
 }
 ```
 
-Build with `blood build my_app.main -o build\my_app.exe` (or run `blood test --engine native` inside this repo). Note: `v0.1.0` predates the 4-layer architecture and Git install fixes — use `v0.2.0` or the latest commit.
+Build with `blood build my_app.main -o build\my_app.exe`.
 
-## Status
+## What's Included
 
-> **Under construction:** `win32-blood` is actively being expanded. Everything listed under *Ready today* compiles cleanly, passes Windows SDK x64 ABI verification, and runs against live Windows (`27` VM tests + `87` native tests passing).
+> **Active development:** Ready to use today — every binding below compiles cleanly, passes Windows SDK x64 ABI verification, and is tested on live Windows (`27` VM + `87` native tests), while additional Win32 APIs continue to be added.
 
-- **Layer 1 — Pure Blood:** `windows_core` (`23` distinct opaque handles including `Hmonitor`, `BOOL`/`BOOLEAN`, `Guid`, `IUnknown`, `Error`/`Hresult`, `ERROR_*`/`WAIT_*`/`S_*`/`E_*` constants, `wide` UTF-8 ↔ UTF-16LE codec, and `WideString`). Zero FFI, zero C, zero callbacks.
-- **Layer 2 — Raw generated FFI:** `windows_sys` (`47` `Win32.*` modules, `281` functions across `20` DLLs, `64` COM interfaces with `174` `@indirect` vtable slots, `com_vtable_slot`/`com_query_interface`/`com_add_ref`/`com_release`, and `Win32.System.Environment`, `ReadDirectoryChangesW`, `SHGetKnownFolderPath`, `EnumWindows`, `Get/SetCursorPos`, `ScreenToClient`, `MonitorFromWindow`, `EnumDisplayMonitors`, `Get/SetWindowLongPtrW`, D3D11 Blend/DepthStencil/Rasterizer state objects).
-- **Layer 3 — Safe Win32 wrappers (zero C, zero callbacks):** `windows` covers `34` `Win32.*` modules (`BCrypt`, `WinHTTP`, `WinSock`, Pipes, IOCP, Memory &amp; `FileMapping`, `Library` / `resolve` in `library_loader`, Security tokens/privileges, `ToolHelp`, `Diagnostics.Debug`, Console, Clipboard, `ShellExecuteW` &amp; TrayIcon, `HiDPI`, `RawInput` &amp; HotKeys, `XInput`, `WASAPI`, COM init, `D3D11`, `D3D12`, `DirectComposition`, `DXGI 1.4`, `OpenGL`/WGL, `DWM`, `GDI`, `WIC`) plus folded submodules `windows.registry`, `windows.services`, `windows.time`, `windows.version`, `windows.canvas`, and `windows.text`.
-- **Layer 4 — Opt-in C shims &amp; `@c_fn` callbacks:** `windows_window` (overlapped, `HWND_MESSAGE`, DWM click-through overlays, custom `@c_fn` `WndProc`, queued `WindowEvent` routing via `register_events`/`poll_event`/`decode_event`), `windows_pickers` (`comdlg32` + COM `IFileOpenDialog`/`IFileSaveDialog`, zero callbacks), `windows_threading` (`Event`, `Mutex`, Thread Pool with `@c_fn` callbacks), and `windows_com_server` (Blood-authored `IUnknown` and `IFileDialogEvents` COM servers).
-- **Not yet covered:** `ICoreWebView2*` projections (need external metadata not present in `vendor/win32json`), WinRT async/collections, WinUI 3, and Vulkan (`vk.xml`).
+| Area | Ready to use |
+| --- | --- |
+| **3D Graphics &amp; GPU** | Direct3D 11 (`SwapChain`, HLSL `D3DCompile`, pipeline states), Direct3D 12, DXGI 1.4, DirectComposition, OpenGL / WGL |
+| **2D, Text &amp; Imaging** | Direct2D (render targets, brushes, gradients, paths, layers, bitmaps), DirectWrite (`TextFormat`, `TextLayout`), WIC image decoding, GDI, DWM |
+| **Windowing &amp; UI** | Native windows (`overlapped`, `HWND_MESSAGE`), transparent click-through DWM overlays, queued input/resize events, custom `WndProc`, Open/Save file dialogs (`comdlg32` &amp; COM), HiDPI, Tray icons &amp; `ShellExecuteW` |
+| **Networking &amp; Security** | WinHTTP (system HTTPS/TLS), WinSock (TCP, UDP, DNS, non-blocking, `WSAPoll`), BCrypt CNG (RNG, SHA-256/512, HMAC, AES-GCM), process tokens &amp; privileges |
+| **System &amp; Storage** | OS version (`RtlGetVersion`), Time/`FILETIME`, Registry, Service Control Manager, Threading (`Event`, `Mutex`, Thread Pool), dynamic DLL loading, ToolHelp (processes/modules/threads), Memory &amp; FileMapping, Named/Anonymous Pipes, Async I/O &amp; IOCP, Environment, Console, Clipboard |
+| **Audio &amp; Input** | WASAPI audio, RawInput, global hotkeys, keyboard/mouse input, XInput controllers |
+| **COM** | `IUnknown` client dispatch, `sret` struct returns, and opt-in Blood-authored COM servers |
+
+**Planned / not yet covered:** WebView2 COM interfaces, WinRT async/collections, WinUI 3, and Vulkan.
 
 ## Packages
 
-### 4-Layer Library Architecture (7 packages)
+### Libraries
 
-| Package | Layer / Trust Boundary | Status | Description |
-| --- | --- | --- | --- |
-| [windows_core](packages/libs/core/readme.md) | Pure Blood (`0` FFI, `0` grants) | Ready | Distinct opaque handles, `BOOL`/`BOOLEAN`, `Guid`, `IUnknown`, `Error`/`Hresult`, `wide` codec, and `WideString`. |
-| [windows_sys](packages/libs/sys/readme.md) | `allow_ffi: true` (`0` C, `0` callbacks) | Under construction | Auto-generated raw Win32 bindings and COM vtables (`47` modules / `281` funcs / `20` DLLs / `64` COM interfaces). |
-| [windows](packages/libs/windows/readme.md) | `windows_sys` (`0` C, `0` callbacks) | Under construction | Safe idiomatic wrappers across `34` `Win32.*` modules plus `registry`, `services`, `time`, `version`, `canvas`, and `text`. |
-| [windows_window](packages/libs/window/readme.md) | C shim + `3` `@c_fn` callbacks | Ready | Window registration, `HWND_MESSAGE`, overlapped &amp; DWM overlay windows, custom `WndProc`, queued `WindowEvent` routing. |
-| [windows_pickers](packages/libs/pickers/readme.md) | C shim (`0` callbacks) | Ready | Open/Save common file dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
-| [windows_threading](packages/libs/threading/readme.md) | C shim + `1` `@c_fn` callback | Ready | Safe wrappers over Win32 `Event`, `Mutex`, and the Windows thread pool (`CreateThreadpool`). |
-| [windows_com_server](packages/libs/com_server/readme.md) | C shim + `10` `@c_fn` callbacks | Ready | Opt-in Blood-authored COM servers (`IUnknown` and `IFileDialogEvents`). |
+| Package | Status | Description |
+| --- | --- | --- |
+| [windows](packages/libs/windows/readme.md) | Ready (expanding) | Safe idiomatic wrappers for Win32 APIs, Registry, Services, Time, OS Version, Direct2D, and DirectWrite. |
+| [windows_sys](packages/libs/sys/readme.md) | Ready (expanding) | Generated raw `Win32.*` bindings and COM vtables across `20` system DLLs. |
+| [windows_core](packages/libs/core/readme.md) | Ready | Shared handles, `BOOL`/`BOOLEAN`, `Guid`, `IUnknown`, `Error`/`Hresult`, and UTF-16 helpers. |
+| [windows_window](packages/libs/window/readme.md) | Ready | Window registration, overlapped and DWM overlay windows, custom `WndProc`, and queued window events. |
+| [windows_pickers](packages/libs/pickers/readme.md) | Ready | Open/Save common file dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
+| [windows_threading](packages/libs/threading/readme.md) | Ready | Safe wrappers over Win32 `Event`, `Mutex`, and the Windows thread pool. |
+| [windows_com_server](packages/libs/com_server/readme.md) | Ready | Opt-in helpers for authoring `IUnknown` and `IFileDialogEvents` COM objects in Blood. |
 
 ### Code generation and metadata
 
 | Package / Tool | Status | Description |
 | --- | --- | --- |
-| [bindgen](packages/tools/bindgen/readme.md) | Ready | Generates `windows_sys`, `layout_tests.blood`, and Windows SDK `_Static_assert` checks from JSON metadata. |
+| [bindgen](packages/tools/bindgen/readme.md) | Ready | Generates `windows_sys`, layout tests, and Windows SDK `_Static_assert` checks from JSON metadata. |
 | [vendor/win32json](vendor/win32json/) | Ready | Pinned Win32 JSON API metadata submodule. |
 
-### Samples (3 packages)
+### Samples
 
 | Package | Description |
 | --- | --- |
-| [win32_sample_basic](packages/samples/basic/src/main.blood) | Runnable sample printing OS version, UTC timestamp, PID, screen size, process count, resolved symbol, and desktop rect. |
-| [win32_sample_pickers](packages/samples/pickers/src/main.blood) | Interactive sample demonstrating `OpenFileDialog` with `.txt` / `*.*` filters. |
-| [win32_sample_demo](packages/samples/demo/src/main.blood) | Live smoke demo exercising OS version, Registry, DXGI, Direct2D, DirectWrite, SCM, ThreadPool, custom `WndProc`, and optional `--popup` `MessageBoxW`. |
+| [win32_sample_basic](packages/samples/basic/src/main.blood) | Prints OS version, UTC timestamp, PID, screen size, process count, resolved symbol, and desktop rect. |
+| [win32_sample_pickers](packages/samples/pickers/src/main.blood) | Interactive `OpenFileDialog` example with `.txt` / `*.*` filters. |
+| [win32_sample_demo](packages/samples/demo/src/main.blood) | Smoke demo exercising OS version, Registry, DXGI, Direct2D, DirectWrite, SCM, ThreadPool, custom `WndProc`, and optional `--popup` `MessageBoxW`. |
 
 ## Prerequisites
 
