@@ -40,3 +40,13 @@ pub fn create_pipe(
 pub fn get_named_pipe_server_process_id(pipe: windows_core.Handle, mut server_process_id: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_named_pipe_server_process_id(pipe, mut server_process_id)
 }
+pub fn peek_named_pipe(
+    h_named_pipe: windows_core.Handle,
+    lp_buffer: Option<std.ffi.MutPtr<u8>>,
+    n_buffer_size: u32,
+    lp_bytes_read: Option<std.ffi.MutPtr<u32>>,
+    lp_total_bytes_avail: Option<std.ffi.MutPtr<u32>>,
+    lp_bytes_left_this_message: Option<std.ffi.MutPtr<u32>>,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.peek_named_pipe(h_named_pipe, lp_buffer, n_buffer_size, lp_bytes_read, lp_total_bytes_avail, lp_bytes_left_this_message)
+}

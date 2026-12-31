@@ -1011,6 +1011,7 @@ _Static_assert((int64_t)(ERROR_NO_MORE_FILES) == (int64_t)(18U), "ERROR_NO_MORE_
 _Static_assert((int64_t)(ERROR_PARTIAL_COPY) == (int64_t)(299U), "ERROR_PARTIAL_COPY");
 _Static_assert((int64_t)(ERROR_MORE_DATA) == (int64_t)(234U), "ERROR_MORE_DATA");
 _Static_assert((int64_t)(ERROR_NO_MORE_ITEMS) == (int64_t)(259U), "ERROR_NO_MORE_ITEMS");
+_Static_assert((int64_t)(ERROR_IO_PENDING) == (int64_t)(997U), "ERROR_IO_PENDING");
 _Static_assert((int64_t)(WAIT_TIMEOUT) == (int64_t)(258U), "WAIT_TIMEOUT");
 _Static_assert((int64_t)(HANDLE_FLAG_INHERIT) == (int64_t)(1U), "HANDLE_FLAG_INHERIT");
 _Static_assert((int64_t)(HANDLE_FLAG_PROTECT_FROM_CLOSE) == (int64_t)(2U), "HANDLE_FLAG_PROTECT_FROM_CLOSE");
@@ -1337,6 +1338,7 @@ _Static_assert((int64_t)(FILE_ATTRIBUTE_NORMAL) == (int64_t)(128U), "FILE_ATTRIB
 _Static_assert((int64_t)(FILE_ATTRIBUTE_DIRECTORY) == (int64_t)(16U), "FILE_ATTRIBUTE_DIRECTORY");
 _Static_assert((int64_t)(FILE_ATTRIBUTE_READONLY) == (int64_t)(1U), "FILE_ATTRIBUTE_READONLY");
 _Static_assert((int64_t)(FILE_ATTRIBUTE_HIDDEN) == (int64_t)(2U), "FILE_ATTRIBUTE_HIDDEN");
+_Static_assert((int64_t)(FILE_FLAG_OVERLAPPED) == (int64_t)(1073741824U), "FILE_FLAG_OVERLAPPED");
 _Static_assert((int64_t)(PIPE_ACCESS_DUPLEX) == (int64_t)(3U), "PIPE_ACCESS_DUPLEX");
 _Static_assert((int64_t)(FILE_BEGIN) == (int64_t)(0U), "FILE_BEGIN");
 _Static_assert((int64_t)(FILE_CURRENT) == (int64_t)(1U), "FILE_CURRENT");
@@ -2023,6 +2025,6 @@ int main(void) {
     if (memcmp(&c_FileOpenDialog, &CLSID_FileOpenDialog, sizeof(GUID)) != 0) { return 3; }
     const GUID c_FileSaveDialog = { 0xC0B4E2F3U, 0xBA21U, 0x4773U, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
     if (memcmp(&c_FileSaveDialog, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) { return 3; }
-    printf("ok: verified 121 structs, 833 constants, 95 COM vtbl slots, 11 GUIDs, and 41 DLL exports against Windows SDK\n");
+    printf("ok: verified 121 structs, 835 constants, 95 COM vtbl slots, 11 GUIDs, and 41 DLL exports against Windows SDK\n");
     return 0;
 }

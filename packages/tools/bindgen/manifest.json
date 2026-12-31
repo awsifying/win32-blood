@@ -36,6 +36,7 @@
           "ERROR_PARTIAL_COPY",
           "ERROR_MORE_DATA",
           "ERROR_NO_MORE_ITEMS",
+          "ERROR_IO_PENDING",
           "WAIT_TIMEOUT"
         ],
         "HANDLE_FLAGS": [
@@ -1346,6 +1347,7 @@
           "FILE_ATTRIBUTE_DIRECTORY",
           "FILE_ATTRIBUTE_READONLY",
           "FILE_ATTRIBUTE_HIDDEN",
+          "FILE_FLAG_OVERLAPPED",
           "PIPE_ACCESS_DUPLEX"
         ],
         "SET_FILE_POINTER_MOVE_METHOD": [
@@ -1703,7 +1705,8 @@
         "DisconnectNamedPipe",
         "WaitNamedPipeW",
         "CreatePipe",
-        "GetNamedPipeServerProcessId"
+        "GetNamedPipeServerProcessId",
+        "PeekNamedPipe"
       ]
     },
     "Win32.System.Power": {

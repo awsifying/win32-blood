@@ -1041,6 +1041,15 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn get_named_pipe_server_process_id(pipe: windows_core.Handle, mut server_process_id: u32) -> i32 = "GetNamedPipeServerProcessId"
     @target(os: "windows")
+    fn peek_named_pipe(
+        h_named_pipe: windows_core.Handle,
+        lp_buffer: Option<std.ffi.MutPtr<u8>>,
+        n_buffer_size: u32,
+        lp_bytes_read: Option<std.ffi.MutPtr<u32>>,
+        lp_total_bytes_avail: Option<std.ffi.MutPtr<u32>>,
+        lp_bytes_left_this_message: Option<std.ffi.MutPtr<u32>>,
+    ) -> i32 = "PeekNamedPipe"
+    @target(os: "windows")
     fn get_system_power_status(mut lp_system_power_status: windows_sys.win32.system.power.SystemPowerStatus) -> i32 = "GetSystemPowerStatus"
     @target(os: "windows")
     fn set_thread_execution_state(es_flags: u32) -> u32 = "SetThreadExecutionState"

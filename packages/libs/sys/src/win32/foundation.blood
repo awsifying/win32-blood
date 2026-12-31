@@ -18,6 +18,7 @@ pub const ERROR_NO_MORE_FILES: u32 = 0x12
 pub const ERROR_PARTIAL_COPY: u32 = 0x12B
 pub const ERROR_MORE_DATA: u32 = 0xEA
 pub const ERROR_NO_MORE_ITEMS: u32 = 0x103
+pub const ERROR_IO_PENDING: u32 = 0x3E5
 pub const WAIT_TIMEOUT: u32 = 0x102
 pub const HANDLE_FLAG_INHERIT: u32 = 1
 pub const HANDLE_FLAG_PROTECT_FROM_CLOSE: u32 = 2

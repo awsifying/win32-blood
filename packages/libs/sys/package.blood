@@ -259,6 +259,7 @@ Package {
             "OpenThread",
             "OutputDebugStringW",
             "PeekMessageW",
+            "PeekNamedPipe",
             "PostMessageW",
             "PostQueuedCompletionStatus",
             "PostQuitMessage",

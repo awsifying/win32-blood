@@ -2,7 +2,7 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **430 functions** across 25 DLLs, **121 `@repr(C)` structs**, **833 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **56 official `Win32.*` modules**.
+Covers **431 functions** across 25 DLLs, **121 `@repr(C)` structs**, **835 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **56 official `Win32.*` modules**.
 
 ## Setup
 
