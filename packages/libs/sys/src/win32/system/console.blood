@@ -22,3 +22,12 @@ pub fn set_console_title_w(lp_console_title: [u16]) -> i32 needs { windows_sys.K
 pub fn attach_console(dw_process_id: u32) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.attach_console(dw_process_id)
 }
+pub fn get_console_mode(h_console_handle: windows_core.Handle, mut lp_mode: u32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_console_mode(h_console_handle, mut lp_mode)
+}
+pub fn set_console_ctrl_handler(handler_routine: u64, add: i32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.set_console_ctrl_handler(handler_routine, add)
+}
+pub fn get_console_process_list(lpdw_process_list: [u32], dw_process_count: u32) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_console_process_list(lpdw_process_list, dw_process_count)
+}

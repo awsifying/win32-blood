@@ -33,6 +33,20 @@ pub struct OsVersionInfoExW {
     pub w_reserved: u8 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct MemoryStatusEx {
+    pub dw_length: u32 = 0
+    pub dw_memory_load: u32 = 0
+    pub ull_total_phys: u64 = 0
+    pub ull_avail_phys: u64 = 0
+    pub ull_total_page_file: u64 = 0
+    pub ull_avail_page_file: u64 = 0
+    pub ull_total_virtual: u64 = 0
+    pub ull_avail_virtual: u64 = 0
+    pub ull_avail_extended_virtual: u64 = 0
+}
+
 pub fn get_system_info(mut lp_system_info: SystemInfo) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_system_info(mut lp_system_info)
 }
@@ -47,4 +61,10 @@ pub fn get_system_time_precise_as_file_time(mut lp_system_time_as_file_time: win
 }
 pub fn get_local_time(mut lp_system_time: windows_sys.win32.foundation.SystemTime) needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.get_local_time(mut lp_system_time)
+}
+pub fn get_system_directory_w(mut lp_buffer: [u16], u_size: u32) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_system_directory_w(mut lp_buffer, u_size)
+}
+pub fn global_memory_status_ex(mut lp_buffer: MemoryStatusEx) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.global_memory_status_ex(mut lp_buffer)
 }

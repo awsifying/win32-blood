@@ -137,3 +137,12 @@ pub fn reg_delete_key_value_w(
 ) -> u32 needs { windows_sys.Advapi32 } {
     windows_sys.Advapi32.reg_delete_key_value_w(h_key, lp_sub_key, lp_value_name)
 }
+pub fn reg_load_app_key_w(
+    lp_file: [u16],
+    mut phk_result: windows_core.Hkey,
+    sam_desired: u32,
+    dw_options: u32,
+    reserved: u32,
+) -> u32 needs { windows_sys.Advapi32 } {
+    windows_sys.Advapi32.reg_load_app_key_w(lp_file, mut phk_result, sam_desired, dw_options, reserved)
+}

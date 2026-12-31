@@ -44,6 +44,8 @@ pub const VK_F12: u16 = 0x7B
 pub const VK_SHIFT: u16 = 0x10
 pub const VK_CONTROL: u16 = 0x11
 pub const VK_MENU: u16 = 0x12
+pub const TME_HOVER: u32 = 1
+pub const TME_LEAVE: u32 = 2
 
 @derive(Copy)
 @repr(C)
@@ -79,6 +81,15 @@ pub struct HardwareInput {
 pub struct Input {
     pub r#type: u32 = 0
     pub mi: MouseInput = MouseInput {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct TrackMouseEvent {
+    pub cb_size: u32 = 0
+    pub dw_flags: u32 = 0
+    pub hwnd_track: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub dw_hover_time: u32 = 0
 }
 
 pub fn get_async_key_state(v_key: i32) -> i16 needs { windows_sys.User32 } {
@@ -122,4 +133,27 @@ pub fn set_capture(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { window
 }
 pub fn set_focus(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { windows_sys.User32 } {
     windows_sys.User32.set_focus(h_wnd)
+}
+pub fn get_keyboard_layout(id_thread: u32) -> windows_core.Hkl needs { windows_sys.User32 } {
+    windows_sys.User32.get_keyboard_layout(id_thread)
+}
+pub fn get_keyboard_state(mut lp_key_state: [u8]) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_keyboard_state(mut lp_key_state)
+}
+pub fn set_keyboard_state(lp_key_state: [u8]) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_keyboard_state(lp_key_state)
+}
+pub fn to_unicode_ex(
+    w_virt_key: u32,
+    w_scan_code: u32,
+    lp_key_state: [u8],
+    mut pwsz_buff: [u16],
+    cch_buff: i32,
+    w_flags: u32,
+    dwhkl: windows_core.Hkl,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.to_unicode_ex(w_virt_key, w_scan_code, lp_key_state, mut pwsz_buff, cch_buff, w_flags, dwhkl)
+}
+pub fn track_mouse_event(mut lp_event_track: TrackMouseEvent) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.track_mouse_event(mut lp_event_track)
 }

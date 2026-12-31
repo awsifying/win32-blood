@@ -18,10 +18,16 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hbitmap>() == 8
     assert std.mem.size_of<windows_core.Hbrush>() == 8
     assert std.mem.align_of<windows_core.Hbrush>() == 8
+    assert std.mem.size_of<windows_core.Hcertchainengine>() == 8
+    assert std.mem.align_of<windows_core.Hcertchainengine>() == 8
+    assert std.mem.size_of<windows_core.Hcertstore>() == 8
+    assert std.mem.align_of<windows_core.Hcertstore>() == 8
     assert std.mem.size_of<windows_core.Hcursor>() == 8
     assert std.mem.align_of<windows_core.Hcursor>() == 8
     assert std.mem.size_of<windows_core.Hdc>() == 8
     assert std.mem.align_of<windows_core.Hdc>() == 8
+    assert std.mem.size_of<windows_core.Hdrop>() == 8
+    assert std.mem.align_of<windows_core.Hdrop>() == 8
     assert std.mem.size_of<windows_core.HeapHandle>() == 8
     assert std.mem.align_of<windows_core.HeapHandle>() == 8
     assert std.mem.size_of<windows_core.Hfont>() == 8
@@ -32,10 +38,14 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hglrc>() == 8
     assert std.mem.size_of<windows_core.Hicon>() == 8
     assert std.mem.align_of<windows_core.Hicon>() == 8
+    assert std.mem.size_of<windows_core.Himc>() == 8
+    assert std.mem.align_of<windows_core.Himc>() == 8
     assert std.mem.size_of<windows_core.Hinstance>() == 8
     assert std.mem.align_of<windows_core.Hinstance>() == 8
     assert std.mem.size_of<windows_core.Hkey>() == 8
     assert std.mem.align_of<windows_core.Hkey>() == 8
+    assert std.mem.size_of<windows_core.Hkl>() == 8
+    assert std.mem.align_of<windows_core.Hkl>() == 8
     assert std.mem.size_of<windows_core.Hmenu>() == 8
     assert std.mem.align_of<windows_core.Hmenu>() == 8
     assert std.mem.size_of<windows_core.Hmonitor>() == 8
@@ -44,6 +54,10 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hpowernotify>() == 8
     assert std.mem.size_of<windows_core.Hrgn>() == 8
     assert std.mem.align_of<windows_core.Hrgn>() == 8
+    assert std.mem.size_of<windows_core.Hrsrc>() == 8
+    assert std.mem.align_of<windows_core.Hrsrc>() == 8
+    assert std.mem.size_of<windows_core.Hstring>() == 8
+    assert std.mem.align_of<windows_core.Hstring>() == 8
     assert std.mem.size_of<windows_core.Hwineventhook>() == 8
     assert std.mem.align_of<windows_core.Hwineventhook>() == 8
     assert std.mem.size_of<windows_core.Hwnd>() == 8
@@ -222,12 +236,16 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.security.cryptography.CryptoApiBlob>() == 8
     assert std.mem.size_of<windows_sys.win32.security.cryptography.CryptProtectPromptStruct>() == 24
     assert std.mem.align_of<windows_sys.win32.security.cryptography.CryptProtectPromptStruct>() == 8
+    assert std.mem.size_of<windows_sys.win32.security.cryptography.CertContext>() == 40
+    assert std.mem.align_of<windows_sys.win32.security.cryptography.CertContext>() == 8
     assert std.mem.size_of<windows_sys.win32.storage.file_system.Win32FindDataW>() == 592
     assert std.mem.align_of<windows_sys.win32.storage.file_system.Win32FindDataW>() == 4
     assert std.mem.size_of<windows_sys.win32.storage.file_system.ByHandleFileInformation>() == 52
     assert std.mem.align_of<windows_sys.win32.storage.file_system.ByHandleFileInformation>() == 4
     assert std.mem.size_of<windows_sys.win32.storage.file_system.FileDispositionInfoData>() == 1
     assert std.mem.align_of<windows_sys.win32.storage.file_system.FileDispositionInfoData>() == 1
+    assert std.mem.size_of<windows_sys.win32.storage.file_system.Win32FileAttributeData>() == 36
+    assert std.mem.align_of<windows_sys.win32.storage.file_system.Win32FileAttributeData>() == 4
     assert std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W>() == 568
     assert std.mem.align_of<windows_sys.win32.system.diagnostics.tool_help.ProcessEntry32W>() == 8
     assert std.mem.size_of<windows_sys.win32.system.diagnostics.tool_help.ModuleEntry32W>() == 1080
@@ -254,6 +272,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.system_information.SystemInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.system.system_information.OsVersionInfoExW>() == 284
     assert std.mem.align_of<windows_sys.win32.system.system_information.OsVersionInfoExW>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.system_information.MemoryStatusEx>() == 64
+    assert std.mem.align_of<windows_sys.win32.system.system_information.MemoryStatusEx>() == 8
     assert std.mem.size_of<windows_sys.win32.system.threading.StartupInfoW>() == 104
     assert std.mem.align_of<windows_sys.win32.system.threading.StartupInfoW>() == 8
     assert std.mem.size_of<windows_sys.win32.system.threading.ProcessInformation>() == 24
@@ -264,6 +284,10 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.system.threading.RtlSrwLock>() == 8
     assert std.mem.size_of<windows_sys.win32.system.threading.ReasonContext>() == 32
     assert std.mem.align_of<windows_sys.win32.system.threading.ReasonContext>() == 8
+    assert std.mem.size_of<windows_sys.win32.system.time.TimeZoneInformation>() == 172
+    assert std.mem.align_of<windows_sys.win32.system.time.TimeZoneInformation>() == 4
+    assert std.mem.size_of<windows_sys.win32.system.time.DynamicTimeZoneInformation>() == 432
+    assert std.mem.align_of<windows_sys.win32.system.time.DynamicTimeZoneInformation>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.Margins>() == 16
     assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>() == 8
@@ -284,6 +308,8 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.input.keyboard_and_mouse.HardwareInput>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.input.keyboard_and_mouse.Input>() == 40
     assert std.mem.align_of<windows_sys.win32.ui.input.keyboard_and_mouse.Input>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.input.keyboard_and_mouse.TrackMouseEvent>() == 24
+    assert std.mem.align_of<windows_sys.win32.ui.input.keyboard_and_mouse.TrackMouseEvent>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.input.xbox_controller.XInputGamepad>() == 12
     assert std.mem.align_of<windows_sys.win32.ui.input.xbox_controller.XInputGamepad>() == 2
     assert std.mem.size_of<windows_sys.win32.ui.input.xbox_controller.XInputState>() == 16
@@ -312,4 +338,14 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.TpmParams>() == 20
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.TpmParams>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.WndClassW>() == 72
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.WndClassW>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.NcCalcSizeParams>() == 56
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.NcCalcSizeParams>() == 8
+    assert std.mem.size_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 20
+    assert std.mem.align_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.input.ime.CandidateForm>() == 32
+    assert std.mem.align_of<windows_sys.win32.ui.input.ime.CandidateForm>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.input.ime.CompositionForm>() == 28
+    assert std.mem.align_of<windows_sys.win32.ui.input.ime.CompositionForm>() == 4
 }

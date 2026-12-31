@@ -277,3 +277,59 @@ pub fn attach_thread_input(
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.attach_thread_input(id_attach, id_attach_to, f_attach)
 }
+pub fn exit_process(u_exit_code: u32) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.exit_process(u_exit_code)
+}
+pub fn get_active_processor_count(group_number: u16) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_active_processor_count(group_number)
+}
+pub fn init_once_execute_once(
+    init_once: Option<std.ffi.MutPtr<u8>>,
+    init_fn: u64,
+    parameter: Option<std.ffi.MutPtr<u8>>,
+    mut context: u64,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.init_once_execute_once(init_once, init_fn, parameter, mut context)
+}
+pub fn initialize_proc_thread_attribute_list(
+    lp_attribute_list: u64,
+    dw_attribute_count: u32,
+    dw_flags: u32,
+    mut lp_size: u64,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.initialize_proc_thread_attribute_list(lp_attribute_list, dw_attribute_count, dw_flags, mut lp_size)
+}
+pub fn initialize_srw_lock(mut srw_lock: RtlSrwLock) needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.initialize_srw_lock(mut srw_lock)
+}
+pub fn open_event_w(
+    dw_desired_access: u32,
+    b_inherit_handle: i32,
+    lp_name: [u16],
+) -> windows_core.Handle needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.open_event_w(dw_desired_access, b_inherit_handle, lp_name)
+}
+pub fn set_process_working_set_size(
+    h_process: windows_core.Handle,
+    dw_minimum_working_set_size: u64,
+    dw_maximum_working_set_size: u64,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.set_process_working_set_size(h_process, dw_minimum_working_set_size, dw_maximum_working_set_size)
+}
+pub fn update_proc_thread_attribute(
+    lp_attribute_list: u64,
+    dw_flags: u32,
+    attribute: u64,
+    lp_value: Option<std.ffi.Ptr<u8>>,
+    cb_size: u64,
+    lp_previous_value: Option<std.ffi.MutPtr<u8>>,
+    lp_return_size: Option<std.ffi.MutPtr<u64>>,
+) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.update_proc_thread_attribute(lp_attribute_list, dw_flags, attribute, lp_value, cb_size, lp_previous_value, lp_return_size)
+}
+pub fn av_set_mm_thread_characteristics_w(task_name: [u16], mut task_index: u32) -> windows_core.Handle needs { windows_sys.Avrt } {
+    windows_sys.Avrt.av_set_mm_thread_characteristics_w(task_name, mut task_index)
+}
+pub fn av_revert_mm_thread_characteristics(avrt_handle: windows_core.Handle) -> i32 needs { windows_sys.Avrt } {
+    windows_sys.Avrt.av_revert_mm_thread_characteristics(avrt_handle)
+}

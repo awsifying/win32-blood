@@ -13,6 +13,9 @@ pub const POLLRDNORM: u16 = 0x100
 pub const POLLWRNORM: u16 = 0x10
 pub const POLLIN: u16 = 0x300
 pub const POLLOUT: u16 = 0x10
+pub const SD_RECEIVE: u32 = 0
+pub const SD_SEND: u32 = 1
+pub const SD_BOTH: u32 = 2
 pub const AF_INET: u16 = 0x2
 pub const AF_INET6: u16 = 0x17
 pub const IPPROTO_TCP: i32 = 6
@@ -230,4 +233,42 @@ pub fn getsockopt(
     mut optlen: i32,
 ) -> i32 needs { windows_sys.Ws2_32 } {
     windows_sys.Ws2_32.getsockopt(s, level, optname, mut optval, mut optlen)
+}
+pub fn wsa_duplicate_socket_w(
+    s: windows_core.Socket,
+    dw_process_id: u32,
+    lp_protocol_info: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys.Ws2_32 } {
+    windows_sys.Ws2_32.wsa_duplicate_socket_w(s, dw_process_id, lp_protocol_info)
+}
+pub fn wsa_socket_w(
+    af: i32,
+    r#type: i32,
+    protocol: i32,
+    lp_protocol_info: Option<std.ffi.MutPtr<u8>>,
+    g: u32,
+    dw_flags: u32,
+) -> windows_core.Socket needs { windows_sys.Ws2_32 } {
+    windows_sys.Ws2_32.wsa_socket_w(af, r#type, protocol, lp_protocol_info, g, dw_flags)
+}
+pub fn getnameinfo(
+    p_sockaddr: SockAddr,
+    sockaddr_length: i32,
+    mut p_node_buffer: [u8],
+    node_buffer_size: u32,
+    mut p_service_buffer: [u8],
+    service_buffer_size: u32,
+    flags: i32,
+) -> i32 needs { windows_sys.Ws2_32 } {
+    windows_sys.Ws2_32.getnameinfo(p_sockaddr, sockaddr_length, mut p_node_buffer, node_buffer_size, mut p_service_buffer, service_buffer_size, flags)
+}
+pub fn getpeername(
+    s: windows_core.Socket,
+    mut name: SockAddr,
+    mut namelen: i32,
+) -> i32 needs { windows_sys.Ws2_32 } {
+    windows_sys.Ws2_32.getpeername(s, mut name, mut namelen)
+}
+pub fn shutdown(s: windows_core.Socket, how: i32) -> i32 needs { windows_sys.Ws2_32 } {
+    windows_sys.Ws2_32.shutdown(s, how)
 }

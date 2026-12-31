@@ -54,3 +54,10 @@ pub fn d_composition_create_device(
 ) -> i32 needs { windows_sys.DComp } {
     windows_sys.DComp.d_composition_create_device(dxgi_device, iid, mut dcomposition_device)
 }
+pub fn d_composition_create_device2(
+    rendering_device: windows_core.IUnknown,
+    iid: windows_core.Guid,
+    mut dcomposition_device: u64,
+) -> i32 needs { windows_sys.DComp } {
+    windows_sys.DComp.d_composition_create_device2(rendering_device, iid, mut dcomposition_device)
+}

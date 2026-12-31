@@ -8,3 +8,12 @@ pub fn ole_initialize(pv_reserved: Option<std.ffi.Ptr<u8>>) -> i32 needs { windo
 pub fn ole_uninitialize() needs { windows_sys.Ole32 } {
     windows_sys.Ole32.ole_uninitialize()
 }
+pub fn register_drag_drop(hwnd: windows_core.Hwnd, p_drop_target: u64) -> i32 needs { windows_sys.Ole32 } {
+    windows_sys.Ole32.register_drag_drop(hwnd, p_drop_target)
+}
+pub fn release_stg_medium(param0: Option<std.ffi.MutPtr<u8>>) needs { windows_sys.Ole32 } {
+    windows_sys.Ole32.release_stg_medium(param0)
+}
+pub fn revoke_drag_drop(hwnd: windows_core.Hwnd) -> i32 needs { windows_sys.Ole32 } {
+    windows_sys.Ole32.revoke_drag_drop(hwnd)
+}

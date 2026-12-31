@@ -172,6 +172,14 @@ pub shareable extern service Advapi32 {
         @ptr lp_value_name: Option<[u16]>,
     ) -> u32 = "RegDeleteKeyValueW"
     @target(os: "windows")
+    fn reg_load_app_key_w(
+        @ptr lp_file: [u16],
+        mut phk_result: windows_core.Hkey,
+        sam_desired: u32,
+        dw_options: u32,
+        reserved: u32,
+    ) -> u32 = "RegLoadAppKeyW"
+    @target(os: "windows")
     fn open_sc_manager_w(
         @ptr lp_machine_name: Option<[u16]>,
         @ptr lp_database_name: Option<[u16]>,
@@ -195,6 +203,13 @@ pub shareable extern service Advapi32 {
         desired_access: u32,
         mut token_handle: windows_core.Handle,
     ) -> i32 = "OpenProcessToken"
+}
+
+pub shareable extern service Avrt {
+    @target(os: "windows")
+    fn av_set_mm_thread_characteristics_w(@ptr task_name: [u16], mut task_index: u32) -> windows_core.Handle = "AvSetMmThreadCharacteristicsW"
+    @target(os: "windows")
+    fn av_revert_mm_thread_characteristics(avrt_handle: windows_core.Handle) -> i32 = "AvRevertMmThreadCharacteristics"
 }
 
 pub shareable extern service BCrypt {
@@ -295,6 +310,16 @@ pub shareable extern service BCrypt {
     ) -> i32 = "BCryptDecrypt"
     @target(os: "windows")
     fn b_crypt_destroy_key(h_key: windows_core.BcryptKeyHandle) -> i32 = "BCryptDestroyKey"
+    @target(os: "windows")
+    fn b_crypt_hash(
+        h_algorithm: windows_core.BcryptAlgHandle,
+        @ptr mut pb_secret: [u8],
+        cb_secret: u32,
+        @ptr mut pb_input: [u8],
+        cb_input: u32,
+        @ptr mut pb_output: [u8],
+        cb_output: u32,
+    ) -> i32 = "BCryptHash"
 }
 
 pub shareable extern service ComCtl32 {
@@ -314,6 +339,12 @@ pub shareable extern service ComCtl32 {
         u_id_subclass: u64,
         dw_ref_data: u64,
     ) -> i32 = "SetWindowSubclass"
+    @target(os: "windows")
+    fn remove_window_subclass(
+        h_wnd: windows_core.Hwnd,
+        pfn_subclass: u64,
+        u_id_subclass: u64,
+    ) -> i32 = "RemoveWindowSubclass"
 }
 
 pub shareable extern service Comdlg32 {
@@ -346,6 +377,46 @@ pub shareable extern service Crypt32 {
         dw_flags: u32,
         mut p_data_out: windows_sys.win32.security.cryptography.CryptoApiBlob,
     ) -> i32 = "CryptUnprotectData"
+    @target(os: "windows")
+    fn cert_open_store(
+        lpsz_store_provider: std.ffi.CStr,
+        dw_encoding_type: u32,
+        h_crypt_prov: u64,
+        dw_flags: u32,
+        pv_para: Option<std.ffi.Ptr<u8>>,
+    ) -> windows_core.Hcertstore = "CertOpenStore"
+    @target(os: "windows")
+    fn cert_close_store(h_cert_store: windows_core.Hcertstore, dw_flags: u32) -> i32 = "CertCloseStore"
+    @target(os: "windows")
+    fn cert_add_encoded_certificate_to_store(
+        h_cert_store: windows_core.Hcertstore,
+        dw_cert_encoding_type: u32,
+        @ptr pb_cert_encoded: [u8],
+        cb_cert_encoded: u32,
+        dw_add_disposition: u32,
+        mut pp_cert_context: u64,
+    ) -> i32 = "CertAddEncodedCertificateToStore"
+    @target(os: "windows")
+    fn cert_create_certificate_context(
+        dw_cert_encoding_type: u32,
+        @ptr pb_cert_encoded: [u8],
+        cb_cert_encoded: u32,
+    ) -> u64 = "CertCreateCertificateContext"
+    @target(os: "windows")
+    fn cert_free_certificate_context(p_cert_context: Option<std.ffi.Ptr<windows_sys.win32.security.cryptography.CertContext>>) -> i32 = "CertFreeCertificateContext"
+    @target(os: "windows")
+    fn cert_get_certificate_chain(
+        h_chain_engine: windows_core.Hcertchainengine,
+        p_cert_context: windows_sys.win32.security.cryptography.CertContext,
+        p_time: Option<std.ffi.MutPtr<windows_sys.win32.foundation.FileTime>>,
+        h_additional_store: windows_core.Hcertstore,
+        p_chain_para: Option<std.ffi.MutPtr<u8>>,
+        dw_flags: u32,
+        pv_reserved: Option<std.ffi.MutPtr<u8>>,
+        mut pp_chain_context: u64,
+    ) -> i32 = "CertGetCertificateChain"
+    @target(os: "windows")
+    fn cert_free_certificate_chain(p_chain_context: Option<std.ffi.MutPtr<u8>>) = "CertFreeCertificateChain"
 }
 
 pub shareable extern service D2d1 {
@@ -387,6 +458,8 @@ pub shareable extern service D3d11 {
         p_feature_level: Option<std.ffi.MutPtr<i32>>,
         mut pp_immediate_context: u64,
     ) -> i32 = "D3D11CreateDeviceAndSwapChain"
+    @target(os: "windows")
+    fn create_direct3_d11_device_from_dxgi_device(dxgi_device: u64, mut graphics_device: u64) -> i32 = "CreateDirect3D11DeviceFromDXGIDevice"
 }
 
 pub shareable extern service D3d12 {
@@ -423,6 +496,12 @@ pub shareable extern service DComp {
         iid: windows_core.Guid,
         mut dcomposition_device: u64,
     ) -> i32 = "DCompositionCreateDevice"
+    @target(os: "windows")
+    fn d_composition_create_device2(
+        rendering_device: windows_core.IUnknown,
+        iid: windows_core.Guid,
+        mut dcomposition_device: u64,
+    ) -> i32 = "DCompositionCreateDevice2"
 }
 
 pub shareable extern service DWrite {
@@ -455,6 +534,8 @@ pub shareable extern service Dwmapi {
     ) -> i32 = "DwmSetWindowAttribute"
     @target(os: "windows")
     fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 = "DwmGetColorizationColor"
+    @target(os: "windows")
+    fn dwm_flush() -> i32 = "DwmFlush"
 }
 
 pub shareable extern service Dxgi {
@@ -586,9 +667,28 @@ pub shareable extern service Gdi32 {
     fn swap_buffers(param0: windows_core.Hdc) -> i32 = "SwapBuffers"
 }
 
+pub shareable extern service Imm32 {
+    @target(os: "windows")
+    fn imm_get_context(param0: windows_core.Hwnd) -> windows_core.Himc = "ImmGetContext"
+    @target(os: "windows")
+    fn imm_release_context(param0: windows_core.Hwnd, param1: windows_core.Himc) -> i32 = "ImmReleaseContext"
+    @target(os: "windows")
+    fn imm_set_candidate_window(param0: windows_core.Himc, mut lp_candidate: windows_sys.win32.ui.input.ime.CandidateForm) -> i32 = "ImmSetCandidateWindow"
+    @target(os: "windows")
+    fn imm_set_composition_window(param0: windows_core.Himc, mut lp_comp_form: windows_sys.win32.ui.input.ime.CompositionForm) -> i32 = "ImmSetCompositionWindow"
+}
+
 pub shareable extern service IpHlpApi {
     @target(os: "windows")
     fn get_best_interface(dw_dest_addr: u32, mut pdw_best_if_index: u32) -> u32 = "GetBestInterface"
+    @target(os: "windows")
+    fn get_adapters_addresses(
+        family: u16,
+        flags: u32,
+        reserved: Option<std.ffi.MutPtr<u8>>,
+        adapter_addresses: Option<std.ffi.MutPtr<u8>>,
+        mut size_pointer: u32,
+    ) -> u32 = "GetAdaptersAddresses"
 }
 
 pub shareable extern service Kernel32 {
@@ -747,6 +847,54 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn create_directory_w(@ptr lp_path_name: [u16], lp_security_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>) -> i32 = "CreateDirectoryW"
     @target(os: "windows")
+    fn copy_file_w(
+        @ptr lp_existing_file_name: [u16],
+        @ptr lp_new_file_name: [u16],
+        b_fail_if_exists: i32,
+    ) -> i32 = "CopyFileW"
+    @target(os: "windows")
+    fn create_hard_link_w(
+        @ptr lp_file_name: [u16],
+        @ptr lp_existing_file_name: [u16],
+        lp_security_attributes: Option<std.ffi.MutPtr<windows_sys.win32.security.SecurityAttributes>>,
+    ) -> i32 = "CreateHardLinkW"
+    @target(os: "windows")
+    fn create_symbolic_link_w(
+        @ptr lp_symlink_file_name: [u16],
+        @ptr lp_target_file_name: [u16],
+        dw_flags: u32,
+    ) -> u8 = "CreateSymbolicLinkW"
+    @target(os: "windows")
+    fn file_time_to_local_file_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_local_file_time: windows_sys.win32.foundation.FileTime) -> i32 = "FileTimeToLocalFileTime"
+    @target(os: "windows")
+    fn get_file_attributes_ex_w(
+        @ptr lp_file_name: [u16],
+        f_info_level_id: i32,
+        lp_file_information: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "GetFileAttributesExW"
+    @target(os: "windows")
+    fn get_final_path_name_by_handle_w(
+        h_file: windows_core.Handle,
+        @ptr mut lpsz_file_path: [u16],
+        cch_file_path: u32,
+        dw_flags: u32,
+    ) -> u32 = "GetFinalPathNameByHandleW"
+    @target(os: "windows")
+    fn get_temp_path_w(n_buffer_length: u32, @ptr mut lp_buffer: [u16]) -> u32 = "GetTempPathW"
+    @target(os: "windows")
+    fn remove_directory_w(@ptr lp_path_name: [u16]) -> i32 = "RemoveDirectoryW"
+    @target(os: "windows")
+    fn set_end_of_file(h_file: windows_core.Handle) -> i32 = "SetEndOfFile"
+    @target(os: "windows")
+    fn set_file_attributes_w(@ptr lp_file_name: [u16], dw_file_attributes: u32) -> i32 = "SetFileAttributesW"
+    @target(os: "windows")
+    fn set_file_time(
+        h_file: windows_core.Handle,
+        lp_creation_time: Option<std.ffi.Ptr<windows_sys.win32.foundation.FileTime>>,
+        lp_last_access_time: Option<std.ffi.Ptr<windows_sys.win32.foundation.FileTime>>,
+        lp_last_write_time: Option<std.ffi.Ptr<windows_sys.win32.foundation.FileTime>>,
+    ) -> i32 = "SetFileTime"
+    @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
     fn free_console() -> i32 = "FreeConsole"
@@ -756,6 +904,12 @@ pub shareable extern service Kernel32 {
     fn set_console_title_w(@ptr lp_console_title: [u16]) -> i32 = "SetConsoleTitleW"
     @target(os: "windows")
     fn attach_console(dw_process_id: u32) -> i32 = "AttachConsole"
+    @target(os: "windows")
+    fn get_console_mode(h_console_handle: windows_core.Handle, mut lp_mode: u32) -> i32 = "GetConsoleMode"
+    @target(os: "windows")
+    fn set_console_ctrl_handler(handler_routine: u64, add: i32) -> i32 = "SetConsoleCtrlHandler"
+    @target(os: "windows")
+    fn get_console_process_list(@ptr lpdw_process_list: [u32], dw_process_count: u32) -> u32 = "GetConsoleProcessList"
     @target(os: "windows")
     fn format_message_w(
         dw_flags: u32,
@@ -816,6 +970,14 @@ pub shareable extern service Kernel32 {
     ) -> u32 = "GetEnvironmentVariableW"
     @target(os: "windows")
     fn set_environment_variable_w(@ptr lp_name: [u16], @ptr lp_value: Option<[u16]>) -> i32 = "SetEnvironmentVariableW"
+    @target(os: "windows")
+    fn free_environment_strings_w(penv: Option<std.ffi.Ptr<u16>>) -> i32 = "FreeEnvironmentStringsW"
+    @target(os: "windows")
+    fn get_command_line_w() -> Option<std.ffi.Ptr<u16>> = "GetCommandLineW"
+    @target(os: "windows")
+    fn get_current_directory_w(n_buffer_length: u32, @ptr mut lp_buffer: [u16]) -> u32 = "GetCurrentDirectoryW"
+    @target(os: "windows")
+    fn get_environment_strings_w() -> Option<std.ffi.Ptr<u16>> = "GetEnvironmentStringsW"
     @target(os: "windows")
     fn create_io_completion_port(
         file_handle: windows_core.Handle,
@@ -901,6 +1063,18 @@ pub shareable extern service Kernel32 {
         h_file: windows_core.Handle,
         dw_flags: u32,
     ) -> windows_core.Hinstance = "LoadLibraryExW"
+    @target(os: "windows")
+    fn find_resource_w(
+        h_module: windows_core.Hinstance,
+        @ptr lp_name: [u16],
+        @ptr lp_type: [u16],
+    ) -> windows_core.Hrsrc = "FindResourceW"
+    @target(os: "windows")
+    fn load_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> i64 = "LoadResource"
+    @target(os: "windows")
+    fn lock_resource(h_res_data: i64) -> Option<std.ffi.MutPtr<u8>> = "LockResource"
+    @target(os: "windows")
+    fn sizeof_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> u32 = "SizeofResource"
     @target(os: "windows")
     fn virtual_alloc(
         lp_address: Option<std.ffi.Ptr<u8>>,
@@ -1076,6 +1250,10 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn get_local_time(mut lp_system_time: windows_sys.win32.foundation.SystemTime) = "GetLocalTime"
     @target(os: "windows")
+    fn get_system_directory_w(@ptr mut lp_buffer: [u16], u_size: u32) -> u32 = "GetSystemDirectoryW"
+    @target(os: "windows")
+    fn global_memory_status_ex(mut lp_buffer: windows_sys.win32.system.system_information.MemoryStatusEx) -> i32 = "GlobalMemoryStatusEx"
+    @target(os: "windows")
     fn get_current_process() -> windows_core.Handle = "GetCurrentProcess"
     @target(os: "windows")
     fn get_current_process_id() -> u32 = "GetCurrentProcessId"
@@ -1213,15 +1391,119 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn get_process_handle_count(h_process: windows_core.Handle, mut pdw_handle_count: u32) -> i32 = "GetProcessHandleCount"
     @target(os: "windows")
+    fn exit_process(u_exit_code: u32) = "ExitProcess"
+    @target(os: "windows")
+    fn get_active_processor_count(group_number: u16) -> u32 = "GetActiveProcessorCount"
+    @target(os: "windows")
+    fn init_once_execute_once(
+        init_once: Option<std.ffi.MutPtr<u8>>,
+        init_fn: u64,
+        parameter: Option<std.ffi.MutPtr<u8>>,
+        mut context: u64,
+    ) -> i32 = "InitOnceExecuteOnce"
+    @target(os: "windows")
+    fn initialize_proc_thread_attribute_list(
+        lp_attribute_list: u64,
+        dw_attribute_count: u32,
+        dw_flags: u32,
+        mut lp_size: u64,
+    ) -> i32 = "InitializeProcThreadAttributeList"
+    @target(os: "windows")
+    fn initialize_srw_lock(mut srw_lock: windows_sys.win32.system.threading.RtlSrwLock) = "InitializeSRWLock"
+    @target(os: "windows")
+    fn open_event_w(
+        dw_desired_access: u32,
+        b_inherit_handle: i32,
+        @ptr lp_name: [u16],
+    ) -> windows_core.Handle = "OpenEventW"
+    @target(os: "windows")
+    fn set_process_working_set_size(
+        h_process: windows_core.Handle,
+        dw_minimum_working_set_size: u64,
+        dw_maximum_working_set_size: u64,
+    ) -> i32 = "SetProcessWorkingSetSize"
+    @target(os: "windows")
+    fn update_proc_thread_attribute(
+        lp_attribute_list: u64,
+        dw_flags: u32,
+        attribute: u64,
+        lp_value: Option<std.ffi.Ptr<u8>>,
+        cb_size: u64,
+        lp_previous_value: Option<std.ffi.MutPtr<u8>>,
+        lp_return_size: Option<std.ffi.MutPtr<u64>>,
+    ) -> i32 = "UpdateProcThreadAttribute"
+    @target(os: "windows")
     fn file_time_to_system_time(mut lp_file_time: windows_sys.win32.foundation.FileTime, mut lp_system_time: windows_sys.win32.foundation.SystemTime) -> i32 = "FileTimeToSystemTime"
     @target(os: "windows")
     fn system_time_to_file_time(lp_system_time: windows_sys.win32.foundation.SystemTime, mut lp_file_time: windows_sys.win32.foundation.FileTime) -> i32 = "SystemTimeToFileTime"
+    @target(os: "windows")
+    fn get_dynamic_time_zone_information(mut p_time_zone_information: windows_sys.win32.system.time.DynamicTimeZoneInformation) -> u32 = "GetDynamicTimeZoneInformation"
+    @target(os: "windows")
+    fn system_time_to_tz_specific_local_time(
+        lp_time_zone_information: Option<std.ffi.Ptr<windows_sys.win32.system.time.TimeZoneInformation>>,
+        lp_universal_time: windows_sys.win32.foundation.SystemTime,
+        mut lp_local_time: windows_sys.win32.foundation.SystemTime,
+    ) -> i32 = "SystemTimeToTzSpecificLocalTime"
     @target(os: "windows")
     fn mul_div(
         n_number: i32,
         n_numerator: i32,
         n_denominator: i32,
     ) -> i32 = "MulDiv"
+    @target(os: "windows")
+    fn get_computer_name_w(@ptr mut lp_buffer: [u16], mut n_size: u32) -> i32 = "GetComputerNameW"
+}
+
+pub shareable extern service MfPlat {
+    @target(os: "windows")
+    fn mf_startup(version: u32, dw_flags: u32) -> i32 = "MFStartup"
+    @target(os: "windows")
+    fn mf_shutdown() -> i32 = "MFShutdown"
+    @target(os: "windows")
+    fn mf_create_attributes(mut pp_mf_attributes: u64, c_initial_size: u32) -> i32 = "MFCreateAttributes"
+    @target(os: "windows")
+    fn mf_create_dxgi_device_manager(mut reset_token: u32, mut pp_device_manager: u64) -> i32 = "MFCreateDXGIDeviceManager"
+    @target(os: "windows")
+    fn mf_create_dxgi_surface_buffer(
+        riid: windows_core.Guid,
+        punk_surface: windows_core.IUnknown,
+        u_subresource_index: u32,
+        f_bottom_up_when_linear: i32,
+        mut pp_buffer: u64,
+    ) -> i32 = "MFCreateDXGISurfaceBuffer"
+    @target(os: "windows")
+    fn mf_create_media_type(mut pp_mf_type: u64) -> i32 = "MFCreateMediaType"
+    @target(os: "windows")
+    fn mf_create_memory_buffer(cb_max_length: u32, mut pp_buffer: u64) -> i32 = "MFCreateMemoryBuffer"
+    @target(os: "windows")
+    fn mf_create_sample(mut pp_imf_sample: u64) -> i32 = "MFCreateSample"
+}
+
+pub shareable extern service MfReadWrite {
+    @target(os: "windows")
+    fn mf_create_sink_writer_from_url(
+        @ptr pwsz_output_url: Option<[u16]>,
+        p_byte_stream: u64,
+        p_attributes: u64,
+        mut pp_sink_writer: u64,
+    ) -> i32 = "MFCreateSinkWriterFromURL"
+    @target(os: "windows")
+    fn mf_create_source_reader_from_url(
+        @ptr pwsz_url: [u16],
+        p_attributes: u64,
+        mut pp_source_reader: u64,
+    ) -> i32 = "MFCreateSourceReaderFromURL"
+}
+
+pub shareable extern service MmDevApi {
+    @target(os: "windows")
+    fn activate_audio_interface_async(
+        @ptr device_interface_path: [u16],
+        riid: windows_core.Guid,
+        activation_params: Option<std.ffi.MutPtr<u8>>,
+        completion_handler: u64,
+        mut activation_operation: u64,
+    ) -> i32 = "ActivateAudioInterfaceAsync"
 }
 
 pub shareable extern service Ole32 {
@@ -1240,9 +1522,34 @@ pub shareable extern service Ole32 {
         mut ppv: u64,
     ) -> i32 = "CoCreateInstance"
     @target(os: "windows")
+    fn co_task_mem_alloc(cb: u64) -> Option<std.ffi.MutPtr<u8>> = "CoTaskMemAlloc"
+    @target(os: "windows")
     fn ole_initialize(pv_reserved: Option<std.ffi.Ptr<u8>>) -> i32 = "OleInitialize"
     @target(os: "windows")
     fn ole_uninitialize() = "OleUninitialize"
+    @target(os: "windows")
+    fn register_drag_drop(hwnd: windows_core.Hwnd, p_drop_target: u64) -> i32 = "RegisterDragDrop"
+    @target(os: "windows")
+    fn release_stg_medium(param0: Option<std.ffi.MutPtr<u8>>) = "ReleaseStgMedium"
+    @target(os: "windows")
+    fn revoke_drag_drop(hwnd: windows_core.Hwnd) -> i32 = "RevokeDragDrop"
+    @target(os: "windows")
+    fn create_stream_on_h_global(
+        h_global: i64,
+        f_delete_on_release: i32,
+        mut ppstm: u64,
+    ) -> i32 = "CreateStreamOnHGlobal"
+    @target(os: "windows")
+    fn get_h_global_from_stream(pstm: u64, mut phglobal: i64) -> i32 = "GetHGlobalFromStream"
+    @target(os: "windows")
+    fn prop_variant_clear(pvar: Option<std.ffi.MutPtr<u8>>) -> i32 = "PropVariantClear"
+}
+
+pub shareable extern service OleAut32 {
+    @target(os: "windows")
+    fn sys_alloc_string(@ptr psz: Option<[u16]>) -> u64 = "SysAllocString"
+    @target(os: "windows")
+    fn sys_free_string(bstr_string: u64) = "SysFreeString"
 }
 
 pub shareable extern service OpenGl32 {
@@ -1360,6 +1667,35 @@ pub shareable extern service Shell32 {
         sfgao_in: u32,
         psfgao_out: Option<std.ffi.MutPtr<u32>>,
     ) -> i32 = "SHParseDisplayName"
+    @target(os: "windows")
+    fn command_line_to_argv_w(@ptr lp_cmd_line: [u16], mut p_num_args: i32) -> u64 = "CommandLineToArgvW"
+    @target(os: "windows")
+    fn drag_query_file_w(
+        h_drop: windows_core.Hdrop,
+        i_file: u32,
+        lpsz_file: Option<std.ffi.MutPtr<u16>>,
+        cch: u32,
+    ) -> u32 = "DragQueryFileW"
+    @target(os: "windows")
+    fn il_create_from_path_w(@ptr psz_path: [u16]) -> u64 = "ILCreateFromPathW"
+    @target(os: "windows")
+    fn il_free(pidl: Option<std.ffi.Ptr<u8>>) = "ILFree"
+    @target(os: "windows")
+    fn is_user_an_admin() -> i32 = "IsUserAnAdmin"
+    @target(os: "windows")
+    fn sh_change_notify(
+        w_event_id: u32,
+        u_flags: u32,
+        dw_item1: Option<std.ffi.Ptr<u8>>,
+        dw_item2: Option<std.ffi.Ptr<u8>>,
+    ) = "SHChangeNotify"
+}
+
+pub shareable extern service Shlwapi {
+    @target(os: "windows")
+    fn assoc_is_dangerous(@ptr psz_assoc: [u16]) -> i32 = "AssocIsDangerous"
+    @target(os: "windows")
+    fn sh_create_mem_stream(@ptr p_init: Option<[u8]>, cb_init: u32) -> u64 = "SHCreateMemStream"
 }
 
 pub shareable extern service User32 {
@@ -1439,6 +1775,8 @@ pub shareable extern service User32 {
     ) -> i32 = "RedrawWindow"
     @target(os: "windows")
     fn update_window(h_wnd: windows_core.Hwnd) -> i32 = "UpdateWindow"
+    @target(os: "windows")
+    fn monitor_from_rect(mut lprc: windows_sys.win32.foundation.Rect, dw_flags: u32) -> windows_core.Hmonitor = "MonitorFromRect"
     @target(os: "windows")
     fn open_clipboard(h_wnd_new_owner: windows_core.Hwnd) -> i32 = "OpenClipboard"
     @target(os: "windows")
@@ -1538,6 +1876,24 @@ pub shareable extern service User32 {
     fn set_capture(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "SetCapture"
     @target(os: "windows")
     fn set_focus(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "SetFocus"
+    @target(os: "windows")
+    fn get_keyboard_layout(id_thread: u32) -> windows_core.Hkl = "GetKeyboardLayout"
+    @target(os: "windows")
+    fn get_keyboard_state(@ptr mut lp_key_state: [u8]) -> i32 = "GetKeyboardState"
+    @target(os: "windows")
+    fn set_keyboard_state(@ptr lp_key_state: [u8]) -> i32 = "SetKeyboardState"
+    @target(os: "windows")
+    fn to_unicode_ex(
+        w_virt_key: u32,
+        w_scan_code: u32,
+        @ptr lp_key_state: [u8],
+        @ptr mut pwsz_buff: [u16],
+        cch_buff: i32,
+        w_flags: u32,
+        dwhkl: windows_core.Hkl,
+    ) -> i32 = "ToUnicodeEx"
+    @target(os: "windows")
+    fn track_mouse_event(mut lp_event_track: windows_sys.win32.ui.input.keyboard_and_mouse.TrackMouseEvent) -> i32 = "TrackMouseEvent"
     @target(os: "windows")
     fn message_box_w(
         h_wnd: windows_core.Hwnd,
@@ -1834,6 +2190,85 @@ pub shareable extern service User32 {
         pblend: Option<std.ffi.MutPtr<windows_sys.win32.graphics.gdi.BlendFunction>>,
         dw_flags: u32,
     ) -> i32 = "UpdateLayeredWindow"
+    @target(os: "windows")
+    fn end_menu() -> i32 = "EndMenu"
+    @target(os: "windows")
+    fn get_prop_w(h_wnd: windows_core.Hwnd, @ptr lp_string: [u16]) -> windows_core.Handle = "GetPropW"
+    @target(os: "windows")
+    fn remove_prop_w(h_wnd: windows_core.Hwnd, @ptr lp_string: [u16]) -> windows_core.Handle = "RemovePropW"
+    @target(os: "windows")
+    fn set_prop_w(
+        h_wnd: windows_core.Hwnd,
+        @ptr lp_string: [u16],
+        h_data: windows_core.Handle,
+    ) -> i32 = "SetPropW"
+    @target(os: "windows")
+    fn get_top_window(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd = "GetTopWindow"
+    @target(os: "windows")
+    fn get_window_placement(h_wnd: windows_core.Hwnd, mut lpwndpl: windows_sys.win32.ui.windows_and_messaging.WindowPlacement) -> i32 = "GetWindowPlacement"
+    @target(os: "windows")
+    fn set_window_placement(h_wnd: windows_core.Hwnd, lpwndpl: windows_sys.win32.ui.windows_and_messaging.WindowPlacement) -> i32 = "SetWindowPlacement"
+    @target(os: "windows")
+    fn is_child(h_wnd_parent: windows_core.Hwnd, h_wnd: windows_core.Hwnd) -> i32 = "IsChild"
+    @target(os: "windows")
+    fn msg_wait_for_multiple_objects(
+        n_count: u32,
+        @ptr p_handles: Option<[windows_core.Handle]>,
+        f_wait_all: i32,
+        dw_milliseconds: u32,
+        dw_wake_mask: u32,
+    ) -> u32 = "MsgWaitForMultipleObjects"
+    @target(os: "windows")
+    fn register_class_w(lp_wnd_class: windows_sys.win32.ui.windows_and_messaging.WndClassW) -> u16 = "RegisterClassW"
+    @target(os: "windows")
+    fn set_class_long_ptr_w(
+        h_wnd: windows_core.Hwnd,
+        n_index: i32,
+        dw_new_long: i64,
+    ) -> u64 = "SetClassLongPtrW"
+    @target(os: "windows")
+    fn set_cursor(h_cursor: windows_core.Hcursor) -> windows_core.Hcursor = "SetCursor"
+    @target(os: "windows")
+    fn track_popup_menu(
+        h_menu: windows_core.Hmenu,
+        u_flags: u32,
+        x: i32,
+        y: i32,
+        n_reserved: i32,
+        h_wnd: windows_core.Hwnd,
+        prc_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+    ) -> i32 = "TrackPopupMenu"
+    @target(os: "windows")
+    fn wait_message() -> i32 = "WaitMessage"
+    @target(os: "windows")
+    fn display_config_get_device_info(mut request_packet: windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader) -> i32 = "DisplayConfigGetDeviceInfo"
+    @target(os: "windows")
+    fn get_display_config_buffer_sizes(
+        flags: u32,
+        mut num_path_array_elements: u32,
+        mut num_mode_info_array_elements: u32,
+    ) -> i32 = "GetDisplayConfigBufferSizes"
+    @target(os: "windows")
+    fn query_display_config(
+        flags: u32,
+        mut num_path_array_elements: u32,
+        path_array: Option<std.ffi.MutPtr<u8>>,
+        mut num_mode_info_array_elements: u32,
+        mode_info_array: Option<std.ffi.MutPtr<u8>>,
+        mut current_topology_id: i32,
+    ) -> i32 = "QueryDisplayConfig"
+    @target(os: "windows")
+    fn get_pointer_device_rects(
+        device: windows_core.Handle,
+        mut pointer_device_rect: windows_sys.win32.foundation.Rect,
+        mut display_rect: windows_sys.win32.foundation.Rect,
+    ) -> i32 = "GetPointerDeviceRects"
+    @target(os: "windows")
+    fn get_pointer_pen_info(pointer_id: u32, pen_info: Option<std.ffi.MutPtr<u8>>) -> i32 = "GetPointerPenInfo"
+    @target(os: "windows")
+    fn get_pointer_touch_info(pointer_id: u32, touch_info: Option<std.ffi.MutPtr<u8>>) -> i32 = "GetPointerTouchInfo"
+    @target(os: "windows")
+    fn get_pointer_type(pointer_id: u32, mut pointer_type: i32) -> i32 = "GetPointerType"
 }
 
 pub shareable extern service WinHttp {
@@ -1894,6 +2329,43 @@ pub shareable extern service WinHttp {
     ) -> i32 = "WinHttpQueryHeaders"
     @target(os: "windows")
     fn win_http_close_handle(h_internet: Option<std.ffi.MutPtr<u8>>) -> i32 = "WinHttpCloseHandle"
+    @target(os: "windows")
+    fn win_http_set_timeouts(
+        h_internet: Option<std.ffi.MutPtr<u8>>,
+        n_resolve_timeout: i32,
+        n_connect_timeout: i32,
+        n_send_timeout: i32,
+        n_receive_timeout: i32,
+    ) -> i32 = "WinHttpSetTimeouts"
+}
+
+pub shareable extern service WinMm {
+    @target(os: "windows")
+    fn time_begin_period(u_period: u32) -> u32 = "timeBeginPeriod"
+    @target(os: "windows")
+    fn time_end_period(u_period: u32) -> u32 = "timeEndPeriod"
+}
+
+pub shareable extern service WinRt {
+    @target(os: "windows")
+    fn ro_initialize(init_type: i32) -> i32 = "RoInitialize"
+    @target(os: "windows")
+    fn ro_get_activation_factory(
+        activatable_class_id: windows_core.Hstring,
+        iid: windows_core.Guid,
+        mut factory: u64,
+    ) -> i32 = "RoGetActivationFactory"
+}
+
+pub shareable extern service WinRtString {
+    @target(os: "windows")
+    fn windows_create_string(
+        @ptr source_string: Option<[u16]>,
+        length: u32,
+        mut string: windows_core.Hstring,
+    ) -> i32 = "WindowsCreateString"
+    @target(os: "windows")
+    fn windows_delete_string(string: windows_core.Hstring) -> i32 = "WindowsDeleteString"
 }
 
 pub shareable extern service Ws2_32 {
@@ -2023,6 +2495,39 @@ pub shareable extern service Ws2_32 {
         @ptr mut optval: [u8],
         mut optlen: i32,
     ) -> i32 = "getsockopt"
+    @target(os: "windows")
+    fn wsa_duplicate_socket_w(
+        s: windows_core.Socket,
+        dw_process_id: u32,
+        lp_protocol_info: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "WSADuplicateSocketW"
+    @target(os: "windows")
+    fn wsa_socket_w(
+        af: i32,
+        r#type: i32,
+        protocol: i32,
+        lp_protocol_info: Option<std.ffi.MutPtr<u8>>,
+        g: u32,
+        dw_flags: u32,
+    ) -> windows_core.Socket = "WSASocketW"
+    @target(os: "windows")
+    fn getnameinfo(
+        p_sockaddr: windows_sys.win32.networking.win_sock.SockAddr,
+        sockaddr_length: i32,
+        @ptr mut p_node_buffer: [u8],
+        node_buffer_size: u32,
+        @ptr mut p_service_buffer: [u8],
+        service_buffer_size: u32,
+        flags: i32,
+    ) -> i32 = "getnameinfo"
+    @target(os: "windows")
+    fn getpeername(
+        s: windows_core.Socket,
+        mut name: windows_sys.win32.networking.win_sock.SockAddr,
+        mut namelen: i32,
+    ) -> i32 = "getpeername"
+    @target(os: "windows")
+    fn shutdown(s: windows_core.Socket, how: i32) -> i32 = "shutdown"
 }
 
 pub shareable extern service XInput {

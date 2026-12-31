@@ -100,3 +100,9 @@ pub fn set_handle_information(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_handle_information(h_object, dw_mask, dw_flags)
 }
+pub fn sys_alloc_string(psz: Option<[u16]>) -> u64 needs { windows_sys.OleAut32 } {
+    windows_sys.OleAut32.sys_alloc_string(psz)
+}
+pub fn sys_free_string(bstr_string: u64) needs { windows_sys.OleAut32 } {
+    windows_sys.OleAut32.sys_free_string(bstr_string)
+}

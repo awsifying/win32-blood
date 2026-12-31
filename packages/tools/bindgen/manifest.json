@@ -49,7 +49,9 @@
         "DuplicateHandle",
         "GetLastError",
         "SetLastError",
-        "SetHandleInformation"
+        "SetHandleInformation",
+        "SysAllocString",
+        "SysFreeString"
       ]
     },
     "Win32.Globalization": {
@@ -575,7 +577,8 @@
       "output": "packages/libs/sys/src/win32/graphics/direct_composition.blood",
       "api": "Graphics.DirectComposition.json",
       "functions": [
-        "DCompositionCreateDevice"
+        "DCompositionCreateDevice",
+        "DCompositionCreateDevice2"
       ],
       "com_interfaces": {
         "IDCompositionDevice": [
@@ -682,7 +685,8 @@
         "DwmIsCompositionEnabled",
         "DwmGetWindowAttribute",
         "DwmSetWindowAttribute",
-        "DwmGetColorizationColor"
+        "DwmGetColorizationColor",
+        "DwmFlush"
       ],
       "constants": [
         "DWMWA_COLOR_DEFAULT",
@@ -697,6 +701,9 @@
           "DWMWA_BORDER_COLOR",
           "DWMWA_CAPTION_COLOR",
           "DWMWA_TEXT_COLOR"
+        ],
+        "DWM_WINDOW_CORNER_PREFERENCE": [
+          "DWMWCP_ROUND"
         ]
       }
     },
@@ -914,7 +921,8 @@
         "RedrawWindow",
         "SetBkColor",
         "SetDCBrushColor",
-        "UpdateWindow"
+        "UpdateWindow",
+        "MonitorFromRect"
       ],
       "constants": [
         "AC_SRC_OVER",
@@ -1061,15 +1069,25 @@
           "ReleaseBuffer",
           "GetNextPacketSize"
         ]
-      }
+      },
+      "functions": [
+        "ActivateAudioInterfaceAsync"
+      ]
     },
     "Win32.NetworkManagement.IpHelper": {
       "namespace": "windows_sys.win32.network_management.ip_helper",
       "output": "packages/libs/sys/src/win32/network_management/ip_helper.blood",
       "api": "NetworkManagement.IpHelper.json",
       "functions": [
-        "GetBestInterface"
-      ]
+        "GetBestInterface",
+        "GetAdaptersAddresses"
+      ],
+      "constants": [],
+      "enum_values": {
+        "GET_ADAPTERS_ADDRESSES_FLAGS": [
+          "GAA_FLAG_INCLUDE_PREFIX"
+        ]
+      }
     },
     "Win32.Networking.WinHttp": {
       "namespace": "windows_sys.win32.networking.win_http",
@@ -1101,7 +1119,8 @@
         "WinHttpQueryDataAvailable",
         "WinHttpReadData",
         "WinHttpQueryHeaders",
-        "WinHttpCloseHandle"
+        "WinHttpCloseHandle",
+        "WinHttpSetTimeouts"
       ]
     },
     "Win32.Networking.WinSock": {
@@ -1127,7 +1146,10 @@
         "POLLRDNORM",
         "POLLWRNORM",
         "POLLIN",
-        "POLLOUT"
+        "POLLOUT",
+        "SD_RECEIVE",
+        "SD_SEND",
+        "SD_BOTH"
       ],
       "enum_values": {
         "ADDRESS_FAMILY": [
@@ -1165,7 +1187,12 @@
         "WSAPoll",
         "sendto",
         "recvfrom",
-        "getsockopt"
+        "getsockopt",
+        "WSADuplicateSocketW",
+        "WSASocketW",
+        "getnameinfo",
+        "getpeername",
+        "shutdown"
       ]
     },
     "Win32.Security": {
@@ -1283,17 +1310,24 @@
         "BCRYPT_USE_SYSTEM_PREFERRED_RNG",
         "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION",
         "CRYPTPROTECT_UI_FORBIDDEN",
-        "CRYPTPROTECT_LOCAL_MACHINE"
+        "CRYPTPROTECT_LOCAL_MACHINE",
+        "CERT_STORE_PROV_MEMORY",
+        "CERT_STORE_ADD_ALWAYS"
       ],
       "enum_values": {
         "BCRYPT_OPEN_ALGORITHM_PROVIDER_FLAGS": [
           "BCRYPT_ALG_HANDLE_HMAC_FLAG"
+        ],
+        "CERT_QUERY_ENCODING_TYPE": [
+          "X509_ASN_ENCODING",
+          "PKCS_7_ASN_ENCODING"
         ]
       },
       "structs": [
         "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO",
         "CRYPTOAPI_BLOB",
-        "CRYPTPROTECT_PROMPTSTRUCT"
+        "CRYPTPROTECT_PROMPTSTRUCT",
+        "CERT_CONTEXT"
       ],
       "functions": [
         "BCryptGenRandom",
@@ -1310,7 +1344,15 @@
         "BCryptDecrypt",
         "BCryptDestroyKey",
         "CryptProtectData",
-        "CryptUnprotectData"
+        "CryptUnprotectData",
+        "BCryptHash",
+        "CertOpenStore",
+        "CertCloseStore",
+        "CertAddEncodedCertificateToStore",
+        "CertCreateCertificateContext",
+        "CertFreeCertificateContext",
+        "CertGetCertificateChain",
+        "CertFreeCertificateChain"
       ]
     },
     "Win32.Storage.FileSystem": {
@@ -1320,7 +1362,8 @@
       "structs": [
         "WIN32_FIND_DATAW",
         "BY_HANDLE_FILE_INFORMATION",
-        "FILE_DISPOSITION_INFO"
+        "FILE_DISPOSITION_INFO",
+        "WIN32_FILE_ATTRIBUTE_DATA"
       ],
       "enum_values": {
         "FILE_ACCESS_FLAGS": [
@@ -1377,6 +1420,13 @@
           "MOVEFILE_COPY_ALLOWED",
           "MOVEFILE_DELAY_UNTIL_REBOOT",
           "MOVEFILE_WRITE_THROUGH"
+        ],
+        "GET_FILEEX_INFO_LEVELS": [
+          "GetFileExInfoStandard"
+        ],
+        "SYMBOLIC_LINK_FLAGS": [
+          "SYMBOLIC_LINK_FLAG_DIRECTORY",
+          "SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE"
         ]
       },
       "functions": [
@@ -1402,8 +1452,20 @@
         "GetVolumePathNameW",
         "MoveFileExW",
         "GetFileType",
-        "CreateDirectoryW"
-      ]
+        "CreateDirectoryW",
+        "CopyFileW",
+        "CreateHardLinkW",
+        "CreateSymbolicLinkW",
+        "FileTimeToLocalFileTime",
+        "GetFileAttributesExW",
+        "GetFinalPathNameByHandleW",
+        "GetTempPathW",
+        "RemoveDirectoryW",
+        "SetEndOfFile",
+        "SetFileAttributesW",
+        "SetFileTime"
+      ],
+      "constants": []
     },
     "Win32.System.Com": {
       "namespace": "windows_sys.win32.system.com",
@@ -1434,7 +1496,8 @@
         "CoInitializeEx",
         "CoUninitialize",
         "CoTaskMemFree",
-        "CoCreateInstance"
+        "CoCreateInstance",
+        "CoTaskMemAlloc"
       ]
     },
     "Win32.System.Console": {
@@ -1453,7 +1516,10 @@
         "FreeConsole",
         "GetStdHandle",
         "SetConsoleTitleW",
-        "AttachConsole"
+        "AttachConsole",
+        "GetConsoleMode",
+        "SetConsoleCtrlHandler",
+        "GetConsoleProcessList"
       ],
       "constants": [
         "ATTACH_PARENT_PROCESS"
@@ -1527,7 +1593,11 @@
       "api": "System.Environment.json",
       "functions": [
         "GetEnvironmentVariableW",
-        "SetEnvironmentVariableW"
+        "SetEnvironmentVariableW",
+        "FreeEnvironmentStringsW",
+        "GetCommandLineW",
+        "GetCurrentDirectoryW",
+        "GetEnvironmentStringsW"
       ]
     },
     "Win32.System.IO": {
@@ -1587,7 +1657,11 @@
         "FreeLibrary",
         "GetProcAddress",
         "GetModuleFileNameW",
-        "LoadLibraryExW"
+        "LoadLibraryExW",
+        "FindResourceW",
+        "LoadResource",
+        "LockResource",
+        "SizeofResource"
       ],
       "enum_values": {
         "LOAD_LIBRARY_FLAGS": [
@@ -1672,7 +1746,10 @@
       "api": "System.Ole.json",
       "functions": [
         "OleInitialize",
-        "OleUninitialize"
+        "OleUninitialize",
+        "RegisterDragDrop",
+        "ReleaseStgMedium",
+        "RevokeDragDrop"
       ]
     },
     "Win32.System.Performance": {
@@ -1814,7 +1891,8 @@
         "RegEnumValueW",
         "RegGetValueW",
         "RegSetKeyValueW",
-        "RegDeleteKeyValueW"
+        "RegDeleteKeyValueW",
+        "RegLoadAppKeyW"
       ]
     },
     "Win32.System.Services": {
@@ -1870,14 +1948,17 @@
       "api": "System.SystemInformation.json",
       "structs": [
         "SYSTEM_INFO",
-        "OSVERSIONINFOEXW"
+        "OSVERSIONINFOEXW",
+        "MEMORYSTATUSEX"
       ],
       "functions": [
         "GetSystemInfo",
         "GetTickCount64",
         "GetSystemTimeAsFileTime",
         "GetSystemTimePreciseAsFileTime",
-        "GetLocalTime"
+        "GetLocalTime",
+        "GetSystemDirectoryW",
+        "GlobalMemoryStatusEx"
       ]
     },
     "Win32.System.SystemServices": {
@@ -1988,7 +2069,17 @@
         "CreateThread",
         "DeleteProcThreadAttributeList",
         "GetProcessHandleCount",
-        "AttachThreadInput"
+        "AttachThreadInput",
+        "ExitProcess",
+        "GetActiveProcessorCount",
+        "InitOnceExecuteOnce",
+        "InitializeProcThreadAttributeList",
+        "InitializeSRWLock",
+        "OpenEventW",
+        "SetProcessWorkingSetSize",
+        "UpdateProcThreadAttribute",
+        "AvSetMmThreadCharacteristicsW",
+        "AvRevertMmThreadCharacteristics"
       ]
     },
     "Win32.System.Time": {
@@ -1997,7 +2088,13 @@
       "api": "System.Time.json",
       "functions": [
         "FileTimeToSystemTime",
-        "SystemTimeToFileTime"
+        "SystemTimeToFileTime",
+        "GetDynamicTimeZoneInformation",
+        "SystemTimeToTzSpecificLocalTime"
+      ],
+      "structs": [
+        "TIME_ZONE_INFORMATION",
+        "DYNAMIC_TIME_ZONE_INFORMATION"
       ]
     },
     "Win32.System.WindowsProgramming": {
@@ -2008,7 +2105,8 @@
         "INFINITE"
       ],
       "functions": [
-        "MulDiv"
+        "MulDiv",
+        "GetComputerNameW"
       ]
     },
     "Win32.UI.Accessibility": {
@@ -2127,7 +2225,8 @@
         "MOUSEINPUT",
         "KEYBDINPUT",
         "HARDWAREINPUT",
-        "INPUT"
+        "INPUT",
+        "TRACKMOUSEEVENT"
       ],
       "enum_values": {
         "INPUT_TYPE": [
@@ -2181,6 +2280,10 @@
           "VK_SHIFT",
           "VK_CONTROL",
           "VK_MENU"
+        ],
+        "TRACKMOUSEEVENT_FLAGS": [
+          "TME_HOVER",
+          "TME_LEAVE"
         ]
       },
       "functions": [
@@ -2194,7 +2297,12 @@
         "GetFocus",
         "ReleaseCapture",
         "SetCapture",
-        "SetFocus"
+        "SetFocus",
+        "GetKeyboardLayout",
+        "GetKeyboardState",
+        "SetKeyboardState",
+        "ToUnicodeEx",
+        "TrackMouseEvent"
       ]
     },
     "Win32.UI.Input.XboxController": {
@@ -2296,7 +2404,16 @@
         "SHOpenFolderAndSelectItems",
         "SHParseDisplayName",
         "DefSubclassProc",
-        "SetWindowSubclass"
+        "SetWindowSubclass",
+        "RemoveWindowSubclass",
+        "CommandLineToArgvW",
+        "DragQueryFileW",
+        "ILCreateFromPathW",
+        "ILFree",
+        "IsUserAnAdmin",
+        "SHChangeNotify",
+        "AssocIsDangerous",
+        "SHCreateMemStream"
       ],
       "structs": [
         "NOTIFYICONDATAW",
@@ -2330,7 +2447,9 @@
         "WNDCLASSEXW",
         "WINDOWPLACEMENT",
         "CURSORINFO",
-        "TPMPARAMS"
+        "TPMPARAMS",
+        "WNDCLASSW",
+        "NCCALCSIZE_PARAMS"
       ],
       "constants": [
         "HWND_MESSAGE",
@@ -2368,7 +2487,25 @@
         "EVENT_OBJECT_LOCATIONCHANGE",
         "EVENT_OBJECT_CLOAKED",
         "EVENT_OBJECT_UNCLOAKED",
-        "MONITORINFOF_PRIMARY"
+        "MONITORINFOF_PRIMARY",
+        "WM_NCCALCSIZE",
+        "WM_NCPAINT",
+        "WM_NCACTIVATE",
+        "WM_NCHITTEST",
+        "WM_NCDESTROY",
+        "WM_SETICON",
+        "ICON_SMALL",
+        "ICON_BIG",
+        "HTTOPLEFT",
+        "HTTOPRIGHT",
+        "HTBOTTOMLEFT",
+        "HTBOTTOMRIGHT",
+        "HTLEFT",
+        "HTRIGHT",
+        "HTTOP",
+        "HTBOTTOM",
+        "HTCLIENT",
+        "HTCAPTION"
       ],
       "enum_values": {
         "MESSAGEBOX_STYLE": [
@@ -2394,7 +2531,9 @@
           "SW_SHOWMINIMIZED",
           "SW_SHOWMAXIMIZED",
           "SW_SHOW",
-          "SW_RESTORE"
+          "SW_RESTORE",
+          "SW_MINIMIZE",
+          "SW_MAXIMIZE"
         ],
         "SYSTEM_METRICS_INDEX": [
           "SM_CXSCREEN",
@@ -2403,7 +2542,14 @@
           "SM_CYVIRTUALSCREEN",
           "SM_XVIRTUALSCREEN",
           "SM_YVIRTUALSCREEN",
-          "SM_CMONITORS"
+          "SM_CMONITORS",
+          "SM_CXPADDEDBORDER",
+          "SM_CXFRAME",
+          "SM_CYFRAME",
+          "SM_CXSMICON",
+          "SM_CYSMICON",
+          "SM_CXICON",
+          "SM_CYICON"
         ],
         "PEEK_MESSAGE_REMOVE_TYPE": [
           "PM_NOREMOVE",
@@ -2554,6 +2700,10 @@
           "SPI_GETWHEELSCROLLLINES",
           "SPI_GETANIMATION",
           "SPI_GETCLIENTAREAANIMATION"
+        ],
+        "GET_CLASS_LONG_INDEX": [
+          "GCLP_HICONSM",
+          "GCLP_HICON"
         ]
       },
       "functions": [
@@ -2626,7 +2776,130 @@
         "SetTimer",
         "ShowCursor",
         "SystemParametersInfoW",
-        "UpdateLayeredWindow"
+        "UpdateLayeredWindow",
+        "EndMenu",
+        "GetPropW",
+        "RemovePropW",
+        "SetPropW",
+        "GetTopWindow",
+        "GetWindowPlacement",
+        "SetWindowPlacement",
+        "IsChild",
+        "MsgWaitForMultipleObjects",
+        "RegisterClassW",
+        "SetClassLongPtrW",
+        "SetCursor",
+        "TrackPopupMenu",
+        "WaitMessage"
+      ]
+    },
+    "Win32.Devices.Display": {
+      "namespace": "windows_sys.win32.devices.display",
+      "output": "packages/libs/sys/src/win32/devices/display.blood",
+      "api": "Devices.Display.json",
+      "structs": [
+        "DISPLAYCONFIG_DEVICE_INFO_HEADER"
+      ],
+      "functions": [
+        "DisplayConfigGetDeviceInfo",
+        "GetDisplayConfigBufferSizes",
+        "QueryDisplayConfig"
+      ]
+    },
+    "Win32.System.Com.StructuredStorage": {
+      "namespace": "windows_sys.win32.system.com.structured_storage",
+      "output": "packages/libs/sys/src/win32/system/com/structured_storage.blood",
+      "api": "System.Com.StructuredStorage.json",
+      "functions": [
+        "CreateStreamOnHGlobal",
+        "GetHGlobalFromStream",
+        "PropVariantClear"
+      ]
+    },
+    "Win32.UI.Input.Ime": {
+      "namespace": "windows_sys.win32.ui.input.ime",
+      "output": "packages/libs/sys/src/win32/ui/input/ime.blood",
+      "api": "UI.Input.Ime.json",
+      "structs": [
+        "CANDIDATEFORM",
+        "COMPOSITIONFORM"
+      ],
+      "functions": [
+        "ImmGetContext",
+        "ImmReleaseContext",
+        "ImmSetCandidateWindow",
+        "ImmSetCompositionWindow"
+      ]
+    },
+    "Win32.UI.Input.Pointer": {
+      "namespace": "windows_sys.win32.ui.input.pointer",
+      "output": "packages/libs/sys/src/win32/ui/input/pointer.blood",
+      "api": "UI.Input.Pointer.json",
+      "functions": [
+        "GetPointerDeviceRects",
+        "GetPointerPenInfo",
+        "GetPointerTouchInfo",
+        "GetPointerType"
+      ]
+    },
+    "Win32.Media": {
+      "namespace": "windows_sys.win32.media",
+      "output": "packages/libs/sys/src/win32/media.blood",
+      "api": "Media.json",
+      "constants": [
+        "TIMERR_NOERROR"
+      ],
+      "functions": [
+        "timeBeginPeriod",
+        "timeEndPeriod"
+      ]
+    },
+    "Win32.Media.MediaFoundation": {
+      "namespace": "windows_sys.win32.media.media_foundation",
+      "output": "packages/libs/sys/src/win32/media/media_foundation.blood",
+      "api": "Media.MediaFoundation.json",
+      "constants": [
+        "MF_SDK_VERSION",
+        "MF_API_VERSION",
+        "MFSTARTUP_NOSOCKET",
+        "MFSTARTUP_FULL"
+      ],
+      "functions": [
+        "MFStartup",
+        "MFShutdown",
+        "MFCreateAttributes",
+        "MFCreateDXGIDeviceManager",
+        "MFCreateDXGISurfaceBuffer",
+        "MFCreateMediaType",
+        "MFCreateMemoryBuffer",
+        "MFCreateSample",
+        "MFCreateSinkWriterFromURL",
+        "MFCreateSourceReaderFromURL"
+      ]
+    },
+    "Win32.System.WinRT": {
+      "namespace": "windows_sys.win32.system.win_rt",
+      "output": "packages/libs/sys/src/win32/system/win_rt.blood",
+      "api": "System.WinRT.json",
+      "enum_values": {
+        "RO_INIT_TYPE": [
+          "RO_INIT_SINGLETHREADED",
+          "RO_INIT_MULTITHREADED"
+        ]
+      },
+      "functions": [
+        "RoInitialize",
+        "RoGetActivationFactory",
+        "WindowsCreateString",
+        "WindowsDeleteString"
+      ]
+    },
+    "Win32.System.WinRT.Direct3D11": {
+      "namespace": "windows_sys.win32.system.win_rt.direct3d11",
+      "output": "packages/libs/sys/src/win32/system/win_rt/direct3d11.blood",
+      "api": "System.WinRT.Direct3D11.json",
+      "functions": [
+        "CreateDirect3D11DeviceFromDXGIDevice"
       ]
     }
   }

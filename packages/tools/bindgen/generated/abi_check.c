@@ -38,6 +38,17 @@
 #include <iphlpapi.h>
 #include <wincrypt.h>
 #include <commctrl.h>
+#include <avrt.h>
+#include <imm.h>
+#include <shlwapi.h>
+#include <ole2.h>
+#include <oleauto.h>
+#include <timeapi.h>
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#include <roapi.h>
+#include <winstring.h>
 
 /* Struct size, alignment, and per-field offset assertions against Windows SDK. */
 _Static_assert(sizeof(POINT) == 8, "sizeof(POINT)");
@@ -598,6 +609,13 @@ _Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, cbSize) == 0, "offsetof(CRYPT
 _Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, dwPromptFlags) == 4, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, dwPromptFlags)");
 _Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, hwndApp) == 8, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, hwndApp)");
 _Static_assert(offsetof(CRYPTPROTECT_PROMPTSTRUCT, szPrompt) == 16, "offsetof(CRYPTPROTECT_PROMPTSTRUCT, szPrompt)");
+_Static_assert(sizeof(CERT_CONTEXT) == 40, "sizeof(CERT_CONTEXT)");
+_Static_assert(_Alignof(CERT_CONTEXT) == 8, "alignof(CERT_CONTEXT)");
+_Static_assert(offsetof(CERT_CONTEXT, dwCertEncodingType) == 0, "offsetof(CERT_CONTEXT, dwCertEncodingType)");
+_Static_assert(offsetof(CERT_CONTEXT, pbCertEncoded) == 8, "offsetof(CERT_CONTEXT, pbCertEncoded)");
+_Static_assert(offsetof(CERT_CONTEXT, cbCertEncoded) == 16, "offsetof(CERT_CONTEXT, cbCertEncoded)");
+_Static_assert(offsetof(CERT_CONTEXT, pCertInfo) == 24, "offsetof(CERT_CONTEXT, pCertInfo)");
+_Static_assert(offsetof(CERT_CONTEXT, hCertStore) == 32, "offsetof(CERT_CONTEXT, hCertStore)");
 _Static_assert(sizeof(WIN32_FIND_DATAW) == 592, "sizeof(WIN32_FIND_DATAW)");
 _Static_assert(_Alignof(WIN32_FIND_DATAW) == 4, "alignof(WIN32_FIND_DATAW)");
 _Static_assert(offsetof(WIN32_FIND_DATAW, dwFileAttributes) == 0, "offsetof(WIN32_FIND_DATAW, dwFileAttributes)");
@@ -625,6 +643,14 @@ _Static_assert(offsetof(BY_HANDLE_FILE_INFORMATION, nFileIndexLow) == 48, "offse
 _Static_assert(sizeof(FILE_DISPOSITION_INFO) == 1, "sizeof(FILE_DISPOSITION_INFO)");
 _Static_assert(_Alignof(FILE_DISPOSITION_INFO) == 1, "alignof(FILE_DISPOSITION_INFO)");
 _Static_assert(offsetof(FILE_DISPOSITION_INFO, DeleteFile) == 0, "offsetof(FILE_DISPOSITION_INFO, DeleteFile)");
+_Static_assert(sizeof(WIN32_FILE_ATTRIBUTE_DATA) == 36, "sizeof(WIN32_FILE_ATTRIBUTE_DATA)");
+_Static_assert(_Alignof(WIN32_FILE_ATTRIBUTE_DATA) == 4, "alignof(WIN32_FILE_ATTRIBUTE_DATA)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, dwFileAttributes) == 0, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, dwFileAttributes)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftCreationTime) == 4, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftCreationTime)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftLastAccessTime) == 12, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftLastAccessTime)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftLastWriteTime) == 20, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, ftLastWriteTime)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, nFileSizeHigh) == 28, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, nFileSizeHigh)");
+_Static_assert(offsetof(WIN32_FILE_ATTRIBUTE_DATA, nFileSizeLow) == 32, "offsetof(WIN32_FILE_ATTRIBUTE_DATA, nFileSizeLow)");
 _Static_assert(sizeof(PROCESSENTRY32W) == 568, "sizeof(PROCESSENTRY32W)");
 _Static_assert(_Alignof(PROCESSENTRY32W) == 8, "alignof(PROCESSENTRY32W)");
 _Static_assert(offsetof(PROCESSENTRY32W, dwSize) == 0, "offsetof(PROCESSENTRY32W, dwSize)");
@@ -753,6 +779,17 @@ _Static_assert(offsetof(OSVERSIONINFOEXW, wServicePackMinor) == 278, "offsetof(O
 _Static_assert(offsetof(OSVERSIONINFOEXW, wSuiteMask) == 280, "offsetof(OSVERSIONINFOEXW, wSuiteMask)");
 _Static_assert(offsetof(OSVERSIONINFOEXW, wProductType) == 282, "offsetof(OSVERSIONINFOEXW, wProductType)");
 _Static_assert(offsetof(OSVERSIONINFOEXW, wReserved) == 283, "offsetof(OSVERSIONINFOEXW, wReserved)");
+_Static_assert(sizeof(MEMORYSTATUSEX) == 64, "sizeof(MEMORYSTATUSEX)");
+_Static_assert(_Alignof(MEMORYSTATUSEX) == 8, "alignof(MEMORYSTATUSEX)");
+_Static_assert(offsetof(MEMORYSTATUSEX, dwLength) == 0, "offsetof(MEMORYSTATUSEX, dwLength)");
+_Static_assert(offsetof(MEMORYSTATUSEX, dwMemoryLoad) == 4, "offsetof(MEMORYSTATUSEX, dwMemoryLoad)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullTotalPhys) == 8, "offsetof(MEMORYSTATUSEX, ullTotalPhys)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullAvailPhys) == 16, "offsetof(MEMORYSTATUSEX, ullAvailPhys)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullTotalPageFile) == 24, "offsetof(MEMORYSTATUSEX, ullTotalPageFile)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullAvailPageFile) == 32, "offsetof(MEMORYSTATUSEX, ullAvailPageFile)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullTotalVirtual) == 40, "offsetof(MEMORYSTATUSEX, ullTotalVirtual)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullAvailVirtual) == 48, "offsetof(MEMORYSTATUSEX, ullAvailVirtual)");
+_Static_assert(offsetof(MEMORYSTATUSEX, ullAvailExtendedVirtual) == 56, "offsetof(MEMORYSTATUSEX, ullAvailExtendedVirtual)");
 _Static_assert(sizeof(STARTUPINFOW) == 104, "sizeof(STARTUPINFOW)");
 _Static_assert(_Alignof(STARTUPINFOW) == 8, "alignof(STARTUPINFOW)");
 _Static_assert(offsetof(STARTUPINFOW, cb) == 0, "offsetof(STARTUPINFOW, cb)");
@@ -798,6 +835,26 @@ _Static_assert(offsetof(REASON_CONTEXT, Reason.Detailed.LocalizedReasonModule) =
 _Static_assert(offsetof(REASON_CONTEXT, Reason.Detailed.LocalizedReasonId) == 16, "offsetof(REASON_CONTEXT, Reason.Detailed.LocalizedReasonId)");
 _Static_assert(offsetof(REASON_CONTEXT, Reason.Detailed.ReasonStringCount) == 20, "offsetof(REASON_CONTEXT, Reason.Detailed.ReasonStringCount)");
 _Static_assert(offsetof(REASON_CONTEXT, Reason.Detailed.ReasonStrings) == 24, "offsetof(REASON_CONTEXT, Reason.Detailed.ReasonStrings)");
+_Static_assert(sizeof(TIME_ZONE_INFORMATION) == 172, "sizeof(TIME_ZONE_INFORMATION)");
+_Static_assert(_Alignof(TIME_ZONE_INFORMATION) == 4, "alignof(TIME_ZONE_INFORMATION)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, Bias) == 0, "offsetof(TIME_ZONE_INFORMATION, Bias)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, StandardName) == 4, "offsetof(TIME_ZONE_INFORMATION, StandardName)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, StandardDate) == 68, "offsetof(TIME_ZONE_INFORMATION, StandardDate)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, StandardBias) == 84, "offsetof(TIME_ZONE_INFORMATION, StandardBias)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, DaylightName) == 88, "offsetof(TIME_ZONE_INFORMATION, DaylightName)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, DaylightDate) == 152, "offsetof(TIME_ZONE_INFORMATION, DaylightDate)");
+_Static_assert(offsetof(TIME_ZONE_INFORMATION, DaylightBias) == 168, "offsetof(TIME_ZONE_INFORMATION, DaylightBias)");
+_Static_assert(sizeof(DYNAMIC_TIME_ZONE_INFORMATION) == 432, "sizeof(DYNAMIC_TIME_ZONE_INFORMATION)");
+_Static_assert(_Alignof(DYNAMIC_TIME_ZONE_INFORMATION) == 4, "alignof(DYNAMIC_TIME_ZONE_INFORMATION)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, Bias) == 0, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, Bias)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardName) == 4, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardName)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardDate) == 68, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardDate)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardBias) == 84, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, StandardBias)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightName) == 88, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightName)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightDate) == 152, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightDate)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightBias) == 168, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DaylightBias)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, TimeZoneKeyName) == 172, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, TimeZoneKeyName)");
+_Static_assert(offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DynamicDaylightTimeDisabled) == 428, "offsetof(DYNAMIC_TIME_ZONE_INFORMATION, DynamicDaylightTimeDisabled)");
 _Static_assert(sizeof(MARGINS) == 16, "sizeof(MARGINS)");
 _Static_assert(_Alignof(MARGINS) == 4, "alignof(MARGINS)");
 _Static_assert(offsetof(MARGINS, cxLeftWidth) == 0, "offsetof(MARGINS, cxLeftWidth)");
@@ -873,6 +930,12 @@ _Static_assert(sizeof(INPUT) == 40, "sizeof(INPUT)");
 _Static_assert(_Alignof(INPUT) == 8, "alignof(INPUT)");
 _Static_assert(offsetof(INPUT, type) == 0, "offsetof(INPUT, type)");
 _Static_assert(offsetof(INPUT, mi) == 8, "offsetof(INPUT, mi)");
+_Static_assert(sizeof(TRACKMOUSEEVENT) == 24, "sizeof(TRACKMOUSEEVENT)");
+_Static_assert(_Alignof(TRACKMOUSEEVENT) == 8, "alignof(TRACKMOUSEEVENT)");
+_Static_assert(offsetof(TRACKMOUSEEVENT, cbSize) == 0, "offsetof(TRACKMOUSEEVENT, cbSize)");
+_Static_assert(offsetof(TRACKMOUSEEVENT, dwFlags) == 4, "offsetof(TRACKMOUSEEVENT, dwFlags)");
+_Static_assert(offsetof(TRACKMOUSEEVENT, hwndTrack) == 8, "offsetof(TRACKMOUSEEVENT, hwndTrack)");
+_Static_assert(offsetof(TRACKMOUSEEVENT, dwHoverTime) == 16, "offsetof(TRACKMOUSEEVENT, dwHoverTime)");
 _Static_assert(sizeof(XINPUT_GAMEPAD) == 12, "sizeof(XINPUT_GAMEPAD)");
 _Static_assert(_Alignof(XINPUT_GAMEPAD) == 2, "alignof(XINPUT_GAMEPAD)");
 _Static_assert(offsetof(XINPUT_GAMEPAD, wButtons) == 0, "offsetof(XINPUT_GAMEPAD, wButtons)");
@@ -996,6 +1059,39 @@ _Static_assert(sizeof(TPMPARAMS) == 20, "sizeof(TPMPARAMS)");
 _Static_assert(_Alignof(TPMPARAMS) == 4, "alignof(TPMPARAMS)");
 _Static_assert(offsetof(TPMPARAMS, cbSize) == 0, "offsetof(TPMPARAMS, cbSize)");
 _Static_assert(offsetof(TPMPARAMS, rcExclude) == 4, "offsetof(TPMPARAMS, rcExclude)");
+_Static_assert(sizeof(WNDCLASSW) == 72, "sizeof(WNDCLASSW)");
+_Static_assert(_Alignof(WNDCLASSW) == 8, "alignof(WNDCLASSW)");
+_Static_assert(offsetof(WNDCLASSW, style) == 0, "offsetof(WNDCLASSW, style)");
+_Static_assert(offsetof(WNDCLASSW, lpfnWndProc) == 8, "offsetof(WNDCLASSW, lpfnWndProc)");
+_Static_assert(offsetof(WNDCLASSW, cbClsExtra) == 16, "offsetof(WNDCLASSW, cbClsExtra)");
+_Static_assert(offsetof(WNDCLASSW, cbWndExtra) == 20, "offsetof(WNDCLASSW, cbWndExtra)");
+_Static_assert(offsetof(WNDCLASSW, hInstance) == 24, "offsetof(WNDCLASSW, hInstance)");
+_Static_assert(offsetof(WNDCLASSW, hIcon) == 32, "offsetof(WNDCLASSW, hIcon)");
+_Static_assert(offsetof(WNDCLASSW, hCursor) == 40, "offsetof(WNDCLASSW, hCursor)");
+_Static_assert(offsetof(WNDCLASSW, hbrBackground) == 48, "offsetof(WNDCLASSW, hbrBackground)");
+_Static_assert(offsetof(WNDCLASSW, lpszMenuName) == 56, "offsetof(WNDCLASSW, lpszMenuName)");
+_Static_assert(offsetof(WNDCLASSW, lpszClassName) == 64, "offsetof(WNDCLASSW, lpszClassName)");
+_Static_assert(sizeof(NCCALCSIZE_PARAMS) == 56, "sizeof(NCCALCSIZE_PARAMS)");
+_Static_assert(_Alignof(NCCALCSIZE_PARAMS) == 8, "alignof(NCCALCSIZE_PARAMS)");
+_Static_assert(offsetof(NCCALCSIZE_PARAMS, rgrc) == 0, "offsetof(NCCALCSIZE_PARAMS, rgrc)");
+_Static_assert(offsetof(NCCALCSIZE_PARAMS, lppos) == 48, "offsetof(NCCALCSIZE_PARAMS, lppos)");
+_Static_assert(sizeof(DISPLAYCONFIG_DEVICE_INFO_HEADER) == 20, "sizeof(DISPLAYCONFIG_DEVICE_INFO_HEADER)");
+_Static_assert(_Alignof(DISPLAYCONFIG_DEVICE_INFO_HEADER) == 4, "alignof(DISPLAYCONFIG_DEVICE_INFO_HEADER)");
+_Static_assert(offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, type) == 0, "offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, type)");
+_Static_assert(offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, size) == 4, "offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, size)");
+_Static_assert(offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, adapterId) == 8, "offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, adapterId)");
+_Static_assert(offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, id) == 16, "offsetof(DISPLAYCONFIG_DEVICE_INFO_HEADER, id)");
+_Static_assert(sizeof(CANDIDATEFORM) == 32, "sizeof(CANDIDATEFORM)");
+_Static_assert(_Alignof(CANDIDATEFORM) == 4, "alignof(CANDIDATEFORM)");
+_Static_assert(offsetof(CANDIDATEFORM, dwIndex) == 0, "offsetof(CANDIDATEFORM, dwIndex)");
+_Static_assert(offsetof(CANDIDATEFORM, dwStyle) == 4, "offsetof(CANDIDATEFORM, dwStyle)");
+_Static_assert(offsetof(CANDIDATEFORM, ptCurrentPos) == 8, "offsetof(CANDIDATEFORM, ptCurrentPos)");
+_Static_assert(offsetof(CANDIDATEFORM, rcArea) == 16, "offsetof(CANDIDATEFORM, rcArea)");
+_Static_assert(sizeof(COMPOSITIONFORM) == 28, "sizeof(COMPOSITIONFORM)");
+_Static_assert(_Alignof(COMPOSITIONFORM) == 4, "alignof(COMPOSITIONFORM)");
+_Static_assert(offsetof(COMPOSITIONFORM, dwStyle) == 0, "offsetof(COMPOSITIONFORM, dwStyle)");
+_Static_assert(offsetof(COMPOSITIONFORM, ptCurrentPos) == 4, "offsetof(COMPOSITIONFORM, ptCurrentPos)");
+_Static_assert(offsetof(COMPOSITIONFORM, rcArea) == 12, "offsetof(COMPOSITIONFORM, rcArea)");
 
 _Static_assert((int64_t)(MAX_PATH) == (int64_t)(260U), "MAX_PATH");
 _Static_assert((int64_t)(ERROR_FILE_NOT_FOUND) == (int64_t)(2U), "ERROR_FILE_NOT_FOUND");
@@ -1169,6 +1265,7 @@ _Static_assert((int64_t)(DWMWA_WINDOW_CORNER_PREFERENCE) == (int64_t)(33), "DWMW
 _Static_assert((int64_t)(DWMWA_BORDER_COLOR) == (int64_t)(34), "DWMWA_BORDER_COLOR");
 _Static_assert((int64_t)(DWMWA_CAPTION_COLOR) == (int64_t)(35), "DWMWA_CAPTION_COLOR");
 _Static_assert((int64_t)(DWMWA_TEXT_COLOR) == (int64_t)(36), "DWMWA_TEXT_COLOR");
+_Static_assert((int64_t)(DWMWCP_ROUND) == (int64_t)(2), "DWMWCP_ROUND");
 _Static_assert((int64_t)(DXGI_USAGE_RENDER_TARGET_OUTPUT) == (int64_t)(32U), "DXGI_USAGE_RENDER_TARGET_OUTPUT");
 _Static_assert((int64_t)(DXGI_USAGE_SHADER_INPUT) == (int64_t)(16U), "DXGI_USAGE_SHADER_INPUT");
 _Static_assert((int64_t)(DXGI_SWAP_EFFECT_DISCARD) == (int64_t)(0), "DXGI_SWAP_EFFECT_DISCARD");
@@ -1267,6 +1364,7 @@ _Static_assert((int64_t)(eMultimedia) == (int64_t)(1), "eMultimedia");
 _Static_assert((int64_t)(eCommunications) == (int64_t)(2), "eCommunications");
 _Static_assert((int64_t)(AUDCLNT_SHAREMODE_SHARED) == (int64_t)(0), "AUDCLNT_SHAREMODE_SHARED");
 _Static_assert((int64_t)(AUDCLNT_SHAREMODE_EXCLUSIVE) == (int64_t)(1), "AUDCLNT_SHAREMODE_EXCLUSIVE");
+_Static_assert((int64_t)(GAA_FLAG_INCLUDE_PREFIX) == (int64_t)(16U), "GAA_FLAG_INCLUDE_PREFIX");
 _Static_assert((int64_t)(WINHTTP_QUERY_STATUS_CODE) == (int64_t)(19U), "WINHTTP_QUERY_STATUS_CODE");
 _Static_assert((int64_t)(WINHTTP_QUERY_FLAG_NUMBER) == (int64_t)(536870912U), "WINHTTP_QUERY_FLAG_NUMBER");
 _Static_assert((int64_t)(WINHTTP_ACCESS_TYPE_DEFAULT_PROXY) == (int64_t)(0U), "WINHTTP_ACCESS_TYPE_DEFAULT_PROXY");
@@ -1283,6 +1381,9 @@ _Static_assert((int64_t)(POLLRDNORM) == (int64_t)((uint16_t)(256)), "POLLRDNORM"
 _Static_assert((int64_t)(POLLWRNORM) == (int64_t)((uint16_t)(16)), "POLLWRNORM");
 _Static_assert((int64_t)(POLLIN) == (int64_t)((uint16_t)(768)), "POLLIN");
 _Static_assert((int64_t)(POLLOUT) == (int64_t)((uint16_t)(16)), "POLLOUT");
+_Static_assert((int64_t)(SD_RECEIVE) == (int64_t)(0U), "SD_RECEIVE");
+_Static_assert((int64_t)(SD_SEND) == (int64_t)(1U), "SD_SEND");
+_Static_assert((int64_t)(SD_BOTH) == (int64_t)(2U), "SD_BOTH");
 _Static_assert((int64_t)(AF_INET) == (int64_t)((uint16_t)(2)), "AF_INET");
 _Static_assert((int64_t)(AF_INET6) == (int64_t)((uint16_t)(23)), "AF_INET6");
 _Static_assert((int64_t)(IPPROTO_TCP) == (int64_t)(6), "IPPROTO_TCP");
@@ -1321,7 +1422,11 @@ _Static_assert((int64_t)(BCRYPT_USE_SYSTEM_PREFERRED_RNG) == (int64_t)(2U), "BCR
 _Static_assert((int64_t)(BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION) == (int64_t)(1U), "BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION");
 _Static_assert((int64_t)(CRYPTPROTECT_UI_FORBIDDEN) == (int64_t)(1U), "CRYPTPROTECT_UI_FORBIDDEN");
 _Static_assert((int64_t)(CRYPTPROTECT_LOCAL_MACHINE) == (int64_t)(4U), "CRYPTPROTECT_LOCAL_MACHINE");
+_Static_assert((int64_t)(CERT_STORE_PROV_MEMORY) == (int64_t)(2), "CERT_STORE_PROV_MEMORY");
+_Static_assert((int64_t)(CERT_STORE_ADD_ALWAYS) == (int64_t)(4U), "CERT_STORE_ADD_ALWAYS");
 _Static_assert((int64_t)(BCRYPT_ALG_HANDLE_HMAC_FLAG) == (int64_t)(8U), "BCRYPT_ALG_HANDLE_HMAC_FLAG");
+_Static_assert((int64_t)(X509_ASN_ENCODING) == (int64_t)(1U), "X509_ASN_ENCODING");
+_Static_assert((int64_t)(PKCS_7_ASN_ENCODING) == (int64_t)(65536U), "PKCS_7_ASN_ENCODING");
 _Static_assert((int64_t)(FILE_GENERIC_READ) == (int64_t)(1179785U), "FILE_GENERIC_READ");
 _Static_assert((int64_t)(FILE_GENERIC_WRITE) == (int64_t)(1179926U), "FILE_GENERIC_WRITE");
 _Static_assert((int64_t)(FILE_READ_DATA) == (int64_t)(1U), "FILE_READ_DATA");
@@ -1360,6 +1465,9 @@ _Static_assert((int64_t)(MOVEFILE_REPLACE_EXISTING) == (int64_t)(1U), "MOVEFILE_
 _Static_assert((int64_t)(MOVEFILE_COPY_ALLOWED) == (int64_t)(2U), "MOVEFILE_COPY_ALLOWED");
 _Static_assert((int64_t)(MOVEFILE_DELAY_UNTIL_REBOOT) == (int64_t)(4U), "MOVEFILE_DELAY_UNTIL_REBOOT");
 _Static_assert((int64_t)(MOVEFILE_WRITE_THROUGH) == (int64_t)(8U), "MOVEFILE_WRITE_THROUGH");
+_Static_assert((int64_t)(GetFileExInfoStandard) == (int64_t)(0), "GetFileExInfoStandard");
+_Static_assert((int64_t)(SYMBOLIC_LINK_FLAG_DIRECTORY) == (int64_t)(1U), "SYMBOLIC_LINK_FLAG_DIRECTORY");
+_Static_assert((int64_t)(SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE) == (int64_t)(2U), "SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE");
 _Static_assert((int64_t)(COINIT_APARTMENTTHREADED) == (int64_t)(2U), "COINIT_APARTMENTTHREADED");
 _Static_assert((int64_t)(COINIT_MULTITHREADED) == (int64_t)(0U), "COINIT_MULTITHREADED");
 _Static_assert((int64_t)(COINIT_DISABLE_OLE1DDE) == (int64_t)(4U), "COINIT_DISABLE_OLE1DDE");
@@ -1568,6 +1676,8 @@ _Static_assert((int64_t)(VK_F12) == (int64_t)((uint16_t)(123)), "VK_F12");
 _Static_assert((int64_t)(VK_SHIFT) == (int64_t)((uint16_t)(16)), "VK_SHIFT");
 _Static_assert((int64_t)(VK_CONTROL) == (int64_t)((uint16_t)(17)), "VK_CONTROL");
 _Static_assert((int64_t)(VK_MENU) == (int64_t)((uint16_t)(18)), "VK_MENU");
+_Static_assert((int64_t)(TME_HOVER) == (int64_t)(1U), "TME_HOVER");
+_Static_assert((int64_t)(TME_LEAVE) == (int64_t)(2U), "TME_LEAVE");
 _Static_assert((int64_t)(XUSER_MAX_COUNT) == (int64_t)(4U), "XUSER_MAX_COUNT");
 _Static_assert((int64_t)(XINPUT_FLAG_GAMEPAD) == (int64_t)(1U), "XINPUT_FLAG_GAMEPAD");
 _Static_assert((int64_t)(BIF_RETURNONLYFSDIRS) == (int64_t)(1U), "BIF_RETURNONLYFSDIRS");
@@ -1637,6 +1747,24 @@ _Static_assert((int64_t)(EVENT_OBJECT_LOCATIONCHANGE) == (int64_t)(32779U), "EVE
 _Static_assert((int64_t)(EVENT_OBJECT_CLOAKED) == (int64_t)(32791U), "EVENT_OBJECT_CLOAKED");
 _Static_assert((int64_t)(EVENT_OBJECT_UNCLOAKED) == (int64_t)(32792U), "EVENT_OBJECT_UNCLOAKED");
 _Static_assert((int64_t)(MONITORINFOF_PRIMARY) == (int64_t)(1U), "MONITORINFOF_PRIMARY");
+_Static_assert((int64_t)(WM_NCCALCSIZE) == (int64_t)(131U), "WM_NCCALCSIZE");
+_Static_assert((int64_t)(WM_NCPAINT) == (int64_t)(133U), "WM_NCPAINT");
+_Static_assert((int64_t)(WM_NCACTIVATE) == (int64_t)(134U), "WM_NCACTIVATE");
+_Static_assert((int64_t)(WM_NCHITTEST) == (int64_t)(132U), "WM_NCHITTEST");
+_Static_assert((int64_t)(WM_NCDESTROY) == (int64_t)(130U), "WM_NCDESTROY");
+_Static_assert((int64_t)(WM_SETICON) == (int64_t)(128U), "WM_SETICON");
+_Static_assert((int64_t)(ICON_SMALL) == (int64_t)(0U), "ICON_SMALL");
+_Static_assert((int64_t)(ICON_BIG) == (int64_t)(1U), "ICON_BIG");
+_Static_assert((int64_t)(HTTOPLEFT) == (int64_t)(13U), "HTTOPLEFT");
+_Static_assert((int64_t)(HTTOPRIGHT) == (int64_t)(14U), "HTTOPRIGHT");
+_Static_assert((int64_t)(HTBOTTOMLEFT) == (int64_t)(16U), "HTBOTTOMLEFT");
+_Static_assert((int64_t)(HTBOTTOMRIGHT) == (int64_t)(17U), "HTBOTTOMRIGHT");
+_Static_assert((int64_t)(HTLEFT) == (int64_t)(10U), "HTLEFT");
+_Static_assert((int64_t)(HTRIGHT) == (int64_t)(11U), "HTRIGHT");
+_Static_assert((int64_t)(HTTOP) == (int64_t)(12U), "HTTOP");
+_Static_assert((int64_t)(HTBOTTOM) == (int64_t)(15U), "HTBOTTOM");
+_Static_assert((int64_t)(HTCLIENT) == (int64_t)(1U), "HTCLIENT");
+_Static_assert((int64_t)(HTCAPTION) == (int64_t)(2U), "HTCAPTION");
 _Static_assert((int64_t)(MB_OK) == (int64_t)(0U), "MB_OK");
 _Static_assert((int64_t)(MB_OKCANCEL) == (int64_t)(1U), "MB_OKCANCEL");
 _Static_assert((int64_t)(MB_YESNO) == (int64_t)(4U), "MB_YESNO");
@@ -1656,6 +1784,8 @@ _Static_assert((int64_t)(SW_SHOWMINIMIZED) == (int64_t)(2), "SW_SHOWMINIMIZED");
 _Static_assert((int64_t)(SW_SHOWMAXIMIZED) == (int64_t)(3), "SW_SHOWMAXIMIZED");
 _Static_assert((int64_t)(SW_SHOW) == (int64_t)(5), "SW_SHOW");
 _Static_assert((int64_t)(SW_RESTORE) == (int64_t)(9), "SW_RESTORE");
+_Static_assert((int64_t)(SW_MINIMIZE) == (int64_t)(6), "SW_MINIMIZE");
+_Static_assert((int64_t)(SW_MAXIMIZE) == (int64_t)(3), "SW_MAXIMIZE");
 _Static_assert((int64_t)(SM_CXSCREEN) == (int64_t)(0), "SM_CXSCREEN");
 _Static_assert((int64_t)(SM_CYSCREEN) == (int64_t)(1), "SM_CYSCREEN");
 _Static_assert((int64_t)(SM_CXVIRTUALSCREEN) == (int64_t)(78), "SM_CXVIRTUALSCREEN");
@@ -1663,6 +1793,13 @@ _Static_assert((int64_t)(SM_CYVIRTUALSCREEN) == (int64_t)(79), "SM_CYVIRTUALSCRE
 _Static_assert((int64_t)(SM_XVIRTUALSCREEN) == (int64_t)(76), "SM_XVIRTUALSCREEN");
 _Static_assert((int64_t)(SM_YVIRTUALSCREEN) == (int64_t)(77), "SM_YVIRTUALSCREEN");
 _Static_assert((int64_t)(SM_CMONITORS) == (int64_t)(80), "SM_CMONITORS");
+_Static_assert((int64_t)(SM_CXPADDEDBORDER) == (int64_t)(92), "SM_CXPADDEDBORDER");
+_Static_assert((int64_t)(SM_CXFRAME) == (int64_t)(32), "SM_CXFRAME");
+_Static_assert((int64_t)(SM_CYFRAME) == (int64_t)(33), "SM_CYFRAME");
+_Static_assert((int64_t)(SM_CXSMICON) == (int64_t)(49), "SM_CXSMICON");
+_Static_assert((int64_t)(SM_CYSMICON) == (int64_t)(50), "SM_CYSMICON");
+_Static_assert((int64_t)(SM_CXICON) == (int64_t)(11), "SM_CXICON");
+_Static_assert((int64_t)(SM_CYICON) == (int64_t)(12), "SM_CYICON");
 _Static_assert((int64_t)(PM_NOREMOVE) == (int64_t)(0U), "PM_NOREMOVE");
 _Static_assert((int64_t)(PM_REMOVE) == (int64_t)(1U), "PM_REMOVE");
 _Static_assert((int64_t)(CS_VREDRAW) == (int64_t)(1U), "CS_VREDRAW");
@@ -1771,6 +1908,15 @@ _Static_assert((int64_t)(SPI_GETNONCLIENTMETRICS) == (int64_t)(41U), "SPI_GETNON
 _Static_assert((int64_t)(SPI_GETWHEELSCROLLLINES) == (int64_t)(104U), "SPI_GETWHEELSCROLLLINES");
 _Static_assert((int64_t)(SPI_GETANIMATION) == (int64_t)(72U), "SPI_GETANIMATION");
 _Static_assert((int64_t)(SPI_GETCLIENTAREAANIMATION) == (int64_t)(4162U), "SPI_GETCLIENTAREAANIMATION");
+_Static_assert((int64_t)(GCLP_HICONSM) == (int64_t)(-34), "GCLP_HICONSM");
+_Static_assert((int64_t)(GCLP_HICON) == (int64_t)(-14), "GCLP_HICON");
+_Static_assert((int64_t)(TIMERR_NOERROR) == (int64_t)(0U), "TIMERR_NOERROR");
+_Static_assert((int64_t)(MF_SDK_VERSION) == (int64_t)(2U), "MF_SDK_VERSION");
+_Static_assert((int64_t)(MF_API_VERSION) == (int64_t)(112U), "MF_API_VERSION");
+_Static_assert((int64_t)(MFSTARTUP_NOSOCKET) == (int64_t)(1U), "MFSTARTUP_NOSOCKET");
+_Static_assert((int64_t)(MFSTARTUP_FULL) == (int64_t)(0U), "MFSTARTUP_FULL");
+_Static_assert((int64_t)(RO_INIT_SINGLETHREADED) == (int64_t)(0), "RO_INIT_SINGLETHREADED");
+_Static_assert((int64_t)(RO_INIT_MULTITHREADED) == (int64_t)(1), "RO_INIT_MULTITHREADED");
 
 _Static_assert((uint64_t)(uintptr_t)INVALID_HANDLE_VALUE == UINT64_C(0xFFFFFFFFFFFFFFFF), "INVALID_HANDLE_VALUE");
 _Static_assert((uint64_t)INVALID_SOCKET == UINT64_C(0xFFFFFFFFFFFFFFFF), "INVALID_SOCKET");
@@ -1957,6 +2103,16 @@ typedef BOOL(WINAPI *PFN_wglDeleteContext)(HGLRC);
 typedef BOOL(WINAPI *PFN_wglMakeCurrent)(HDC, HGLRC);
 typedef void(APIENTRY *PFN_glClear)(GLbitfield);
 typedef void(APIENTRY *PFN_glViewport)(GLint, GLint, GLsizei, GLsizei);
+typedef HANDLE(WINAPI *PFN_AvSetMmThreadCharacteristicsW)(LPCWSTR, LPDWORD);
+typedef HCERTSTORE(WINAPI *PFN_CertOpenStore)(LPCSTR, DWORD, HCRYPTPROV_LEGACY, DWORD, const void *);
+typedef ULONG(WINAPI *PFN_GetAdaptersAddresses)(ULONG, ULONG, PVOID, PIP_ADAPTER_ADDRESSES, PULONG);
+typedef HIMC(WINAPI *PFN_ImmGetContext)(HWND);
+typedef IStream *(STDAPICALLTYPE *PFN_SHCreateMemStream)(const BYTE *, UINT);
+typedef BOOL(WINAPI *PFN_RemoveWindowSubclass)(HWND, SUBCLASSPROC, UINT_PTR);
+typedef BSTR(WINAPI *PFN_SysAllocString)(const OLECHAR *);
+typedef MMRESULT(WINAPI *PFN_timeBeginPeriod)(UINT);
+typedef HRESULT(STDAPICALLTYPE *PFN_MFStartup)(ULONG, DWORD);
+typedef HRESULT(WINAPI *PFN_WindowsCreateString)(PCNZWCH, UINT32, HSTRING *);
 
 int main(void) {
     volatile PFN_CloseHandle p1 = &CloseHandle;
@@ -2000,7 +2156,17 @@ int main(void) {
     volatile PFN_wglMakeCurrent p39 = &wglMakeCurrent;
     volatile PFN_glClear p40 = &glClear;
     volatile PFN_glViewport p41 = &glViewport;
-    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41) {
+    volatile PFN_AvSetMmThreadCharacteristicsW p42 = &AvSetMmThreadCharacteristicsW;
+    volatile PFN_CertOpenStore p43 = &CertOpenStore;
+    volatile PFN_GetAdaptersAddresses p44 = &GetAdaptersAddresses;
+    volatile PFN_ImmGetContext p45 = &ImmGetContext;
+    volatile PFN_SHCreateMemStream p46 = &SHCreateMemStream;
+    volatile PFN_RemoveWindowSubclass p47 = &RemoveWindowSubclass;
+    volatile PFN_SysAllocString p48 = &SysAllocString;
+    volatile PFN_timeBeginPeriod p49 = &timeBeginPeriod;
+    volatile PFN_MFStartup p50 = &MFStartup;
+    volatile PFN_WindowsCreateString p51 = &WindowsCreateString;
+    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51) {
         return 1;
     }
     const GUID cg_CLSID_WICImagingFactory = { 0xCACAF262U, 0x9370U, 0x4615U, { 0xA1, 0x3B, 0x9F, 0x55, 0x39, 0xDA, 0x4C, 0x0A } };
@@ -2025,6 +2191,6 @@ int main(void) {
     if (memcmp(&c_FileOpenDialog, &CLSID_FileOpenDialog, sizeof(GUID)) != 0) { return 3; }
     const GUID c_FileSaveDialog = { 0xC0B4E2F3U, 0xBA21U, 0x4773U, { 0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B } };
     if (memcmp(&c_FileSaveDialog, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) { return 3; }
-    printf("ok: verified 121 structs, 835 constants, 95 COM vtbl slots, 11 GUIDs, and 41 DLL exports against Windows SDK\n");
+    printf("ok: verified 132 structs, 885 constants, 95 COM vtbl slots, 11 GUIDs, and 51 DLL exports against Windows SDK\n");
     return 0;
 }

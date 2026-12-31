@@ -395,3 +395,6 @@ pub fn set_dc_brush_color(hdc: windows_core.Hdc, color: u32) -> u32 needs { wind
 pub fn update_window(h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.update_window(h_wnd)
 }
+pub fn monitor_from_rect(mut lprc: windows_sys.win32.foundation.Rect, dw_flags: u32) -> windows_core.Hmonitor needs { windows_sys.User32 } {
+    windows_sys.User32.monitor_from_rect(mut lprc, dw_flags)
+}

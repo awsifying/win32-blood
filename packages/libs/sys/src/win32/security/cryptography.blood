@@ -13,7 +13,11 @@ pub const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 2
 pub const BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION: u32 = 1
 pub const CRYPTPROTECT_UI_FORBIDDEN: u32 = 1
 pub const CRYPTPROTECT_LOCAL_MACHINE: u32 = 4
+pub const CERT_STORE_PROV_MEMORY: i32 = 2
+pub const CERT_STORE_ADD_ALWAYS: u32 = 4
 pub const BCRYPT_ALG_HANDLE_HMAC_FLAG: u32 = 8
+pub const X509_ASN_ENCODING: u32 = 1
+pub const PKCS_7_ASN_ENCODING: u32 = 0x10000
 
 @repr(C)
 pub struct BcryptAuthenticatedCipherModeInfo {
@@ -46,6 +50,16 @@ pub struct CryptProtectPromptStruct {
     pub dw_prompt_flags: u32 = 0
     pub hwnd_app: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
     pub sz_prompt: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct CertContext {
+    pub dw_cert_encoding_type: u32 = 0
+    pub pb_cert_encoded: u64 = 0
+    pub cb_cert_encoded: u32 = 0
+    pub p_cert_info: u64 = 0
+    pub h_cert_store: windows_core.Hcertstore = windows_core.Hcertstore { raw: 0 }
 }
 
 pub fn b_crypt_gen_random(
@@ -179,4 +193,62 @@ pub fn crypt_unprotect_data(
     mut p_data_out: CryptoApiBlob,
 ) -> i32 needs { windows_sys.Crypt32 } {
     windows_sys.Crypt32.crypt_unprotect_data(mut p_data_in, ppsz_data_descr, p_optional_entropy, pv_reserved, p_prompt_struct, dw_flags, mut p_data_out)
+}
+pub fn b_crypt_hash(
+    h_algorithm: windows_core.BcryptAlgHandle,
+    mut pb_secret: [u8],
+    cb_secret: u32,
+    mut pb_input: [u8],
+    cb_input: u32,
+    mut pb_output: [u8],
+    cb_output: u32,
+) -> i32 needs { windows_sys.BCrypt } {
+    windows_sys.BCrypt.b_crypt_hash(h_algorithm, mut pb_secret, cb_secret, mut pb_input, cb_input, mut pb_output, cb_output)
+}
+pub fn cert_open_store(
+    lpsz_store_provider: std.ffi.CStr,
+    dw_encoding_type: u32,
+    h_crypt_prov: u64,
+    dw_flags: u32,
+    pv_para: Option<std.ffi.Ptr<u8>>,
+) -> windows_core.Hcertstore needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_open_store(lpsz_store_provider, dw_encoding_type, h_crypt_prov, dw_flags, pv_para)
+}
+pub fn cert_close_store(h_cert_store: windows_core.Hcertstore, dw_flags: u32) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_close_store(h_cert_store, dw_flags)
+}
+pub fn cert_add_encoded_certificate_to_store(
+    h_cert_store: windows_core.Hcertstore,
+    dw_cert_encoding_type: u32,
+    pb_cert_encoded: [u8],
+    cb_cert_encoded: u32,
+    dw_add_disposition: u32,
+    mut pp_cert_context: u64,
+) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_add_encoded_certificate_to_store(h_cert_store, dw_cert_encoding_type, pb_cert_encoded, cb_cert_encoded, dw_add_disposition, mut pp_cert_context)
+}
+pub fn cert_create_certificate_context(
+    dw_cert_encoding_type: u32,
+    pb_cert_encoded: [u8],
+    cb_cert_encoded: u32,
+) -> u64 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_create_certificate_context(dw_cert_encoding_type, pb_cert_encoded, cb_cert_encoded)
+}
+pub fn cert_free_certificate_context(p_cert_context: Option<std.ffi.Ptr<CertContext>>) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_free_certificate_context(p_cert_context)
+}
+pub fn cert_get_certificate_chain(
+    h_chain_engine: windows_core.Hcertchainengine,
+    p_cert_context: CertContext,
+    p_time: Option<std.ffi.MutPtr<windows_sys.win32.foundation.FileTime>>,
+    h_additional_store: windows_core.Hcertstore,
+    p_chain_para: Option<std.ffi.MutPtr<u8>>,
+    dw_flags: u32,
+    pv_reserved: Option<std.ffi.MutPtr<u8>>,
+    mut pp_chain_context: u64,
+) -> i32 needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_get_certificate_chain(h_chain_engine, p_cert_context, p_time, h_additional_store, p_chain_para, dw_flags, pv_reserved, mut pp_chain_context)
+}
+pub fn cert_free_certificate_chain(p_chain_context: Option<std.ffi.MutPtr<u8>>) needs { windows_sys.Crypt32 } {
+    windows_sys.Crypt32.cert_free_certificate_chain(p_chain_context)
 }

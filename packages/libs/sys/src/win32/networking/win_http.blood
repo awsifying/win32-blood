@@ -76,3 +76,12 @@ pub fn win_http_query_headers(
 pub fn win_http_close_handle(h_internet: Option<std.ffi.MutPtr<u8>>) -> i32 needs { windows_sys.WinHttp } {
     windows_sys.WinHttp.win_http_close_handle(h_internet)
 }
+pub fn win_http_set_timeouts(
+    h_internet: Option<std.ffi.MutPtr<u8>>,
+    n_resolve_timeout: i32,
+    n_connect_timeout: i32,
+    n_send_timeout: i32,
+    n_receive_timeout: i32,
+) -> i32 needs { windows_sys.WinHttp } {
+    windows_sys.WinHttp.win_http_set_timeouts(h_internet, n_resolve_timeout, n_connect_timeout, n_send_timeout, n_receive_timeout)
+}

@@ -38,6 +38,24 @@ pub const EVENT_OBJECT_LOCATIONCHANGE: u32 = 0x800B
 pub const EVENT_OBJECT_CLOAKED: u32 = 0x8017
 pub const EVENT_OBJECT_UNCLOAKED: u32 = 0x8018
 pub const MONITORINFOF_PRIMARY: u32 = 1
+pub const WM_NCCALCSIZE: u32 = 0x83
+pub const WM_NCPAINT: u32 = 0x85
+pub const WM_NCACTIVATE: u32 = 0x86
+pub const WM_NCHITTEST: u32 = 0x84
+pub const WM_NCDESTROY: u32 = 0x82
+pub const WM_SETICON: u32 = 0x80
+pub const ICON_SMALL: u32 = 0
+pub const ICON_BIG: u32 = 1
+pub const HTTOPLEFT: u32 = 13
+pub const HTTOPRIGHT: u32 = 14
+pub const HTBOTTOMLEFT: u32 = 0x10
+pub const HTBOTTOMRIGHT: u32 = 0x11
+pub const HTLEFT: u32 = 10
+pub const HTRIGHT: u32 = 11
+pub const HTTOP: u32 = 12
+pub const HTBOTTOM: u32 = 15
+pub const HTCLIENT: u32 = 1
+pub const HTCAPTION: u32 = 2
 pub const MB_OK: u32 = 0
 pub const MB_OKCANCEL: u32 = 1
 pub const MB_YESNO: u32 = 4
@@ -57,6 +75,8 @@ pub const SW_SHOWMINIMIZED: i32 = 2
 pub const SW_SHOWMAXIMIZED: i32 = 3
 pub const SW_SHOW: i32 = 5
 pub const SW_RESTORE: i32 = 9
+pub const SW_MINIMIZE: i32 = 6
+pub const SW_MAXIMIZE: i32 = 3
 pub const SM_CXSCREEN: i32 = 0
 pub const SM_CYSCREEN: i32 = 1
 pub const SM_CXVIRTUALSCREEN: i32 = 0x4E
@@ -64,6 +84,13 @@ pub const SM_CYVIRTUALSCREEN: i32 = 0x4F
 pub const SM_XVIRTUALSCREEN: i32 = 0x4C
 pub const SM_YVIRTUALSCREEN: i32 = 0x4D
 pub const SM_CMONITORS: i32 = 0x50
+pub const SM_CXPADDEDBORDER: i32 = 0x5C
+pub const SM_CXFRAME: i32 = 0x20
+pub const SM_CYFRAME: i32 = 0x21
+pub const SM_CXSMICON: i32 = 0x31
+pub const SM_CYSMICON: i32 = 0x32
+pub const SM_CXICON: i32 = 11
+pub const SM_CYICON: i32 = 12
 pub const PM_NOREMOVE: u32 = 0
 pub const PM_REMOVE: u32 = 1
 pub const CS_VREDRAW: u32 = 1
@@ -172,6 +199,8 @@ pub const SPI_GETNONCLIENTMETRICS: u32 = 0x29
 pub const SPI_GETWHEELSCROLLLINES: u32 = 0x68
 pub const SPI_GETANIMATION: u32 = 0x48
 pub const SPI_GETCLIENTAREAANIMATION: u32 = 0x1042
+pub const GCLP_HICONSM: i32 = -34
+pub const GCLP_HICON: i32 = -14
 
 @derive(Copy)
 @repr(C)
@@ -225,6 +254,27 @@ pub struct CursorInfo {
 pub struct TpmParams {
     pub cb_size: u32 = 0
     pub rc_exclude: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+}
+
+@repr(C)
+pub struct WndClassW {
+    pub style: u32 = 0
+    pub lpfn_wnd_proc: u64 = 0
+    pub cb_cls_extra: i32 = 0
+    pub cb_wnd_extra: i32 = 0
+    pub h_instance: windows_core.Hinstance = windows_core.Hinstance { raw: 0 }
+    pub h_icon: windows_core.Hicon = windows_core.Hicon { raw: 0 }
+    pub h_cursor: windows_core.Hcursor = windows_core.Hcursor { raw: 0 }
+    pub hbr_background: windows_core.Hbrush = windows_core.Hbrush { raw: 0 }
+    pub lpsz_menu_name: u64 = 0
+    pub lpsz_class_name: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct NcCalcSizeParams {
+    pub rgrc: [windows_sys.win32.foundation.Rect; 3] = [windows_sys.win32.foundation.Rect {}; 3]
+    pub lppos: u64 = 0
 }
 
 pub fn message_box_w(
@@ -592,4 +642,68 @@ pub fn update_layered_window(
     dw_flags: u32,
 ) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.update_layered_window(h_wnd, hdc_dst, ppt_dst, psize, hdc_src, ppt_src, cr_key, pblend, dw_flags)
+}
+pub fn end_menu() -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.end_menu()
+}
+pub fn get_prop_w(h_wnd: windows_core.Hwnd, lp_string: [u16]) -> windows_core.Handle needs { windows_sys.User32 } {
+    windows_sys.User32.get_prop_w(h_wnd, lp_string)
+}
+pub fn remove_prop_w(h_wnd: windows_core.Hwnd, lp_string: [u16]) -> windows_core.Handle needs { windows_sys.User32 } {
+    windows_sys.User32.remove_prop_w(h_wnd, lp_string)
+}
+pub fn set_prop_w(
+    h_wnd: windows_core.Hwnd,
+    lp_string: [u16],
+    h_data: windows_core.Handle,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_prop_w(h_wnd, lp_string, h_data)
+}
+pub fn get_top_window(h_wnd: windows_core.Hwnd) -> windows_core.Hwnd needs { windows_sys.User32 } {
+    windows_sys.User32.get_top_window(h_wnd)
+}
+pub fn get_window_placement(h_wnd: windows_core.Hwnd, mut lpwndpl: WindowPlacement) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_window_placement(h_wnd, mut lpwndpl)
+}
+pub fn set_window_placement(h_wnd: windows_core.Hwnd, lpwndpl: WindowPlacement) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_window_placement(h_wnd, lpwndpl)
+}
+pub fn is_child(h_wnd_parent: windows_core.Hwnd, h_wnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.is_child(h_wnd_parent, h_wnd)
+}
+pub fn msg_wait_for_multiple_objects(
+    n_count: u32,
+    p_handles: Option<[windows_core.Handle]>,
+    f_wait_all: i32,
+    dw_milliseconds: u32,
+    dw_wake_mask: u32,
+) -> u32 needs { windows_sys.User32 } {
+    windows_sys.User32.msg_wait_for_multiple_objects(n_count, p_handles, f_wait_all, dw_milliseconds, dw_wake_mask)
+}
+pub fn register_class_w(lp_wnd_class: WndClassW) -> u16 needs { windows_sys.User32 } {
+    windows_sys.User32.register_class_w(lp_wnd_class)
+}
+pub fn set_class_long_ptr_w(
+    h_wnd: windows_core.Hwnd,
+    n_index: i32,
+    dw_new_long: i64,
+) -> u64 needs { windows_sys.User32 } {
+    windows_sys.User32.set_class_long_ptr_w(h_wnd, n_index, dw_new_long)
+}
+pub fn set_cursor(h_cursor: windows_core.Hcursor) -> windows_core.Hcursor needs { windows_sys.User32 } {
+    windows_sys.User32.set_cursor(h_cursor)
+}
+pub fn track_popup_menu(
+    h_menu: windows_core.Hmenu,
+    u_flags: u32,
+    x: i32,
+    y: i32,
+    n_reserved: i32,
+    h_wnd: windows_core.Hwnd,
+    prc_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.track_popup_menu(h_menu, u_flags, x, y, n_reserved, h_wnd, prc_rect)
+}
+pub fn wait_message() -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.wait_message()
 }

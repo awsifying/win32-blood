@@ -37,15 +37,15 @@ Start with [windows](packages/libs/windows/readme.md) for safe idiomatic wrapper
 | **Writing a `.c` shim around `windows.h`** | A common shortcut agents generate to get a Win32 call working quickly. It drags C build glue and manual ABI/UTF-16 maintenance into every repo, hides APIs from `blood map`, and bypasses Blood's typed `needs` / `fails` effects. |
 | **Hand-rolling `extern` FFI** | Agents rewrite DLL declarations, constants, COM vtables, UTF-16 conversions, and struct layouts per project — one wrong field offset causes silent memory corruption or `0xC0000005`. |
 | **Staying on stock `pkg/ui` &amp; `pkg/*`** | Covers cross-platform windows, `OverlayHud`, `IFileOpenDialog`, image decoding, and in-memory audio, but leaves out Registry writes, SCM, Job Objects, DPAPI/CredMan (`CredentialHost.Live` returns `Unsupported` on Windows), tray icons, WinEvent hooks, WASAPI, WinHTTP/IOCP, and raw D3D11/12/DXGI. |
-| **`win32-blood`** | `431` functions across `25` DLLs, `121` `@repr(C)` structs, `835` constants, and `64` COM interfaces generated from `win32json` and `_Static_assert`-checked against Windows SDK `windows.h` via MSVC x64. `windows_core`, `windows_sys`, and `windows` have **0 lines of C**; C only lives in 4 opt-in packages (`418` lines total) for callbacks, `OPENFILENAMEW`, and COM servers. Every API is typed with `needs` / `fails` and visible in `blood map`. |
+| **`win32-blood`** | `553` functions across `35` DLLs, `132` `@repr(C)` structs, `885` constants, and `64` COM interfaces generated from `win32json` and `_Static_assert`-checked against Windows SDK `windows.h` via MSVC x64. `windows_core`, `windows_sys`, and `windows` have **0 lines of C**; C only lives in 4 opt-in packages (`418` lines total) for callbacks, `OPENFILENAMEW`, and COM servers. Every API is typed with `needs` / `fails` and visible in `blood map`. |
 
 ## Quick Start
 
 Add the packages you need:
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 Read the Windows Registry (`HKLM`) and current PID inside `provide` — something stock Blood (`std` / `pkg/*`) doesn't expose:
@@ -93,17 +93,17 @@ Verified against `anomalyco/blood` (`dev`): stock `pkg/*` already covers parts o
 
 ## What's Included
 
-> **Active development:** Ready to use today — every binding below compiles cleanly, passes Windows SDK x64 ABI verification, and is tested on live Windows (`27` VM + `91` native tests), while additional Win32 APIs continue to be added.
+> **Active development:** Ready to use today — every binding below compiles cleanly, passes Windows SDK x64 ABI verification, and is tested on live Windows (`27` VM + `94` native tests), while additional Win32 APIs continue to be added.
 
 | Area | Highlights |
 | --- | --- |
-| **3D Graphics &amp; GPU** | Direct3D 11 (`SwapChain`, `D3DCompile`, pipeline states), Direct3D 12, DXGI 1.4, DirectComposition, OpenGL / WGL |
-| **2D, Text &amp; Imaging** | Direct2D, DirectWrite, WIC image decoding, GDI (`DIB`, fonts, `DrawTextW`, `BitBlt`), DWM window attributes |
-| **Windowing &amp; UI** | Overlapped &amp; `HWND_MESSAGE` windows, click-through layered DWM overlays, custom `WndProc`, WinEvent hooks, tray icons, COM file/folder dialogs, per-monitor DPI |
-| **Networking &amp; Security** | WinHTTP (system HTTPS/TLS), WinSock (`WSAPoll`, TCP/UDP/DNS), BCrypt CNG, DPAPI, Credential Manager, ACL/SID/SDDL &amp; tokens |
-| **System &amp; Storage** | Registry, Service Control Manager, Job Objects, async I/O &amp; IOCP, process memory/paths, threading, power/awake, clipboard, globalization |
-| **Audio &amp; Input** | WASAPI audio, RawInput, global hotkeys, keyboard/mouse input, XInput controllers |
-| **COM** | `IUnknown` client dispatch, `sret` struct returns, and opt-in Blood-authored COM servers |
+| **3D Graphics &amp; GPU** | Direct3D 11 (`SwapChain`, `D3DCompile`, pipeline states, WinRT interop), Direct3D 12, DXGI 1.4, DirectComposition (`CreateDevice2`), OpenGL / WGL |
+| **2D, Text &amp; Imaging** | Direct2D, DirectWrite, WIC image decoding, GDI (`DIB`, fonts, `DrawTextW`, `BitBlt`), DWM (`DwmFlush`, window attributes) |
+| **Windowing &amp; UI** | Overlapped &amp; `HWND_MESSAGE` windows, click-through layered DWM overlays, custom `WndProc`, WinEvent hooks, tray icons, `DisplayConfig`, IME, pointer input, COM file/folder dialogs, drag-and-drop, per-monitor DPI |
+| **Networking &amp; Security** | WinHTTP (`WinHttpSetTimeouts`, system HTTPS/TLS), WinSock (`WSAPoll`, `WSASocketW`, `getnameinfo`/`getpeername`, TCP/UDP/DNS), IP Helper (`GetAdaptersAddresses`), BCrypt CNG (`BCryptHash`), CryptoAPI (`Cert*`), DPAPI, Credential Manager, ACL/SID/SDDL |
+| **System &amp; Storage** | Registry (`RegLoadAppKeyW`), Service Control Manager, Job Objects, async I/O &amp; IOCP, overlapped pipes (`PeekNamedPipe`), symlinks/hardlinks, process/env/console/resources/time zones, threading (`Avrt`, `InitOnce`), power/awake, clipboard, globalization |
+| **Media, Audio &amp; WinRT** | Media Foundation (`MFPlat`, `MFReadWrite`), WASAPI &amp; `ActivateAudioInterfaceAsync`, `WinMM` timers, `OleAut32` (`BSTR`), RawInput, global hotkeys, keyboard/mouse input, XInput, WinRT (`RoInitialize`, `HSTRING`) |
+| **COM** | `IUnknown` client dispatch, `IStream`/`CreateStreamOnHGlobal`, `sret` struct returns, and opt-in Blood-authored COM servers |
 
 <details>
 <summary>Full API breakdown</summary>
@@ -149,7 +149,7 @@ Stress tests built purely in Blood to confirm that raw Win32, COM vtable dispatc
 | Package | Status | Description |
 | --- | --- | --- |
 | [windows](packages/libs/windows/readme.md) | Ready (expanding) | Safe idiomatic wrappers for Win32 APIs, Registry, Services, Time, OS Version, Direct2D, and DirectWrite. |
-| [windows_sys](packages/libs/sys/readme.md) | Ready (expanding) | Generated raw `Win32.*` bindings and COM vtables across `25` system DLLs. |
+| [windows_sys](packages/libs/sys/readme.md) | Ready (expanding) | Generated raw `Win32.*` bindings and COM vtables across `35` system DLLs. |
 | [windows_core](packages/libs/core/readme.md) | Ready | Shared handles, `BOOL`/`BOOLEAN`, `Guid`, `IUnknown`, `Error`/`Hresult`, and UTF-16 helpers. |
 | [windows_window](packages/libs/window/readme.md) | Ready | Window registration, overlapped and DWM overlay windows, custom `WndProc`, and queued window events. |
 | [windows_pickers](packages/libs/pickers/readme.md) | Ready | Open/Save common file dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |

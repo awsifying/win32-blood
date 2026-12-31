@@ -84,6 +84,13 @@ HANDLE_TYPES: dict[str, str] = {
     "HPOWERNOTIFY": "windows_core.Hpowernotify",
     "HFONT": "windows_core.Hfont",
     "HRGN": "windows_core.Hrgn",
+    "HRSRC": "windows_core.Hrsrc",
+    "HCERTSTORE": "windows_core.Hcertstore",
+    "HCERTCHAINENGINE": "windows_core.Hcertchainengine",
+    "HDROP": "windows_core.Hdrop",
+    "HIMC": "windows_core.Himc",
+    "HKL": "windows_core.Hkl",
+    "HSTRING": "windows_core.Hstring",
     "CreatedHDC": "windows_core.Hdc",
     "FindFileHandle": "windows_core.FindFileHandle",
 }
@@ -187,6 +194,12 @@ STRUCT_NAMES: dict[str, str] = {
     "XINPUT_CAPABILITIES": "XInputCapabilities",
     "MSG": "Msg",
     "WNDCLASSEXW": "WndClassExW",
+    "WNDCLASSW": "WndClassW",
+    "NCCALCSIZE_PARAMS": "NcCalcSizeParams",
+    "TRACKMOUSEEVENT": "TrackMouseEvent",
+    "CANDIDATEFORM": "CandidateForm",
+    "COMPOSITIONFORM": "CompositionForm",
+    "DISPLAYCONFIG_DEVICE_INFO_HEADER": "DisplayConfigDeviceInfoHeader",
     "OPENFILENAMEW": "OpenFileNameW",
     "MOUSEINPUT": "MouseInput",
     "KEYBDINPUT": "KeybdInput",
@@ -210,6 +223,11 @@ STRUCT_NAMES: dict[str, str] = {
     "CRYPTOAPI_BLOB": "CryptoApiBlob",
     "CRYPTPROTECT_PROMPTSTRUCT": "CryptProtectPromptStruct",
     "INITCOMMONCONTROLSEX": "InitCommonControlsEx",
+    "MEMORYSTATUSEX": "MemoryStatusEx",
+    "TIME_ZONE_INFORMATION": "TimeZoneInformation",
+    "DYNAMIC_TIME_ZONE_INFORMATION": "DynamicTimeZoneInformation",
+    "WIN32_FILE_ATTRIBUTE_DATA": "Win32FileAttributeData",
+    "CERT_CONTEXT": "CertContext",
 }
 
 STRUCT_NAMESPACES: dict[str, str] = {
@@ -311,6 +329,12 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "XINPUT_CAPABILITIES": "windows_sys.win32.ui.input.xbox_controller",
     "MSG": "windows_sys.win32.ui.windows_and_messaging",
     "WNDCLASSEXW": "windows_sys.win32.ui.windows_and_messaging",
+    "WNDCLASSW": "windows_sys.win32.ui.windows_and_messaging",
+    "NCCALCSIZE_PARAMS": "windows_sys.win32.ui.windows_and_messaging",
+    "TRACKMOUSEEVENT": "windows_sys.win32.ui.input.keyboard_and_mouse",
+    "CANDIDATEFORM": "windows_sys.win32.ui.input.ime",
+    "COMPOSITIONFORM": "windows_sys.win32.ui.input.ime",
+    "DISPLAYCONFIG_DEVICE_INFO_HEADER": "windows_sys.win32.devices.display",
     "OPENFILENAMEW": "windows_sys.win32.ui.controls.dialogs",
     "MOUSEINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
     "KEYBDINPUT": "windows_sys.win32.ui.input.keyboard_and_mouse",
@@ -334,6 +358,11 @@ STRUCT_NAMESPACES: dict[str, str] = {
     "CRYPTOAPI_BLOB": "windows_sys.win32.security.cryptography",
     "CRYPTPROTECT_PROMPTSTRUCT": "windows_sys.win32.security.cryptography",
     "INITCOMMONCONTROLSEX": "windows_sys.win32.ui.controls",
+    "MEMORYSTATUSEX": "windows_sys.win32.system.system_information",
+    "TIME_ZONE_INFORMATION": "windows_sys.win32.system.time",
+    "DYNAMIC_TIME_ZONE_INFORMATION": "windows_sys.win32.system.time",
+    "WIN32_FILE_ATTRIBUTE_DATA": "windows_sys.win32.storage.file_system",
+    "CERT_CONTEXT": "windows_sys.win32.security.cryptography",
 }
 
 C_STRUCT_TYPE_OVERRIDES: dict[str, str] = {
@@ -533,6 +562,7 @@ ENUM_BASE_OVERRIDE: dict[str, str] = {
     "TRACK_POPUP_MENU_FLAGS": "u32",
     "GDI_IMAGE_TYPE": "u32",
     "IMAGE_FLAGS": "u32",
+    "RO_INIT_TYPE": "i32",
 }
 
 DLL_SERVICE_NAMES: dict[str, str] = {
@@ -561,6 +591,16 @@ DLL_SERVICE_NAMES: dict[str, str] = {
     "IPHLPAPI.dll": "IpHlpApi",
     "CRYPT32.dll": "Crypt32",
     "COMCTL32.dll": "ComCtl32",
+    "AVRT.dll": "Avrt",
+    "IMM32.dll": "Imm32",
+    "SHLWAPI.dll": "Shlwapi",
+    "OLEAUT32.dll": "OleAut32",
+    "WINMM.dll": "WinMm",
+    "MMDevAPI.dll": "MmDevApi",
+    "MFPlat.dll": "MfPlat",
+    "MFReadWrite.dll": "MfReadWrite",
+    "api-ms-win-core-winrt-l1-1-0.dll": "WinRt",
+    "api-ms-win-core-winrt-string-l1-1-0.dll": "WinRtString",
 }
 
 DLL_LINK_LIBS: dict[str, str] = {
@@ -589,6 +629,16 @@ DLL_LINK_LIBS: dict[str, str] = {
     "IPHLPAPI.dll": "iphlpapi",
     "CRYPT32.dll": "crypt32",
     "COMCTL32.dll": "comctl32",
+    "AVRT.dll": "avrt",
+    "IMM32.dll": "imm32",
+    "SHLWAPI.dll": "shlwapi",
+    "OLEAUT32.dll": "oleaut32",
+    "WINMM.dll": "winmm",
+    "MMDevAPI.dll": "mmdevapi",
+    "MFPlat.dll": "mfplat",
+    "MFReadWrite.dll": "mfreadwrite",
+    "api-ms-win-core-winrt-l1-1-0.dll": "runtimeobject",
+    "api-ms-win-core-winrt-string-l1-1-0.dll": "runtimeobject",
 }
 
 REQUIRED_OUT_PARAMS: set[tuple[str, str]] = {
@@ -712,6 +762,7 @@ OPTIONAL_RAW_OUT_BUF_PARAMS: set[tuple[str, str]] = {
     ("BCryptCreateHash", "pbHashObject"),
     ("BCryptGenerateSymmetricKey", "pbKeyObject"),
     ("GetEnvironmentVariableW", "lpBuffer"),
+    ("DragQueryFileW", "lpszFile"),
 }
 
 BYTE_SLICE_PARAMS: dict[tuple[str, str], bool] = {
@@ -809,6 +860,8 @@ FUNCTION_POINTER_TYPES: dict[str, str] = {
     "BFFCALLBACK": "u64",
     "TIMERPROC": "u64",
     "SUBCLASSPROC": "u64",
+    "PHANDLER_ROUTINE": "u64",
+    "PINIT_ONCE_FN": "u64",
 }
 
 MAX_COPY_STRUCT_BYTES = 64
@@ -1316,6 +1369,9 @@ def resolve_apiref_param(
     if ref_name == "PSTR":
         decl = f"{name}: Option<std.ffi.CStr>" if is_optional else f"{name}: std.ffi.CStr"
         return ParamSpec(name, decl, decl, name)
+    if ref_name == "BSTR":
+        decl = f"{name}: u64"
+        return ParamSpec(name, decl, decl, name)
     if ref_name in ("D2D_POINT_2F", "D2D_SIZE_U", "D3D12_CPU_DESCRIPTOR_HANDLE", "POINT"):
         decl = f"{name}: u64"
         return ParamSpec(name, decl, decl, name)
@@ -1413,6 +1469,22 @@ def resolve_pointer_param(
         if ref_name == "TP_CALLBACK_ENVIRON_V3":
             decl = f"{name}: Option<std.ffi.MutPtr<u8>>"
             return ParamSpec(name, decl, decl, name)
+        if ref_name in (
+            "RTL_RUN_ONCE",
+            "WSAPROTOCOL_INFOW",
+            "IP_ADAPTER_ADDRESSES_LH",
+            "CERT_CHAIN_PARA",
+            "CERT_CHAIN_CONTEXT",
+            "PROPVARIANT",
+            "STGMEDIUM",
+            "DISPLAYCONFIG_PATH_INFO",
+            "DISPLAYCONFIG_MODE_INFO",
+            "POINTER_PEN_INFO",
+            "POINTER_TOUCH_INFO",
+        ):
+            ptr_kind = "Ptr" if is_const else "MutPtr"
+            decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
+            return ParamSpec(name, decl, decl, name)
         if ref_name in SCALAR_TYPEDEF_OVERRIDES or ref_name in ENUM_BASE_OVERRIDE:
             scalar = SCALAR_TYPEDEF_OVERRIDES.get(ref_name) or ENUM_BASE_OVERRIDE[ref_name]
             return format_scalar_ptr_param(name, scalar, is_optional, is_const, is_out)
@@ -1481,6 +1553,9 @@ def resolve_param(
     if (fn_name, param["Name"]) == ("ConvertSidToStringSidW", "StringSid"):
         decl = f"mut {name}: u64"
         return ParamSpec(name, decl, decl, f"mut {name}")
+    if (fn_name, param["Name"]) == ("FreeEnvironmentStringsW", "penv"):
+        decl = f"{name}: Option<std.ffi.Ptr<u16>>"
+        return ParamSpec(name, decl, decl, name)
     if (fn_name, param["Name"]) in OPTIONAL_CONST_STRUCT_PTR_PARAMS:
         sname = STRUCT_NAMES[t["Child"]["Name"]]
         if current_ns is None or STRUCT_NAMESPACES[t["Child"]["Name"]] != current_ns:
@@ -1547,6 +1622,13 @@ def resolve_param(
             sname = f"{STRUCT_NAMESPACES[t['Child']['Name']]}.{sname}"
         fn_decl = f"{name}: Option<[{sname}]>" if is_optional else f"{name}: [{sname}]"
         return ParamSpec(name, f"@ptr {fn_decl}", fn_decl, name)
+    elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in (
+        "DISPLAYCONFIG_PATH_INFO",
+        "DISPLAYCONFIG_MODE_INFO",
+    ):
+        ptr_kind = "Ptr" if is_const else "MutPtr"
+        decl = f"{name}: Option<std.ffi.{ptr_kind}<u8>>"
+        return ParamSpec(name, decl, decl, name)
     elif kind == "LPArray" and t["Child"]["Kind"] == "ApiRef" and t["Child"]["Name"] in HANDLE_TYPES:
         ht = HANDLE_TYPES[t["Child"]["Name"]]
         fn_decl = f"{name}: Option<[{ht}]>" if is_optional else f"{name}: [{ht}]"
@@ -1584,6 +1666,10 @@ def resolve_return_type(ret: dict[str, Any], types: dict[str, Any]) -> str | Non
         ref_name = ret["Name"]
         if ref_name == "HRESULT":
             return "i32"
+        if ref_name == "PWSTR":
+            return "Option<std.ffi.Ptr<u16>>"
+        if ref_name == "BSTR":
+            return "u64"
         if ref_name in HANDLE_TYPES:
             return HANDLE_TYPES[ref_name]
         if ref_name == "FARPROC" or ref_name in FUNCTION_POINTER_TYPES:
@@ -1599,6 +1685,8 @@ def resolve_return_type(ret: dict[str, Any], types: dict[str, Any]) -> str | Non
                 return NATIVE_SCALARS[base["Name"]]
         if ref_def and ref_def["Kind"] == "Enum":
             return NATIVE_SCALARS[ref_def["IntegerBase"]]
+        if ref_def and ref_def["Kind"] == "Com":
+            return "u64"
     raise ValueError(f"Unsupported return type: {ret}")
 
 
@@ -2028,6 +2116,17 @@ def render_abi_check_c(
         "#include <iphlpapi.h>",
         "#include <wincrypt.h>",
         "#include <commctrl.h>",
+        "#include <avrt.h>",
+        "#include <imm.h>",
+        "#include <shlwapi.h>",
+        "#include <ole2.h>",
+        "#include <oleauto.h>",
+        "#include <timeapi.h>",
+        "#include <mfapi.h>",
+        "#include <mfidl.h>",
+        "#include <mfreadwrite.h>",
+        "#include <roapi.h>",
+        "#include <winstring.h>",
         "",
         "/* Struct size, alignment, and per-field offset assertions against Windows SDK. */",
     ]
@@ -2192,6 +2291,16 @@ def render_abi_check_c(
         "typedef BOOL(WINAPI *PFN_wglMakeCurrent)(HDC, HGLRC);",
         "typedef void(APIENTRY *PFN_glClear)(GLbitfield);",
         "typedef void(APIENTRY *PFN_glViewport)(GLint, GLint, GLsizei, GLsizei);",
+        "typedef HANDLE(WINAPI *PFN_AvSetMmThreadCharacteristicsW)(LPCWSTR, LPDWORD);",
+        "typedef HCERTSTORE(WINAPI *PFN_CertOpenStore)(LPCSTR, DWORD, HCRYPTPROV_LEGACY, DWORD, const void *);",
+        "typedef ULONG(WINAPI *PFN_GetAdaptersAddresses)(ULONG, ULONG, PVOID, PIP_ADAPTER_ADDRESSES, PULONG);",
+        "typedef HIMC(WINAPI *PFN_ImmGetContext)(HWND);",
+        "typedef IStream *(STDAPICALLTYPE *PFN_SHCreateMemStream)(const BYTE *, UINT);",
+        "typedef BOOL(WINAPI *PFN_RemoveWindowSubclass)(HWND, SUBCLASSPROC, UINT_PTR);",
+        "typedef BSTR(WINAPI *PFN_SysAllocString)(const OLECHAR *);",
+        "typedef MMRESULT(WINAPI *PFN_timeBeginPeriod)(UINT);",
+        "typedef HRESULT(STDAPICALLTYPE *PFN_MFStartup)(ULONG, DWORD);",
+        "typedef HRESULT(WINAPI *PFN_WindowsCreateString)(PCNZWCH, UINT32, HSTRING *);",
         "",
         "int main(void) {",
         "    volatile PFN_CloseHandle p1 = &CloseHandle;",
@@ -2235,7 +2344,17 @@ def render_abi_check_c(
         "    volatile PFN_wglMakeCurrent p39 = &wglMakeCurrent;",
         "    volatile PFN_glClear p40 = &glClear;",
         "    volatile PFN_glViewport p41 = &glViewport;",
-        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41) {",
+        "    volatile PFN_AvSetMmThreadCharacteristicsW p42 = &AvSetMmThreadCharacteristicsW;",
+        "    volatile PFN_CertOpenStore p43 = &CertOpenStore;",
+        "    volatile PFN_GetAdaptersAddresses p44 = &GetAdaptersAddresses;",
+        "    volatile PFN_ImmGetContext p45 = &ImmGetContext;",
+        "    volatile PFN_SHCreateMemStream p46 = &SHCreateMemStream;",
+        "    volatile PFN_RemoveWindowSubclass p47 = &RemoveWindowSubclass;",
+        "    volatile PFN_SysAllocString p48 = &SysAllocString;",
+        "    volatile PFN_timeBeginPeriod p49 = &timeBeginPeriod;",
+        "    volatile PFN_MFStartup p50 = &MFStartup;",
+        "    volatile PFN_WindowsCreateString p51 = &WindowsCreateString;",
+        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51) {",
         "        return 1;",
         "    }",
     ])
@@ -2271,7 +2390,7 @@ def render_abi_check_c(
             lines.append(f"    if (memcmp(&c_{cls.c_name}, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) {{ return 3; }}")
             guid_checks += 1
     lines.extend([
-        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 41 DLL exports against Windows SDK\\n");',
+        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 51 DLL exports against Windows SDK\\n");',
         "    return 0;",
         "}",
         "",

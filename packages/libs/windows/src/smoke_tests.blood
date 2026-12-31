@@ -1664,3 +1664,211 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         )?
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "batch b1 system, filesystem, env, and crypto store smoke test" {
+    provide { std.Unsafe, std.mem.Arena, windows_sys.Kernel32, windows_sys.Crypt32 } {
+        // GetTempPathW
+        let temp_buf: Vec<u16> = Vec.with_capacity(512)
+        for _ in 0..512 {
+            temp_buf.push(0)
+        }
+        let temp_len: u32 = windows_sys.win32.storage.file_system.get_temp_path_w(
+            512,
+            mut temp_buf.slice_mut(0, 512),
+        )
+        assert temp_len > 0 && temp_len < 512
+
+        // GetSystemDirectoryW
+        let sys_buf: Vec<u16> = Vec.with_capacity(512)
+        for _ in 0..512 {
+            sys_buf.push(0)
+        }
+        let sys_len: u32 = windows_sys.win32.system.system_information.get_system_directory_w(
+            mut sys_buf.slice_mut(0, 512),
+            512,
+        )
+        assert sys_len > 0 && sys_len < 512
+
+        // GetComputerNameW
+        let comp_buf: Vec<u16> = Vec.with_capacity(64)
+        for _ in 0..64 {
+            comp_buf.push(0)
+        }
+        let comp_len: u32 = 64
+        let comp_ok: i32 = windows_sys.win32.system.windows_programming.get_computer_name_w(
+            mut comp_buf.slice_mut(0, 64),
+            mut comp_len,
+        )
+        assert windows_core.is_true(comp_ok)
+        assert comp_len > 0 && comp_len < 64
+
+        // GlobalMemoryStatusEx
+        let mem_stat: windows_sys.win32.system.system_information.MemoryStatusEx =
+            windows_sys.win32.system.system_information.MemoryStatusEx {
+                dw_length: std.mem.size_of<windows_sys.win32.system.system_information.MemoryStatusEx>().to_u32(),
+            }
+        assert mem_stat.dw_length == 64
+        let mem_ok: i32 =
+            windows_sys.win32.system.system_information.global_memory_status_ex(mut mem_stat)
+        assert windows_core.is_true(mem_ok)
+        assert mem_stat.ull_total_phys > 0
+
+        // GetFileAttributesExW on system directory
+        let attr_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+            .None,
+            4096,
+            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
+            windows_sys.win32.system.memory.PAGE_READWRITE,
+        )?
+        let attr_ok: i32 = windows_sys.win32.storage.file_system.get_file_attributes_ex_w(
+            sys_buf.view_of(),
+            windows_sys.win32.storage.file_system.GetFileExInfoStandard,
+            .Some(attr_mem),
+        )
+        assert windows_core.is_true(attr_ok)
+        let attr_u32_ptr: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(attr_mem.raw())
+        assert attr_u32_ptr.read_at(0) != 0
+        windows.win32.system.memory.virtual_free(
+            attr_mem,
+            0,
+            windows_sys.win32.system.memory.MEM_RELEASE,
+        )?
+
+        // GetCommandLineW
+        let cmd_line: Option<std.ffi.Ptr<u16>> =
+            windows_sys.win32.system.environment.get_command_line_w()
+        match cmd_line {
+            .Some(ptr) => {
+                assert ptr.raw() != 0
+                assert ptr.read_at(0) != 0
+            }
+            .None => {
+                assert false
+            }
+        }
+
+        // CertOpenStore (memory store) + CertCloseStore
+        let store_prov: std.ffi.CStr = std.ffi.CStr.from_str("Memory")?
+        let store: windows_core.Hcertstore = windows_sys.win32.security.cryptography.cert_open_store(
+            store_prov,
+            windows_sys.win32.security.cryptography.X509_ASN_ENCODING,
+            0,
+            0,
+            .None,
+        )
+        assert !store.is_null()
+        let close_ok: i32 = windows_sys.win32.security.cryptography.cert_close_store(store, 0)
+        assert windows_core.is_true(close_ok)
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "desktop, shell, display config, com memory, and stream smoke tests" {
+    provide {
+        windows_sys.Ole32,
+        windows_sys.User32,
+        windows_sys.Shell32,
+        windows_sys.Dwmapi,
+        windows_sys.ComVtbl,
+        std.Unsafe,
+    } {
+        // CoTaskMemAlloc + CoTaskMemFree
+        let mem: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.system.com.co_task_mem_alloc(64)
+        match mem {
+            .Some(p) => {
+                p.write_at(0, 0x5A)
+                assert p.read_at(0) == 0x5A
+                windows_sys.win32.system.com.co_task_mem_free(.Some(p))
+            }
+            .None => {
+                assert false
+            }
+        }
+
+        // GetKeyboardLayout(0) returns a non-null HKL for the calling thread
+        let hkl: windows_core.Hkl =
+            windows_sys.win32.ui.input.keyboard_and_mouse.get_keyboard_layout(0)
+        assert !hkl.is_null()
+
+        // GetTopWindow(NULL) returns the top-level window handle without crashing
+        let _top: windows_core.Hwnd =
+            windows_sys.win32.ui.windows_and_messaging.get_top_window(windows_core.Hwnd.null())
+
+        // IsUserAnAdmin returns a BOOL (0 or 1)
+        let is_admin: i32 = windows_sys.win32.ui.shell.is_user_an_admin()
+        assert is_admin == 0 || is_admin == 1
+
+        // GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS = 2)
+        let num_paths: u32 = 0
+        let num_modes: u32 = 0
+        let dc_err: i32 = windows_sys.win32.devices.display.get_display_config_buffer_sizes(
+            2,
+            mut num_paths,
+            mut num_modes,
+        )
+        assert dc_err == 0 || num_paths == 0
+
+        // CreateStreamOnHGlobal(NULL, TRUE, &stm) succeeds with S_OK
+        let stm: u64 = 0
+        let stm_hr: i32 =
+            windows_sys.win32.system.com.structured_storage.create_stream_on_h_global(0, 1, mut stm)
+        assert stm_hr == 0 && stm != 0
+        let _rel: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(stm))
+
+        // DwmFlush is exported and callable (may return S_OK or DWM_E_COMPOSITIONDISABLED)
+        let _dwm_hr: i32 = windows_sys.win32.graphics.dwm.dwm_flush()
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
+    provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.OleAut32, windows_sys.WinMm, windows_sys.WinRtString, windows_sys.MfPlat } {
+        // SysAllocString / SysFreeString
+        let bstr_src: [u16; 6] = [104, 101, 108, 108, 111, 0]
+        let bstr: u64 = windows_sys.win32.foundation.sys_alloc_string(.Some(bstr_src))
+        assert bstr != 0
+        windows_sys.win32.foundation.sys_free_string(bstr)
+
+        // timeBeginPeriod / timeEndPeriod
+        let t_begin: u32 = windows_sys.win32.media.time_begin_period(1)
+        assert t_begin == windows_sys.win32.media.TIMERR_NOERROR
+        let t_end: u32 = windows_sys.win32.media.time_end_period(1)
+        assert t_end == windows_sys.win32.media.TIMERR_NOERROR
+
+        // WindowsCreateString / WindowsDeleteString
+        let hstr_src: [u16; 5] = [104, 101, 108, 108, 111]
+        let hstr: windows_core.Hstring = windows_core.Hstring.null()
+        let hr_hstr_create: i32 = windows_sys.win32.system.win_rt.windows_create_string(
+            .Some(hstr_src),
+            5,
+            mut hstr,
+        )
+        assert hr_hstr_create >= 0
+        assert !hstr.is_null()
+        let hr_hstr_del: i32 = windows_sys.win32.system.win_rt.windows_delete_string(hstr)
+        assert hr_hstr_del >= 0
+
+        // MFStartup / MFCreateAttributes / IUnknown::Release / MFShutdown
+        let mf_ver: u32 = (windows_sys.win32.media.media_foundation.MF_SDK_VERSION << 16)
+            | windows_sys.win32.media.media_foundation.MF_API_VERSION
+        let hr_mf_start: i32 = windows_sys.win32.media.media_foundation.mf_startup(
+            mf_ver,
+            windows_sys.win32.media.media_foundation.MFSTARTUP_NOSOCKET,
+        )
+        assert hr_mf_start >= 0
+        let attrs_raw: u64 = 0
+        let hr_attrs: i32 = windows_sys.win32.media.media_foundation.mf_create_attributes(
+            mut attrs_raw,
+            2,
+        )
+        assert hr_attrs >= 0
+        assert attrs_raw != 0
+        let _ref_cnt: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(attrs_raw))
+        let hr_mf_stop: i32 = windows_sys.win32.media.media_foundation.mf_shutdown()
+        assert hr_mf_stop >= 0
+    }
+}

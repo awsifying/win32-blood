@@ -44,3 +44,6 @@ pub fn co_create_instance(
 ) -> i32 needs { windows_sys.Ole32 } {
     windows_sys.Ole32.co_create_instance(rclsid, p_unk_outer, dw_cls_context, riid, mut ppv)
 }
+pub fn co_task_mem_alloc(cb: u64) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Ole32 } {
+    windows_sys.Ole32.co_task_mem_alloc(cb)
+}

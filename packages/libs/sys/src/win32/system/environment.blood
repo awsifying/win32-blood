@@ -12,3 +12,15 @@ pub fn get_environment_variable_w(
 pub fn set_environment_variable_w(lp_name: [u16], lp_value: Option<[u16]>) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.set_environment_variable_w(lp_name, lp_value)
 }
+pub fn free_environment_strings_w(penv: Option<std.ffi.Ptr<u16>>) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.free_environment_strings_w(penv)
+}
+pub fn get_command_line_w() -> Option<std.ffi.Ptr<u16>> needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_command_line_w()
+}
+pub fn get_current_directory_w(n_buffer_length: u32, mut lp_buffer: [u16]) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_current_directory_w(n_buffer_length, mut lp_buffer)
+}
+pub fn get_environment_strings_w() -> Option<std.ffi.Ptr<u16>> needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_environment_strings_w()
+}

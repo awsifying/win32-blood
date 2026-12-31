@@ -199,6 +199,55 @@ pub struct Hrgn {
     pub raw: u64
 }
 
+/// Resource information block handle (`HRSRC`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hrsrc {
+    pub raw: u64
+}
+
+/// Certificate store handle (`HCERTSTORE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hcertstore {
+    pub raw: u64
+}
+
+/// Certificate chain engine handle (`HCERTCHAINENGINE`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hcertchainengine {
+    pub raw: u64
+}
+
+/// Shell drag-and-drop handle (`HDROP`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hdrop {
+    pub raw: u64
+}
+
+/// Input Method Editor context handle (`HIMC`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Himc {
+    pub raw: u64
+}
+
+/// Keyboard layout handle (`HKL`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hkl {
+    pub raw: u64
+}
+
+/// WinRT string handle (`HSTRING`). Zero represents NULL / empty string.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hstring {
+    pub raw: u64
+}
+
 pub fn Handle.null() -> Handle { Handle { raw: 0 } }
 pub fn Handle.invalid() -> Handle { Handle { raw: INVALID_HANDLE_VALUE } }
 pub fn Handle.from_raw(raw: u64) -> Handle { Handle { raw } }
@@ -343,3 +392,38 @@ pub fn Hrgn.null() -> Hrgn { Hrgn { raw: 0 } }
 pub fn Hrgn.from_raw(raw: u64) -> Hrgn { Hrgn { raw } }
 pub fn Hrgn.raw(h: Hrgn) -> u64 { h.raw }
 pub fn Hrgn.is_null(h: Hrgn) -> bool { h.raw == 0 }
+
+pub fn Hrsrc.null() -> Hrsrc { Hrsrc { raw: 0 } }
+pub fn Hrsrc.from_raw(raw: u64) -> Hrsrc { Hrsrc { raw } }
+pub fn Hrsrc.raw(h: Hrsrc) -> u64 { h.raw }
+pub fn Hrsrc.is_null(h: Hrsrc) -> bool { h.raw == 0 }
+
+pub fn Hcertstore.null() -> Hcertstore { Hcertstore { raw: 0 } }
+pub fn Hcertstore.from_raw(raw: u64) -> Hcertstore { Hcertstore { raw } }
+pub fn Hcertstore.raw(h: Hcertstore) -> u64 { h.raw }
+pub fn Hcertstore.is_null(h: Hcertstore) -> bool { h.raw == 0 }
+
+pub fn Hcertchainengine.null() -> Hcertchainengine { Hcertchainengine { raw: 0 } }
+pub fn Hcertchainengine.from_raw(raw: u64) -> Hcertchainengine { Hcertchainengine { raw } }
+pub fn Hcertchainengine.raw(h: Hcertchainengine) -> u64 { h.raw }
+pub fn Hcertchainengine.is_null(h: Hcertchainengine) -> bool { h.raw == 0 }
+
+pub fn Hdrop.null() -> Hdrop { Hdrop { raw: 0 } }
+pub fn Hdrop.from_raw(raw: u64) -> Hdrop { Hdrop { raw } }
+pub fn Hdrop.raw(h: Hdrop) -> u64 { h.raw }
+pub fn Hdrop.is_null(h: Hdrop) -> bool { h.raw == 0 }
+
+pub fn Himc.null() -> Himc { Himc { raw: 0 } }
+pub fn Himc.from_raw(raw: u64) -> Himc { Himc { raw } }
+pub fn Himc.raw(h: Himc) -> u64 { h.raw }
+pub fn Himc.is_null(h: Himc) -> bool { h.raw == 0 }
+
+pub fn Hkl.null() -> Hkl { Hkl { raw: 0 } }
+pub fn Hkl.from_raw(raw: u64) -> Hkl { Hkl { raw } }
+pub fn Hkl.raw(h: Hkl) -> u64 { h.raw }
+pub fn Hkl.is_null(h: Hkl) -> bool { h.raw == 0 }
+
+pub fn Hstring.null() -> Hstring { Hstring { raw: 0 } }
+pub fn Hstring.from_raw(raw: u64) -> Hstring { Hstring { raw } }
+pub fn Hstring.raw(h: Hstring) -> u64 { h.raw }
+pub fn Hstring.is_null(h: Hstring) -> bool { h.raw == 0 }

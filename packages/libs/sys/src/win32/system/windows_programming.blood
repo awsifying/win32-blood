@@ -11,3 +11,6 @@ pub fn mul_div(
 ) -> i32 needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.mul_div(n_number, n_numerator, n_denominator)
 }
+pub fn get_computer_name_w(mut lp_buffer: [u16], mut n_size: u32) -> i32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.get_computer_name_w(mut lp_buffer, mut n_size)
+}

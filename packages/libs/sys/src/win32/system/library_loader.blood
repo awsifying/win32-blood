@@ -33,3 +33,19 @@ pub fn load_library_ex_w(
 ) -> windows_core.Hinstance needs { windows_sys.Kernel32 } {
     windows_sys.Kernel32.load_library_ex_w(lp_lib_file_name, h_file, dw_flags)
 }
+pub fn find_resource_w(
+    h_module: windows_core.Hinstance,
+    lp_name: [u16],
+    lp_type: [u16],
+) -> windows_core.Hrsrc needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.find_resource_w(h_module, lp_name, lp_type)
+}
+pub fn load_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> i64 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.load_resource(h_module, h_res_info)
+}
+pub fn lock_resource(h_res_data: i64) -> Option<std.ffi.MutPtr<u8>> needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.lock_resource(h_res_data)
+}
+pub fn sizeof_resource(h_module: windows_core.Hinstance, h_res_info: windows_core.Hrsrc) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.sizeof_resource(h_module, h_res_info)
+}

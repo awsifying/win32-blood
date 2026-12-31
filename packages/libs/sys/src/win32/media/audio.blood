@@ -98,3 +98,13 @@ pub fn IAudioCaptureClient.from_raw(raw: u64) -> IAudioCaptureClient { IAudioCap
 pub fn IAudioCaptureClient.raw(p: IAudioCaptureClient) -> u64 { p.raw }
 pub fn IAudioCaptureClient.is_null(p: IAudioCaptureClient) -> bool { p.raw == 0 }
 pub fn IAudioCaptureClient.as_unknown(p: IAudioCaptureClient) -> windows_core.IUnknown { windows_core.IUnknown { raw: p.raw } }
+
+pub fn activate_audio_interface_async(
+    device_interface_path: [u16],
+    riid: windows_core.Guid,
+    activation_params: Option<std.ffi.MutPtr<u8>>,
+    completion_handler: u64,
+    mut activation_operation: u64,
+) -> i32 needs { windows_sys.MmDevApi } {
+    windows_sys.MmDevApi.activate_audio_interface_async(device_interface_path, riid, activation_params, completion_handler, mut activation_operation)
+}

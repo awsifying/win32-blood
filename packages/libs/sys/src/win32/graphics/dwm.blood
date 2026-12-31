@@ -11,6 +11,7 @@ pub const DWMWA_WINDOW_CORNER_PREFERENCE: i32 = 0x21
 pub const DWMWA_BORDER_COLOR: i32 = 0x22
 pub const DWMWA_CAPTION_COLOR: i32 = 0x23
 pub const DWMWA_TEXT_COLOR: i32 = 0x24
+pub const DWMWCP_ROUND: i32 = 2
 
 pub fn dwm_extend_frame_into_client_area(h_wnd: windows_core.Hwnd, p_mar_inset: windows_sys.win32.ui.controls.Margins) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_extend_frame_into_client_area(h_wnd, p_mar_inset)
@@ -36,4 +37,7 @@ pub fn dwm_set_window_attribute(
 }
 pub fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_get_colorization_color(mut pcr_colorization, mut pf_opaque_blend)
+}
+pub fn dwm_flush() -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_flush()
 }

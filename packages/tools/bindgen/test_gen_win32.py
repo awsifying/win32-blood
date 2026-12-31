@@ -83,7 +83,7 @@ class TestNamingAndLayout(unittest.TestCase):
 
     def test_sys_package_includes_all_linked_dll_libs(self) -> None:
         pkg_text = gen_win32.SYS_PKG_PATH.read_text(encoding="utf-8")
-        for lib in ("advapi32", "bcrypt", "comdlg32", "d2d1", "d3d11", "d3d12", "d3dcompiler", "dcomp", "dwmapi", "dwrite", "dxgi", "gdi32", "kernel32", "ole32", "opengl32", "shell32", "user32", "winhttp", "ws2_32", "xinput"):
+        for lib in ("advapi32", "avrt", "bcrypt", "comctl32", "comdlg32", "crypt32", "d2d1", "d3d11", "d3d12", "d3dcompiler", "dcomp", "dwmapi", "dwrite", "dxgi", "gdi32", "imm32", "iphlpapi", "kernel32", "mfplat", "mfreadwrite", "mmdevapi", "ole32", "oleaut32", "opengl32", "runtimeobject", "shell32", "shlwapi", "user32", "winhttp", "winmm", "ws2_32", "xinput"):
             self.assertIn(f'"{lib}"', pkg_text)
         self.assertIn('"@indirect"', pkg_text)
 

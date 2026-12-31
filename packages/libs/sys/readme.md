@@ -2,13 +2,13 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **431 functions** across 25 DLLs, **121 `@repr(C)` structs**, **835 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **56 official `Win32.*` modules**.
+Covers **553 functions** across 35 DLLs (34 import libraries), **132 `@repr(C)` structs**, **885 constants**, **64 COM interfaces** (`175` `ComVtbl` `@indirect` slots), and **3 COM classes** across **64 official `Win32.*` modules**.
 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.2.3 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.3.0 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood
@@ -39,7 +39,7 @@ provide { windows_sys.Kernel32 } {
 
 | Module | Path | DLL | Summary |
 | --- | --- | --- | --- |
-| DLL services | [`src/dlls.blood`](src/dlls.blood) | 20 DLLs + `@indirect` | `Kernel32`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `WinHttp`, `OpenGl32`, `Ole32`, `Comdlg32`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `Shell32`, `XInput`, and `ComVtbl` (168 `@indirect` slots). |
+| DLL services | [`src/dlls.blood`](src/dlls.blood) | 35 DLLs + `@indirect` | `Kernel32`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `Crypt32`, `IpHlpApi`, `WinHttp`, `OpenGl32`, `Ole32`, `OleAut32`, `ComCtl32`, `Comdlg32`, `Shcore`, `Shell32`, `Shlwapi`, `Imm32`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `PowrProf`, `Avrt`, `WinMm`, `MmDevApi`, `MfPlat`, `MfReadWrite`, `WinRt`, `WinRtString`, `XInput`, and `ComVtbl` (175 `@indirect` slots). |
 | `Win32.Foundation` | [`src/win32/foundation.blood`](src/win32/foundation.blood) | `KERNEL32.dll` | `Point`, `Rect`, `Size`, `FileTime`, `SystemTime`, `Luid`; `MAX_PATH`, `INVALID_HANDLE_VALUE`, 15 `ERROR_*`/`WAIT_TIMEOUT` constants (17 total); 4 fns (`CloseHandle`, `DuplicateHandle`, `GetLastError`, `SetLastError`). |
 | `Win32.Security` | [`src/win32/security.blood`](src/win32/security.blood) | — | `SecurityAttributes`. |
 | `Win32.Graphics.Direct2D.Common` | [`src/win32/graphics/direct2d/common.blood`](src/win32/graphics/direct2d/common.blood) | — | `D2d1PixelFormat`, `D2dSizeU`, `D2dSizeF`, `D2dPoint2f`, `D2dRectF`, `D2d1ColorF`, `D2dMatrix3x2f`; `ID2D1SimplifiedGeometrySink`; figure/fill/alpha constants. |
@@ -85,7 +85,15 @@ provide { windows_sys.Kernel32 } {
 | `Win32.System.Pipes` | [`src/win32/system/pipes.blood`](src/win32/system/pipes.blood) | `KERNEL32.dll` | `PIPE_*` constants; `CreateNamedPipeW`, `ConnectNamedPipe`, `DisconnectNamedPipe`, `WaitNamedPipeW`, `CreatePipe`. |
 | `Win32.System.IO` | [`src/win32/system/io.blood`](src/win32/system/io.blood) | `KERNEL32.dll` | `Overlapped`; `CreateIoCompletionPort`, `GetQueuedCompletionStatus`, `PostQueuedCompletionStatus`, `GetOverlappedResult`, `CancelIoEx`. |
 | `Win32.Media.Audio` | [`src/win32/media/audio.blood`](src/win32/media/audio.blood) | COM (WASAPI) | `WaveFormatEx` (`#pragma pack(1)`), `CLSID_MM_DEVICE_ENUMERATOR`, `IMMDeviceEnumerator`, `IMMDevice`, `IAudioClient`, `IAudioRenderClient`, `IAudioCaptureClient`. |
-| `Win32.UI.WindowsAndMessaging` | [`src/win32/ui/windows_and_messaging.blood`](src/win32/ui/windows_and_messaging.blood) | `USER32.dll` | `Msg`, `WndClassExW`; 64 `HWND_*`/`CW_*`/`WM_*`/`MB_*`/`ID*`/`SW_*`/`SM_*`/`PM_*`/`CS_*`/`WS_*`/`SWP_*` constants; 30 fns (`MessageBoxW`, `FindWindowW`, `GetForegroundWindow`, `IsWindow*`, `GetWindow*`, `GetClientRect`, `GetClassNameW`, `SetWindowTextW`, `ShowWindow`, `GetSystemMetrics`, `PeekMessageW`, `GetMessageW`, `TranslateMessage`, `DispatchMessageW`, `PostQuitMessage`, `SendMessageW`, `PostMessageW`, `RegisterClassExW`, `UnregisterClassW`, `CreateWindowExW`, `DestroyWindow`, `DefWindowProcW`, `AdjustWindowRectEx`, `SetWindowPos`, `MoveWindow`, `LoadCursorW`). |
+| `Win32.Devices.Display` | [`src/win32/devices/display.blood`](src/win32/devices/display.blood) | `USER32.dll` | `DisplayConfigDeviceInfoHeader`; `GetDisplayConfigBufferSizes`, `QueryDisplayConfig`, `DisplayConfigGetDeviceInfo`. |
+| `Win32.Media` | [`src/win32/media.blood`](src/win32/media.blood) | `WINMM.dll` | `TIMERR_NOERROR`; `timeBeginPeriod`, `timeEndPeriod`. |
+| `Win32.Media.MediaFoundation` | [`src/win32/media/media_foundation.blood`](src/win32/media/media_foundation.blood) | `MFPlat.dll`, `MFReadWrite.dll` | `MF_SDK_VERSION`, `MF_API_VERSION`, `MFSTARTUP_*`; `MFStartup`, `MFShutdown`, `MFCreateAttributes`, `MFCreateDXGIDeviceManager`, `MFCreateDXGISurfaceBuffer`, `MFCreateMediaType`, `MFCreateMemoryBuffer`, `MFCreateSample`, `MFCreateSinkWriterFromURL`, `MFCreateSourceReaderFromURL`. |
+| `Win32.System.Com.StructuredStorage` | [`src/win32/system/com/structured_storage.blood`](src/win32/system/com/structured_storage.blood) | `OLE32.dll` | `CreateStreamOnHGlobal`, `GetHGlobalFromStream`, `PropVariantClear`. |
+| `Win32.System.WinRT` | [`src/win32/system/win_rt.blood`](src/win32/system/win_rt.blood) | `api-ms-win-core-winrt-*.dll` | `RO_INIT_*`; `RoInitialize`, `RoGetActivationFactory`, `WindowsCreateString`, `WindowsDeleteString`. |
+| `Win32.System.WinRT.Direct3D11` | [`src/win32/system/win_rt/direct3d11.blood`](src/win32/system/win_rt/direct3d11.blood) | `d3d11.dll` | `CreateDirect3D11DeviceFromDXGIDevice`. |
+| `Win32.UI.Input.Ime` | [`src/win32/ui/input/ime.blood`](src/win32/ui/input/ime.blood) | `IMM32.dll` | `CandidateForm`, `CompositionForm`; `ImmGetContext`, `ImmReleaseContext`, `ImmSetCandidateWindow`, `ImmSetCompositionWindow`. |
+| `Win32.UI.Input.Pointer` | [`src/win32/ui/input/pointer.blood`](src/win32/ui/input/pointer.blood) | `USER32.dll` | `GetPointerDeviceRects`, `GetPointerPenInfo`, `GetPointerTouchInfo`, `GetPointerType`. |
+| `Win32.UI.WindowsAndMessaging` | [`src/win32/ui/windows_and_messaging.blood`](src/win32/ui/windows_and_messaging.blood) | `USER32.dll` | `Msg`, `WndClassExW`, `WndClassW`, `NcCalcSizeParams`, window/message/hit-test/metric constants and 40+ windowing functions. |
 
 ## Notes
 

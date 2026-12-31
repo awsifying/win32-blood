@@ -83,6 +83,7 @@ def build_msvc_env(msvc_dir: pathlib.Path, sdk_root: pathlib.Path, sdk_ver: str)
         sdk_root / "Include" / sdk_ver / "ucrt",
         sdk_root / "Include" / sdk_ver / "um",
         sdk_root / "Include" / sdk_ver / "shared",
+        sdk_root / "Include" / sdk_ver / "winrt",
     ]
     libs = [
         msvc_dir / "lib" / "x64",
@@ -137,6 +138,18 @@ def run_abi_check() -> int:
         "winhttp.lib",
         "xinput.lib",
         "dcomp.lib",
+        "avrt.lib",
+        "crypt32.lib",
+        "iphlpapi.lib",
+        "imm32.lib",
+        "shlwapi.lib",
+        "comctl32.lib",
+        "oleaut32.lib",
+        "winmm.lib",
+        "mmdevapi.lib",
+        "mfplat.lib",
+        "mfreadwrite.lib",
+        "runtimeobject.lib",
         "uuid.lib",
     ]
     compile_proc = subprocess.run(compile_cmd, env=env, capture_output=True, text=True)

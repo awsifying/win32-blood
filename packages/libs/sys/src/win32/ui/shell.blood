@@ -272,3 +272,44 @@ pub fn set_window_subclass(
 ) -> i32 needs { windows_sys.ComCtl32 } {
     windows_sys.ComCtl32.set_window_subclass(h_wnd, pfn_subclass, u_id_subclass, dw_ref_data)
 }
+pub fn remove_window_subclass(
+    h_wnd: windows_core.Hwnd,
+    pfn_subclass: u64,
+    u_id_subclass: u64,
+) -> i32 needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.remove_window_subclass(h_wnd, pfn_subclass, u_id_subclass)
+}
+pub fn command_line_to_argv_w(lp_cmd_line: [u16], mut p_num_args: i32) -> u64 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.command_line_to_argv_w(lp_cmd_line, mut p_num_args)
+}
+pub fn drag_query_file_w(
+    h_drop: windows_core.Hdrop,
+    i_file: u32,
+    lpsz_file: Option<std.ffi.MutPtr<u16>>,
+    cch: u32,
+) -> u32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.drag_query_file_w(h_drop, i_file, lpsz_file, cch)
+}
+pub fn il_create_from_path_w(psz_path: [u16]) -> u64 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.il_create_from_path_w(psz_path)
+}
+pub fn il_free(pidl: Option<std.ffi.Ptr<u8>>) needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.il_free(pidl)
+}
+pub fn is_user_an_admin() -> i32 needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.is_user_an_admin()
+}
+pub fn sh_change_notify(
+    w_event_id: u32,
+    u_flags: u32,
+    dw_item1: Option<std.ffi.Ptr<u8>>,
+    dw_item2: Option<std.ffi.Ptr<u8>>,
+) needs { windows_sys.Shell32 } {
+    windows_sys.Shell32.sh_change_notify(w_event_id, u_flags, dw_item1, dw_item2)
+}
+pub fn assoc_is_dangerous(psz_assoc: [u16]) -> i32 needs { windows_sys.Shlwapi } {
+    windows_sys.Shlwapi.assoc_is_dangerous(psz_assoc)
+}
+pub fn sh_create_mem_stream(p_init: Option<[u8]>, cb_init: u32) -> u64 needs { windows_sys.Shlwapi } {
+    windows_sys.Shlwapi.sh_create_mem_stream(p_init, cb_init)
+}
