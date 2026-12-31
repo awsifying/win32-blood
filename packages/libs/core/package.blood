@@ -4,8 +4,8 @@ Package {
     version: "0.1.0"
     caps: []
     deps: [
-        Dep { name: "windows_result", source: .Path { path: "../result" } },
-        Dep { name: "windows_strings", source: .Path { path: "../strings" } }
+        Dep { name: "windows_result" },
+        Dep { name: "windows_strings" }
     ]
     ffi: Ffi {
         symbols: [
