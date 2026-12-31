@@ -57,3 +57,60 @@ int64_t wb_app_wnd_proc(uint64_t hwnd, uint32_t msg, uint64_t wparam, int64_t lp
 uint64_t wb_app_wnd_proc_addr(void) {
     return (uint64_t)(uintptr_t)&wb_app_wnd_proc;
 }
+
+typedef struct WbRawWindowEvent {
+    uint64_t hwnd;
+    uint32_t msg;
+    uint32_t pad;
+    uint64_t wparam;
+    int64_t lparam;
+} WbRawWindowEvent;
+
+#define WB_EVENT_QUEUE_CAP 256u
+
+static WbRawWindowEvent g_wb_events[WB_EVENT_QUEUE_CAP];
+static uint32_t g_wb_ev_head = 0;
+static uint32_t g_wb_ev_tail = 0;
+static uint32_t g_wb_ev_count = 0;
+static uint32_t g_wb_ev_dropped = 0;
+
+void wb_push_window_event(uint64_t hwnd, uint32_t msg, uint64_t wparam, int64_t lparam) {
+    if (g_wb_ev_count >= WB_EVENT_QUEUE_CAP) {
+        g_wb_ev_dropped += 1;
+        return;
+    }
+    g_wb_events[g_wb_ev_tail].hwnd = hwnd;
+    g_wb_events[g_wb_ev_tail].msg = msg;
+    g_wb_events[g_wb_ev_tail].pad = 0;
+    g_wb_events[g_wb_ev_tail].wparam = wparam;
+    g_wb_events[g_wb_ev_tail].lparam = lparam;
+    g_wb_ev_tail = (g_wb_ev_tail + 1u) % WB_EVENT_QUEUE_CAP;
+    g_wb_ev_count += 1;
+}
+
+int32_t wb_pop_window_event(WbRawWindowEvent *out) {
+    if (out == 0 || g_wb_ev_count == 0) {
+        return 0;
+    }
+    *out = g_wb_events[g_wb_ev_head];
+    g_wb_ev_head = (g_wb_ev_head + 1u) % WB_EVENT_QUEUE_CAP;
+    g_wb_ev_count -= 1;
+    return 1;
+}
+
+void wb_clear_window_events(void) {
+    g_wb_ev_head = 0;
+    g_wb_ev_tail = 0;
+    g_wb_ev_count = 0;
+    g_wb_ev_dropped = 0;
+}
+
+uint32_t wb_dropped_window_events(void) {
+    return g_wb_ev_dropped;
+}
+
+int64_t wb_events_wnd_proc(uint64_t hwnd, uint32_t msg, uint64_t wparam, int64_t lparam);
+
+uint64_t wb_events_wnd_proc_addr(void) {
+    return (uint64_t)(uintptr_t)&wb_events_wnd_proc;
+}

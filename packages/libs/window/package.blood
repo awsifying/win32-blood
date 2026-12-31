@@ -4,11 +4,11 @@ Package {
     version: "0.1.0"
     caps: []
     deps: [
-        Dep { name: "windows_result", source: .Path { path: "../result" } },
-        Dep { name: "windows_strings", source: .Path { path: "../strings" } },
-        Dep { name: "windows_link", source: .Path { path: "../link" }, allow_ffi: true },
-        Dep { name: "windows_core", source: .Path { path: "../core" } },
-        Dep { name: "windows_sys", source: .Path { path: "../sys" }, allow_ffi: true }
+        Dep { name: "windows_result" },
+        Dep { name: "windows_strings" },
+        Dep { name: "windows_link", allow_ffi: true },
+        Dep { name: "windows_core", allow_ffi: true },
+        Dep { name: "windows_sys", allow_ffi: true }
     ]
     ffi: Ffi {
         symbols: [
@@ -17,6 +17,12 @@ Package {
             "wb_custom_wnd_proc_addr",
             "wb_app_wnd_proc",
             "wb_app_wnd_proc_addr",
+            "wb_events_wnd_proc",
+            "wb_events_wnd_proc_addr",
+            "wb_push_window_event",
+            "wb_pop_window_event",
+            "wb_clear_window_events",
+            "wb_dropped_window_events",
         ]
         windows: Link {
             c_sources: ["src/native/window_shim.c"]

@@ -1,5 +1,37 @@
 namespace windows_window
 
+/// Raw Win32 event captured by `wb_events_wnd_proc`.
+@derive(Copy)
+@repr(C)
+pub struct RawWindowEvent {
+    pub hwnd: u64 = 0
+    pub msg: u32 = 0
+    pub pad: u32 = 0
+    pub wparam: u64 = 0
+    pub lparam: i64 = 0
+}
+
+@derive(Copy, Eq)
+pub enum MouseButton {
+    Left
+    Right
+    Middle
+}
+
+@derive(Copy, Eq)
+pub enum WindowEvent {
+    Resize { width: u32, height: u32 }
+    Close
+    Destroy
+    KeyDown { vk: u32, repeat: bool }
+    KeyUp { vk: u32 }
+    Char { code_unit: u16 }
+    MouseMove { x: i32, y: i32, keys: u32 }
+    MouseDown { button: MouseButton, x: i32, y: i32 }
+    MouseUp { button: MouseButton, x: i32, y: i32 }
+    MouseWheel { delta: i32, x: i32, y: i32 }
+}
+
 pub shareable extern service WindowShim {
     @target(os: "windows")
     fn register_class_ex_w(
@@ -19,6 +51,21 @@ pub shareable extern service WindowShim {
 
     @target(os: "windows")
     fn app_wnd_proc_addr() -> u64 = "wb_app_wnd_proc_addr"
+
+    @target(os: "windows")
+    fn events_wnd_proc_addr() -> u64 = "wb_events_wnd_proc_addr"
+
+    @target(os: "windows")
+    fn push_window_event(hwnd: u64, msg: u32, wparam: u64, lparam: i64) = "wb_push_window_event"
+
+    @target(os: "windows")
+    fn pop_window_event(mut out: RawWindowEvent) -> i32 = "wb_pop_window_event"
+
+    @target(os: "windows")
+    fn clear_window_events() = "wb_clear_window_events"
+
+    @target(os: "windows")
+    fn dropped_window_events() -> u32 = "wb_dropped_window_events"
 }
 
 @target(os: "windows")
@@ -61,6 +108,135 @@ pub fn wb_app_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 nee
 
 pub fn app_wnd_proc_addr() -> u64 needs { WindowShim } {
     WindowShim.app_wnd_proc_addr()
+}
+
+/// Sign-extended low 16 bits (`GET_X_LPARAM` helper).
+pub fn low_i16(v: u64) -> i32 {
+    let u: i32 = (v & 0xFFFF).to_i32()
+    if u >= 0x8000 { u - 0x10000 } else { u }
+}
+
+/// Sign-extended bits 16..31 (`GET_Y_LPARAM` / `GET_WHEEL_DELTA_WPARAM` helper).
+pub fn high_i16(v: u64) -> i32 {
+    let u: i32 = ((v >> 16) & 0xFFFF).to_i32()
+    if u >= 0x8000 { u - 0x10000 } else { u }
+}
+
+/// Pure decoder for tracked Win32 window messages.
+pub fn decode_event(msg: u32, wparam: u64, lparam: i64) -> Option<WindowEvent> {
+    let lp: u64 = lparam.to_u64()
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_SIZE {
+        return .Some(.Resize {
+            width: (lp & 0xFFFF).to_u32(),
+            height: ((lp >> 16) & 0xFFFF).to_u32(),
+        })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_CLOSE {
+        return .Some(.Close)
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_DESTROY {
+        return .Some(.Destroy)
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_KEYDOWN {
+        return .Some(.KeyDown {
+            vk: (wparam & 0xFFFF).to_u32(),
+            repeat: ((lp >> 30) & 1) != 0,
+        })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_KEYUP {
+        return .Some(.KeyUp { vk: (wparam & 0xFFFF).to_u32() })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_CHAR {
+        return .Some(.Char { code_unit: (wparam & 0xFFFF).to_u16() })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_MOUSEMOVE {
+        return .Some(.MouseMove {
+            x: low_i16(lp),
+            y: high_i16(lp),
+            keys: (wparam & 0xFFFF).to_u32(),
+        })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONDOWN {
+        return .Some(.MouseDown { button: .Left, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_LBUTTONUP {
+        return .Some(.MouseUp { button: .Left, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_RBUTTONDOWN {
+        return .Some(.MouseDown { button: .Right, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_RBUTTONUP {
+        return .Some(.MouseUp { button: .Right, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_MBUTTONDOWN {
+        return .Some(.MouseDown { button: .Middle, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_MBUTTONUP {
+        return .Some(.MouseUp { button: .Middle, x: low_i16(lp), y: high_i16(lp) })
+    }
+    if msg == windows_sys.win32.ui.windows_and_messaging.WM_MOUSEWHEEL {
+        return .Some(.MouseWheel {
+            delta: high_i16(wparam),
+            x: low_i16(lp),
+            y: high_i16(lp),
+        })
+    }
+    .None
+}
+
+@target(os: "windows")
+@c_fn("wb_events_wnd_proc")
+pub fn wb_events_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim, windows_sys.User32 } {
+    let tracked: Option<WindowEvent> = decode_event(msg, wparam, lparam)
+    match tracked {
+        .Some(_) => {
+            WindowShim.push_window_event(hwnd, msg, wparam, lparam)
+            if msg == windows_sys.win32.ui.windows_and_messaging.WM_CLOSE {
+                return 0
+            }
+        }
+        .None => {}
+    }
+    windows_sys.win32.ui.windows_and_messaging.def_window_proc_w(
+        windows_core.Hwnd.from_raw(hwnd),
+        msg,
+        wparam,
+        lparam,
+    )
+}
+
+pub fn events_wnd_proc_addr() -> u64 needs { WindowShim } {
+    WindowShim.events_wnd_proc_addr()
+}
+
+pub fn poll_raw_event() -> Option<RawWindowEvent> needs { WindowShim } {
+    let ev: RawWindowEvent = RawWindowEvent {}
+    if WindowShim.pop_window_event(mut ev) == 0 {
+        return .None
+    }
+    .Some(ev)
+}
+
+pub fn poll_event() -> Option<WindowEvent> needs { WindowShim } {
+    loop {
+        match poll_raw_event() {
+            .None => { return .None }
+            .Some(ev) => {
+                match decode_event(ev.msg, ev.wparam, ev.lparam) {
+                    .Some(decoded) => { return .Some(decoded) }
+                    .None => {}
+                }
+            }
+        }
+    }
+}
+
+pub fn clear_events() needs { WindowShim } {
+    WindowShim.clear_window_events()
+}
+
+pub fn dropped_events() -> u32 needs { WindowShim } {
+    WindowShim.dropped_window_events()
 }
 
 priv fn last_error(api: str) -> windows_result.Error needs { windows_sys.Kernel32 } {
@@ -116,6 +292,15 @@ pub fn WindowClass.register_app(
     let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
         | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
     WindowClass.register_with_proc(name, WindowShim.app_wnd_proc_addr(), style)?
+}
+
+/// Registers a window class whose `WndProc` pushes resize, keyboard, char, mouse, wheel, and close events into the queue.
+pub fn WindowClass.register_events(
+    name: str,
+) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_result.Error, std.Malformed } {
+    let style: u32 = windows_sys.win32.ui.windows_and_messaging.CS_HREDRAW
+        | windows_sys.win32.ui.windows_and_messaging.CS_VREDRAW
+    WindowClass.register_with_proc(name, WindowShim.events_wnd_proc_addr(), style)?
 }
 
 pub fn WindowClass.name(c: WindowClass) -> str { c.class_name.clone() }
