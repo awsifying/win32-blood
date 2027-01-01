@@ -6,9 +6,8 @@ pub const ERROR_DEVICE_NOT_CONNECTED: u32 = 1167
 pub fn get_state(
     user_index: u32,
 ) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputState> needs { windows_sys.XInput } fails { windows_core.Error } {
-    let state: windows_sys.win32.ui.input.xbox_controller.XInputState =
-        windows_sys.win32.ui.input.xbox_controller.XInputState {}
-    let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_get_state(user_index, mut state)
+    let state = windows_sys.win32.ui.input.xbox_controller.XInputState {}
+    let status = windows_sys.win32.ui.input.xbox_controller.x_input_get_state(user_index, mut state)
     if status == windows_core.ERROR_SUCCESS {
         return .Some(state)
     }
@@ -23,12 +22,12 @@ pub fn set_vibration(
     left_motor: u16,
     right_motor: u16,
 ) -> bool needs { windows_sys.XInput } {
-    let vib: windows_sys.win32.ui.input.xbox_controller.XInputVibration =
+    let vib =
         windows_sys.win32.ui.input.xbox_controller.XInputVibration {
             w_left_motor_speed: left_motor,
             w_right_motor_speed: right_motor,
         }
-    let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_set_state(user_index, mut vib)
+    let status = windows_sys.win32.ui.input.xbox_controller.x_input_set_state(user_index, mut vib)
     status == windows_core.ERROR_SUCCESS
 }
 
@@ -36,9 +35,8 @@ pub fn set_vibration(
 pub fn get_capabilities(
     user_index: u32,
 ) -> Option<windows_sys.win32.ui.input.xbox_controller.XInputCapabilities> needs { windows_sys.XInput } fails { windows_core.Error } {
-    let caps: windows_sys.win32.ui.input.xbox_controller.XInputCapabilities =
-        windows_sys.win32.ui.input.xbox_controller.XInputCapabilities {}
-    let status: u32 = windows_sys.win32.ui.input.xbox_controller.x_input_get_capabilities(
+    let caps = windows_sys.win32.ui.input.xbox_controller.XInputCapabilities {}
+    let status = windows_sys.win32.ui.input.xbox_controller.x_input_get_capabilities(
         user_index,
         windows_sys.win32.ui.input.xbox_controller.XINPUT_FLAG_GAMEPAD,
         mut caps,

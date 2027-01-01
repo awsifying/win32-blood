@@ -1,18 +1,18 @@
 namespace windows_core.core_tests
 
 test "Handle null, invalid, and valid states" {
-    let h_null: windows_core.Handle = windows_core.Handle.null()
+    let h_null = windows_core.Handle.null()
     assert h_null.is_null()
     assert !h_null.is_invalid()
     assert !h_null.is_valid()
 
-    let h_inv: windows_core.Handle = windows_core.Handle.invalid()
+    let h_inv = windows_core.Handle.invalid()
     assert !h_inv.is_null()
     assert h_inv.is_invalid()
     assert !h_inv.is_valid()
     assert h_inv.raw() == windows_core.INVALID_HANDLE_VALUE
 
-    let h_ok: windows_core.Handle = windows_core.Handle.from_raw(0x1234)
+    let h_ok = windows_core.Handle.from_raw(0x1234)
     assert !h_ok.is_null()
     assert !h_ok.is_invalid()
     assert h_ok.is_valid()
@@ -79,10 +79,10 @@ test "BOOL and Boolean helpers" {
 }
 
 test "Guid formatting and zero value" {
-    let z: windows_core.Guid = windows_core.Guid.zero()
+    let z = windows_core.Guid.zero()
     assert "$z" == "00000000-0000-0000-0000-000000000000"
 
-    let g: windows_core.Guid = windows_core.Guid.from_parts(
+    let g = windows_core.Guid.from_parts(
         0x12345678,
         0x1234,
         0x5678,
@@ -109,13 +109,13 @@ test "HRESULT constants, succeeded, and failed" {
 }
 
 test "Hresult from_win32, facility, code, and Show" {
-    let ok: windows_core.Hresult = windows_core.Hresult.from_win32(windows_core.ERROR_SUCCESS)
+    let ok = windows_core.Hresult.from_win32(windows_core.ERROR_SUCCESS)
     assert ok.is_ok()
     assert !ok.is_err()
     assert ok.raw() == windows_core.S_OK
     assert "$ok" == "0x00000000 (S_OK)"
 
-    let denied: windows_core.Hresult = windows_core.Hresult.from_win32(windows_core.ERROR_ACCESS_DENIED)
+    let denied = windows_core.Hresult.from_win32(windows_core.ERROR_ACCESS_DENIED)
     assert denied.is_err()
     assert !denied.is_ok()
     assert denied.raw() == windows_core.E_ACCESSDENIED
@@ -123,12 +123,12 @@ test "Hresult from_win32, facility, code, and Show" {
     assert denied.code() == 5
     assert "$denied" == "0x80070005 (E_ACCESSDENIED)"
 
-    let bad_handle: windows_core.Hresult = windows_core.Hresult.from_win32(windows_core.ERROR_INVALID_HANDLE)
+    let bad_handle = windows_core.Hresult.from_win32(windows_core.ERROR_INVALID_HANDLE)
     assert bad_handle.raw() == windows_core.E_HANDLE
 }
 
 test "Error predicates, hresult conversion, and Show formatting" {
-    let denied: windows_core.Error = windows_core.Error {
+    let denied = windows_core.Error {
         code: windows_core.ERROR_ACCESS_DENIED,
         api: "OpenProcess",
     }
@@ -138,7 +138,7 @@ test "Error predicates, hresult conversion, and Show formatting" {
     assert denied.hresult().raw() == windows_core.E_ACCESSDENIED
     assert "$denied" == "OpenProcess failed with Win32 error 5 (ERROR_ACCESS_DENIED)"
 
-    let not_found: windows_core.Error = windows_core.Error {
+    let not_found = windows_core.Error {
         code: windows_core.ERROR_MOD_NOT_FOUND,
         api: "LoadLibraryW",
     }
@@ -149,16 +149,16 @@ test "Error predicates, hresult conversion, and Show formatting" {
 }
 
 test "empty string encodes to single NUL" {
-    let enc: Vec<u16> = windows_core.wide.encode("")
+    let enc = windows_core.wide.encode("")
     assert enc.len() == 1
     assert enc[0] == 0
-    let dec: str = windows_core.wide.decode_nul(enc.view_of())?
+    let dec = windows_core.wide.decode_nul(enc.view_of())?
     assert dec == ""
 }
 
 test "ASCII roundtrip" {
     let src: str = "kernel32.dll"
-    let enc: Vec<u16> = windows_core.wide.encode(src)
+    let enc = windows_core.wide.encode(src)
     assert enc.len() == src.len() + 1
     assert enc[enc.len() - 1] == 0
     assert windows_core.wide.decode_nul(enc.view_of())? == src
@@ -166,13 +166,13 @@ test "ASCII roundtrip" {
 
 test "Cyrillic BMP roundtrip" {
     let src: str = "Привет, мир!"
-    let enc: Vec<u16> = windows_core.wide.encode(src)
+    let enc = windows_core.wide.encode(src)
     assert windows_core.wide.decode_nul(enc.view_of())? == src
 }
 
 test "CJK and emoji surrogate pair roundtrip" {
     let src: str = "FOX 🦊 日本語"
-    let enc: Vec<u16> = windows_core.wide.encode_no_nul(src)
+    let enc = windows_core.wide.encode_no_nul(src)
     assert enc.len() == 10
     assert windows_core.wide.decode(enc.view_of())? == src
 }
@@ -232,11 +232,11 @@ test "encode_checked rejects interior NUL" {
 }
 
 test "WideString roundtrip and checks" {
-    let empty: windows_core.WideString = windows_core.WideString.from_str("")
+    let empty = windows_core.WideString.from_str("")
     assert empty.is_empty()
     assert empty.len_units() == 0
 
-    let w: windows_core.WideString = windows_core.WideString.from_str_checked("user32.dll")?
+    let w = windows_core.WideString.from_str_checked("user32.dll")?
     assert !w.is_empty()
     assert w.len_units() == 10
     assert w.to_str()? == "user32.dll"

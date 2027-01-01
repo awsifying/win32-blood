@@ -13,7 +13,7 @@ pub fn free_console() needs { windows_sys.Kernel32 } fails { windows_core.Error 
 }
 
 pub fn std_handle(which: u32) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let h: windows_core.Handle = windows_sys.win32.system.console.get_std_handle(which)
+    let h = windows_sys.win32.system.console.get_std_handle(which)
     if h.is_invalid() {
         fail windows.win32.foundation.last_error("GetStdHandle")
     }
@@ -21,7 +21,7 @@ pub fn std_handle(which: u32) -> windows_core.Handle needs { windows_sys.Kernel3
 }
 
 pub fn set_console_title(title: str) needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(title)?
+    let wide = windows_core.wide.encode_checked(title)?
     if windows_sys.win32.system.console.set_console_title_w(wide.view_of()) == 0 {
         fail windows.win32.foundation.last_error("SetConsoleTitleW")
     }

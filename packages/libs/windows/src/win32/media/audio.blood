@@ -1,23 +1,23 @@
 namespace windows.win32.media.audio
 
 /// raw borrows the interface pointer without calling AddRef.
-pub struct AudioDeviceEnumerator {
+pub struct DeviceEnumerator {
     priv ptr: windows_sys.win32.media.audio.ImmDeviceEnumerator
 }
 
 /// raw borrows the interface pointer without calling AddRef.
-pub struct AudioDevice {
+pub struct Device {
     priv ptr: windows_sys.win32.media.audio.ImmDevice
 }
 
 /// raw borrows the interface pointer without calling AddRef.
-pub struct AudioClient {
+pub struct Client {
     priv ptr: windows_sys.win32.media.audio.IAudioClient
 }
 
-pub fn AudioDeviceEnumerator.create() -> AudioDeviceEnumerator needs { windows_sys.Ole32 } fails { windows_core.Error } {
+pub fn DeviceEnumerator.create() -> DeviceEnumerator needs { windows_sys.Ole32 } fails { windows_core.Error } {
     let raw: u64 = 0
-    let hr: i32 = windows_sys.win32.system.com.co_create_instance(
+    let hr = windows_sys.win32.system.com.co_create_instance(
         windows_sys.win32.media.audio.CLSID_MM_DEVICE_ENUMERATOR,
         windows_core.IUnknown.null(),
         windows_sys.win32.system.com.CLSCTX_ALL,
@@ -27,19 +27,19 @@ pub fn AudioDeviceEnumerator.create() -> AudioDeviceEnumerator needs { windows_s
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "CoCreateInstance(MMDeviceEnumerator)" }
     }
-    AudioDeviceEnumerator { ptr: windows_sys.win32.media.audio.ImmDeviceEnumerator.from_raw(raw) }
+    DeviceEnumerator { ptr: windows_sys.win32.media.audio.ImmDeviceEnumerator.from_raw(raw) }
 }
 
-pub fn AudioDeviceEnumerator.raw(e: AudioDeviceEnumerator) -> windows_sys.win32.media.audio.ImmDeviceEnumerator {
+pub fn DeviceEnumerator.raw(e: DeviceEnumerator) -> windows_sys.win32.media.audio.ImmDeviceEnumerator {
     e.ptr
 }
 
-pub fn AudioDeviceEnumerator.default_endpoint(
-    e: AudioDeviceEnumerator,
+pub fn DeviceEnumerator.default_endpoint(
+    e: DeviceEnumerator,
     data_flow: i32,
     role: i32,
-) -> AudioDevice needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+) -> Device needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         e.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_IMM_DEVICE_ENUMERATOR_GET_DEFAULT_AUDIO_ENDPOINT,
     )
@@ -47,7 +47,7 @@ pub fn AudioDeviceEnumerator.default_endpoint(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IMMDeviceEnumerator::GetDefaultAudioEndpoint" }
     }
     let dev_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.imm_device_enumerator_get_default_audio_endpoint(
+    let hr = windows_sys.ComVtbl.imm_device_enumerator_get_default_audio_endpoint(
         fp,
         e.ptr.raw(),
         data_flow,
@@ -57,21 +57,21 @@ pub fn AudioDeviceEnumerator.default_endpoint(
     if hr < 0 || dev_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IMMDeviceEnumerator::GetDefaultAudioEndpoint" }
     }
-    AudioDevice { ptr: windows_sys.win32.media.audio.ImmDevice.from_raw(dev_raw) }
+    Device { ptr: windows_sys.win32.media.audio.ImmDevice.from_raw(dev_raw) }
 }
 
-pub fn AudioDeviceEnumerator.close(move e: AudioDeviceEnumerator) needs { std.Unsafe, windows_sys.ComVtbl } {
+pub fn DeviceEnumerator.close(move e: DeviceEnumerator) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !e.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(e.ptr.as_unknown())
+        let _rc = windows_sys.com_release(e.ptr.as_unknown())
     }
 }
 
-pub fn AudioDevice.raw(d: AudioDevice) -> windows_sys.win32.media.audio.ImmDevice {
+pub fn Device.raw(d: Device) -> windows_sys.win32.media.audio.ImmDevice {
     d.ptr
 }
 
-pub fn AudioDevice.state(d: AudioDevice) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Device.state(d: Device) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         d.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_IMM_DEVICE_GET_STATE,
     )
@@ -79,17 +79,17 @@ pub fn AudioDevice.state(d: AudioDevice) -> u32 needs { std.Unsafe, windows_sys.
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IMMDevice::GetState" }
     }
     let st: u32 = 0
-    let hr: i32 = windows_sys.ComVtbl.imm_device_get_state(fp, d.ptr.raw(), mut st)
+    let hr = windows_sys.ComVtbl.imm_device_get_state(fp, d.ptr.raw(), mut st)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IMMDevice::GetState" }
     }
     st
 }
 
-pub fn AudioDevice.activate_audio_client(
-    d: AudioDevice,
-) -> AudioClient needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Device.activate_audio_client(
+    d: Device,
+) -> Client needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         d.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_IMM_DEVICE_ACTIVATE,
     )
@@ -97,7 +97,7 @@ pub fn AudioDevice.activate_audio_client(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IMMDevice::Activate" }
     }
     let client_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.imm_device_activate(
+    let hr = windows_sys.ComVtbl.imm_device_activate(
         fp,
         d.ptr.raw(),
         windows_sys.win32.media.audio.IID_I_AUDIO_CLIENT,
@@ -108,21 +108,21 @@ pub fn AudioDevice.activate_audio_client(
     if hr < 0 || client_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IMMDevice::Activate(IAudioClient)" }
     }
-    AudioClient { ptr: windows_sys.win32.media.audio.IAudioClient.from_raw(client_raw) }
+    Client { ptr: windows_sys.win32.media.audio.IAudioClient.from_raw(client_raw) }
 }
 
-pub fn AudioDevice.close(move d: AudioDevice) needs { std.Unsafe, windows_sys.ComVtbl } {
+pub fn Device.close(move d: Device) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !d.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(d.ptr.as_unknown())
+        let _rc = windows_sys.com_release(d.ptr.as_unknown())
     }
 }
 
-pub fn AudioClient.raw(c: AudioClient) -> windows_sys.win32.media.audio.IAudioClient {
+pub fn Client.raw(c: Client) -> windows_sys.win32.media.audio.IAudioClient {
     c.ptr
 }
 
-pub fn AudioClient.buffer_size(c: AudioClient) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Client.buffer_size(c: Client) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_I_AUDIO_CLIENT_GET_BUFFER_SIZE,
     )
@@ -130,43 +130,43 @@ pub fn AudioClient.buffer_size(c: AudioClient) -> u32 needs { std.Unsafe, window
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IAudioClient::GetBufferSize" }
     }
     let frames: u32 = 0
-    let hr: i32 = windows_sys.ComVtbl.i_audio_client_get_buffer_size(fp, c.ptr.raw(), mut frames)
+    let hr = windows_sys.ComVtbl.i_audio_client_get_buffer_size(fp, c.ptr.raw(), mut frames)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IAudioClient::GetBufferSize" }
     }
     frames
 }
 
-pub fn AudioClient.start(c: AudioClient) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Client.start(c: Client) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_I_AUDIO_CLIENT_START,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IAudioClient::Start" }
     }
-    let hr: i32 = windows_sys.ComVtbl.i_audio_client_start(fp, c.ptr.raw())
+    let hr = windows_sys.ComVtbl.i_audio_client_start(fp, c.ptr.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IAudioClient::Start" }
     }
 }
 
-pub fn AudioClient.stop(c: AudioClient) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Client.stop(c: Client) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.media.audio.VTBL_I_AUDIO_CLIENT_STOP,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IAudioClient::Stop" }
     }
-    let hr: i32 = windows_sys.ComVtbl.i_audio_client_stop(fp, c.ptr.raw())
+    let hr = windows_sys.ComVtbl.i_audio_client_stop(fp, c.ptr.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IAudioClient::Stop" }
     }
 }
 
-pub fn AudioClient.close(move c: AudioClient) needs { std.Unsafe, windows_sys.ComVtbl } {
+pub fn Client.close(move c: Client) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !c.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(c.ptr.as_unknown())
+        let _rc = windows_sys.com_release(c.ptr.as_unknown())
     }
 }

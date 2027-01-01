@@ -11,20 +11,19 @@ pub struct OsVersion {
 
 /// Uses RtlGetVersion so the reported version does not depend on the application manifest.
 pub fn OsVersion.current() -> OsVersion needs { std.Unsafe, windows_sys.Kernel32, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let h_ntdll: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(
+    let h_ntdll = windows_sys.win32.system.library_loader.get_module_handle_w(
         .Some(windows_core.wide.encode("ntdll.dll").view_of())
     )
     if h_ntdll.is_null() {
         fail windows.win32.foundation.last_error("GetModuleHandleW")
     }
-    let fp: u64 = windows_sys.win32.system.library_loader.get_proc_address(h_ntdll, c"RtlGetVersion")
+    let fp = windows_sys.win32.system.library_loader.get_proc_address(h_ntdll, c"RtlGetVersion")
     if fp == 0 {
         fail windows.win32.foundation.last_error("GetProcAddress")
     }
-    let info: windows_sys.win32.system.system_information.OsVersionInfoExW =
-        windows_sys.win32.system.system_information.OsVersionInfoExW {}
+    let info = windows_sys.win32.system.system_information.OsVersionInfoExW {}
     info.dw_os_version_info_size = std.mem.size_of<windows_sys.win32.system.system_information.OsVersionInfoExW>().to_u32()
-    let status: i32 = windows_sys.ComVtbl.rtl_get_version_indirect(fp, mut info)
+    let status = windows_sys.ComVtbl.rtl_get_version_indirect(fp, mut info)
     if status != 0 {
         fail windows_core.Error { code: status.to_u32(), api: "RtlGetVersion" }
     }

@@ -11,12 +11,12 @@ test "ServiceState decoding matches Win32 constants" {
 @tag("ffi")
 test "query live EventLog service status from local SCM" {
     provide { windows_sys.Advapi32, windows_sys.Kernel32 } {
-        let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect()?
-        let svc: windows.services.Service = scm.open_service(
+        let scm = windows.services.ServiceManager.connect()?
+        let svc = scm.open_service(
             "EventLog",
             windows_sys.win32.system.services.SERVICE_QUERY_STATUS,
         )?
-        let status: windows.services.ServiceStatusInfo = svc.query_status()?
+        let status = svc.query_status()?
         assert status.state == .Running
         svc.close()?
         scm.close()?
@@ -27,16 +27,16 @@ test "query live EventLog service status from local SCM" {
 @tag("ffi")
 test "enumerate Win32 services and query EventLog config and description" {
     provide { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } {
-        let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect_with_access(
+        let scm = windows.services.ServiceManager.connect_with_access(
             windows_sys.win32.system.services.SC_MANAGER_CONNECT
                 | windows_sys.win32.system.services.SC_MANAGER_ENUMERATE_SERVICE,
         )?
-        let list: Vec<windows.services.ServiceProcessEntry> = scm.enum_services(
+        let list = scm.enum_services(
             windows_sys.win32.system.services.SERVICE_WIN32,
             windows_sys.win32.system.services.SERVICE_STATE_ALL,
         )?
         assert list.len() > 0
-        let found_eventlog: bool = false
+        let found_eventlog = false
         for i in 0..list.len() {
             if list[i].service_name == "EventLog" {
                 found_eventlog = true
@@ -45,26 +45,25 @@ test "enumerate Win32 services and query EventLog config and description" {
         }
         assert found_eventlog
 
-        let svc: windows.services.Service = scm.open_service(
+        let svc = scm.open_service(
             "EventLog",
             windows_sys.win32.system.services.SERVICE_QUERY_CONFIG,
         )?
-        let cfg: windows.services.ServiceConfigInfo = svc.query_config()?
+        let cfg = svc.query_config()?
         assert cfg.binary_path.len() > 0
         assert cfg.display_name.len() > 0
-        let _desc: str = svc.query_description()?
+        let _desc = svc.query_description()?
         svc.close()?
 
-        let svc_st: windows.services.Service = scm.open_service(
+        let svc_st = scm.open_service(
             "EventLog",
             windows_sys.win32.system.services.SERVICE_QUERY_STATUS
                 | windows_sys.win32.system.services.SERVICE_ENUMERATE_DEPENDENTS,
         )?
-        let ssp: windows_sys.win32.system.services.ServiceStatusProcess = svc_st.query_status_process()?
+        let ssp = svc_st.query_status_process()?
         assert ssp.dw_current_state == windows_sys.win32.system.services.SERVICE_RUNNING
         assert ssp.dw_process_id > 0
-        let _deps: Vec<windows.services.DependentServiceInfo> =
-            svc_st.enum_dependents(windows_sys.win32.system.services.SERVICE_ACTIVE)?
+        let _deps = svc_st.enum_dependents(windows_sys.win32.system.services.SERVICE_ACTIVE)?
         svc_st.close()?
         scm.close()?
     }

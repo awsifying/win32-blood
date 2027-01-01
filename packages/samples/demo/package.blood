@@ -1,5 +1,5 @@
 Package {
-    name: "win32_sample_demo"
+    name: "win32-sample-demo"
     entry: "win32_sample_demo.main"
     ffi: Ffi {}
     deps: [

@@ -2,6 +2,17 @@
 
 Idiomatic, validated safe wrappers over [`windows_sys`](../sys/readme.md), mirroring the official `Win32.*` namespace hierarchy. Never contains raw `extern` declarations.
 
+## Migrating from v0.4.3 to the working tree
+
+The install commands below pin v0.4.3, which uses the old names. When upgrading, replace these type names in annotations, constructors, and static calls. Namespaces stay the same.
+
+| Namespace | v0.4.3 | Working tree |
+|---|---|---|
+| `windows.text` | `TextFormat`, `TextLayout` | `Format`, `Layout` |
+| `windows.time` | `TimeSpan` | `Span` |
+| `windows.win32.media.audio` | `AudioDeviceEnumerator`, `AudioDevice`, `AudioClient` | `DeviceEnumerator`, `Device`, `Client` |
+| `windows.win32.system.io` | `IoCompletionPacket`, `IoCompletionPort` | `CompletionPacket`, `CompletionPort` |
+
 ## Setup
 
 ```sh
@@ -48,8 +59,8 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 | `windows.canvas` | [`src/canvas.blood`](src/canvas.blood) | Direct2D wrappers: `Factory`, `HwndRenderTarget`, `SolidColorBrush`, `GradientStopCollection`, `LinearGradientBrush`, `RadialGradientBrush`, `PathGeometry`, `GeometrySink`, `Layer`, `Bitmap`. |
 | `windows.registry` | [`src/registry.blood`](src/registry.blood) | `Key` (`classes_root`, `current_user`, `local_machine`, `users`, `current_config`, `open`, `open_with_flags`, `create`, `close`, value read/write helpers). |
 | `windows.services` | [`src/services.blood`](src/services.blood) | `ServiceState`, `ServiceStatusInfo`, `ServiceManager`, `Service` (SCM query/status wrappers). |
-| `windows.text` | [`src/text.blood`](src/text.blood) | DirectWrite wrappers: `Factory`, `TextFormat`, `TextLayout`. |
-| `windows.time` | [`src/time.blood`](src/time.blood) | `TimeSpan`, `DateTime` (`now`, `now_precise`, `FileTime` / `SystemTime` / Unix conversions). |
+| `windows.text` | [`src/text.blood`](src/text.blood) | DirectWrite wrappers: `Factory`, `Format`, `Layout`. |
+| `windows.time` | [`src/time.blood`](src/time.blood) | `Span`, `DateTime` (`now`, `now_precise`, `FileTime` / `SystemTime` / Unix conversions). |
 | `windows.version` | [`src/version.blood`](src/version.blood) | `OsVersion` (`current`, `is_workstation`, `is_domain_controller`, `is_server`, `is_at_least`, `is_windows_10`, `is_windows_11`). |
 | `Win32.Foundation` | [`src/win32/foundation.blood`](src/win32/foundation.blood) | `last_error`, `close_handle`, `close_handle_quiet`, `format_error`. |
 | `Win32.Security` | [`src/win32/security.blood`](src/win32/security.blood) | `ProcessToken`, `lookup_privilege_value`, `adjust_token_privilege`. |
@@ -62,7 +73,7 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 | `Win32.Graphics.Gdi` | [`src/win32/graphics/gdi.blood`](src/win32/graphics/gdi.blood) | `rgb`, `get_dc`, `release_dc`, `create_compatible_dc`, `delete_dc`, `create_compatible_bitmap`, `create_solid_brush`, `select_object`, `delete_object`, `get_stock_object`, `bit_blt`, `fill_rect`, `text_out`, `set_bk_mode`, `set_text_color`, `get_pixel`, `set_pixel`. |
 | `Win32.Graphics.Imaging` | [`src/win32/graphics/imaging.blood`](src/win32/graphics/imaging.blood) | `DecodedImage`, `WicFactory`, `WicConverter` (`decode_file_to_converter`, `decode_file_to_pbgra`, `size`, `copy_pixels`). |
 | `Win32.Graphics.OpenGL` | [`src/win32/graphics/open_gl.blood`](src/win32/graphics/open_gl.blood) | `default_rgba_pfd`, `choose_and_set_pixel_format`, `create_context`, `make_current`, `delete_context`, `swap_buffers`, `viewport`, `clear_color`, `clear`, `get_error`, `get_string`. |
-| `Win32.Media.Audio` | [`src/win32/media/audio.blood`](src/win32/media/audio.blood) | `AudioDeviceEnumerator`, `AudioDevice`, `AudioClient` (WASAPI). |
+| `Win32.Media.Audio` | [`src/win32/media/audio.blood`](src/win32/media/audio.blood) | `DeviceEnumerator`, `Device`, `Client` (WASAPI). |
 | `Win32.Networking.WinHttp` | [`src/win32/networking/win_http.blood`](src/win32/networking/win_http.blood) | `WinHttpHandle`, `open_session`, `connect`, `open_request`, `send_request`, `receive_response`, `query_status_code`, `read_available`. |
 | `Win32.Networking.WinSock` | [`src/win32/networking/win_sock.blood`](src/win32/networking/win_sock.blood) | `ipv4_addr`, `sockaddr_in_to_sockaddr`, `sockaddr_to_sockaddr_in`, `wsa_startup`, `wsa_cleanup`, `socket_tcp_v4`, `socket_udp_v4`, `close_socket`, `bind_v4`, `listen`, `accept_v4`, `connect_v4`, `local_addr_v4`, `send`, `recv`, `resolve_v4`, `set_nonblocking`, `poll`, `send_to`, `recv_from`, `set_reuse_addr`, `get_sock_opt_i32`. |
 | `Win32.Storage.FileSystem` | [`src/win32/storage/file_system.blood`](src/win32/storage/file_system.blood) | `DirEntry`, `create_file`, `read_file`, `write_file`, `file_size`, `seek`, `delete_file`, `file_attributes`, `list_dir`. |
@@ -71,7 +82,7 @@ provide { std.sys.Host, windows_sys.Kernel32, windows_sys.User32 } {
 | `Win32.System.DataExchange` | [`src/win32/system/data_exchange.blood`](src/win32/system/data_exchange.blood) | `has_unicode_text`, `set_clipboard_text`, `get_clipboard_text`. |
 | `Win32.System.Diagnostics.Debug` | [`src/win32/system/diagnostics/debug.blood`](src/win32/system/diagnostics/debug.blood) | `is_debugger_present`, `check_remote_debugger_present`, `output_debug_string`, `read_process_memory`, `write_process_memory`, `flush_instruction_cache`. |
 | `Win32.System.Diagnostics.ToolHelp` | [`src/win32/system/diagnostics/tool_help.blood`](src/win32/system/diagnostics/tool_help.blood) | `ProcessInfo`, `list_processes`, `ModuleInfo`, `list_modules`, `ThreadInfo`, `list_threads`. |
-| `Win32.System.IO` | [`src/win32/system/io.blood`](src/win32/system/io.blood) | `IoCompletionPacket`, `IoCompletionPort` (`create`, `associate`, `post`, `get_queued`, `close`). |
+| `Win32.System.IO` | [`src/win32/system/io.blood`](src/win32/system/io.blood) | `CompletionPacket`, `CompletionPort` (`create`, `associate`, `post`, `get_queued`, `close`). |
 | `Win32.System.Pipes` | [`src/win32/system/pipes.blood`](src/win32/system/pipes.blood) | `AnonymousPipe`, `NamedPipeServer`, `create_anonymous_pipe`, `wait_named_pipe`. |
 | `Win32.System.LibraryLoader` | [`src/win32/system/library_loader.blood`](src/win32/system/library_loader.blood) | `module_handle`, `module_file_name`. |
 | `Win32.System.Memory` | [`src/win32/system/memory.blood`](src/win32/system/memory.blood) | `virtual_alloc`, `virtual_free`, `virtual_protect`, `virtual_query`, `virtual_alloc_ex`, `virtual_free_ex`, `virtual_protect_ex`, `virtual_query_ex`, `FileMapping`, `MappedView`. |

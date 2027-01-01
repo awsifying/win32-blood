@@ -18,7 +18,7 @@ pub fn check_remote_debugger_present(
 }
 
 pub fn output_debug_string(msg: str) needs { windows_sys.Kernel32 } fails { std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(msg)?
+    let wide = windows_core.wide.encode_checked(msg)?
     windows_sys.win32.system.diagnostics.debug.output_debug_string_w(.Some(wide.view_of()))
 }
 

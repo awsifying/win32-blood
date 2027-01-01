@@ -31,83 +31,79 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
         windows_sys.Dxgi,
         windows_sys.ComVtbl,
     } {
-        let show_popup: bool = has_popup_flag(std.os.args())
+        let show_popup = has_popup_flag(std.os.args())
 
-        let ver: windows.version.OsVersion = windows.version.OsVersion.current()?
-        let now: windows.time.DateTime = windows.time.DateTime.now()
+        let ver = windows.version.OsVersion.current()?
+        let now = windows.time.DateTime.now()
 
-        let cpu_key: windows.registry.Key = windows.registry.local_machine().open(
+        let cpu_key = windows.registry.local_machine().open(
             "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
         )?
-        let cpu: str = cpu_key.get_string("ProcessorNameString")?
+        let cpu = cpu_key.get_string("ProcessorNameString")?
         cpu_key.close()?
 
-        let dxgi_factory: windows_sys.win32.graphics.dxgi.IdxgiFactory =
-            windows.win32.graphics.dxgi.create_factory()?
-        let adapter: windows_sys.win32.graphics.dxgi.IdxgiAdapter =
-            windows.win32.graphics.dxgi.enum_adapter(dxgi_factory, 0)?
-        let gpu: str = windows.win32.graphics.dxgi.adapter_description(adapter)?
-        let _r_adapter: u32 = windows_sys.com_release(adapter.as_unknown())
-        let _r_factory: u32 = windows_sys.com_release(dxgi_factory.as_unknown())
+        let dxgi_factory = windows.win32.graphics.dxgi.create_factory()?
+        let adapter = windows.win32.graphics.dxgi.enum_adapter(dxgi_factory, 0)?
+        let gpu = windows.win32.graphics.dxgi.adapter_description(adapter)?
+        let _r_adapter = windows_sys.com_release(adapter.as_unknown())
+        let _r_factory = windows_sys.com_release(dxgi_factory.as_unknown())
 
-        let d2d: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
+        let d2d = windows.canvas.Factory.create_single_threaded()?
         let (dpi_x, dpi_y) = d2d.desktop_dpi()?
         d2d.close()
 
-        let dw: windows.text.Factory = windows.text.Factory.create_shared()?
-        let fonts: windows_core.IUnknown = dw.system_font_collection(false)?
+        let dw = windows.text.Factory.create_shared()?
+        let fonts = dw.system_font_collection(false)?
         assert !fonts.is_null()
-        let _r_fonts: u32 = windows_sys.com_release(fonts)
+        let _r_fonts = windows_sys.com_release(fonts)
         dw.close()
 
-        let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect()?
-        let svc: windows.services.Service = scm.open_service(
+        let scm = windows.services.ServiceManager.connect()?
+        let svc = scm.open_service(
             "EventLog",
             windows_sys.win32.system.services.SERVICE_QUERY_STATUS,
         )?
-        let status: windows.services.ServiceStatusInfo = svc.query_status()?
-        let eventlog_state: str = state_label(status.state)
+        let status = svc.query_status()?
+        let eventlog_state = state_label(status.state)
         svc.close()?
         scm.close()?
 
         windows_threading.tp_counter_reset()
-        let work: windows_threading.Work =
-            windows_threading.Work.create(windows_threading.tp_work_cb_addr())?
+        let work = windows_threading.Work.create(windows_threading.tp_work_cb_addr())?
         work.submit()
         work.wait(false)
         work.close()
-        let tp_hits: i64 = windows_threading.tp_counter_get()
+        let tp_hits = windows_threading.tp_counter_get()
         assert tp_hits == 1
 
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register_with_proc(
+        let cls = windows_window.WindowClass.register_with_proc(
             "Win32BloodDemoClass",
             windows_window.custom_wnd_proc_addr(),
             0,
         )?
-        let win: windows_window.Window = windows_window.Window.create_message_only(
+        let win = windows_window.Window.create_message_only(
             cls,
             "win32-blood demo",
         )?
-        let wnd_reply: i64 = win.send_message(0x0464, 40, 1)
+        let wnd_reply = win.send_message(0x0464, 40, 1)
         assert wnd_reply == 42
         win.destroy()?
         cls.unregister()?
 
-        let width: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+        let width = windows.win32.ui.windows_and_messaging.system_metrics(
             windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
         )
-        let height: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+        let height = windows.win32.ui.windows_and_messaging.system_metrics(
             windows_sys.win32.ui.windows_and_messaging.SM_CYSCREEN,
         )
-        let procs: Vec<windows.win32.system.diagnostics.tool_help.ProcessInfo> =
-            windows.win32.system.diagnostics.tool_help.list_processes()?
+        let procs = windows.win32.system.diagnostics.tool_help.list_processes()?
 
         let report: str = "win32-blood live check: OK\nOS: $ver\nUTC: $now\nCPU (Registry): $cpu\nGPU (DXGI COM): $gpu\nDirect2D DPI: ${dpi_x}x${dpi_y}\nDirectWrite Fonts: OK\nEventLog Service (SCM): $eventlog_state\nThreadPool @c_fn callback: $tp_hits\nCustom WndProc @c_fn reply: $wnd_reply\nScreen: ${width}x${height}\nProcesses visible: ${procs.len()}\n"
 
         std.sys.Stdio.write_out(report)?
 
         if show_popup {
-            let _mb: i32 = windows.win32.ui.windows_and_messaging.message_box(
+            let _mb = windows.win32.ui.windows_and_messaging.message_box(
                 windows_core.Hwnd.null(),
                 report,
                 "win32-blood live check",

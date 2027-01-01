@@ -17,7 +17,7 @@ pub fn create_device_and_swap_chain(
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "D3D11CreateDeviceAndSwapChain" }
     }
-    let desc: windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc =
+    let desc =
         windows_sys.win32.graphics.dxgi.DxgiSwapChainDesc {
             buffer_desc: windows_sys.win32.graphics.dxgi.common.DxgiModeDesc {
                 width,
@@ -44,7 +44,7 @@ pub fn create_device_and_swap_chain(
     let dev_raw: u64 = 0
     let ctx_raw: u64 = 0
     let level: i32 = 0
-    let hr: i32 = windows_sys.win32.graphics.direct3d11.d3_d11_create_device_and_swap_chain(
+    let hr = windows_sys.win32.graphics.direct3d11.d3_d11_create_device_and_swap_chain(
         0,
         driver_type,
         windows_core.Hinstance.null(),
@@ -76,7 +76,7 @@ pub fn compile_hlsl(
 ) -> windows_sys.win32.graphics.direct3d.Id3dBlob needs { windows_sys.D3dCompiler, windows_sys.ComVtbl, std.Unsafe } fails { windows_core.Error } {
     let code_raw: u64 = 0
     let err_raw: u64 = 0
-    let hr: i32 = windows_sys.win32.graphics.direct3d.fxc.d3_d_compile(
+    let hr = windows_sys.win32.graphics.direct3d.fxc.d3_d_compile(
         source,
         source.len(),
         .None,
@@ -90,7 +90,7 @@ pub fn compile_hlsl(
         mut err_raw,
     )
     if err_raw != 0 {
-        let _re: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(err_raw))
+        let _re = windows_sys.com_release(windows_core.IUnknown.from_raw(err_raw))
     }
     if hr < 0 || code_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "D3DCompile" }
@@ -101,11 +101,11 @@ pub fn compile_hlsl(
 pub fn blob_buffer(
     blob: windows_sys.win32.graphics.direct3d.Id3dBlob,
 ) -> (std.ffi.Ptr<u8>, u64) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp_ptr: u64 = windows_sys.com_vtable_slot(
+    let fp_ptr = windows_sys.com_vtable_slot(
         blob.raw(),
         windows_sys.win32.graphics.direct3d.VTBL_ID3_D_BLOB_GET_BUFFER_POINTER,
     )
-    let fp_sz: u64 = windows_sys.com_vtable_slot(
+    let fp_sz = windows_sys.com_vtable_slot(
         blob.raw(),
         windows_sys.win32.graphics.direct3d.VTBL_ID3_D_BLOB_GET_BUFFER_SIZE,
     )
@@ -113,7 +113,7 @@ pub fn blob_buffer(
         .Some(p) => p,
         .None => fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID3DBlob::GetBufferPointer" },
     }
-    let sz: u64 = windows_sys.ComVtbl.id3_d_blob_get_buffer_size(fp_sz, blob.raw())
+    let sz = windows_sys.ComVtbl.id3_d_blob_get_buffer_size(fp_sz, blob.raw())
     (std.ffi.Ptr.as_const(ptr), sz)
 }
 
@@ -121,12 +121,12 @@ pub fn swap_chain_back_buffer(
     sc: windows_sys.win32.graphics.dxgi.IdxgiSwapChain,
     index: u32,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11Texture2d needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         sc.raw(),
         windows_sys.win32.graphics.dxgi.VTBL_IDXGI_SWAP_CHAIN_GET_BUFFER,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.idxgi_swap_chain_get_buffer(
+    let hr = windows_sys.ComVtbl.idxgi_swap_chain_get_buffer(
         fp,
         sc.raw(),
         index,
@@ -144,11 +144,11 @@ pub fn swap_chain_present(
     sync_interval: u32,
     flags: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         sc.raw(),
         windows_sys.win32.graphics.dxgi.VTBL_IDXGI_SWAP_CHAIN_PRESENT,
     )
-    let hr: i32 = windows_sys.ComVtbl.idxgi_swap_chain_present(fp, sc.raw(), sync_interval, flags)
+    let hr = windows_sys.ComVtbl.idxgi_swap_chain_present(fp, sc.raw(), sync_interval, flags)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDXGISwapChain::Present" }
     }
@@ -162,11 +162,11 @@ pub fn swap_chain_resize_buffers(
     format: u32,
     flags: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         sc.raw(),
         windows_sys.win32.graphics.dxgi.VTBL_IDXGI_SWAP_CHAIN_RESIZE_BUFFERS,
     )
-    let hr: i32 = windows_sys.ComVtbl.idxgi_swap_chain_resize_buffers(
+    let hr = windows_sys.ComVtbl.idxgi_swap_chain_resize_buffers(
         fp,
         sc.raw(),
         buffer_count,
@@ -184,12 +184,12 @@ pub fn create_render_target_view(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     resource_raw: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11RenderTargetView needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_RENDER_TARGET_VIEW,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_render_target_view(fp, dev.raw(), resource_raw, .None, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_render_target_view(fp, dev.raw(), resource_raw, .None, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateRenderTargetView" }
     }
@@ -200,12 +200,12 @@ pub fn create_depth_stencil_view(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     resource_raw: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11DepthStencilView needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_DEPTH_STENCIL_VIEW,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_depth_stencil_view(fp, dev.raw(), resource_raw, .None, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_depth_stencil_view(fp, dev.raw(), resource_raw, .None, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateDepthStencilView" }
     }
@@ -216,12 +216,12 @@ pub fn create_buffer(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     desc: windows_sys.win32.graphics.direct3d11.D3d11BufferDesc,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11Buffer needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_BUFFER,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_buffer(fp, dev.raw(), desc, .None, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_buffer(fp, dev.raw(), desc, .None, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateBuffer" }
     }
@@ -232,12 +232,12 @@ pub fn create_texture2d(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     desc: windows_sys.win32.graphics.direct3d11.D3d11Texture2dDesc,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11Texture2d needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_TEXTURE2_D,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_texture2_d(fp, dev.raw(), desc, .None, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_texture2_d(fp, dev.raw(), desc, .None, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateTexture2D" }
     }
@@ -248,12 +248,12 @@ pub fn create_shader_resource_view(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     resource_raw: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11ShaderResourceView needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_SHADER_RESOURCE_VIEW,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_shader_resource_view(fp, dev.raw(), resource_raw, .None, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_shader_resource_view(fp, dev.raw(), resource_raw, .None, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateShaderResourceView" }
     }
@@ -264,12 +264,12 @@ pub fn create_sampler_state(
     dev: windows_sys.win32.graphics.direct3d11.Id3d11Device,
     desc: windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11SamplerState needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_SAMPLER_STATE,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_sampler_state(fp, dev.raw(), desc, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_sampler_state(fp, dev.raw(), desc, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateSamplerState" }
     }
@@ -281,12 +281,12 @@ pub fn create_vertex_shader(
     bytecode: std.ffi.Ptr<u8>,
     len: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11VertexShader needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_VERTEX_SHADER,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_vertex_shader(fp, dev.raw(), bytecode, len, 0, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_vertex_shader(fp, dev.raw(), bytecode, len, 0, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateVertexShader" }
     }
@@ -298,12 +298,12 @@ pub fn create_pixel_shader(
     bytecode: std.ffi.Ptr<u8>,
     len: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11PixelShader needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_PIXEL_SHADER,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_pixel_shader(fp, dev.raw(), bytecode, len, 0, mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_pixel_shader(fp, dev.raw(), bytecode, len, 0, mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreatePixelShader" }
     }
@@ -316,12 +316,12 @@ pub fn create_input_layout(
     vs_bytecode: std.ffi.Ptr<u8>,
     vs_len: u64,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11InputLayout needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_INPUT_LAYOUT,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_input_layout(
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_input_layout(
         fp,
         dev.raw(),
         elements,
@@ -344,7 +344,7 @@ pub fn clear_render_target_view(
     b: f32,
     a: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_CLEAR_RENDER_TARGET_VIEW,
     )
@@ -359,7 +359,7 @@ pub fn clear_depth_stencil_view(
     depth: f32,
     stencil: u8,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_CLEAR_DEPTH_STENCIL_VIEW,
     )
@@ -371,7 +371,7 @@ pub fn om_set_render_targets(
     rtv: windows_sys.win32.graphics.direct3d11.Id3d11RenderTargetView,
     dsv_raw: u64,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_OM_SET_RENDER_TARGETS,
     )
@@ -383,7 +383,7 @@ pub fn rs_set_viewport(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
     vp: windows_sys.win32.graphics.direct3d11.D3d11Viewport,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_RS_SET_VIEWPORTS,
     )
@@ -395,7 +395,7 @@ pub fn ia_set_input_layout(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
     layout: windows_sys.win32.graphics.direct3d11.Id3d11InputLayout,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_INPUT_LAYOUT,
     )
@@ -409,7 +409,7 @@ pub fn ia_set_vertex_buffer(
     stride: u32,
     offset: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_VERTEX_BUFFERS,
     )
@@ -431,7 +431,7 @@ pub fn ia_set_primitive_topology(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
     topology: i32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_PRIMITIVE_TOPOLOGY,
     )
@@ -442,7 +442,7 @@ pub fn vs_set_shader(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
     vs: windows_sys.win32.graphics.direct3d11.Id3d11VertexShader,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_VS_SET_SHADER,
     )
@@ -453,7 +453,7 @@ pub fn ps_set_shader(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
     ps: windows_sys.win32.graphics.direct3d11.Id3d11PixelShader,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_PS_SET_SHADER,
     )
@@ -467,13 +467,12 @@ pub fn map_resource(
     map_type: i32,
     map_flags: u32,
 ) -> windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_MAP,
     )
-    let mapped: windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource =
-        windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource {}
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_context_map(
+    let mapped = windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource {}
+    let hr = windows_sys.ComVtbl.id3_d11_device_context_map(
         fp,
         ctx.raw(),
         resource_raw,
@@ -493,7 +492,7 @@ pub fn unmap_resource(
     resource_raw: u64,
     subresource: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_UNMAP,
     )
@@ -505,7 +504,7 @@ pub fn draw(
     vertex_count: u32,
     start_vertex: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_DRAW,
     )
@@ -515,7 +514,7 @@ pub fn draw(
 pub fn flush(
     ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_FLUSH,
     )
@@ -529,11 +528,11 @@ pub fn create_buffer_with_data(
     sys_mem_pitch: u32,
     sys_mem_slice_pitch: u32,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11Buffer needs { std.Unsafe, windows_sys.ComVtbl, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_BUFFER,
     )
-    let sub_mem: i64 = windows_sys.win32.system.memory.global_alloc(
+    let sub_mem = windows_sys.win32.system.memory.global_alloc(
         windows_sys.win32.system.memory.GPTR,
         16,
     )
@@ -541,9 +540,9 @@ pub fn create_buffer_with_data(
         fail windows_core.Error { code: windows_core.ERROR_NOT_ENOUGH_MEMORY, api: "GlobalAlloc" }
     }
     defer {
-        let _freed: i64 = windows_sys.win32.system.memory.global_free(sub_mem)
+        let _freed = windows_sys.win32.system.memory.global_free(sub_mem)
     }
-    let init: windows_sys.win32.graphics.direct3d11.D3d11SubresourceData =
+    let init =
         windows_sys.win32.graphics.direct3d11.D3d11SubresourceData {
             p_sys_mem: data_ptr,
             sys_mem_pitch,
@@ -555,7 +554,7 @@ pub fn create_buffer_with_data(
     let sub_const: std.ffi.Ptr<windows_sys.win32.graphics.direct3d11.D3d11SubresourceData> =
         std.ffi.Ptr.from_raw<windows_sys.win32.graphics.direct3d11.D3d11SubresourceData>(sub_mem.to_u64())
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_buffer(fp, dev.raw(), desc, .Some(sub_const), mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_buffer(fp, dev.raw(), desc, .Some(sub_const), mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateBuffer" }
     }
@@ -568,11 +567,11 @@ pub fn create_texture2d_with_data(
     data_ptr: u64,
     sys_mem_pitch: u32,
 ) -> windows_sys.win32.graphics.direct3d11.Id3d11Texture2d needs { std.Unsafe, windows_sys.ComVtbl, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CREATE_TEXTURE2_D,
     )
-    let sub_mem: i64 = windows_sys.win32.system.memory.global_alloc(
+    let sub_mem = windows_sys.win32.system.memory.global_alloc(
         windows_sys.win32.system.memory.GPTR,
         16,
     )
@@ -580,9 +579,9 @@ pub fn create_texture2d_with_data(
         fail windows_core.Error { code: windows_core.ERROR_NOT_ENOUGH_MEMORY, api: "GlobalAlloc" }
     }
     defer {
-        let _freed: i64 = windows_sys.win32.system.memory.global_free(sub_mem)
+        let _freed = windows_sys.win32.system.memory.global_free(sub_mem)
     }
-    let init: windows_sys.win32.graphics.direct3d11.D3d11SubresourceData =
+    let init =
         windows_sys.win32.graphics.direct3d11.D3d11SubresourceData {
             p_sys_mem: data_ptr,
             sys_mem_pitch,
@@ -594,7 +593,7 @@ pub fn create_texture2d_with_data(
     let sub_const: std.ffi.Ptr<windows_sys.win32.graphics.direct3d11.D3d11SubresourceData> =
         std.ffi.Ptr.from_raw<windows_sys.win32.graphics.direct3d11.D3d11SubresourceData>(sub_mem.to_u64())
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id3_d11_device_create_texture2_d(fp, dev.raw(), desc, .Some(sub_const), mut raw)
+    let hr = windows_sys.ComVtbl.id3_d11_device_create_texture2_d(fp, dev.raw(), desc, .Some(sub_const), mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID3D11Device::CreateTexture2D" }
     }
@@ -607,7 +606,7 @@ pub fn ia_set_index_buffer(
     format: u32,
     offset: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_IA_SET_INDEX_BUFFER,
     )
@@ -619,7 +618,7 @@ pub fn ps_set_shader_resources(
     start_slot: u32,
     srv: windows_sys.win32.graphics.direct3d11.Id3d11ShaderResourceView,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_PS_SET_SHADER_RESOURCES,
     )
@@ -632,7 +631,7 @@ pub fn ps_set_samplers(
     start_slot: u32,
     sampler: windows_sys.win32.graphics.direct3d11.Id3d11SamplerState,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_PS_SET_SAMPLERS,
     )
@@ -645,7 +644,7 @@ pub fn vs_set_constant_buffers(
     start_slot: u32,
     buf: windows_sys.win32.graphics.direct3d11.Id3d11Buffer,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_VS_SET_CONSTANT_BUFFERS,
     )
@@ -658,7 +657,7 @@ pub fn ps_set_constant_buffers(
     start_slot: u32,
     buf: windows_sys.win32.graphics.direct3d11.Id3d11Buffer,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_PS_SET_CONSTANT_BUFFERS,
     )
@@ -672,7 +671,7 @@ pub fn draw_indexed(
     start_index: u32,
     base_vertex: i32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         ctx.raw(),
         windows_sys.win32.graphics.direct3d11.VTBL_ID3_D11_DEVICE_CONTEXT_DRAW_INDEXED,
     )

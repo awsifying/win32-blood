@@ -12,8 +12,8 @@ pub fn ProcessToken.open_process(
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "OpenProcessToken" }
     }
-    let token: windows_core.Handle = windows_core.Handle.null()
-    let ok: i32 = windows_sys.win32.system.threading.open_process_token(
+    let token = windows_core.Handle.null()
+    let ok = windows_sys.win32.system.threading.open_process_token(
         process,
         desired_access,
         mut token,
@@ -40,9 +40,9 @@ pub fn ProcessToken.close(move t: ProcessToken) needs { windows_sys.Kernel32 } f
 pub fn lookup_privilege_value(
     name: str,
 ) -> windows_sys.win32.foundation.Luid needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(name)?
-    let luid: windows_sys.win32.foundation.Luid = windows_sys.win32.foundation.Luid {}
-    let ok: i32 = windows_sys.win32.security.lookup_privilege_value_w(
+    let wide = windows_core.wide.encode_checked(name)?
+    let luid = windows_sys.win32.foundation.Luid {}
+    let ok = windows_sys.win32.security.lookup_privilege_value_w(
         .None,
         wide.view_of(),
         mut luid,
@@ -63,14 +63,14 @@ pub fn adjust_token_privilege(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "AdjustTokenPrivileges" }
     }
     let attrs: u32 = if enabled { windows_sys.win32.security.SE_PRIVILEGE_ENABLED } else { 0 }
-    let tp: windows_sys.win32.security.TokenPrivileges = windows_sys.win32.security.TokenPrivileges {
+    let tp = windows_sys.win32.security.TokenPrivileges {
         privilege_count: 1,
         privileges: [windows_sys.win32.security.LuidAndAttributes {
             luid,
             attributes: attrs,
         }],
     }
-    let ok: i32 = windows_sys.win32.security.adjust_token_privileges(
+    let ok = windows_sys.win32.security.adjust_token_privileges(
         token.handle,
         0,
         mut tp,
@@ -81,7 +81,7 @@ pub fn adjust_token_privilege(
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("AdjustTokenPrivileges")
     }
-    let err: u32 = windows_sys.win32.foundation.get_last_error()
+    let err = windows_sys.win32.foundation.get_last_error()
     if err != windows_core.ERROR_SUCCESS {
         fail windows_core.Error { code: err, api: "AdjustTokenPrivileges" }
     }
@@ -104,7 +104,7 @@ pub fn lookup_account_sid(
     let name_len: u32 = 0
     let dom_len: u32 = 0
     let sid_use: i32 = 0
-    let _probe: i32 = windows_sys.win32.security.lookup_account_sid_w(
+    let _probe = windows_sys.win32.security.lookup_account_sid_w(
         .None,
         sid,
         .None,
@@ -113,33 +113,33 @@ pub fn lookup_account_sid(
         mut dom_len,
         mut sid_use,
     )
-    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    let probe_err = windows_sys.win32.foundation.get_last_error()
     if probe_err != windows_core.ERROR_INSUFFICIENT_BUFFER && (name_len == 0 && dom_len == 0) {
         fail windows_core.Error { code: probe_err, api: "LookupAccountSidW" }
     }
     let name_cap: u64 = if name_len > 0 { name_len.to_u64() } else { 1 }
     let dom_cap: u64 = if dom_len > 0 { dom_len.to_u64() } else { 1 }
-    let name_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+    let name_buf = windows.win32.system.memory.virtual_alloc(
         .None,
         name_cap * 2,
         windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
         windows_sys.win32.system.memory.PAGE_READWRITE,
     )?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(name_buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
         )
     }
-    let dom_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+    let dom_buf = windows.win32.system.memory.virtual_alloc(
         .None,
         dom_cap * 2,
         windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
         windows_sys.win32.system.memory.PAGE_READWRITE,
     )?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(dom_buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
@@ -147,7 +147,7 @@ pub fn lookup_account_sid(
     }
     let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(name_buf.raw())
     let dom_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(dom_buf.raw())
-    let ok: i32 = windows_sys.win32.security.lookup_account_sid_w(
+    let ok = windows_sys.win32.security.lookup_account_sid_w(
         .None,
         sid,
         .Some(name_ptr),
@@ -162,7 +162,7 @@ pub fn lookup_account_sid(
     let name_units: Vec<u16> = Vec.with_capacity(name_len.to_u64())
     let np: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(name_buf.raw())
     for i in 0..name_len.to_u64() {
-        let ch: u16 = np.read_at(i)
+        let ch = np.read_at(i)
         if ch == 0 {
             break
         }
@@ -171,7 +171,7 @@ pub fn lookup_account_sid(
     let dom_units: Vec<u16> = Vec.with_capacity(dom_len.to_u64())
     let dp: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(dom_buf.raw())
     for i in 0..dom_len.to_u64() {
-        let ch: u16 = dp.read_at(i)
+        let ch = dp.read_at(i)
         if ch == 0 {
             break
         }
@@ -192,29 +192,29 @@ priv fn query_token_buf(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetTokenInformation" }
     }
     let needed: u32 = 0
-    let _probe: i32 = windows_sys.win32.security.get_token_information(
+    let _probe = windows_sys.win32.security.get_token_information(
         token.handle,
         info_class,
         .None,
         0,
         mut needed,
     )
-    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    let probe_err = windows_sys.win32.foundation.get_last_error()
     if needed == 0 {
         fail windows_core.Error { code: probe_err, api: "GetTokenInformation" }
     }
-    let buf_size: u64 = needed.to_u64()
+    let buf_size = needed.to_u64()
     if buf_size > 1024 * 1024 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetTokenInformation" }
     }
-    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+    let buf = windows.win32.system.memory.virtual_alloc(
         .None,
         buf_size,
         windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
         windows_sys.win32.system.memory.PAGE_READWRITE,
     )?
     let actual: u32 = 0
-    let ok: i32 = windows_sys.win32.security.get_token_information(
+    let ok = windows_sys.win32.security.get_token_information(
         token.handle,
         info_class,
         .Some(std.ffi.Ptr.as_const(buf)),
@@ -222,8 +222,8 @@ priv fn query_token_buf(
         mut actual,
     )
     if !windows_core.is_true(ok) {
-        let err: windows_core.Error = windows.win32.foundation.last_error("GetTokenInformation")
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let err = windows.win32.foundation.last_error("GetTokenInformation")
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
@@ -238,7 +238,7 @@ pub fn ProcessToken.is_elevated(
 ) -> bool needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_ELEVATION)?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
@@ -256,7 +256,7 @@ pub fn ProcessToken.user_account(
 ) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_USER)?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
@@ -275,7 +275,7 @@ pub fn ProcessToken.integrity_sid_string(
 ) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL)?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
@@ -293,12 +293,12 @@ pub fn ProcessToken.integrity_sid_string(
         return ""
     }
     defer {
-        let _freed: i64 = windows_sys.win32.system.memory.local_free(str_sid_raw.to_i64())
+        let _freed = windows_sys.win32.system.memory.local_free(str_sid_raw.to_i64())
     }
     let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(str_sid_raw)
     let units: Vec<u16> = Vec.new()
     for i in 0..MAX_SID_STR_UNITS {
-        let ch: u16 = p.read_at(i)
+        let ch = p.read_at(i)
         if ch == 0 {
             break
         }
@@ -312,35 +312,35 @@ pub fn lookup_privilege_name(
 ) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let luid_arg: windows_sys.win32.foundation.Luid = luid
     let cch: u32 = 0
-    let _probe: i32 = windows_sys.win32.security.lookup_privilege_name_w(
+    let _probe = windows_sys.win32.security.lookup_privilege_name_w(
         .None,
         mut luid_arg,
         .None,
         mut cch,
     )
-    let probe_err: u32 = windows_sys.win32.foundation.get_last_error()
+    let probe_err = windows_sys.win32.foundation.get_last_error()
     if cch == 0 {
         fail windows_core.Error { code: probe_err, api: "LookupPrivilegeNameW" }
     }
-    let cap: u64 = cch.to_u64()
+    let cap = cch.to_u64()
     if cap > 1024 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "LookupPrivilegeNameW" }
     }
-    let buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+    let buf = windows.win32.system.memory.virtual_alloc(
         .None,
         cap * 2,
         windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
         windows_sys.win32.system.memory.PAGE_READWRITE,
     )?
     defer {
-        let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _f = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
         )
     }
     let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(buf.raw())
-    let ok: i32 = windows_sys.win32.security.lookup_privilege_name_w(
+    let ok = windows_sys.win32.security.lookup_privilege_name_w(
         .None,
         mut luid_arg,
         .Some(name_ptr),
@@ -352,7 +352,7 @@ pub fn lookup_privilege_name(
     let units: Vec<u16> = Vec.with_capacity(cch.to_u64())
     let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(buf.raw())
     for i in 0..cch.to_u64() {
-        let ch: u16 = p.read_at(i)
+        let ch = p.read_at(i)
         if ch == 0 {
             break
         }
@@ -367,7 +367,7 @@ pub fn sid_sub_authority_count(
     if sid == 0 || !windows_core.is_true(windows_sys.win32.security.is_valid_sid(sid)) {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthorityCount" }
     }
-    let ptr_opt: Option<std.ffi.Ptr<u8>> = windows_sys.win32.security.get_sid_sub_authority_count(sid)
+    let ptr_opt = windows_sys.win32.security.get_sid_sub_authority_count(sid)
     match ptr_opt {
         .Some(p) => p.read(),
         .None => fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthorityCount" },
@@ -378,11 +378,11 @@ pub fn sid_sub_authority(
     sid: u64,
     index: u32,
 ) -> u32 needs { std.Unsafe, windows_sys.Advapi32 } fails { windows_core.Error } {
-    let count: u8 = sid_sub_authority_count(sid)?
+    let count = sid_sub_authority_count(sid)?
     if index >= count.to_u32() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthority" }
     }
-    let raw_ptr: u64 = windows_sys.win32.security.get_sid_sub_authority(sid, index)
+    let raw_ptr = windows_sys.win32.security.get_sid_sub_authority(sid, index)
     if raw_ptr == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetSidSubAuthority" }
     }

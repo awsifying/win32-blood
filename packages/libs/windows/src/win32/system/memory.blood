@@ -43,10 +43,9 @@ pub fn virtual_protect(
 pub fn virtual_query(
     address: std.ffi.Ptr<u8>,
 ) -> windows_sys.win32.system.memory.MemoryBasicInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let info: windows_sys.win32.system.memory.MemoryBasicInformation =
-        windows_sys.win32.system.memory.MemoryBasicInformation {}
-    let mbi_size: u64 = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
-    let ret: u64 = windows_sys.win32.system.memory.virtual_query(.Some(address), mut info, mbi_size)
+    let info = windows_sys.win32.system.memory.MemoryBasicInformation {}
+    let mbi_size = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
+    let ret = windows_sys.win32.system.memory.virtual_query(.Some(address), mut info, mbi_size)
     if ret == 0 {
         fail windows.win32.foundation.last_error("VirtualQuery")
     }
@@ -106,10 +105,9 @@ pub fn virtual_query_ex(
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "VirtualQueryEx" }
     }
-    let info: windows_sys.win32.system.memory.MemoryBasicInformation =
-        windows_sys.win32.system.memory.MemoryBasicInformation {}
-    let mbi_size: u64 = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
-    let ret: u64 = windows_sys.win32.system.memory.virtual_query_ex(process, .Some(address), mut info, mbi_size)
+    let info = windows_sys.win32.system.memory.MemoryBasicInformation {}
+    let mbi_size = std.mem.size_of<windows_sys.win32.system.memory.MemoryBasicInformation>()
+    let ret = windows_sys.win32.system.memory.virtual_query_ex(process, .Some(address), mut info, mbi_size)
     if ret == 0 {
         fail windows.win32.foundation.last_error("VirtualQueryEx")
     }
@@ -129,7 +127,7 @@ pub fn MappedView.flush(
     if view.ptr.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "FlushViewOfFile" }
     }
-    let ok: i32 = windows_sys.win32.system.memory.flush_view_of_file(
+    let ok = windows_sys.win32.system.memory.flush_view_of_file(
         .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
         len,
     )
@@ -144,7 +142,7 @@ pub fn MappedView.unmap(
     if view.ptr.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "UnmapViewOfFile" }
     }
-    let ok: i32 = windows_sys.win32.system.memory.unmap_view_of_file(
+    let ok = windows_sys.win32.system.memory.unmap_view_of_file(
         .Some(std.ffi.Ptr.as_const<u8>(view.ptr)),
     )
     if !windows_core.is_true(ok) {
@@ -166,7 +164,7 @@ pub fn FileMapping.create(
     let low: u32 = (size & 0xFFFFFFFF).to_u32()
     let handle: windows_core.Handle = match name {
         .Some(n) => {
-            let name_w: Vec<u16> = windows_core.wide.encode_checked(n)?
+            let name_w = windows_core.wide.encode_checked(n)?
             windows_sys.win32.system.memory.create_file_mapping_w(
                 windows_core.Handle.invalid(),
                 .None,
@@ -197,8 +195,8 @@ pub fn FileMapping.open(
     access: u32,
     name: str,
 ) -> FileMapping needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let name_w: Vec<u16> = windows_core.wide.encode_checked(name)?
-    let handle: windows_core.Handle = windows_sys.win32.system.memory.open_file_mapping_w(
+    let name_w = windows_core.wide.encode_checked(name)?
+    let handle = windows_sys.win32.system.memory.open_file_mapping_w(
         access,
         0,
         name_w.view_of(),

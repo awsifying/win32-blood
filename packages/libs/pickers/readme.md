@@ -19,7 +19,7 @@ Requires `allow_ffi: true` for `comdlg32`, `ole32`, `ComVtbl` indirect calls, an
 ## API
 
 - `FileFilter { label, pattern }` and `encode_filters(filters)` (double-NUL UTF-16LE filter list)
-- `OpenFileDialog`, `SaveFileDialog` (interactive sample: [`win32_sample_pickers`](../../samples/pickers/src/main.blood))
+- `OpenFileDialog`, `SaveFileDialog` (interactive sample: [`win32-sample-pickers`](../../samples/pickers/src/main.blood))
 - `ComFileOpenDialog` (modern COM `IFileOpenDialog` via `CoCreateInstance` + `show`/`advise`/`unadvise`)
 - `ComFileSaveDialog` (modern COM `IFileSaveDialog` via `CoCreateInstance` + `show`/`advise`/`unadvise`)
 - `last_dialog_error()`

@@ -4,15 +4,15 @@ namespace windows.canvas_tests
 @tag("ffi")
 test "Direct2D ID2D1Factory creates, queries DPI, QueryInterface, and releases" {
     provide { std.Unsafe, windows_sys.D2d1, windows_sys.ComVtbl } {
-        let factory: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
+        let factory = windows.canvas.Factory.create_single_threaded()?
         assert !factory.raw().is_null()
         factory.reload_system_metrics()?
         let (dpi_x, dpi_y) = factory.desktop_dpi()?
         assert dpi_x > 0.0 && dpi_y > 0.0
 
-        let unk: windows_core.IUnknown = windows_sys.com_query_interface(factory.as_unknown(), windows_core.IID_IUNKNOWN)?
+        let unk = windows_sys.com_query_interface(factory.as_unknown(), windows_core.IID_IUNKNOWN)?
         assert !unk.is_null()
-        let _r1: u32 = windows_sys.com_release(unk)
+        let _r1 = windows_sys.com_release(unk)
         factory.close()
     }
 }
@@ -29,18 +29,17 @@ test "Direct2D HwndRenderTarget draws primitives and DirectWrite text on an unsh
         windows_sys.DWrite,
         windows_sys.ComVtbl,
     } {
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register("Win32BloodCanvasTestClass")?
-        let win: windows_window.Window = windows_window.Window.create_overlapped(cls, "canvas_test", 128, 128)?
-        let d2d: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
-        let dw: windows.text.Factory = windows.text.Factory.create_shared()?
+        let cls = windows_window.WindowClass.register("Win32BloodCanvasTestClass")?
+        let win = windows_window.Window.create_overlapped(cls, "canvas_test", 128, 128)?
+        let d2d = windows.canvas.Factory.create_single_threaded()?
+        let dw = windows.text.Factory.create_shared()?
 
-        let rt: windows.canvas.HwndRenderTarget = d2d.create_hwnd_render_target(win.hwnd(), 128, 128)?
+        let rt = d2d.create_hwnd_render_target(win.hwnd(), 128, 128)?
         assert rt.hwnd()?.raw() == win.hwnd().raw()
 
-        let brush: windows.canvas.SolidColorBrush =
-            rt.create_solid_color_brush(windows.canvas.rgba(1.0, 0.2, 0.3, 1.0))?
+        let brush = rt.create_solid_color_brush(windows.canvas.rgba(1.0, 0.2, 0.3, 1.0))?
         brush.set_color(windows.canvas.rgba(0.9, 0.1, 0.2, 1.0))?
-        let tf: windows.text.TextFormat = dw.create_simple_text_format("Segoe UI", 14.0)?
+        let tf = dw.create_simple_text_format("Segoe UI", 14.0)?
 
         rt.begin_draw()?
         rt.clear(windows.canvas.rgba(0.08, 0.08, 0.1, 1.0))?
@@ -63,7 +62,7 @@ test "Direct2D HwndRenderTarget draws primitives and DirectWrite text on an unsh
 
 @target(os: "windows")
 @tag("ffi")
-test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry, gradients, transform, clip, layer, bitmap, TextLayout" {
+test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry, gradients, transform, clip, layer, bitmap, Layout" {
     provide {
         std.Unsafe,
         windows_window.WindowShim,
@@ -73,35 +72,32 @@ test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry
         windows_sys.DWrite,
         windows_sys.ComVtbl,
     } {
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register("Win32BloodCanvasFullTestClass")?
-        let win: windows_window.Window = windows_window.Window.create_overlapped(cls, "canvas_full", 160, 120)?
-        let d2d: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
-        let dw: windows.text.Factory = windows.text.Factory.create_shared()?
+        let cls = windows_window.WindowClass.register("Win32BloodCanvasFullTestClass")?
+        let win = windows_window.Window.create_overlapped(cls, "canvas_full", 160, 120)?
+        let d2d = windows.canvas.Factory.create_single_threaded()?
+        let dw = windows.text.Factory.create_shared()?
 
-        let rt: windows.canvas.HwndRenderTarget = d2d.create_hwnd_render_target(win.hwnd(), 160, 120)?
-        let px_sz: windows_sys.win32.graphics.direct2d.common.D2dSizeU = rt.pixel_size()
+        let rt = d2d.create_hwnd_render_target(win.hwnd(), 160, 120)?
+        let px_sz = rt.pixel_size()
         assert px_sz.width == 160 && px_sz.height == 120
-        let dip_sz: windows_sys.win32.graphics.direct2d.common.D2dSizeF = rt.size()
+        let dip_sz = rt.size()
         assert dip_sz.width > 0.0 && dip_sz.height > 0.0
 
-        let brush: windows.canvas.SolidColorBrush =
-            rt.create_solid_color_brush(windows.canvas.rgba(0.25, 0.5, 0.75, 1.0))?
-        let got_col: windows_sys.win32.graphics.direct2d.common.D2d1ColorF = brush.color()?
+        let brush = rt.create_solid_color_brush(windows.canvas.rgba(0.25, 0.5, 0.75, 1.0))?
+        let got_col = brush.color()?
         assert got_col.r == 0.25 && got_col.g == 0.5 && got_col.b == 0.75 && got_col.a == 1.0
 
         let stops: [windows_sys.win32.graphics.direct2d.D2d1GradientStop; 2] = [
             windows.canvas.gradient_stop(0.0, windows.canvas.rgba(1.0, 0.0, 0.0, 1.0)),
             windows.canvas.gradient_stop(1.0, windows.canvas.rgba(0.0, 0.0, 1.0, 1.0)),
         ]
-        let gsc: windows.canvas.GradientStopCollection = rt.create_gradient_stop_collection(stops)?
+        let gsc = rt.create_gradient_stop_collection(stops)?
         assert gsc.count() == 2
-        let lin_brush: windows.canvas.LinearGradientBrush =
-            rt.create_linear_gradient_brush(0.0, 0.0, 100.0, 100.0, gsc)?
-        let rad_brush: windows.canvas.RadialGradientBrush =
-            rt.create_radial_gradient_brush(50.0, 50.0, 40.0, 40.0, gsc)?
+        let lin_brush = rt.create_linear_gradient_brush(0.0, 0.0, 100.0, 100.0, gsc)?
+        let rad_brush = rt.create_radial_gradient_brush(50.0, 50.0, 40.0, 40.0, gsc)?
 
-        let geom: windows.canvas.PathGeometry = d2d.create_path_geometry()?
-        let sink: windows.canvas.GeometrySink = geom.open()?
+        let geom = d2d.create_path_geometry()?
+        let sink = geom.open()?
         sink.set_fill_mode(windows_sys.win32.graphics.direct2d.common.D2D1_FILL_MODE_WINDING)
         sink.begin_figure(10.0, 10.0, windows_sys.win32.graphics.direct2d.common.D2D1_FIGURE_BEGIN_FILLED)
         sink.add_line(60.0, 20.0)
@@ -115,12 +111,12 @@ test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry
             255, 0, 0, 255, 0, 255, 0, 255,
             0, 0, 255, 255, 255, 255, 255, 255,
         ]
-        let bmp: windows.canvas.Bitmap = rt.create_bitmap_pbgra(2, 2, pixels)?
-        let bmp_px: windows_sys.win32.graphics.direct2d.common.D2dSizeU = bmp.pixel_size()
+        let bmp = rt.create_bitmap_pbgra(2, 2, pixels)?
+        let bmp_px = bmp.pixel_size()
         assert bmp_px.width == 2 && bmp_px.height == 2
-        let layer: windows.canvas.Layer = rt.create_layer()?
-        let tf: windows.text.TextFormat = dw.create_simple_text_format("Segoe UI", 12.0)?
-        let tl: windows.text.TextLayout = dw.create_text_layout("D2D OK", tf, 120.0, 40.0)?
+        let layer = rt.create_layer()?
+        let tf = dw.create_simple_text_format("Segoe UI", 12.0)?
+        let tl = dw.create_text_layout("D2D OK", tf, 120.0, 40.0)?
 
         rt.begin_draw()?
         rt.clear(windows.canvas.rgba(0.05, 0.05, 0.08, 1.0))?

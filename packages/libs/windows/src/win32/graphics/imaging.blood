@@ -18,7 +18,7 @@ pub struct WicConverter {
 
 pub fn WicFactory.create() -> WicFactory needs { windows_sys.Ole32 } fails { windows_core.Error } {
     let raw: u64 = 0
-    let hr: i32 = windows_sys.win32.system.com.co_create_instance(
+    let hr = windows_sys.win32.system.com.co_create_instance(
         windows_sys.win32.graphics.imaging.CLSID_WICImagingFactory,
         windows_core.IUnknown.null(),
         windows_sys.win32.system.com.CLSCTX_INPROC_SERVER,
@@ -39,14 +39,14 @@ pub fn WicFactory.decode_file_to_converter(
     path: str,
     target_format: windows_core.Guid,
 ) -> WicConverter needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
-    let path_w: Vec<u16> = windows_core.wide.encode_checked(path)?
+    let path_w = windows_core.wide.encode_checked(path)?
 
-    let fp_dec: u64 = windows_sys.com_vtable_slot(
+    let fp_dec = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.imaging.VTBL_IWIC_IMAGING_FACTORY_CREATE_DECODER_FROM_FILENAME,
     )
     let dec_raw: u64 = 0
-    let hr_dec: i32 = windows_sys.ComVtbl.iwic_imaging_factory_create_decoder_from_filename(
+    let hr_dec = windows_sys.ComVtbl.iwic_imaging_factory_create_decoder_from_filename(
         fp_dec,
         f.ptr.raw(),
         path_w.view_of(),
@@ -59,34 +59,34 @@ pub fn WicFactory.decode_file_to_converter(
         fail windows_core.Error { code: hr_dec.to_u32(), api: "IWICImagingFactory::CreateDecoderFromFilename" }
     }
 
-    let fp_frame: u64 = windows_sys.com_vtable_slot(
+    let fp_frame = windows_sys.com_vtable_slot(
         dec_raw,
         windows_sys.win32.graphics.imaging.VTBL_IWIC_BITMAP_DECODER_GET_FRAME,
     )
     let frame_raw: u64 = 0
-    let hr_frame: i32 = windows_sys.ComVtbl.iwic_bitmap_decoder_get_frame(fp_frame, dec_raw, 0, mut frame_raw)
+    let hr_frame = windows_sys.ComVtbl.iwic_bitmap_decoder_get_frame(fp_frame, dec_raw, 0, mut frame_raw)
     if hr_frame < 0 || frame_raw == 0 {
-        let _r0: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
+        let _r0 = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
         fail windows_core.Error { code: hr_frame.to_u32(), api: "IWICBitmapDecoder::GetFrame" }
     }
 
-    let fp_conv: u64 = windows_sys.com_vtable_slot(
+    let fp_conv = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.imaging.VTBL_IWIC_IMAGING_FACTORY_CREATE_FORMAT_CONVERTER,
     )
     let conv_raw: u64 = 0
-    let hr_conv: i32 = windows_sys.ComVtbl.iwic_imaging_factory_create_format_converter(fp_conv, f.ptr.raw(), mut conv_raw)
+    let hr_conv = windows_sys.ComVtbl.iwic_imaging_factory_create_format_converter(fp_conv, f.ptr.raw(), mut conv_raw)
     if hr_conv < 0 || conv_raw == 0 {
-        let _r1: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(frame_raw))
-        let _r2: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
+        let _r1 = windows_sys.com_release(windows_core.IUnknown.from_raw(frame_raw))
+        let _r2 = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
         fail windows_core.Error { code: hr_conv.to_u32(), api: "IWICImagingFactory::CreateFormatConverter" }
     }
 
-    let fp_init: u64 = windows_sys.com_vtable_slot(
+    let fp_init = windows_sys.com_vtable_slot(
         conv_raw,
         windows_sys.win32.graphics.imaging.VTBL_IWIC_FORMAT_CONVERTER_INITIALIZE,
     )
-    let hr_init: i32 = windows_sys.ComVtbl.iwic_format_converter_initialize(
+    let hr_init = windows_sys.ComVtbl.iwic_format_converter_initialize(
         fp_init,
         conv_raw,
         frame_raw,
@@ -96,10 +96,10 @@ pub fn WicFactory.decode_file_to_converter(
         0.0,
         windows_sys.win32.graphics.imaging.WICBitmapPaletteTypeCustom,
     )
-    let _rf: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(frame_raw))
-    let _rd: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
+    let _rf = windows_sys.com_release(windows_core.IUnknown.from_raw(frame_raw))
+    let _rd = windows_sys.com_release(windows_core.IUnknown.from_raw(dec_raw))
     if hr_init < 0 {
-        let _rc: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(conv_raw))
+        let _rc = windows_sys.com_release(windows_core.IUnknown.from_raw(conv_raw))
         fail windows_core.Error { code: hr_init.to_u32(), api: "IWICFormatConverter::Initialize" }
     }
     WicConverter { ptr: windows_sys.win32.graphics.imaging.IwicFormatConverter.from_raw(conv_raw) }
@@ -108,13 +108,13 @@ pub fn WicFactory.decode_file_to_converter(
 pub fn WicConverter.raw_source(c: WicConverter) -> u64 { c.ptr.raw() }
 
 pub fn WicConverter.size(c: WicConverter) -> (u32, u32) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.graphics.imaging.VTBL_IWIC_BITMAP_SOURCE_GET_SIZE,
     )
     let w: u32 = 0
     let h: u32 = 0
-    let hr: i32 = windows_sys.ComVtbl.iwic_bitmap_source_get_size(fp, c.ptr.raw(), mut w, mut h)
+    let hr = windows_sys.ComVtbl.iwic_bitmap_source_get_size(fp, c.ptr.raw(), mut w, mut h)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IWICBitmapSource::GetSize" }
     }
@@ -129,18 +129,18 @@ pub fn WicConverter.copy_pixels(c: WicConverter) -> DecodedImage needs { std.Uns
     for _ in 0..byte_len.to_u64() {
         buf.push(0)
     }
-    let rect: windows_sys.win32.graphics.imaging.WicRect =
+    let rect =
         windows_sys.win32.graphics.imaging.WicRect {
             x: 0,
             y: 0,
             width: w.to_i32(),
             height: h.to_i32(),
         }
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.graphics.imaging.VTBL_IWIC_BITMAP_SOURCE_COPY_PIXELS,
     )
-    let hr: i32 = windows_sys.ComVtbl.iwic_bitmap_source_copy_pixels(
+    let hr = windows_sys.ComVtbl.iwic_bitmap_source_copy_pixels(
         fp,
         c.ptr.raw(),
         rect,
@@ -156,7 +156,7 @@ pub fn WicConverter.copy_pixels(c: WicConverter) -> DecodedImage needs { std.Uns
 
 pub fn WicConverter.close(move c: WicConverter) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !c.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(c.ptr.as_unknown())
+        let _rc = windows_sys.com_release(c.ptr.as_unknown())
     }
 }
 
@@ -164,17 +164,17 @@ pub fn WicFactory.decode_file_to_pbgra(
     f: WicFactory,
     path: str,
 ) -> DecodedImage needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
-    let conv: WicConverter = f.decode_file_to_converter(
+    let conv = f.decode_file_to_converter(
         path,
         windows_sys.win32.graphics.imaging.GUID_WICPixelFormat32bppPBGRA,
     )?
-    let img: DecodedImage = conv.copy_pixels()?
+    let img = conv.copy_pixels()?
     conv.close()
     img
 }
 
 pub fn WicFactory.close(move f: WicFactory) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !f.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(f.ptr.as_unknown())
+        let _rc = windows_sys.com_release(f.ptr.as_unknown())
     }
 }

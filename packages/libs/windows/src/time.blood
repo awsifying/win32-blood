@@ -6,29 +6,29 @@ pub const TICKS_PER_SECOND: i64 = 10_000_000
 pub const UNIX_EPOCH_OFFSET_SECS: i64 = 11_644_473_600
 pub const UNIX_EPOCH_OFFSET_TICKS: i64 = 116_444_736_000_000_000
 
-/// WinRT-compatible `TimeSpan`: signed 100-nanosecond intervals.
+/// WinRT-compatible `Span`: signed 100-nanosecond intervals.
 @derive(Copy, Eq, Hash)
 @repr(C)
-pub struct TimeSpan {
+pub struct Span {
     pub duration: i64 = 0
 }
 
-pub fn TimeSpan.zero() -> TimeSpan { TimeSpan { duration: 0 } }
-pub fn TimeSpan.from_ticks(ticks: i64) -> TimeSpan { TimeSpan { duration: ticks } }
-pub fn TimeSpan.from_micros(us: i64) -> TimeSpan { TimeSpan { duration: us * TICKS_PER_MICROSECOND } }
-pub fn TimeSpan.from_millis(ms: i64) -> TimeSpan { TimeSpan { duration: ms * TICKS_PER_MILLISECOND } }
-pub fn TimeSpan.from_secs(secs: i64) -> TimeSpan { TimeSpan { duration: secs * TICKS_PER_SECOND } }
-pub fn TimeSpan.from_mins(mins: i64) -> TimeSpan { TimeSpan.from_secs(mins * 60) }
-pub fn TimeSpan.from_hours(hours: i64) -> TimeSpan { TimeSpan.from_secs(hours * 3600) }
-pub fn TimeSpan.from_days(days: i64) -> TimeSpan { TimeSpan.from_secs(days * 86400) }
-pub fn TimeSpan.to_ticks(ts: TimeSpan) -> i64 { ts.duration }
-pub fn TimeSpan.to_millis(ts: TimeSpan) -> i64 { ts.duration / TICKS_PER_MILLISECOND }
-pub fn TimeSpan.to_secs(ts: TimeSpan) -> i64 { ts.duration / TICKS_PER_SECOND }
-pub fn TimeSpan.add(a: TimeSpan, b: TimeSpan) -> TimeSpan { TimeSpan { duration: a.duration + b.duration } }
-pub fn TimeSpan.sub(a: TimeSpan, b: TimeSpan) -> TimeSpan { TimeSpan { duration: a.duration - b.duration } }
+pub fn Span.zero() -> Span { Span { duration: 0 } }
+pub fn Span.from_ticks(ticks: i64) -> Span { Span { duration: ticks } }
+pub fn Span.from_micros(us: i64) -> Span { Span { duration: us * TICKS_PER_MICROSECOND } }
+pub fn Span.from_millis(ms: i64) -> Span { Span { duration: ms * TICKS_PER_MILLISECOND } }
+pub fn Span.from_secs(secs: i64) -> Span { Span { duration: secs * TICKS_PER_SECOND } }
+pub fn Span.from_mins(mins: i64) -> Span { Span.from_secs(mins * 60) }
+pub fn Span.from_hours(hours: i64) -> Span { Span.from_secs(hours * 3600) }
+pub fn Span.from_days(days: i64) -> Span { Span.from_secs(days * 86400) }
+pub fn Span.to_ticks(ts: Span) -> i64 { ts.duration }
+pub fn Span.to_millis(ts: Span) -> i64 { ts.duration / TICKS_PER_MILLISECOND }
+pub fn Span.to_secs(ts: Span) -> i64 { ts.duration / TICKS_PER_SECOND }
+pub fn Span.add(a: Span, b: Span) -> Span { Span { duration: a.duration + b.duration } }
+pub fn Span.sub(a: Span, b: Span) -> Span { Span { duration: a.duration - b.duration } }
 
-impl std.Show for TimeSpan {
-    fn show(ts: TimeSpan, mut out: str) {
+impl std.Show for Span {
+    fn show(ts: Span, mut out: str) {
         std.text.push_i64(mut out, ts.duration)
         out.push(" ticks")
     }
@@ -45,13 +45,13 @@ pub fn DateTime.from_ticks(ticks: i64) -> DateTime { DateTime { universal_time: 
 pub fn DateTime.to_ticks(dt: DateTime) -> i64 { dt.universal_time }
 
 pub fn DateTime.from_file_time(ft: windows_sys.win32.foundation.FileTime) -> DateTime {
-    let low: u64 = ft.dw_low_date_time.to_u64()
-    let high: u64 = ft.dw_high_date_time.to_u64()
+    let low = ft.dw_low_date_time.to_u64()
+    let high = ft.dw_high_date_time.to_u64()
     DateTime { universal_time: ((high << 32) | low).to_i64() }
 }
 
 pub fn DateTime.to_file_time(dt: DateTime) -> windows_sys.win32.foundation.FileTime {
-    let raw: u64 = dt.universal_time.to_u64()
+    let raw = dt.universal_time.to_u64()
     windows_sys.win32.foundation.FileTime {
         dw_low_date_time: (raw & 0xFFFFFFFF).to_u32(),
         dw_high_date_time: (raw >> 32).to_u32(),
@@ -74,34 +74,34 @@ pub fn DateTime.to_unix_millis(dt: DateTime) -> i64 {
     (dt.universal_time - UNIX_EPOCH_OFFSET_TICKS) / TICKS_PER_MILLISECOND
 }
 
-pub fn DateTime.add_span(dt: DateTime, span: TimeSpan) -> DateTime {
+pub fn DateTime.add_span(dt: DateTime, span: Span) -> DateTime {
     DateTime { universal_time: dt.universal_time + span.duration }
 }
 
-pub fn DateTime.sub_span(dt: DateTime, span: TimeSpan) -> DateTime {
+pub fn DateTime.sub_span(dt: DateTime, span: Span) -> DateTime {
     DateTime { universal_time: dt.universal_time - span.duration }
 }
 
-pub fn DateTime.duration_since(later: DateTime, earlier: DateTime) -> TimeSpan {
-    TimeSpan { duration: later.universal_time - earlier.universal_time }
+pub fn DateTime.duration_since(later: DateTime, earlier: DateTime) -> Span {
+    Span { duration: later.universal_time - earlier.universal_time }
 }
 
 pub fn DateTime.now() -> DateTime needs { windows_sys.Kernel32 } {
-    let ft: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let ft = windows_sys.win32.foundation.FileTime {}
     windows_sys.win32.system.system_information.get_system_time_as_file_time(mut ft)
     DateTime.from_file_time(ft)
 }
 
 pub fn DateTime.now_precise() -> DateTime needs { windows_sys.Kernel32 } {
-    let ft: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let ft = windows_sys.win32.foundation.FileTime {}
     windows_sys.win32.system.system_information.get_system_time_precise_as_file_time(mut ft)
     DateTime.from_file_time(ft)
 }
 
 pub fn DateTime.to_system_time(dt: DateTime) -> windows_sys.win32.foundation.SystemTime needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let ft: windows_sys.win32.foundation.FileTime = dt.to_file_time()
-    let st: windows_sys.win32.foundation.SystemTime = windows_sys.win32.foundation.SystemTime {}
-    let ok: i32 = windows_sys.win32.system.time.file_time_to_system_time(mut ft, mut st)
+    let ft = dt.to_file_time()
+    let st = windows_sys.win32.foundation.SystemTime {}
+    let ok = windows_sys.win32.system.time.file_time_to_system_time(mut ft, mut st)
     if ok == 0 {
         fail windows_core.Error {
             code: windows_sys.win32.foundation.get_last_error(),
@@ -112,8 +112,8 @@ pub fn DateTime.to_system_time(dt: DateTime) -> windows_sys.win32.foundation.Sys
 }
 
 pub fn DateTime.from_system_time(st: windows_sys.win32.foundation.SystemTime) -> DateTime needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let ft: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let ok: i32 = windows_sys.win32.system.time.system_time_to_file_time(st, mut ft)
+    let ft = windows_sys.win32.foundation.FileTime {}
+    let ok = windows_sys.win32.system.time.system_time_to_file_time(st, mut ft)
     if ok == 0 {
         fail windows_core.Error {
             code: windows_sys.win32.foundation.get_last_error(),

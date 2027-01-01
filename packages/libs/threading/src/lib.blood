@@ -77,7 +77,7 @@ pub fn Event.create(
         .Signaled => true
         .Nonsignaled => false
     }
-    let h: windows_core.Handle = windows_sys.win32.system.threading.create_event_w(
+    let h = windows_sys.win32.system.threading.create_event_w(
         .None,
         windows_core.to_bool_i32(manual_reset),
         windows_core.to_bool_i32(initial_state),
@@ -104,7 +104,7 @@ pub fn Event.reset(e: Event) needs { windows_sys.Kernel32 } fails { windows_core
 }
 
 pub fn Event.wait_timeout(e: Event, timeout_ms: u32) -> bool needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let res: u32 = windows_sys.win32.system.threading.wait_for_single_object(e.handle, timeout_ms)
+    let res = windows_sys.win32.system.threading.wait_for_single_object(e.handle, timeout_ms)
     if res == windows_core.WAIT_OBJECT_0 {
         return true
     }
@@ -118,7 +118,7 @@ pub fn Event.wait_timeout(e: Event, timeout_ms: u32) -> bool needs { windows_sys
 }
 
 pub fn Event.wait(e: Event) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let _ok: bool = e.wait_timeout(windows_sys.win32.system.windows_programming.INFINITE)?
+    let _ok = e.wait_timeout(windows_sys.win32.system.windows_programming.INFINITE)?
 }
 
 pub fn Event.close(move e: Event) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -135,7 +135,7 @@ pub struct Mutex {
 }
 
 pub fn Mutex.create(initial_owner: bool) -> Mutex needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let h: windows_core.Handle = windows_sys.win32.system.threading.create_mutex_w(
+    let h = windows_sys.win32.system.threading.create_mutex_w(
         .None,
         windows_core.to_bool_i32(initial_owner),
         .None,
@@ -149,7 +149,7 @@ pub fn Mutex.create(initial_owner: bool) -> Mutex needs { windows_sys.Kernel32 }
 pub fn Mutex.raw(m: Mutex) -> windows_core.Handle { m.handle }
 
 pub fn Mutex.try_lock(m: Mutex, timeout_ms: u32) -> bool needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let res: u32 = windows_sys.win32.system.threading.wait_for_single_object(m.handle, timeout_ms)
+    let res = windows_sys.win32.system.threading.wait_for_single_object(m.handle, timeout_ms)
     if res == windows_core.WAIT_OBJECT_0 || res == windows_core.WAIT_ABANDONED {
         return true
     }
@@ -163,7 +163,7 @@ pub fn Mutex.try_lock(m: Mutex, timeout_ms: u32) -> bool needs { windows_sys.Ker
 }
 
 pub fn Mutex.lock(m: Mutex) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let _ok: bool = m.try_lock(windows_sys.win32.system.windows_programming.INFINITE)?
+    let _ok = m.try_lock(windows_sys.win32.system.windows_programming.INFINITE)?
 }
 
 pub fn Mutex.unlock(m: Mutex) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -186,7 +186,7 @@ pub struct Pool {
 }
 
 pub fn Pool.new() -> Pool needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let h: windows_core.PtpPool = windows_sys.win32.system.threading.create_threadpool(.None)
+    let h = windows_sys.win32.system.threading.create_threadpool(.None)
     if h.is_null() {
         fail last_error("CreateThreadpool")
     }
@@ -214,7 +214,7 @@ pub struct Work {
 }
 
 pub fn Work.create(callback_addr: u64) -> Work needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let h: windows_core.PtpWork = windows_sys.win32.system.threading.create_threadpool_work(
+    let h = windows_sys.win32.system.threading.create_threadpool_work(
         callback_addr,
         .None,
         .None,

@@ -4,33 +4,33 @@ namespace windows_com_server.com_server_tests
 @tag("ffi")
 test "Blood-authored COM server handles QueryInterface, AddRef, Release, and E_NOINTERFACE" {
     provide { std.Unsafe, windows_sys.ComVtbl, windows_com_server.ComServerShim } {
-        let custom_iid: windows_core.Guid = windows_core.Guid.from_parts(
+        let custom_iid = windows_core.Guid.from_parts(
             0xAABBCCDD,
             0x1122,
             0x3344,
             [0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC],
         )
-        let other_iid: windows_core.Guid = windows_core.Guid.from_parts(
+        let other_iid = windows_core.Guid.from_parts(
             0xDEAD0000,
             0x0000,
             0x0000,
             [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01],
         )
-        let obj: windows_core.IUnknown = windows_com_server.create_com_object(custom_iid, 42)?
+        let obj = windows_com_server.create_com_object(custom_iid, 42)?
         assert !obj.is_null()
         assert windows_com_server.com_object_ref_count(obj) == 1
         assert windows_com_server.com_object_user_data(obj) == 42
 
-        let unk: windows_core.IUnknown = windows_sys.com_query_interface(obj, windows_core.IID_IUNKNOWN)?
+        let unk = windows_sys.com_query_interface(obj, windows_core.IID_IUNKNOWN)?
         assert unk.raw() == obj.raw()
         assert windows_com_server.com_object_ref_count(obj) == 2
 
-        let self_iface: windows_core.IUnknown = windows_sys.com_query_interface(obj, custom_iid)?
+        let self_iface = windows_sys.com_query_interface(obj, custom_iid)?
         assert self_iface.raw() == obj.raw()
         assert windows_com_server.com_object_ref_count(obj) == 3
 
         let rejected: bool = try {
-            let _bad: windows_core.IUnknown = windows_sys.com_query_interface(obj, other_iid)?
+            let _bad = windows_sys.com_query_interface(obj, other_iid)?
             false
         } catch {
             windows_core.Error { .. } => true

@@ -7,7 +7,7 @@ pub struct Factory {
 
 priv fn create_with_type(factory_type: i32) -> Factory needs { windows_sys.D2d1 } fails { windows_core.Error } {
     let raw: u64 = 0
-    let hr: i32 = windows_sys.win32.graphics.direct2d.d2_d1_create_factory(
+    let hr = windows_sys.win32.graphics.direct2d.d2_d1_create_factory(
         factory_type,
         windows_sys.win32.graphics.direct2d.IID_ID2_D1_FACTORY,
         .None,
@@ -31,21 +31,21 @@ pub fn Factory.raw(f: Factory) -> windows_sys.win32.graphics.direct2d.Id2d1Facto
 pub fn Factory.as_unknown(f: Factory) -> windows_core.IUnknown { f.ptr.as_unknown() }
 
 pub fn Factory.reload_system_metrics(f: Factory) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_FACTORY_RELOAD_SYSTEM_METRICS,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1Factory::ReloadSystemMetrics" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_factory_reload_system_metrics(fp, f.ptr.raw())
+    let hr = windows_sys.ComVtbl.id2_d1_factory_reload_system_metrics(fp, f.ptr.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1Factory::ReloadSystemMetrics" }
     }
 }
 
 pub fn Factory.desktop_dpi(f: Factory) -> (f32, f32) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_FACTORY_GET_DESKTOP_DPI,
     )
@@ -60,7 +60,7 @@ pub fn Factory.desktop_dpi(f: Factory) -> (f32, f32) needs { std.Unsafe, windows
 
 pub fn Factory.close(move f: Factory) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !f.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(f.ptr.as_unknown())
+        let _rc = windows_sys.com_release(f.ptr.as_unknown())
     }
 }
 
@@ -89,7 +89,7 @@ pub fn SolidColorBrush.set_color(
     b: SolidColorBrush,
     color: windows_sys.win32.graphics.direct2d.common.D2d1ColorF,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         b.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_SOLID_COLOR_BRUSH_SET_COLOR,
     )
@@ -101,7 +101,7 @@ pub fn SolidColorBrush.set_color(
 
 pub fn SolidColorBrush.close(move b: SolidColorBrush) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !b.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(b.ptr.as_unknown())
+        let _rc = windows_sys.com_release(b.ptr.as_unknown())
     }
 }
 
@@ -119,14 +119,14 @@ pub fn Factory.create_hwnd_render_target(
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1Factory::CreateHwndRenderTarget" }
     }
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_FACTORY_CREATE_HWND_RENDER_TARGET,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1Factory::CreateHwndRenderTarget" }
     }
-    let rt_props: windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties =
+    let rt_props =
         windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties {
             r#type: windows_sys.win32.graphics.direct2d.D2D1_RENDER_TARGET_TYPE_DEFAULT,
             pixel_format: windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat {
@@ -138,14 +138,14 @@ pub fn Factory.create_hwnd_render_target(
             usage: windows_sys.win32.graphics.direct2d.D2D1_RENDER_TARGET_USAGE_NONE,
             min_level: windows_sys.win32.graphics.direct2d.D2D1_FEATURE_LEVEL_DEFAULT,
         }
-    let hwnd_props: windows_sys.win32.graphics.direct2d.D2d1HwndRenderTargetProperties =
+    let hwnd_props =
         windows_sys.win32.graphics.direct2d.D2d1HwndRenderTargetProperties {
             hwnd,
             pixel_size: windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height },
             present_options: windows_sys.win32.graphics.direct2d.D2D1_PRESENT_OPTIONS_NONE,
         }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_factory_create_hwnd_render_target(
+    let hr = windows_sys.ComVtbl.id2_d1_factory_create_hwnd_render_target(
         fp,
         f.ptr.raw(),
         rt_props,
@@ -169,14 +169,14 @@ pub fn Factory.create_premultiplied_hwnd_render_target(
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1Factory::CreateHwndRenderTarget" }
     }
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_FACTORY_CREATE_HWND_RENDER_TARGET,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1Factory::CreateHwndRenderTarget" }
     }
-    let rt_props: windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties =
+    let rt_props =
         windows_sys.win32.graphics.direct2d.D2d1RenderTargetProperties {
             r#type: windows_sys.win32.graphics.direct2d.D2D1_RENDER_TARGET_TYPE_DEFAULT,
             pixel_format: windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat {
@@ -188,14 +188,14 @@ pub fn Factory.create_premultiplied_hwnd_render_target(
             usage: windows_sys.win32.graphics.direct2d.D2D1_RENDER_TARGET_USAGE_NONE,
             min_level: windows_sys.win32.graphics.direct2d.D2D1_FEATURE_LEVEL_DEFAULT,
         }
-    let hwnd_props: windows_sys.win32.graphics.direct2d.D2d1HwndRenderTargetProperties =
+    let hwnd_props =
         windows_sys.win32.graphics.direct2d.D2d1HwndRenderTargetProperties {
             hwnd,
             pixel_size: windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height },
             present_options: windows_sys.win32.graphics.direct2d.D2D1_PRESENT_OPTIONS_NONE,
         }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_factory_create_hwnd_render_target(
+    let hr = windows_sys.ComVtbl.id2_d1_factory_create_hwnd_render_target(
         fp,
         f.ptr.raw(),
         rt_props,
@@ -212,7 +212,7 @@ pub fn HwndRenderTarget.raw(rt: HwndRenderTarget) -> windows_sys.win32.graphics.
 pub fn HwndRenderTarget.as_unknown(rt: HwndRenderTarget) -> windows_core.IUnknown { rt.ptr.as_unknown() }
 
 pub fn HwndRenderTarget.hwnd(rt: HwndRenderTarget) -> windows_core.Hwnd needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_HWND_RENDER_TARGET_GET_HWND,
     )
@@ -227,16 +227,15 @@ pub fn HwndRenderTarget.resize(
     width: u32,
     height: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_HWND_RENDER_TARGET_RESIZE,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1HwndRenderTarget::Resize" }
     }
-    let sz: windows_sys.win32.graphics.direct2d.common.D2dSizeU =
-        windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height }
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_hwnd_render_target_resize(fp, rt.ptr.raw(), mut sz)
+    let sz = windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height }
+    let hr = windows_sys.ComVtbl.id2_d1_hwnd_render_target_resize(fp, rt.ptr.raw(), mut sz)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1HwndRenderTarget::Resize" }
     }
@@ -246,7 +245,7 @@ pub fn HwndRenderTarget.create_solid_color_brush(
     rt: HwndRenderTarget,
     color: windows_sys.win32.graphics.direct2d.common.D2d1ColorF,
 ) -> SolidColorBrush needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_SOLID_COLOR_BRUSH,
     )
@@ -254,7 +253,7 @@ pub fn HwndRenderTarget.create_solid_color_brush(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1RenderTarget::CreateSolidColorBrush" }
     }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_solid_color_brush(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_solid_color_brush(
         fp,
         rt.ptr.raw(),
         color,
@@ -268,7 +267,7 @@ pub fn HwndRenderTarget.create_solid_color_brush(
 }
 
 pub fn HwndRenderTarget.begin_draw(rt: HwndRenderTarget) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_BEGIN_DRAW,
     )
@@ -282,7 +281,7 @@ pub fn HwndRenderTarget.clear(
     rt: HwndRenderTarget,
     color: windows_sys.win32.graphics.direct2d.common.D2d1ColorF,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CLEAR,
     )
@@ -301,7 +300,7 @@ pub fn HwndRenderTarget.draw_line(
     brush: SolidColorBrush,
     stroke_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_LINE,
     )
@@ -325,7 +324,7 @@ pub fn HwndRenderTarget.draw_rectangle(
     brush: SolidColorBrush,
     stroke_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_RECTANGLE,
     )
@@ -347,7 +346,7 @@ pub fn HwndRenderTarget.fill_rectangle(
     r: windows_sys.win32.graphics.direct2d.common.D2dRectF,
     brush: SolidColorBrush,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_FILL_RECTANGLE,
     )
@@ -365,18 +364,18 @@ pub fn HwndRenderTarget.fill_rectangle(
 pub fn HwndRenderTarget.draw_text(
     rt: HwndRenderTarget,
     text: str,
-    format: windows.text.TextFormat,
+    format: windows.text.Format,
     layout_rect: windows_sys.win32.graphics.direct2d.common.D2dRectF,
     brush: SolidColorBrush,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_TEXT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1RenderTarget::DrawText" }
     }
-    let units: Vec<u16> = windows_core.wide.encode_checked(text)?
+    let units = windows_core.wide.encode_checked(text)?
     let text_len: u32 = if units.len() > 0 { (units.len() - 1).to_u32() } else { 0 }
     windows_sys.ComVtbl.id2_d1_render_target_draw_text(
         fp,
@@ -392,14 +391,14 @@ pub fn HwndRenderTarget.draw_text(
 }
 
 pub fn HwndRenderTarget.end_draw(rt: HwndRenderTarget) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_END_DRAW,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1RenderTarget::EndDraw" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_end_draw(fp, rt.ptr.raw(), .None, .None)
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_end_draw(fp, rt.ptr.raw(), .None, .None)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1RenderTarget::EndDraw" }
     }
@@ -407,7 +406,7 @@ pub fn HwndRenderTarget.end_draw(rt: HwndRenderTarget) needs { std.Unsafe, windo
 
 pub fn HwndRenderTarget.close(move rt: HwndRenderTarget) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !rt.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(rt.ptr.as_unknown())
+        let _rc = windows_sys.com_release(rt.ptr.as_unknown())
     }
 }
 
@@ -478,16 +477,15 @@ pub fn SolidColorBrush.brush(b: SolidColorBrush) -> BrushRef { BrushRef { raw: b
 pub fn SolidColorBrush.color(
     b: SolidColorBrush,
 ) -> windows_sys.win32.graphics.direct2d.common.D2d1ColorF needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         b.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_SOLID_COLOR_BRUSH_GET_COLOR,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "ID2D1SolidColorBrush::GetColor" }
     }
-    let out: windows_sys.win32.graphics.direct2d.common.D2d1ColorF =
-        windows_sys.win32.graphics.direct2d.common.D2d1ColorF {}
-    let _p: u64 = windows_sys.ComVtbl.id2_d1_solid_color_brush_get_color(fp, b.ptr.raw(), mut out)
+    let out = windows_sys.win32.graphics.direct2d.common.D2d1ColorF {}
+    let _p = windows_sys.ComVtbl.id2_d1_solid_color_brush_get_color(fp, b.ptr.raw(), mut out)
     out
 }
 
@@ -498,7 +496,7 @@ pub struct GradientStopCollection {
 
 pub fn GradientStopCollection.raw(c: GradientStopCollection) -> windows_sys.win32.graphics.direct2d.Id2d1GradientStopCollection { c.ptr }
 pub fn GradientStopCollection.count(c: GradientStopCollection) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         c.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_GRADIENT_STOP_COLLECTION_GET_GRADIENT_STOP_COUNT,
     )
@@ -506,7 +504,7 @@ pub fn GradientStopCollection.count(c: GradientStopCollection) -> u32 needs { st
 }
 pub fn GradientStopCollection.close(move c: GradientStopCollection) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !c.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(c.ptr.as_unknown())
+        let _rc = windows_sys.com_release(c.ptr.as_unknown())
     }
 }
 
@@ -517,7 +515,7 @@ pub struct LinearGradientBrush {
 pub fn LinearGradientBrush.brush(b: LinearGradientBrush) -> BrushRef { BrushRef { raw: b.ptr.raw() } }
 pub fn LinearGradientBrush.close(move b: LinearGradientBrush) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !b.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(b.ptr.as_unknown())
+        let _rc = windows_sys.com_release(b.ptr.as_unknown())
     }
 }
 
@@ -528,7 +526,7 @@ pub struct RadialGradientBrush {
 pub fn RadialGradientBrush.brush(b: RadialGradientBrush) -> BrushRef { BrushRef { raw: b.ptr.raw() } }
 pub fn RadialGradientBrush.close(move b: RadialGradientBrush) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !b.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(b.ptr.as_unknown())
+        let _rc = windows_sys.com_release(b.ptr.as_unknown())
     }
 }
 
@@ -542,12 +540,12 @@ pub struct GeometrySink {
 }
 
 pub fn Factory.create_path_geometry(f: Factory) -> PathGeometry needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_FACTORY_CREATE_PATH_GEOMETRY,
     )
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_factory_create_path_geometry(fp, f.ptr.raw(), mut out_raw)
+    let hr = windows_sys.ComVtbl.id2_d1_factory_create_path_geometry(fp, f.ptr.raw(), mut out_raw)
     if hr < 0 || out_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1Factory::CreatePathGeometry" }
     }
@@ -555,12 +553,12 @@ pub fn Factory.create_path_geometry(f: Factory) -> PathGeometry needs { std.Unsa
 }
 
 pub fn PathGeometry.open(g: PathGeometry) -> GeometrySink needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         g.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_PATH_GEOMETRY_OPEN,
     )
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_path_geometry_open(fp, g.ptr.raw(), mut out_raw)
+    let hr = windows_sys.ComVtbl.id2_d1_path_geometry_open(fp, g.ptr.raw(), mut out_raw)
     if hr < 0 || out_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1PathGeometry::Open" }
     }
@@ -568,12 +566,12 @@ pub fn PathGeometry.open(g: PathGeometry) -> GeometrySink needs { std.Unsafe, wi
 }
 
 pub fn PathGeometry.segment_count(g: PathGeometry) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         g.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_PATH_GEOMETRY_GET_SEGMENT_COUNT,
     )
     let count: u32 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_path_geometry_get_segment_count(fp, g.ptr.raw(), mut count)
+    let hr = windows_sys.ComVtbl.id2_d1_path_geometry_get_segment_count(fp, g.ptr.raw(), mut count)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1PathGeometry::GetSegmentCount" }
     }
@@ -581,12 +579,12 @@ pub fn PathGeometry.segment_count(g: PathGeometry) -> u32 needs { std.Unsafe, wi
 }
 
 pub fn PathGeometry.figure_count(g: PathGeometry) -> u32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         g.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_PATH_GEOMETRY_GET_FIGURE_COUNT,
     )
     let count: u32 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_path_geometry_get_figure_count(fp, g.ptr.raw(), mut count)
+    let hr = windows_sys.ComVtbl.id2_d1_path_geometry_get_figure_count(fp, g.ptr.raw(), mut count)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1PathGeometry::GetFigureCount" }
     }
@@ -595,12 +593,12 @@ pub fn PathGeometry.figure_count(g: PathGeometry) -> u32 needs { std.Unsafe, win
 
 pub fn PathGeometry.close(move g: PathGeometry) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !g.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(g.ptr.as_unknown())
+        let _rc = windows_sys.com_release(g.ptr.as_unknown())
     }
 }
 
 pub fn GeometrySink.set_fill_mode(s: GeometrySink, fill_mode: u32) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         s.ptr.raw(),
         windows_sys.win32.graphics.direct2d.common.VTBL_ID2_D1_SIMPLIFIED_GEOMETRY_SINK_SET_FILL_MODE,
     )
@@ -608,7 +606,7 @@ pub fn GeometrySink.set_fill_mode(s: GeometrySink, fill_mode: u32) needs { std.U
 }
 
 pub fn GeometrySink.begin_figure(s: GeometrySink, x: f32, y: f32, figure_begin: u32) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         s.ptr.raw(),
         windows_sys.win32.graphics.direct2d.common.VTBL_ID2_D1_SIMPLIFIED_GEOMETRY_SINK_BEGIN_FIGURE,
     )
@@ -616,7 +614,7 @@ pub fn GeometrySink.begin_figure(s: GeometrySink, x: f32, y: f32, figure_begin: 
 }
 
 pub fn GeometrySink.add_line(s: GeometrySink, x: f32, y: f32) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         s.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_GEOMETRY_SINK_ADD_LINE,
     )
@@ -624,7 +622,7 @@ pub fn GeometrySink.add_line(s: GeometrySink, x: f32, y: f32) needs { std.Unsafe
 }
 
 pub fn GeometrySink.end_figure(s: GeometrySink, figure_end: u32) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         s.ptr.raw(),
         windows_sys.win32.graphics.direct2d.common.VTBL_ID2_D1_SIMPLIFIED_GEOMETRY_SINK_END_FIGURE,
     )
@@ -632,12 +630,12 @@ pub fn GeometrySink.end_figure(s: GeometrySink, figure_end: u32) needs { std.Uns
 }
 
 pub fn GeometrySink.close(move s: GeometrySink) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         s.ptr.raw(),
         windows_sys.win32.graphics.direct2d.common.VTBL_ID2_D1_SIMPLIFIED_GEOMETRY_SINK_CLOSE,
     )
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_simplified_geometry_sink_close(fp, s.ptr.raw())
-    let _rc: u32 = windows_sys.com_release(s.ptr.as_unknown())
+    let hr = windows_sys.ComVtbl.id2_d1_simplified_geometry_sink_close(fp, s.ptr.raw())
+    let _rc = windows_sys.com_release(s.ptr.as_unknown())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1GeometrySink::Close" }
     }
@@ -648,7 +646,7 @@ pub struct Layer {
 }
 pub fn Layer.close(move l: Layer) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !l.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(l.ptr.as_unknown())
+        let _rc = windows_sys.com_release(l.ptr.as_unknown())
     }
 }
 
@@ -658,18 +656,17 @@ pub struct Bitmap {
 pub fn Bitmap.pixel_size(
     bmp: Bitmap,
 ) -> windows_sys.win32.graphics.direct2d.common.D2dSizeU needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         bmp.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_BITMAP_GET_PIXEL_SIZE,
     )
-    let out: windows_sys.win32.graphics.direct2d.common.D2dSizeU =
-        windows_sys.win32.graphics.direct2d.common.D2dSizeU {}
-    let _p: u64 = windows_sys.ComVtbl.id2_d1_bitmap_get_pixel_size(fp, bmp.ptr.raw(), mut out)
+    let out = windows_sys.win32.graphics.direct2d.common.D2dSizeU {}
+    let _p = windows_sys.ComVtbl.id2_d1_bitmap_get_pixel_size(fp, bmp.ptr.raw(), mut out)
     out
 }
 pub fn Bitmap.close(move bmp: Bitmap) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !bmp.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(bmp.ptr.as_unknown())
+        let _rc = windows_sys.com_release(bmp.ptr.as_unknown())
     }
 }
 
@@ -677,13 +674,12 @@ pub fn Bitmap.close(move bmp: Bitmap) needs { std.Unsafe, windows_sys.ComVtbl } 
 pub fn HwndRenderTarget.size(
     rt: HwndRenderTarget,
 ) -> windows_sys.win32.graphics.direct2d.common.D2dSizeF needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_GET_SIZE,
     )
-    let out: windows_sys.win32.graphics.direct2d.common.D2dSizeF =
-        windows_sys.win32.graphics.direct2d.common.D2dSizeF {}
-    let _p: u64 = windows_sys.ComVtbl.id2_d1_render_target_get_size(fp, rt.ptr.raw(), mut out)
+    let out = windows_sys.win32.graphics.direct2d.common.D2dSizeF {}
+    let _p = windows_sys.ComVtbl.id2_d1_render_target_get_size(fp, rt.ptr.raw(), mut out)
     out
 }
 
@@ -691,13 +687,12 @@ pub fn HwndRenderTarget.size(
 pub fn HwndRenderTarget.pixel_size(
     rt: HwndRenderTarget,
 ) -> windows_sys.win32.graphics.direct2d.common.D2dSizeU needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_GET_PIXEL_SIZE,
     )
-    let out: windows_sys.win32.graphics.direct2d.common.D2dSizeU =
-        windows_sys.win32.graphics.direct2d.common.D2dSizeU {}
-    let _p: u64 = windows_sys.ComVtbl.id2_d1_render_target_get_pixel_size(fp, rt.ptr.raw(), mut out)
+    let out = windows_sys.win32.graphics.direct2d.common.D2dSizeU {}
+    let _p = windows_sys.ComVtbl.id2_d1_render_target_get_pixel_size(fp, rt.ptr.raw(), mut out)
     out
 }
 
@@ -707,7 +702,7 @@ pub fn HwndRenderTarget.draw_ellipse(
     brush: BrushRef,
     stroke_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_ELLIPSE,
     )
@@ -719,7 +714,7 @@ pub fn HwndRenderTarget.fill_ellipse(
     e: windows_sys.win32.graphics.direct2d.D2d1Ellipse,
     brush: BrushRef,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_FILL_ELLIPSE,
     )
@@ -732,7 +727,7 @@ pub fn HwndRenderTarget.draw_rounded_rectangle(
     brush: BrushRef,
     stroke_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_ROUNDED_RECTANGLE,
     )
@@ -744,7 +739,7 @@ pub fn HwndRenderTarget.fill_rounded_rectangle(
     rr: windows_sys.win32.graphics.direct2d.D2d1RoundedRect,
     brush: BrushRef,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_FILL_ROUNDED_RECTANGLE,
     )
@@ -757,7 +752,7 @@ pub fn HwndRenderTarget.draw_geometry(
     brush: BrushRef,
     stroke_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_GEOMETRY,
     )
@@ -769,7 +764,7 @@ pub fn HwndRenderTarget.fill_geometry(
     geom: PathGeometry,
     brush: BrushRef,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_FILL_GEOMETRY,
     )
@@ -780,10 +775,10 @@ pub fn HwndRenderTarget.draw_text_layout(
     rt: HwndRenderTarget,
     x: f32,
     y: f32,
-    layout: windows.text.TextLayout,
+    layout: windows.text.Layout,
     brush: BrushRef,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_TEXT_LAYOUT,
     )
@@ -801,7 +796,7 @@ pub fn HwndRenderTarget.set_transform(
     rt: HwndRenderTarget,
     matrix: windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_SET_TRANSFORM,
     )
@@ -813,7 +808,7 @@ pub fn HwndRenderTarget.push_axis_aligned_clip(
     clip_rect: windows_sys.win32.graphics.direct2d.common.D2dRectF,
     antialias_mode: u32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_PUSH_AXIS_ALIGNED_CLIP,
     )
@@ -821,7 +816,7 @@ pub fn HwndRenderTarget.push_axis_aligned_clip(
 }
 
 pub fn HwndRenderTarget.pop_axis_aligned_clip(rt: HwndRenderTarget) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_POP_AXIS_ALIGNED_CLIP,
     )
@@ -829,12 +824,12 @@ pub fn HwndRenderTarget.pop_axis_aligned_clip(rt: HwndRenderTarget) needs { std.
 }
 
 pub fn HwndRenderTarget.create_layer(rt: HwndRenderTarget) -> Layer needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_LAYER,
     )
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_layer(fp, rt.ptr.raw(), .None, mut out_raw)
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_layer(fp, rt.ptr.raw(), .None, mut out_raw)
     if hr < 0 || out_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "ID2D1RenderTarget::CreateLayer" }
     }
@@ -847,11 +842,11 @@ pub fn HwndRenderTarget.push_layer(
     opacity: f32,
     layer: Layer,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_PUSH_LAYER,
     )
-    let params: windows_sys.win32.graphics.direct2d.D2d1LayerParameters =
+    let params =
         windows_sys.win32.graphics.direct2d.D2d1LayerParameters {
             content_bounds,
             geometric_mask: 0,
@@ -865,7 +860,7 @@ pub fn HwndRenderTarget.push_layer(
 }
 
 pub fn HwndRenderTarget.pop_layer(rt: HwndRenderTarget) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_POP_LAYER,
     )
@@ -876,12 +871,12 @@ pub fn HwndRenderTarget.create_gradient_stop_collection(
     rt: HwndRenderTarget,
     stops: [windows_sys.win32.graphics.direct2d.D2d1GradientStop],
 ) -> GradientStopCollection needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_GRADIENT_STOP_COLLECTION,
     )
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_gradient_stop_collection(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_gradient_stop_collection(
         fp,
         rt.ptr.raw(),
         stops,
@@ -904,17 +899,17 @@ pub fn HwndRenderTarget.create_linear_gradient_brush(
     end_y: f32,
     stops: GradientStopCollection,
 ) -> LinearGradientBrush needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_LINEAR_GRADIENT_BRUSH,
     )
-    let props: windows_sys.win32.graphics.direct2d.D2d1LinearGradientBrushProperties =
+    let props =
         windows_sys.win32.graphics.direct2d.D2d1LinearGradientBrushProperties {
             start_point: point(start_x, start_y),
             end_point: point(end_x, end_y),
         }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_linear_gradient_brush(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_linear_gradient_brush(
         fp,
         rt.ptr.raw(),
         props,
@@ -936,11 +931,11 @@ pub fn HwndRenderTarget.create_radial_gradient_brush(
     ry: f32,
     stops: GradientStopCollection,
 ) -> RadialGradientBrush needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_RADIAL_GRADIENT_BRUSH,
     )
-    let props: windows_sys.win32.graphics.direct2d.D2d1RadialGradientBrushProperties =
+    let props =
         windows_sys.win32.graphics.direct2d.D2d1RadialGradientBrushProperties {
             center: point(cx, cy),
             gradient_origin_offset: point(0.0, 0.0),
@@ -948,7 +943,7 @@ pub fn HwndRenderTarget.create_radial_gradient_brush(
             radius_y: ry,
         }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_radial_gradient_brush(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_radial_gradient_brush(
         fp,
         rt.ptr.raw(),
         props,
@@ -968,11 +963,11 @@ pub fn HwndRenderTarget.create_bitmap_pbgra(
     height: u32,
     pixels: [u8],
 ) -> Bitmap needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_BITMAP,
     )
-    let props: windows_sys.win32.graphics.direct2d.D2d1BitmapProperties =
+    let props =
         windows_sys.win32.graphics.direct2d.D2d1BitmapProperties {
             pixel_format: windows_sys.win32.graphics.direct2d.common.D2d1PixelFormat {
                 format: windows_sys.win32.graphics.dxgi.common.DXGI_FORMAT_B8G8R8A8_UNORM,
@@ -982,7 +977,7 @@ pub fn HwndRenderTarget.create_bitmap_pbgra(
             dpi_y: 96.0,
         }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_bitmap(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_bitmap(
         fp,
         rt.ptr.raw(),
         pack_size_u(width, height),
@@ -1001,12 +996,12 @@ pub fn HwndRenderTarget.create_bitmap_from_wic(
     rt: HwndRenderTarget,
     wic_source_raw: u64,
 ) -> Bitmap needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_CREATE_BITMAP_FROM_WIC_BITMAP,
     )
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id2_d1_render_target_create_bitmap_from_wic_bitmap(
+    let hr = windows_sys.ComVtbl.id2_d1_render_target_create_bitmap_from_wic_bitmap(
         fp,
         rt.ptr.raw(),
         wic_source_raw,
@@ -1024,7 +1019,7 @@ pub fn HwndRenderTarget.draw_bitmap(
     bmp: Bitmap,
     opacity: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         rt.ptr.raw(),
         windows_sys.win32.graphics.direct2d.VTBL_ID2_D1_RENDER_TARGET_DRAW_BITMAP,
     )

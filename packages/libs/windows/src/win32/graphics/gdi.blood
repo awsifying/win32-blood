@@ -6,7 +6,7 @@ pub fn rgb(r: u8, g: u8, b: u8) -> u32 {
 }
 
 pub fn get_dc(hwnd: windows_core.Hwnd) -> windows_core.Hdc needs { windows_sys.User32 } fails { windows_core.Error } {
-    let dc: windows_core.Hdc = windows_sys.win32.graphics.gdi.get_dc(hwnd)
+    let dc = windows_sys.win32.graphics.gdi.get_dc(hwnd)
     if dc.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetDC" }
     }
@@ -21,7 +21,7 @@ pub fn release_dc(hwnd: windows_core.Hwnd, dc: windows_core.Hdc) -> bool needs {
 }
 
 pub fn create_compatible_dc(dc: windows_core.Hdc) -> windows_core.Hdc needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let out: windows_core.Hdc = windows_sys.win32.graphics.gdi.create_compatible_dc(dc)
+    let out = windows_sys.win32.graphics.gdi.create_compatible_dc(dc)
     if out.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CreateCompatibleDC" }
     }
@@ -42,7 +42,7 @@ pub fn create_compatible_bitmap(
     width: i32,
     height: i32,
 ) -> windows_core.Hbitmap needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let bmp: windows_core.Hbitmap = windows_sys.win32.graphics.gdi.create_compatible_bitmap(dc, width, height)
+    let bmp = windows_sys.win32.graphics.gdi.create_compatible_bitmap(dc, width, height)
     if bmp.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CreateCompatibleBitmap" }
     }
@@ -50,7 +50,7 @@ pub fn create_compatible_bitmap(
 }
 
 pub fn create_solid_brush(color: u32) -> windows_core.Hbrush needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let br: windows_core.Hbrush = windows_sys.win32.graphics.gdi.create_solid_brush(color)
+    let br = windows_sys.win32.graphics.gdi.create_solid_brush(color)
     if br.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CreateSolidBrush" }
     }
@@ -58,7 +58,7 @@ pub fn create_solid_brush(color: u32) -> windows_core.Hbrush needs { windows_sys
 }
 
 pub fn select_object(dc: windows_core.Hdc, obj: windows_core.Hgdiobj) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let prev: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.select_object(dc, obj)
+    let prev = windows_sys.win32.graphics.gdi.select_object(dc, obj)
     if prev.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SelectObject" }
     }
@@ -75,7 +75,7 @@ pub fn delete_object(obj: windows_core.Hgdiobj) needs { windows_sys.Gdi32 } fail
 }
 
 pub fn get_stock_object(index: i32) -> windows_core.Hgdiobj needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let obj: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.get_stock_object(index)
+    let obj = windows_sys.win32.graphics.gdi.get_stock_object(index)
     if obj.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetStockObject" }
     }
@@ -114,7 +114,7 @@ pub fn text_out(
     y: i32,
     text: str,
 ) needs { windows_sys.Gdi32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(text)?
+    let wide = windows_core.wide.encode_checked(text)?
     let len: i32 = if wide.len() > 0 { (wide.len() - 1).to_i32() } else { 0 }
     if windows_sys.win32.graphics.gdi.text_out_w(dc, x, y, wide.view_of(), len) == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "TextOutW" }
@@ -122,7 +122,7 @@ pub fn text_out(
 }
 
 pub fn set_bk_mode(dc: windows_core.Hdc, mode: u32) -> i32 needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let prev: i32 = windows_sys.win32.graphics.gdi.set_bk_mode(dc, mode)
+    let prev = windows_sys.win32.graphics.gdi.set_bk_mode(dc, mode)
     if prev == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetBkMode" }
     }
@@ -130,7 +130,7 @@ pub fn set_bk_mode(dc: windows_core.Hdc, mode: u32) -> i32 needs { windows_sys.G
 }
 
 pub fn set_text_color(dc: windows_core.Hdc, color: u32) -> u32 needs { windows_sys.Gdi32 } fails { windows_core.Error } {
-    let prev: u32 = windows_sys.win32.graphics.gdi.set_text_color(dc, color)
+    let prev = windows_sys.win32.graphics.gdi.set_text_color(dc, color)
     if prev == 0xFFFFFFFF {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetTextColor" }
     }
@@ -156,10 +156,9 @@ pub fn monitor_info(
     if monitor.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetMonitorInfoW" }
     }
-    let info: windows_sys.win32.graphics.gdi.MonitorInfo =
-        windows_sys.win32.graphics.gdi.MonitorInfo {}
+    let info = windows_sys.win32.graphics.gdi.MonitorInfo {}
     info.cb_size = std.mem.size_of<windows_sys.win32.graphics.gdi.MonitorInfo>().to_u32()
-    let ok: i32 = windows_sys.win32.graphics.gdi.get_monitor_info_w(monitor, mut info)
+    let ok = windows_sys.win32.graphics.gdi.get_monitor_info_w(monitor, mut info)
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("GetMonitorInfoW")
     }

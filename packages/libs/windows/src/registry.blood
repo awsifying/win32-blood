@@ -32,9 +32,9 @@ pub fn Key.raw(k: Key) -> windows_core.Hkey { k.handle }
 pub fn Key.is_predefined(k: Key) -> bool { !k.owned }
 
 pub fn Key.open_with_flags(parent: Key, path: str, flags: u32) -> Key needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
-    let out_key: windows_core.Hkey = windows_core.Hkey.null()
-    let status: u32 = windows_sys.win32.system.registry.reg_open_key_ex_w(
+    let wide = windows_core.wide.encode_checked(path)?
+    let out_key = windows_core.Hkey.null()
+    let status = windows_sys.win32.system.registry.reg_open_key_ex_w(
         parent.handle,
         .Some(wide.view_of()),
         0,
@@ -52,10 +52,10 @@ pub fn Key.open(parent: Key, path: str) -> Key needs { windows_sys.Advapi32 } fa
 }
 
 pub fn Key.create(parent: Key, path: str) -> Key needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
-    let out_key: windows_core.Hkey = windows_core.Hkey.null()
+    let wide = windows_core.wide.encode_checked(path)?
+    let out_key = windows_core.Hkey.null()
     let disp: u32 = 0
-    let status: u32 = windows_sys.win32.system.registry.reg_create_key_ex_w(
+    let status = windows_sys.win32.system.registry.reg_create_key_ex_w(
         parent.handle,
         wide.view_of(),
         0,
@@ -74,7 +74,7 @@ pub fn Key.create(parent: Key, path: str) -> Key needs { windows_sys.Advapi32 } 
 
 pub fn Key.close(move k: Key) needs { windows_sys.Advapi32 } fails { windows_core.Error } {
     if k.owned && !k.handle.is_null() {
-        let status: u32 = windows_sys.win32.system.registry.reg_close_key(k.handle)
+        let status = windows_sys.win32.system.registry.reg_close_key(k.handle)
         if status != windows_core.ERROR_SUCCESS {
             fail windows_core.Error { code: status, api: "RegCloseKey" }
         }
@@ -82,7 +82,7 @@ pub fn Key.close(move k: Key) needs { windows_sys.Advapi32 } fails { windows_cor
 }
 
 priv fn query_raw(k: Key, name: str) -> (u32, Vec<u8>) needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide_name: Vec<u16> = windows_core.wide.encode_checked(name)?
+    let wide_name = windows_core.wide.encode_checked(name)?
     let cap: u32 = 256
     for _ in 0..2 {
         let buf: Vec<u8> = Vec.with_capacity(cap.to_u64())
@@ -91,7 +91,7 @@ priv fn query_raw(k: Key, name: str) -> (u32, Vec<u8>) needs { windows_sys.Advap
         }
         let value_type: u32 = 0
         let cb_data: u32 = cap
-        let status: u32 = windows_sys.win32.system.registry.reg_query_value_ex_w(
+        let status = windows_sys.win32.system.registry.reg_query_value_ex_w(
             k.handle,
             .Some(wide_name.view_of()),
             .None,
@@ -151,7 +151,7 @@ pub fn Key.get_string(k: Key, name: str) -> str needs { windows_sys.Advapi32 } f
     if ty != windows_sys.win32.system.registry.REG_SZ && ty != windows_sys.win32.system.registry.REG_EXPAND_SZ {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "RegQueryValueExW" }
     }
-    let units_len: u64 = data.len() / 2
+    let units_len = data.len() / 2
     let units: Vec<u16> = Vec.with_capacity(units_len)
     for i in 0..units_len {
         let lo: u16 = data[i * 2].to_u16()
@@ -166,8 +166,8 @@ pub fn Key.get_string(k: Key, name: str) -> str needs { windows_sys.Advapi32 } f
 }
 
 pub fn Key.set_bytes(k: Key, name: str, value_type: u32, data: [u8]) needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide_name: Vec<u16> = windows_core.wide.encode_checked(name)?
-    let status: u32 = windows_sys.win32.system.registry.reg_set_value_ex_w(
+    let wide_name = windows_core.wide.encode_checked(name)?
+    let status = windows_sys.win32.system.registry.reg_set_value_ex_w(
         k.handle,
         .Some(wide_name.view_of()),
         0,
@@ -205,7 +205,7 @@ pub fn Key.set_u64(k: Key, name: str, value: u64) needs { windows_sys.Advapi32 }
 }
 
 pub fn Key.set_string(k: Key, name: str, value: str) needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(value)?
+    let wide = windows_core.wide.encode_checked(value)?
     let bytes: Vec<u8> = Vec.with_capacity(wide.len() * 2)
     for i in 0..wide.len() {
         let u: u16 = wide[i]
@@ -216,8 +216,8 @@ pub fn Key.set_string(k: Key, name: str, value: str) needs { windows_sys.Advapi3
 }
 
 pub fn Key.remove_value(k: Key, name: str) needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide_name: Vec<u16> = windows_core.wide.encode_checked(name)?
-    let status: u32 = windows_sys.win32.system.registry.reg_delete_value_w(
+    let wide_name = windows_core.wide.encode_checked(name)?
+    let status = windows_sys.win32.system.registry.reg_delete_value_w(
         k.handle,
         .Some(wide_name.view_of()),
     )
@@ -227,8 +227,8 @@ pub fn Key.remove_value(k: Key, name: str) needs { windows_sys.Advapi32 } fails 
 }
 
 pub fn Key.remove_tree(k: Key, subkey: str) needs { windows_sys.Advapi32 } fails { windows_core.Error, std.Malformed } {
-    let wide_sub: Vec<u16> = windows_core.wide.encode_checked(subkey)?
-    let status: u32 = windows_sys.win32.system.registry.reg_delete_tree_w(
+    let wide_sub = windows_core.wide.encode_checked(subkey)?
+    let status = windows_sys.win32.system.registry.reg_delete_tree_w(
         k.handle,
         .Some(wide_sub.view_of()),
     )
@@ -246,7 +246,7 @@ pub fn Key.subkeys(k: Key) -> Vec<str> needs { windows_sys.Advapi32 } fails { wi
             buf.push(0)
         }
         let name_len: u32 = 256
-        let status: u32 = windows_sys.win32.system.registry.reg_enum_key_ex_w(
+        let status = windows_sys.win32.system.registry.reg_enum_key_ex_w(
             k.handle,
             index,
             mut buf.slice_mut(0, buf.len()),
@@ -285,7 +285,7 @@ pub fn Key.value_names(k: Key) -> Vec<str> needs { windows_sys.Advapi32 } fails 
         }
         let name_len: u32 = 256
         let value_type: u32 = 0
-        let status: u32 = windows_sys.win32.system.registry.reg_enum_value_w(
+        let status = windows_sys.win32.system.registry.reg_enum_value_w(
             k.handle,
             index,
             mut buf.slice_mut(0, buf.len()),

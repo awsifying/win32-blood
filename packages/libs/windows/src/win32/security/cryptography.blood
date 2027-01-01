@@ -53,7 +53,7 @@ priv fn write_auth_info(
     pb_tag: u64,
     cb_tag: u32,
 ) needs { std.Unsafe } {
-    let base: u64 = dst.raw()
+    let base = dst.raw()
     std.ffi.MutPtr.from_raw<u32>(base).write(cb_size)
     std.ffi.MutPtr.from_raw<u32>(base + 4).write(dw_info_version)
     std.ffi.MutPtr.from_raw<u64>(base + 8).write(pb_nonce)
@@ -116,10 +116,10 @@ priv fn get_u32_property(
     alg: windows_core.BcryptAlgHandle,
     prop_name: str,
 ) -> u32 needs { windows_sys.BCrypt } fails { windows_core.Error, std.Malformed } {
-    let prop_w: Vec<u16> = windows_core.wide.encode_checked(prop_name)?
+    let prop_w = windows_core.wide.encode_checked(prop_name)?
     let buf: Vec<u8> = Vec.filled(4, 0)
     let cb_result: u32 = 0
-    let status: i32 = windows_sys.win32.security.cryptography.b_crypt_get_property(
+    let status = windows_sys.win32.security.cryptography.b_crypt_get_property(
         alg.raw(),
         prop_w.view_of(),
         mut buf.slice_mut(0, 4),
@@ -142,9 +142,9 @@ priv fn hash_with_algorithm(
     data: [u8],
     alg_flags: u32,
 ) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let alg_w: Vec<u16> = windows_core.wide.encode_checked(alg_name)?
-    let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
-    let st_open: i32 = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
+    let alg_w = windows_core.wide.encode_checked(alg_name)?
+    let alg = windows_core.BcryptAlgHandle.null()
+    let st_open = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
         mut alg,
         alg_w.view_of(),
         .None,
@@ -155,8 +155,8 @@ priv fn hash_with_algorithm(
     }
     defer close_alg_quiet(alg)
 
-    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
-    let hash_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_HASH_LENGTH)?
+    let obj_len = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let hash_len = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_HASH_LENGTH)?
 
     let hash_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
         .None,
@@ -169,8 +169,8 @@ priv fn hash_with_algorithm(
     }
     defer free_scratch_quiet(hash_obj)
     let secret_opt: Option<[u8]> = if key.len() > 0 { .Some(key) } else { .None }
-    let hash: windows_core.BcryptHashHandle = windows_core.BcryptHashHandle.null()
-    let st_create: i32 = windows_sys.win32.security.cryptography.b_crypt_create_hash(
+    let hash = windows_core.BcryptHashHandle.null()
+    let st_create = windows_sys.win32.security.cryptography.b_crypt_create_hash(
         alg,
         mut hash,
         .Some(hash_obj),
@@ -185,7 +185,7 @@ priv fn hash_with_algorithm(
     defer destroy_hash_quiet(hash)
 
     if data.len() > 0 {
-        let st_data: i32 = windows_sys.win32.security.cryptography.b_crypt_hash_data(
+        let st_data = windows_sys.win32.security.cryptography.b_crypt_hash_data(
             hash,
             data,
             data.len().to_u32(),
@@ -197,7 +197,7 @@ priv fn hash_with_algorithm(
     }
 
     let digest: Vec<u8> = Vec.filled(hash_len.to_u64(), 0)
-    let st_finish: i32 = windows_sys.win32.security.cryptography.b_crypt_finish_hash(
+    let st_finish = windows_sys.win32.security.cryptography.b_crypt_finish_hash(
         hash,
         mut digest.slice_mut(0, hash_len.to_u64()),
         hash_len,
@@ -210,11 +210,11 @@ priv fn hash_with_algorithm(
 }
 
 priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_sys.BCrypt } fails { windows_core.Error, std.Malformed } {
-    let alg_w: Vec<u16> = windows_core.wide.encode_checked(
+    let alg_w = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_AES_ALGORITHM,
     )?
-    let alg: windows_core.BcryptAlgHandle = windows_core.BcryptAlgHandle.null()
-    let st_open: i32 = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
+    let alg = windows_core.BcryptAlgHandle.null()
+    let st_open = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
         mut alg,
         alg_w.view_of(),
         .None,
@@ -223,14 +223,14 @@ priv fn open_aes_gcm_provider() -> windows_core.BcryptAlgHandle needs { windows_
     if st_open < 0 {
         fail ntstatus_error(st_open, "BCryptOpenAlgorithmProvider")
     }
-    let prop_w: Vec<u16> = windows_core.wide.encode_checked(
+    let prop_w = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_CHAINING_MODE,
     )?
-    let mode_w: Vec<u16> = windows_core.wide.encode_checked(
+    let mode_w = windows_core.wide.encode_checked(
         windows_sys.win32.security.cryptography.BCRYPT_CHAIN_MODE_GCM,
     )?
-    let mode_bytes: Vec<u8> = wide_bytes_le(mode_w.view_of())
-    let st_set: i32 = windows_sys.win32.security.cryptography.b_crypt_set_property(
+    let mode_bytes = wide_bytes_le(mode_w.view_of())
+    let st_set = windows_sys.win32.security.cryptography.b_crypt_set_property(
         alg.raw(),
         prop_w.view_of(),
         mode_bytes.view_of(),
@@ -249,7 +249,7 @@ pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { 
         return []
     }
     let buf: Vec<u8> = Vec.filled(count, 0)
-    let status: i32 = windows_sys.win32.security.cryptography.b_crypt_gen_random(
+    let status = windows_sys.win32.security.cryptography.b_crypt_gen_random(
         windows_core.BcryptAlgHandle.null(),
         mut buf.slice_mut(0, count),
         count.to_u32(),
@@ -296,10 +296,10 @@ pub fn aes_gcm_encrypt(
     aad: [u8],
     plaintext: [u8],
 ) -> AesGcmCiphertext needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?
+    let alg = open_aes_gcm_provider()?
     defer close_alg_quiet(alg)
 
-    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let obj_len = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
     let key_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
         .None,
         obj_len.to_u64(),
@@ -310,8 +310,8 @@ pub fn aes_gcm_encrypt(
         .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
     }
     defer free_scratch_quiet(key_obj)
-    let h_key: windows_core.BcryptKeyHandle = windows_core.BcryptKeyHandle.null()
-    let st_key: i32 = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
+    let h_key = windows_core.BcryptKeyHandle.null()
+    let st_key = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
         alg,
         mut h_key,
         .Some(key_obj),
@@ -325,7 +325,7 @@ pub fn aes_gcm_encrypt(
     }
     defer destroy_key_quiet(h_key)
 
-    let info_size: u64 = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
+    let info_size = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
     let nonce_off: u64 = info_size
     let aad_off: u64 = nonce_off + nonce.len()
     let tag_off: u64 = aad_off + aad.len()
@@ -342,18 +342,18 @@ pub fn aes_gcm_encrypt(
     }
     defer free_scratch_quiet(scratch)
 
-    let nonce_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(nonce_off)
+    let nonce_ptr = scratch.byte_add(nonce_off)
     write_bytes(nonce_ptr, nonce)
 
     let pb_auth: u64 = if aad.len() > 0 {
-        let aad_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(aad_off)
+        let aad_ptr = scratch.byte_add(aad_off)
         write_bytes(aad_ptr, aad)
         aad_ptr.raw()
     } else {
         0
     }
 
-    let tag_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(tag_off)
+    let tag_ptr = scratch.byte_add(tag_off)
     write_auth_info(
         scratch,
         info_size.to_u32(),
@@ -367,9 +367,9 @@ pub fn aes_gcm_encrypt(
     )
 
     let ciphertext: Vec<u8> = Vec.filled(plaintext.len(), 0)
-    let ciphertext_len: u64 = ciphertext.len()
+    let ciphertext_len = ciphertext.len()
     let cb_result: u32 = 0
-    let st_enc: i32 = windows_sys.win32.security.cryptography.b_crypt_encrypt(
+    let st_enc = windows_sys.win32.security.cryptography.b_crypt_encrypt(
         h_key,
         plaintext,
         plaintext.len().to_u32(),
@@ -385,7 +385,7 @@ pub fn aes_gcm_encrypt(
         fail ntstatus_error(st_enc, "BCryptEncrypt")
     }
 
-    let tag: Vec<u8> = read_bytes(std.ffi.Ptr.as_const<u8>(tag_ptr), AES_GCM_TAG_LEN)
+    let tag = read_bytes(std.ffi.Ptr.as_const<u8>(tag_ptr), AES_GCM_TAG_LEN)
     let out_ct: Vec<u8> = if cb_result.to_u64() < ciphertext.len() {
         copy_slice(ciphertext.view_of()[..cb_result.to_u64()])
     } else {
@@ -408,10 +408,10 @@ pub fn aes_gcm_decrypt(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "BCryptDecrypt" }
     }
 
-    let alg: windows_core.BcryptAlgHandle = open_aes_gcm_provider()?
+    let alg = open_aes_gcm_provider()?
     defer close_alg_quiet(alg)
 
-    let obj_len: u32 = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
+    let obj_len = get_u32_property(alg, windows_sys.win32.security.cryptography.BCRYPT_OBJECT_LENGTH)?
     let key_obj: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
         .None,
         obj_len.to_u64(),
@@ -422,8 +422,8 @@ pub fn aes_gcm_decrypt(
         .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
     }
     defer free_scratch_quiet(key_obj)
-    let h_key: windows_core.BcryptKeyHandle = windows_core.BcryptKeyHandle.null()
-    let st_key: i32 = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
+    let h_key = windows_core.BcryptKeyHandle.null()
+    let st_key = windows_sys.win32.security.cryptography.b_crypt_generate_symmetric_key(
         alg,
         mut h_key,
         .Some(key_obj),
@@ -437,7 +437,7 @@ pub fn aes_gcm_decrypt(
     }
     defer destroy_key_quiet(h_key)
 
-    let info_size: u64 = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
+    let info_size = std.mem.size_of<windows_sys.win32.security.cryptography.BcryptAuthenticatedCipherModeInfo>()
     let nonce_off: u64 = info_size
     let aad_off: u64 = nonce_off + nonce.len()
     let tag_off: u64 = aad_off + aad.len()
@@ -454,18 +454,18 @@ pub fn aes_gcm_decrypt(
     }
     defer free_scratch_quiet(scratch)
 
-    let nonce_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(nonce_off)
+    let nonce_ptr = scratch.byte_add(nonce_off)
     write_bytes(nonce_ptr, nonce)
 
     let pb_auth: u64 = if aad.len() > 0 {
-        let aad_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(aad_off)
+        let aad_ptr = scratch.byte_add(aad_off)
         write_bytes(aad_ptr, aad)
         aad_ptr.raw()
     } else {
         0
     }
 
-    let tag_ptr: std.ffi.MutPtr<u8> = scratch.byte_add(tag_off)
+    let tag_ptr = scratch.byte_add(tag_off)
     write_bytes(tag_ptr, tag)
 
     write_auth_info(
@@ -481,9 +481,9 @@ pub fn aes_gcm_decrypt(
     )
 
     let plaintext: Vec<u8> = Vec.filled(ciphertext.len(), 0)
-    let plaintext_len: u64 = plaintext.len()
+    let plaintext_len = plaintext.len()
     let cb_result: u32 = 0
-    let st_dec: i32 = windows_sys.win32.security.cryptography.b_crypt_decrypt(
+    let st_dec = windows_sys.win32.security.cryptography.b_crypt_decrypt(
         h_key,
         ciphertext,
         ciphertext.len().to_u32(),

@@ -2,7 +2,7 @@ namespace windows.win32.ui.hi_dpi
 
 /// Changes DPI awareness for the entire process.
 pub fn set_per_monitor_v2_dpi_awareness() -> bool needs { windows_sys.User32 } {
-    let ok: i32 = windows_sys.win32.ui.hi_dpi.set_process_dpi_awareness_context(
+    let ok = windows_sys.win32.ui.hi_dpi.set_process_dpi_awareness_context(
         windows_sys.win32.ui.hi_dpi.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
     )
     windows_core.is_true(ok)
@@ -26,7 +26,7 @@ pub fn dpi_for_monitor(
     }
     let dpi_x: u32 = 0
     let dpi_y: u32 = 0
-    let hr: i32 = windows_sys.win32.ui.hi_dpi.get_dpi_for_monitor(
+    let hr = windows_sys.win32.ui.hi_dpi.get_dpi_for_monitor(
         monitor,
         dpi_type,
         mut dpi_x,

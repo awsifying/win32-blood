@@ -1,14 +1,14 @@
 namespace windows_pickers.pickers_tests
 
 test "encode_filters builds double-NUL terminated UTF-16LE pairs" {
-    let empty: Vec<u16> = windows_pickers.encode_filters([])?
+    let empty = windows_pickers.encode_filters([])?
     assert empty.len() == 2 && empty[0] == 0 && empty[1] == 0
 
     let filters: [windows_pickers.FileFilter; 2] = [
         windows_pickers.FileFilter { label: "Text", pattern: "*.txt" },
         windows_pickers.FileFilter { label: "All", pattern: "*.*" },
     ]
-    let encoded: Vec<u16> = windows_pickers.encode_filters(filters)?
+    let encoded = windows_pickers.encode_filters(filters)?
     assert encoded.len() == 20
     assert encoded[encoded.len() - 1] == 0
     assert encoded[encoded.len() - 2] == 0
@@ -19,7 +19,7 @@ test "encode_filters rejects embedded NUL bytes" {
         windows_pickers.FileFilter { label: "Bad\0Name", pattern: "*.txt" },
     ]
     let rejected: bool = try {
-        let _e: Vec<u16> = windows_pickers.encode_filters(bad)?
+        let _e = windows_pickers.encode_filters(bad)?
         false
     } catch {
         std.Malformed { .. } => true
@@ -28,8 +28,8 @@ test "encode_filters rejects embedded NUL bytes" {
 }
 
 test "dialog defaults include OFN_EXPLORER" {
-    let open_dlg: windows_pickers.OpenFileDialog = windows_pickers.OpenFileDialog {}
-    let save_dlg: windows_pickers.SaveFileDialog = windows_pickers.SaveFileDialog {}
+    let open_dlg = windows_pickers.OpenFileDialog {}
+    let save_dlg = windows_pickers.SaveFileDialog {}
     assert (open_dlg.flags & windows_sys.win32.ui.controls.dialogs.OFN_EXPLORER) != 0
     assert (save_dlg.flags & windows_sys.win32.ui.controls.dialogs.OFN_OVERWRITEPROMPT) != 0
     assert std.mem.size_of<windows_sys.win32.ui.controls.dialogs.OpenFileNameW>() == 152
@@ -47,16 +47,16 @@ test "CommDlgExtendedError returns zero when no dialog error occurred" {
 @tag("ffi")
 test "COM IFileOpenDialog creates, updates FOS_PICKFOLDERS options, sets title, and releases" {
     provide { std.Unsafe, windows_sys.Ole32, windows_sys.ComVtbl } {
-        let hr: i32 = windows_sys.win32.system.com.co_initialize_ex(
+        let hr = windows_sys.win32.system.com.co_initialize_ex(
             .None,
             windows_sys.win32.system.com.COINIT_APARTMENTTHREADED,
         )
         let should_uninit: bool = hr >= 0
-        let dlg: windows_pickers.ComFileOpenDialog = windows_pickers.ComFileOpenDialog.create()?
-        let old_opts: u32 = dlg.get_options()?
+        let dlg = windows_pickers.ComFileOpenDialog.create()?
+        let old_opts = dlg.get_options()?
         let want: u32 = old_opts | windows_sys.win32.ui.shell.FOS_PICKFOLDERS
         dlg.set_options(want)?
-        let got: u32 = dlg.get_options()?
+        let got = dlg.get_options()?
         assert (got & windows_sys.win32.ui.shell.FOS_PICKFOLDERS) != 0
         dlg.set_title("win32-blood COM picker")?
         dlg.close()
@@ -70,21 +70,21 @@ test "COM IFileOpenDialog creates, updates FOS_PICKFOLDERS options, sets title, 
 @tag("ffi")
 test "COM IFileOpenDialog Advise/Unadvise with Blood IFileDialogEvents and IFileSaveDialog" {
     provide { std.Unsafe, windows_sys.Ole32, windows_sys.ComVtbl, windows_com_server.ComServerShim } {
-        let hr: i32 = windows_sys.win32.system.com.co_initialize_ex(
+        let hr = windows_sys.win32.system.com.co_initialize_ex(
             .None,
             windows_sys.win32.system.com.COINIT_APARTMENTTHREADED,
         )
         let should_uninit: bool = hr >= 0
 
-        let open_dlg: windows_pickers.ComFileOpenDialog = windows_pickers.ComFileOpenDialog.create()?
-        let events: windows_core.IUnknown = windows_com_server.create_file_dialog_events(77)?
-        let cookie: u32 = open_dlg.advise(events)?
+        let open_dlg = windows_pickers.ComFileOpenDialog.create()?
+        let events = windows_com_server.create_file_dialog_events(77)?
+        let cookie = open_dlg.advise(events)?
         assert cookie != 0
         open_dlg.unadvise(cookie)?
-        let _r_events: u32 = windows_sys.com_release(events)
+        let _r_events = windows_sys.com_release(events)
         open_dlg.close()
 
-        let save_dlg: windows_pickers.ComFileSaveDialog = windows_pickers.ComFileSaveDialog.create()?
+        let save_dlg = windows_pickers.ComFileSaveDialog.create()?
         save_dlg.set_title("win32-blood save picker")?
         save_dlg.close()
 

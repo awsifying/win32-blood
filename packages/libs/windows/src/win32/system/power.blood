@@ -1,9 +1,8 @@
 namespace windows.win32.system.power
 
 pub fn system_power_status() -> windows_sys.win32.system.power.SystemPowerStatus needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let status: windows_sys.win32.system.power.SystemPowerStatus =
-        windows_sys.win32.system.power.SystemPowerStatus {}
-    let ok: i32 = windows_sys.win32.system.power.get_system_power_status(mut status)
+    let status = windows_sys.win32.system.power.SystemPowerStatus {}
+    let ok = windows_sys.win32.system.power.get_system_power_status(mut status)
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("GetSystemPowerStatus")
     }
@@ -11,7 +10,7 @@ pub fn system_power_status() -> windows_sys.win32.system.power.SystemPowerStatus
 }
 
 pub fn set_thread_execution_state(flags: u32) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let prev: u32 = windows_sys.win32.system.power.set_thread_execution_state(flags)
+    let prev = windows_sys.win32.system.power.set_thread_execution_state(flags)
     if prev == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "SetThreadExecutionState" }
     }

@@ -27,8 +27,8 @@ priv fn hex_digit_upper(nibble: u64) -> u8 {
 }
 
 priv fn push_hex_u32_upper(mut out: str, value: u32) {
-    let v: u64 = value.to_u64()
-    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(8)
+    let v = value.to_u64()
+    let buf = std.bytes.Bytes.with_capacity(8)
     buf.push_byte(hex_digit_upper(v >> 28))
     buf.push_byte(hex_digit_upper(v >> 24))
     buf.push_byte(hex_digit_upper(v >> 20))

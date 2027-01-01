@@ -13,8 +13,8 @@ pub fn create_file(
     creation_disposition: u32,
     flags_and_attributes: u32,
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let path_w: Vec<u16> = windows_core.wide.encode_checked(path)?
-    let h: windows_core.Handle = windows_sys.win32.storage.file_system.create_file_w(
+    let path_w = windows_core.wide.encode_checked(path)?
+    let h = windows_sys.win32.storage.file_system.create_file_w(
         path_w.view_of(),
         desired_access,
         share_mode,
@@ -96,15 +96,15 @@ pub fn seek(
 }
 
 pub fn delete_file(path: str) needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let path_w: Vec<u16> = windows_core.wide.encode_checked(path)?
+    let path_w = windows_core.wide.encode_checked(path)?
     if windows_sys.win32.storage.file_system.delete_file_w(path_w.view_of()) == 0 {
         fail windows.win32.foundation.last_error("DeleteFileW")
     }
 }
 
 pub fn file_attributes(path: str) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let path_w: Vec<u16> = windows_core.wide.encode_checked(path)?
-    let attrs: u32 = windows_sys.win32.storage.file_system.get_file_attributes_w(path_w.view_of())
+    let path_w = windows_core.wide.encode_checked(path)?
+    let attrs = windows_sys.win32.storage.file_system.get_file_attributes_w(path_w.view_of())
     if attrs == 0xFFFFFFFF {
         fail windows.win32.foundation.last_error("GetFileAttributesW")
     }
@@ -124,11 +124,9 @@ priv fn decode_find_name(data: windows_sys.win32.storage.file_system.Win32FindDa
 }
 
 pub fn list_dir(pattern: str) -> Vec<DirEntry> needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let pat_w: Vec<u16> = windows_core.wide.encode_checked(pattern)?
-    let data: windows_sys.win32.storage.file_system.Win32FindDataW =
-        windows_sys.win32.storage.file_system.Win32FindDataW {}
-    let h: windows_core.FindFileHandle =
-        windows_sys.win32.storage.file_system.find_first_file_w(pat_w.view_of(), mut data)
+    let pat_w = windows_core.wide.encode_checked(pattern)?
+    let data = windows_sys.win32.storage.file_system.Win32FindDataW {}
+    let h = windows_sys.win32.storage.file_system.find_first_file_w(pat_w.view_of(), mut data)
     if !h.is_valid() {
         fail windows.win32.foundation.last_error("FindFirstFileW")
     }
@@ -144,6 +142,6 @@ pub fn list_dir(pattern: str) -> Vec<DirEntry> needs { windows_sys.Kernel32 } fa
             break
         }
     }
-    let _c: i32 = windows_sys.win32.storage.file_system.find_close(h)
+    let _c = windows_sys.win32.storage.file_system.find_close(h)
     out
 }

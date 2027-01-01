@@ -1,5 +1,5 @@
 Package {
-    name: "win32_sample_pickers"
+    name: "win32-sample-pickers"
     entry: "win32_sample_pickers.main"
     deps: [
         Dep { name: "windows_core" },

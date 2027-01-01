@@ -28,7 +28,7 @@ pub struct Error {
 
 impl std.Show for Error {
     fn show(e: Error, mut out: str) {
-        let name: str = error_name(e.code)
+        let name = error_name(e.code)
         out.push(e.api)
         out.push(" failed with Win32 error ")
         std.text.push_u64(mut out, e.code.to_u64())

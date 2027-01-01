@@ -3,11 +3,10 @@ namespace windows.win32.system.process_status
 pub fn process_memory_info(
     process: windows_core.Handle,
 ) -> windows_sys.win32.system.process_status.ProcessMemoryCounters needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let info: windows_sys.win32.system.process_status.ProcessMemoryCounters =
-        windows_sys.win32.system.process_status.ProcessMemoryCounters {}
+    let info = windows_sys.win32.system.process_status.ProcessMemoryCounters {}
     let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCounters>().to_u32()
     info.cb = cb
-    let ok: i32 = windows_sys.win32.system.process_status.k32_get_process_memory_info(
+    let ok = windows_sys.win32.system.process_status.k32_get_process_memory_info(
         process,
         mut info,
         cb,
@@ -24,11 +23,10 @@ pub fn process_memory_info_ex(
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "K32GetProcessMemoryInfo" }
     }
-    let info: windows_sys.win32.system.process_status.ProcessMemoryCountersEx =
-        windows_sys.win32.system.process_status.ProcessMemoryCountersEx {}
+    let info = windows_sys.win32.system.process_status.ProcessMemoryCountersEx {}
     let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.ProcessMemoryCountersEx>().to_u32()
     info.cb = cb
-    let ok: i32 = windows_sys.win32.system.process_status.k32_get_process_memory_info_ex(
+    let ok = windows_sys.win32.system.process_status.k32_get_process_memory_info_ex(
         process,
         mut info,
         cb,
@@ -41,11 +39,10 @@ pub fn process_memory_info_ex(
 
 pub fn performance_info(
 ) -> windows_sys.win32.system.process_status.PerformanceInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let info: windows_sys.win32.system.process_status.PerformanceInformation =
-        windows_sys.win32.system.process_status.PerformanceInformation {}
+    let info = windows_sys.win32.system.process_status.PerformanceInformation {}
     let cb: u32 = std.mem.size_of<windows_sys.win32.system.process_status.PerformanceInformation>().to_u32()
     info.cb = cb
-    let ok: i32 = windows_sys.win32.system.process_status.k32_get_performance_info(
+    let ok = windows_sys.win32.system.process_status.k32_get_performance_info(
         mut info,
         cb,
     )

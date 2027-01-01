@@ -7,7 +7,7 @@ pub struct Factory {
 
 priv fn create_with_type(factory_type: i32) -> Factory needs { windows_sys.DWrite } fails { windows_core.Error } {
     let raw: u64 = 0
-    let hr: i32 = windows_sys.win32.graphics.direct_write.d_write_create_factory(
+    let hr = windows_sys.win32.graphics.direct_write.d_write_create_factory(
         factory_type,
         windows_sys.win32.graphics.direct_write.IID_ID_WRITE_FACTORY,
         mut raw,
@@ -33,7 +33,7 @@ pub fn Factory.system_font_collection(
     f: Factory,
     check_for_updates: bool,
 ) -> windows_core.IUnknown needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_FACTORY_GET_SYSTEM_FONT_COLLECTION,
     )
@@ -41,7 +41,7 @@ pub fn Factory.system_font_collection(
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteFactory::GetSystemFontCollection" }
     }
     let out_col: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id_write_factory_get_system_font_collection(
+    let hr = windows_sys.ComVtbl.id_write_factory_get_system_font_collection(
         fp,
         f.ptr.raw(),
         mut out_col,
@@ -55,12 +55,12 @@ pub fn Factory.system_font_collection(
 
 pub fn Factory.close(move f: Factory) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !f.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(f.ptr.as_unknown())
+        let _rc = windows_sys.com_release(f.ptr.as_unknown())
     }
 }
 
 /// raw and as_unknown borrow the same COM reference without calling AddRef.
-pub struct TextFormat {
+pub struct Format {
     priv ptr: windows_sys.win32.graphics.direct_write.IdWriteTextFormat
 }
 
@@ -72,18 +72,18 @@ pub fn Factory.create_text_format(
     font_style: i32,
     font_stretch: i32,
     locale: str,
-) -> TextFormat needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+) -> Format needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_FACTORY_CREATE_TEXT_FORMAT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteFactory::CreateTextFormat" }
     }
-    let family_w: Vec<u16> = windows_core.wide.encode_checked(font_family)?
-    let locale_w: Vec<u16> = windows_core.wide.encode_checked(locale)?
+    let family_w = windows_core.wide.encode_checked(font_family)?
+    let locale_w = windows_core.wide.encode_checked(locale)?
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id_write_factory_create_text_format(
+    let hr = windows_sys.ComVtbl.id_write_factory_create_text_format(
         fp,
         f.ptr.raw(),
         family_w.view_of(),
@@ -98,14 +98,14 @@ pub fn Factory.create_text_format(
     if hr < 0 || out_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteFactory::CreateTextFormat" }
     }
-    TextFormat { ptr: windows_sys.win32.graphics.direct_write.IdWriteTextFormat.from_raw(out_raw) }
+    Format { ptr: windows_sys.win32.graphics.direct_write.IdWriteTextFormat.from_raw(out_raw) }
 }
 
 pub fn Factory.create_simple_text_format(
     f: Factory,
     font_family: str,
     font_size: f32,
-) -> TextFormat needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
+) -> Format needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
     f.create_text_format(
         font_family,
         font_size,
@@ -116,45 +116,45 @@ pub fn Factory.create_simple_text_format(
     )?
 }
 
-pub fn TextFormat.raw(tf: TextFormat) -> windows_sys.win32.graphics.direct_write.IdWriteTextFormat { tf.ptr }
-pub fn TextFormat.as_unknown(tf: TextFormat) -> windows_core.IUnknown { tf.ptr.as_unknown() }
+pub fn Format.raw(tf: Format) -> windows_sys.win32.graphics.direct_write.IdWriteTextFormat { tf.ptr }
+pub fn Format.as_unknown(tf: Format) -> windows_core.IUnknown { tf.ptr.as_unknown() }
 
-pub fn TextFormat.set_text_alignment(
-    tf: TextFormat,
+pub fn Format.set_text_alignment(
+    tf: Format,
     alignment: i32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tf.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_FORMAT_SET_TEXT_ALIGNMENT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextFormat::SetTextAlignment" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_format_set_text_alignment(fp, tf.ptr.raw(), alignment)
+    let hr = windows_sys.ComVtbl.id_write_text_format_set_text_alignment(fp, tf.ptr.raw(), alignment)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextFormat::SetTextAlignment" }
     }
 }
 
-pub fn TextFormat.set_paragraph_alignment(
-    tf: TextFormat,
+pub fn Format.set_paragraph_alignment(
+    tf: Format,
     alignment: i32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tf.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_FORMAT_SET_PARAGRAPH_ALIGNMENT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextFormat::SetParagraphAlignment" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_format_set_paragraph_alignment(fp, tf.ptr.raw(), alignment)
+    let hr = windows_sys.ComVtbl.id_write_text_format_set_paragraph_alignment(fp, tf.ptr.raw(), alignment)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextFormat::SetParagraphAlignment" }
     }
 }
 
-pub fn TextFormat.font_size(tf: TextFormat) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Format.font_size(tf: Format) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         tf.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_FORMAT_GET_FONT_SIZE,
     )
@@ -164,52 +164,52 @@ pub fn TextFormat.font_size(tf: TextFormat) -> f32 needs { std.Unsafe, windows_s
     windows_sys.ComVtbl.id_write_text_format_get_font_size(fp, tf.ptr.raw())
 }
 
-pub fn TextFormat.close(move tf: TextFormat) needs { std.Unsafe, windows_sys.ComVtbl } {
+pub fn Format.close(move tf: Format) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !tf.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(tf.ptr.as_unknown())
+        let _rc = windows_sys.com_release(tf.ptr.as_unknown())
     }
 }
 
-pub fn TextFormat.set_word_wrapping(
-    tf: TextFormat,
+pub fn Format.set_word_wrapping(
+    tf: Format,
     wrapping: i32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tf.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_FORMAT_SET_WORD_WRAPPING,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextFormat::SetWordWrapping" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_format_set_word_wrapping(fp, tf.ptr.raw(), wrapping)
+    let hr = windows_sys.ComVtbl.id_write_text_format_set_word_wrapping(fp, tf.ptr.raw(), wrapping)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextFormat::SetWordWrapping" }
     }
 }
 
 /// raw and as_unknown borrow the same COM reference without calling AddRef.
-pub struct TextLayout {
+pub struct Layout {
     priv ptr: windows_sys.win32.graphics.direct_write.IdWriteTextLayout
 }
 
 pub fn Factory.create_text_layout(
     f: Factory,
     text: str,
-    format: TextFormat,
+    format: Format,
     max_width: f32,
     max_height: f32,
-) -> TextLayout needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+) -> Layout needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error, std.Malformed } {
+    let fp = windows_sys.com_vtable_slot(
         f.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_FACTORY_CREATE_TEXT_LAYOUT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteFactory::CreateTextLayout" }
     }
-    let units: Vec<u16> = windows_core.wide.encode_checked(text)?
+    let units = windows_core.wide.encode_checked(text)?
     let text_len: u32 = if units.len() > 0 { (units.len() - 1).to_u32() } else { 0 }
     let out_raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id_write_factory_create_text_layout(
+    let hr = windows_sys.ComVtbl.id_write_factory_create_text_layout(
         fp,
         f.ptr.raw(),
         units.view_of(),
@@ -222,48 +222,48 @@ pub fn Factory.create_text_layout(
     if hr < 0 || out_raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteFactory::CreateTextLayout" }
     }
-    TextLayout { ptr: windows_sys.win32.graphics.direct_write.IdWriteTextLayout.from_raw(out_raw) }
+    Layout { ptr: windows_sys.win32.graphics.direct_write.IdWriteTextLayout.from_raw(out_raw) }
 }
 
-pub fn TextLayout.raw(tl: TextLayout) -> windows_sys.win32.graphics.direct_write.IdWriteTextLayout { tl.ptr }
-pub fn TextLayout.as_unknown(tl: TextLayout) -> windows_core.IUnknown { tl.ptr.as_unknown() }
+pub fn Layout.raw(tl: Layout) -> windows_sys.win32.graphics.direct_write.IdWriteTextLayout { tl.ptr }
+pub fn Layout.as_unknown(tl: Layout) -> windows_core.IUnknown { tl.ptr.as_unknown() }
 
-pub fn TextLayout.set_max_width(
-    tl: TextLayout,
+pub fn Layout.set_max_width(
+    tl: Layout,
     max_width: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tl.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_LAYOUT_SET_MAX_WIDTH,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextLayout::SetMaxWidth" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_layout_set_max_width(fp, tl.ptr.raw(), max_width)
+    let hr = windows_sys.ComVtbl.id_write_text_layout_set_max_width(fp, tl.ptr.raw(), max_width)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextLayout::SetMaxWidth" }
     }
 }
 
-pub fn TextLayout.set_max_height(
-    tl: TextLayout,
+pub fn Layout.set_max_height(
+    tl: Layout,
     max_height: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tl.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_LAYOUT_SET_MAX_HEIGHT,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextLayout::SetMaxHeight" }
     }
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_layout_set_max_height(fp, tl.ptr.raw(), max_height)
+    let hr = windows_sys.ComVtbl.id_write_text_layout_set_max_height(fp, tl.ptr.raw(), max_height)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextLayout::SetMaxHeight" }
     }
 }
 
-pub fn TextLayout.max_width(tl: TextLayout) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Layout.max_width(tl: Layout) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         tl.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_LAYOUT_GET_MAX_WIDTH,
     )
@@ -273,8 +273,8 @@ pub fn TextLayout.max_width(tl: TextLayout) -> f32 needs { std.Unsafe, windows_s
     windows_sys.ComVtbl.id_write_text_layout_get_max_width(fp, tl.ptr.raw())
 }
 
-pub fn TextLayout.max_height(tl: TextLayout) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+pub fn Layout.max_height(tl: Layout) -> f32 needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
+    let fp = windows_sys.com_vtable_slot(
         tl.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_LAYOUT_GET_MAX_HEIGHT,
     )
@@ -284,27 +284,26 @@ pub fn TextLayout.max_height(tl: TextLayout) -> f32 needs { std.Unsafe, windows_
     windows_sys.ComVtbl.id_write_text_layout_get_max_height(fp, tl.ptr.raw())
 }
 
-pub fn TextLayout.metrics(
-    tl: TextLayout,
+pub fn Layout.metrics(
+    tl: Layout,
 ) -> windows_sys.win32.graphics.direct_write.DwriteTextMetrics needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         tl.ptr.raw(),
         windows_sys.win32.graphics.direct_write.VTBL_ID_WRITE_TEXT_LAYOUT_GET_METRICS,
     )
     if fp == 0 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDWriteTextLayout::GetMetrics" }
     }
-    let m: windows_sys.win32.graphics.direct_write.DwriteTextMetrics =
-        windows_sys.win32.graphics.direct_write.DwriteTextMetrics {}
-    let hr: i32 = windows_sys.ComVtbl.id_write_text_layout_get_metrics(fp, tl.ptr.raw(), mut m)
+    let m = windows_sys.win32.graphics.direct_write.DwriteTextMetrics {}
+    let hr = windows_sys.ComVtbl.id_write_text_layout_get_metrics(fp, tl.ptr.raw(), mut m)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDWriteTextLayout::GetMetrics" }
     }
     m
 }
 
-pub fn TextLayout.close(move tl: TextLayout) needs { std.Unsafe, windows_sys.ComVtbl } {
+pub fn Layout.close(move tl: Layout) needs { std.Unsafe, windows_sys.ComVtbl } {
     if !tl.ptr.is_null() {
-        let _rc: u32 = windows_sys.com_release(tl.ptr.as_unknown())
+        let _rc = windows_sys.com_release(tl.ptr.as_unknown())
     }
 }

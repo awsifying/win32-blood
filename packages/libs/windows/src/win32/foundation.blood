@@ -13,7 +13,7 @@ pub fn close_handle(handle: windows_core.Handle) needs { windows_sys.Kernel32 } 
     if !handle.is_valid() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "CloseHandle" }
     }
-    let ok: i32 = windows_sys.win32.foundation.close_handle(handle)
+    let ok = windows_sys.win32.foundation.close_handle(handle)
     if !windows_core.is_true(ok) {
         fail last_error("CloseHandle")
     }
@@ -29,7 +29,7 @@ pub fn format_error(code: u32) -> str needs { windows_sys.Kernel32 } {
     let flags: u32 = windows_sys.win32.system.diagnostics.debug.FORMAT_MESSAGE_FROM_SYSTEM
         | windows_sys.win32.system.diagnostics.debug.FORMAT_MESSAGE_IGNORE_INSERTS
     let buf: Vec<u16> = Vec.filled(FORMAT_MESSAGE_BUFFER_UNITS, 0)
-    let written: u32 = windows_sys.win32.system.diagnostics.debug.format_message_w(
+    let written = windows_sys.win32.system.diagnostics.debug.format_message_w(
         flags,
         .None,
         code,
@@ -41,6 +41,6 @@ pub fn format_error(code: u32) -> str needs { windows_sys.Kernel32 } {
     if written == 0 {
         return windows_core.error_name(code)
     }
-    let decoded: str = windows_core.wide.decode_lossy(buf.view_of()[..written.to_u64()])
+    let decoded = windows_core.wide.decode_lossy(buf.view_of()[..written.to_u64()])
     decoded.trim()
 }

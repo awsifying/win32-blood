@@ -4,7 +4,7 @@ pub fn create_device(
     dxgi_device_raw: u64,
 ) -> windows_sys.win32.graphics.direct_composition.IdCompositionDevice needs { windows_sys.DComp } fails { windows_core.Error } {
     let raw: u64 = 0
-    let hr: i32 = windows_sys.win32.graphics.direct_composition.d_composition_create_device(
+    let hr = windows_sys.win32.graphics.direct_composition.d_composition_create_device(
         dxgi_device_raw,
         windows_sys.win32.graphics.direct_composition.IID_ID_COMPOSITION_DEVICE,
         mut raw,
@@ -18,11 +18,11 @@ pub fn create_device(
 pub fn commit(
     dev: windows_sys.win32.graphics.direct_composition.IdCompositionDevice,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_DEVICE_COMMIT,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_device_commit(fp, dev.raw())
+    let hr = windows_sys.ComVtbl.id_composition_device_commit(fp, dev.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionDevice::Commit" }
     }
@@ -36,12 +36,12 @@ pub fn create_target_for_hwnd(
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IDCompositionDevice::CreateTargetForHwnd" }
     }
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_DEVICE_CREATE_TARGET_FOR_HWND,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id_composition_device_create_target_for_hwnd(
+    let hr = windows_sys.ComVtbl.id_composition_device_create_target_for_hwnd(
         fp,
         dev.raw(),
         hwnd,
@@ -57,12 +57,12 @@ pub fn create_target_for_hwnd(
 pub fn create_visual(
     dev: windows_sys.win32.graphics.direct_composition.IdCompositionDevice,
 ) -> windows_sys.win32.graphics.direct_composition.IdCompositionVisual needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         dev.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_DEVICE_CREATE_VISUAL,
     )
     let raw: u64 = 0
-    let hr: i32 = windows_sys.ComVtbl.id_composition_device_create_visual(fp, dev.raw(), mut raw)
+    let hr = windows_sys.ComVtbl.id_composition_device_create_visual(fp, dev.raw(), mut raw)
     if hr < 0 || raw == 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionDevice::CreateVisual" }
     }
@@ -73,11 +73,11 @@ pub fn target_set_root(
     target: windows_sys.win32.graphics.direct_composition.IdCompositionTarget,
     visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         target.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_TARGET_SET_ROOT,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_target_set_root(fp, target.raw(), visual.raw())
+    let hr = windows_sys.ComVtbl.id_composition_target_set_root(fp, target.raw(), visual.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionTarget::SetRoot" }
     }
@@ -87,11 +87,11 @@ pub fn visual_set_offset_x(
     visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual,
     offset_x: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         visual.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_VISUAL_SET_OFFSET_X,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_visual_set_offset_x(fp, visual.raw(), offset_x)
+    let hr = windows_sys.ComVtbl.id_composition_visual_set_offset_x(fp, visual.raw(), offset_x)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionVisual::SetOffsetX" }
     }
@@ -101,11 +101,11 @@ pub fn visual_set_offset_y(
     visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual,
     offset_y: f32,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         visual.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_VISUAL_SET_OFFSET_Y,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_visual_set_offset_y(fp, visual.raw(), offset_y)
+    let hr = windows_sys.ComVtbl.id_composition_visual_set_offset_y(fp, visual.raw(), offset_y)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionVisual::SetOffsetY" }
     }
@@ -115,11 +115,11 @@ pub fn visual_set_content(
     visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual,
     content: windows_core.IUnknown,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         visual.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_VISUAL_SET_CONTENT,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_visual_set_content(fp, visual.raw(), content)
+    let hr = windows_sys.ComVtbl.id_composition_visual_set_content(fp, visual.raw(), content)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionVisual::SetContent" }
     }
@@ -131,11 +131,11 @@ pub fn visual_add_visual(
     insert_above: bool,
     reference_visual_raw: u64,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         visual.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_VISUAL_ADD_VISUAL,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_visual_add_visual(
+    let hr = windows_sys.ComVtbl.id_composition_visual_add_visual(
         fp,
         visual.raw(),
         child.raw(),
@@ -150,11 +150,11 @@ pub fn visual_add_visual(
 pub fn visual_remove_all_visuals(
     visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual,
 ) needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         visual.raw(),
         windows_sys.win32.graphics.direct_composition.VTBL_ID_COMPOSITION_VISUAL_REMOVE_ALL_VISUALS,
     )
-    let hr: i32 = windows_sys.ComVtbl.id_composition_visual_remove_all_visuals(fp, visual.raw())
+    let hr = windows_sys.ComVtbl.id_composition_visual_remove_all_visuals(fp, visual.raw())
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IDCompositionVisual::RemoveAllVisuals" }
     }

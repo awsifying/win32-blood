@@ -1,7 +1,7 @@
 namespace windows.win32.ui.input.keyboard_and_mouse
 
 pub fn is_key_down(virtual_key: u16) -> bool needs { windows_sys.User32 } {
-    let state: i16 = windows_sys.win32.ui.input.keyboard_and_mouse.get_async_key_state(virtual_key.to_i32())
+    let state = windows_sys.win32.ui.input.keyboard_and_mouse.get_async_key_state(virtual_key.to_i32())
     state < 0
 }
 
@@ -12,7 +12,7 @@ pub fn register_hot_key(
     modifiers: u32,
     vk: u32,
 ) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let ok: i32 = windows_sys.win32.ui.input.keyboard_and_mouse.register_hot_key(
+    let ok = windows_sys.win32.ui.input.keyboard_and_mouse.register_hot_key(
         hwnd,
         id,
         modifiers,
@@ -28,7 +28,7 @@ pub fn unregister_hot_key(
     hwnd: windows_core.Hwnd,
     id: i32,
 ) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let ok: i32 = windows_sys.win32.ui.input.keyboard_and_mouse.unregister_hot_key(hwnd, id)
+    let ok = windows_sys.win32.ui.input.keyboard_and_mouse.unregister_hot_key(hwnd, id)
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("UnregisterHotKey")
     }

@@ -12,7 +12,7 @@ pub fn shell_execute(
         .Some(s) => windows_core.wide.encode_checked(s)?,
         .None => Vec.new(),
     }
-    let file_w: Vec<u16> = windows_core.wide.encode_checked(file)?
+    let file_w = windows_core.wide.encode_checked(file)?
     let params_w: Vec<u16> = match parameters {
         .Some(s) => windows_core.wide.encode_checked(s)?,
         .None => Vec.new(),
@@ -24,7 +24,7 @@ pub fn shell_execute(
     let op_opt: Option<[u16]> = if op_w.len() > 0 { .Some(op_w.view_of()) } else { .None }
     let params_opt: Option<[u16]> = if params_w.len() > 0 { .Some(params_w.view_of()) } else { .None }
     let dir_opt: Option<[u16]> = if dir_w.len() > 0 { .Some(dir_w.view_of()) } else { .None }
-    let res: windows_core.Hinstance = windows_sys.win32.ui.shell.shell_execute_w(
+    let res = windows_sys.win32.ui.shell.shell_execute_w(
         hwnd,
         op_opt,
         file_w.view_of(),
@@ -51,7 +51,7 @@ priv fn fill_notify_tip(
     mut data: windows_sys.win32.ui.shell.NotifyIconDataW,
     tip: str,
 ) fails { std.Malformed } {
-    let tip_w: Vec<u16> = windows_core.wide.encode_checked(tip)?
+    let tip_w = windows_core.wide.encode_checked(tip)?
     let limit: u64 = if tip_w.len() < 127 { tip_w.len() } else { 127 }
     for i in 0..limit {
         data.sz_tip[i] = tip_w[i]
@@ -70,7 +70,7 @@ pub fn TrayIcon.add(
     if !t.icon.is_null() {
         flags = flags | windows_sys.win32.ui.shell.NIF_ICON
     }
-    let data: windows_sys.win32.ui.shell.NotifyIconDataW =
+    let data =
         windows_sys.win32.ui.shell.NotifyIconDataW {
             cb_size: std.mem.size_of<windows_sys.win32.ui.shell.NotifyIconDataW>().to_u32(),
             h_wnd: t.hwnd,
@@ -80,7 +80,7 @@ pub fn TrayIcon.add(
             h_icon: t.icon,
         }
     fill_notify_tip(mut data, tip)?
-    let ok: i32 = windows_sys.win32.ui.shell.shell_notify_icon_w(
+    let ok = windows_sys.win32.ui.shell.shell_notify_icon_w(
         windows_sys.win32.ui.shell.NIM_ADD,
         mut data,
     )
@@ -93,7 +93,7 @@ pub fn TrayIcon.modify_tip(
     t: TrayIcon,
     tip: str,
 ) needs { windows_sys.Shell32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let data: windows_sys.win32.ui.shell.NotifyIconDataW =
+    let data =
         windows_sys.win32.ui.shell.NotifyIconDataW {
             cb_size: std.mem.size_of<windows_sys.win32.ui.shell.NotifyIconDataW>().to_u32(),
             h_wnd: t.hwnd,
@@ -101,7 +101,7 @@ pub fn TrayIcon.modify_tip(
             u_flags: windows_sys.win32.ui.shell.NIF_TIP,
         }
     fill_notify_tip(mut data, tip)?
-    let ok: i32 = windows_sys.win32.ui.shell.shell_notify_icon_w(
+    let ok = windows_sys.win32.ui.shell.shell_notify_icon_w(
         windows_sys.win32.ui.shell.NIM_MODIFY,
         mut data,
     )
@@ -113,13 +113,13 @@ pub fn TrayIcon.modify_tip(
 pub fn TrayIcon.remove(
     t: TrayIcon,
 ) needs { windows_sys.Shell32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let data: windows_sys.win32.ui.shell.NotifyIconDataW =
+    let data =
         windows_sys.win32.ui.shell.NotifyIconDataW {
             cb_size: std.mem.size_of<windows_sys.win32.ui.shell.NotifyIconDataW>().to_u32(),
             h_wnd: t.hwnd,
             u_id: t.id,
         }
-    let ok: i32 = windows_sys.win32.ui.shell.shell_notify_icon_w(
+    let ok = windows_sys.win32.ui.shell.shell_notify_icon_w(
         windows_sys.win32.ui.shell.NIM_DELETE,
         mut data,
     )
@@ -135,7 +135,7 @@ pub fn shell_item_display_name(
     if item.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "IShellItem::GetDisplayName" }
     }
-    let fp: u64 = windows_sys.com_vtable_slot(
+    let fp = windows_sys.com_vtable_slot(
         item.raw(),
         windows_sys.win32.ui.shell.VTBL_I_SHELL_ITEM_GET_DISPLAY_NAME,
     )
@@ -152,14 +152,14 @@ pub fn shell_item_display_name(
         .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
     }
     defer {
-        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _freed = windows_sys.win32.system.memory.virtual_free(
             .Some(slot_buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
         )
     }
     let out_ptr: std.ffi.Ptr<u64> = std.ffi.Ptr.from_raw<u64>(slot_buf.raw())
-    let hr: i32 = windows_sys.ComVtbl.i_shell_item_get_display_name(
+    let hr = windows_sys.ComVtbl.i_shell_item_get_display_name(
         fp,
         item.raw(),
         sigdn,
@@ -168,7 +168,7 @@ pub fn shell_item_display_name(
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "IShellItem::GetDisplayName" }
     }
-    let str_raw: u64 = out_ptr.read()
+    let str_raw = out_ptr.read()
     if str_raw == 0 {
         return ""
     }
@@ -178,7 +178,7 @@ pub fn shell_item_display_name(
     let wide_ptr: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(str_raw)
     let units: Vec<u16> = Vec.new()
     for i in 0..MAX_SHELL_ITEM_NAME_UNITS {
-        let u: u16 = wide_ptr.read_at(i)
+        let u = wide_ptr.read_at(i)
         if u == 0 {
             break
         }
@@ -189,7 +189,7 @@ pub fn shell_item_display_name(
 
 pub fn user_notification_state() -> i32 needs { windows_sys.Shell32 } fails { windows_core.Error } {
     let state: i32 = 0
-    let hr: i32 = windows_sys.win32.ui.shell.sh_query_user_notification_state(mut state)
+    let hr = windows_sys.win32.ui.shell.sh_query_user_notification_state(mut state)
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "SHQueryUserNotificationState" }
     }
@@ -202,10 +202,10 @@ pub fn file_info(
     file_attributes: u32,
     flags: u32,
 ) -> windows_sys.win32.ui.shell.Shfileinfow needs { windows_sys.Shell32 } fails { windows_core.Error, std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
-    let info: windows_sys.win32.ui.shell.Shfileinfow = windows_sys.win32.ui.shell.Shfileinfow {}
+    let wide = windows_core.wide.encode_checked(path)?
+    let info = windows_sys.win32.ui.shell.Shfileinfow {}
     let cb: u32 = std.mem.size_of<windows_sys.win32.ui.shell.Shfileinfow>().to_u32()
-    let rc: u64 = windows_sys.win32.ui.shell.sh_get_file_info_w(
+    let rc = windows_sys.win32.ui.shell.sh_get_file_info_w(
         wide.view_of(),
         file_attributes,
         mut info,
@@ -221,6 +221,6 @@ pub fn file_info(
 pub fn extract_icon_count(
     path: str,
 ) -> u32 needs { windows_sys.Shell32 } fails { std.Malformed } {
-    let wide: Vec<u16> = windows_core.wide.encode_checked(path)?
+    let wide = windows_core.wide.encode_checked(path)?
     windows_sys.win32.ui.shell.extract_icon_ex_w(wide.view_of(), -1, .None, .None, 0)
 }

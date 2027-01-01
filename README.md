@@ -127,7 +127,7 @@ Lightweight subsets of `windows_sys` (**0 lines of C** each) — pull only the d
 | [windows_sys_gfx](packages/libs/sys_gfx/readme.md) | `14` mods, `29` fns, `52` COM, `10` libs (`7` `/DELAYLOAD`) — D3D11/12, D2D1, DWrite, DComp, DXGI, WIC, OpenGL. |
 | [windows_sys_media](packages/libs/sys_media/readme.md) | `5` mods, `31` fns, `5` COM, `6` libs (`3` `/DELAYLOAD`) — Media Foundation, WASAPI, WinMM, WinRT, XInput. |
 
-**Tools &amp; Samples:** [bindgen](packages/tools/bindgen/readme.md) · [vendor/win32json](vendor/win32json/) · [win32_sample_basic](packages/samples/basic/src/main.blood) · [win32_sample_pickers](packages/samples/pickers/src/main.blood) · [win32_sample_demo](packages/samples/demo/src/main.blood)
+**Tools &amp; Samples:** [bindgen](packages/tools/bindgen/readme.md) · [vendor/win32json](vendor/win32json/) · [win32-sample-basic](packages/samples/basic/src/main.blood) · [win32-sample-pickers](packages/samples/pickers/src/main.blood) · [win32-sample-demo](packages/samples/demo/src/main.blood)
 
 ## Adding APIs
 

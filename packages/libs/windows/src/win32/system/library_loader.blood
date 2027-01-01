@@ -5,7 +5,7 @@ const MAX_PATH_GROW_UNITS: u64 = 32768
 pub fn module_handle(name: Option<str>) -> windows_core.Hinstance needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let module: windows_core.Hinstance = match name {
         .Some(text) => {
-            let wide: Vec<u16> = windows_core.wide.encode(text)
+            let wide = windows_core.wide.encode(text)
             windows_sys.win32.system.library_loader.get_module_handle_w(.Some(wide.view_of()))
         }
         .None => windows_sys.win32.system.library_loader.get_module_handle_w(.None)
@@ -22,7 +22,7 @@ pub fn module_file_name(module: windows_core.Hinstance) -> str needs { windows_s
             fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetModuleFileNameW" }
         }
         let buf: Vec<u16> = Vec.filled(cap, 0)
-        let written: u32 = windows_sys.win32.system.library_loader.get_module_file_name_w(
+        let written = windows_sys.win32.system.library_loader.get_module_file_name_w(
             module,
             mut buf.items.slice_mut(0, cap),
             cap.to_u32(),
@@ -47,8 +47,8 @@ pub fn Library.load(dll_name: str) -> Library needs { windows_sys.Kernel32 } fai
     if dll_name.len() == 0 {
         fail std.Malformed { at: 0 }
     }
-    let wide: Vec<u16> = windows_core.wide.encode_checked(dll_name)?
-    let handle: windows_core.Hinstance = windows_sys.win32.system.library_loader.load_library_w(wide.view_of())
+    let wide = windows_core.wide.encode_checked(dll_name)?
+    let handle = windows_sys.win32.system.library_loader.load_library_w(wide.view_of())
     if handle.is_null() {
         fail windows.win32.foundation.last_error("LoadLibraryW")
     }
@@ -59,8 +59,8 @@ pub fn Library.loaded(dll_name: str) -> Library needs { windows_sys.Kernel32 } f
     if dll_name.len() == 0 {
         fail std.Malformed { at: 0 }
     }
-    let wide: Vec<u16> = windows_core.wide.encode_checked(dll_name)?
-    let handle: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(.Some(wide.view_of()))
+    let wide = windows_core.wide.encode_checked(dll_name)?
+    let handle = windows_sys.win32.system.library_loader.get_module_handle_w(.Some(wide.view_of()))
     if handle.is_null() {
         fail windows.win32.foundation.last_error("GetModuleHandleW")
     }
@@ -75,7 +75,7 @@ pub fn Library.symbol(lib: Library, proc_name: str) -> u64 needs { windows_sys.K
         fail std.Malformed { at: 0 }
     }
     let addr: u64 = provide { std.mem.Arena } {
-        let cstr: std.ffi.CStr = std.ffi.CStr.from_str(proc_name)?
+        let cstr = std.ffi.CStr.from_str(proc_name)?
         windows_sys.win32.system.library_loader.get_proc_address(lib.handle, cstr)
     }
     if addr == 0 {
@@ -88,7 +88,7 @@ pub fn Library.symbol_cstr(lib: Library, proc_name: std.ffi.CStr) -> u64 needs {
     if lib.handle.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetProcAddress" }
     }
-    let addr: u64 = windows_sys.win32.system.library_loader.get_proc_address(lib.handle, proc_name)
+    let addr = windows_sys.win32.system.library_loader.get_proc_address(lib.handle, proc_name)
     if addr == 0 {
         fail windows.win32.foundation.last_error("GetProcAddress")
     }
@@ -101,7 +101,7 @@ pub fn Library.is_loaded(lib: Library) -> bool { !lib.handle.is_null() }
 
 pub fn Library.close(move lib: Library) needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     if lib.owned && !lib.handle.is_null() {
-        let ok: i32 = windows_sys.win32.system.library_loader.free_library(lib.handle)
+        let ok = windows_sys.win32.system.library_loader.free_library(lib.handle)
         if ok == 0 {
             fail windows.win32.foundation.last_error("FreeLibrary")
         }
@@ -109,6 +109,6 @@ pub fn Library.close(move lib: Library) needs { windows_sys.Kernel32 } fails { w
 }
 
 pub fn resolve(dll_name: str, proc_name: str) -> u64 needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let lib: Library = Library.loaded(dll_name)?
+    let lib = Library.loaded(dll_name)?
     lib.symbol(proc_name)?
 }

@@ -4,9 +4,9 @@ namespace windows.smoke_tests
 @tag("ffi")
 test "process id, thread id, and tick count are non-zero" {
     provide { windows_sys.Kernel32 } {
-        let pid: u32 = windows.win32.system.threading.current_process_id()
-        let tid: u32 = windows.win32.system.threading.current_thread_id()
-        let ticks: u64 = windows.win32.system.system_information.tick_count_ms()
+        let pid = windows.win32.system.threading.current_process_id()
+        let tid = windows.win32.system.threading.current_thread_id()
+        let ticks = windows.win32.system.system_information.tick_count_ms()
         assert pid > 0
         assert tid > 0
         assert ticks > 0
@@ -17,9 +17,9 @@ test "process id, thread id, and tick count are non-zero" {
 @tag("ffi")
 test "performance frequency and counter are positive and monotonic" {
     provide { windows_sys.Kernel32 } {
-        let freq: i64 = windows.win32.system.performance.performance_frequency()?
-        let t1: i64 = windows.win32.system.performance.performance_counter()?
-        let t2: i64 = windows.win32.system.performance.performance_counter()?
+        let freq = windows.win32.system.performance.performance_frequency()?
+        let t1 = windows.win32.system.performance.performance_counter()?
+        let t2 = windows.win32.system.performance.performance_counter()?
         assert freq > 0
         assert t1 > 0
         assert t2 >= t1
@@ -30,9 +30,9 @@ test "performance frequency and counter are positive and monotonic" {
 @tag("ffi")
 test "module_handle and module_file_name return current executable path" {
     provide { windows_sys.Kernel32 } {
-        let h: windows_core.Hinstance = windows.win32.system.library_loader.module_handle(.None)?
+        let h = windows.win32.system.library_loader.module_handle(.None)?
         assert !h.is_null()
-        let path: str = windows.win32.system.library_loader.module_file_name(h)?
+        let path = windows.win32.system.library_loader.module_file_name(h)?
         assert path.len() > 0
     }
 }
@@ -41,7 +41,7 @@ test "module_handle and module_file_name return current executable path" {
 @tag("ffi")
 test "format_error returns system message for ERROR_ACCESS_DENIED" {
     provide { windows_sys.Kernel32 } {
-        let msg: str = windows.win32.foundation.format_error(windows_core.ERROR_ACCESS_DENIED)
+        let msg = windows.win32.foundation.format_error(windows_core.ERROR_ACCESS_DENIED)
         assert msg.len() > 0
         assert msg != "UNKNOWN_WIN32_ERROR"
     }
@@ -51,9 +51,8 @@ test "format_error returns system message for ERROR_ACCESS_DENIED" {
 @tag("ffi")
 test "list_processes includes current process id" {
     provide { windows_sys.Kernel32 } {
-        let self_pid: u32 = windows.win32.system.threading.current_process_id()
-        let procs: Vec<windows.win32.system.diagnostics.tool_help.ProcessInfo> =
-            windows.win32.system.diagnostics.tool_help.list_processes()?
+        let self_pid = windows.win32.system.threading.current_process_id()
+        let procs = windows.win32.system.diagnostics.tool_help.list_processes()?
         assert procs.len() > 0
         let found: bool = loop (i: u64 = 0) {
             if i >= procs.len() { break false }
@@ -68,10 +67,10 @@ test "list_processes includes current process id" {
 @tag("ffi")
 test "system_metrics returns positive primary screen dimensions" {
     provide { windows_sys.User32 } {
-        let w: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+        let w = windows.win32.ui.windows_and_messaging.system_metrics(
             windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
         )
-        let h: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
+        let h = windows.win32.ui.windows_and_messaging.system_metrics(
             windows_sys.win32.ui.windows_and_messaging.SM_CYSCREEN,
         )
         assert w > 0
@@ -105,7 +104,7 @@ test "close_handle rejects null and invalid handle sentinels" {
 @tag("ffi")
 test "co_initialize_ex and co_uninitialize succeed for multithreaded apartment" {
     provide { windows_sys.Ole32 } {
-        let hr: windows_core.Hresult = windows.win32.system.com.co_initialize_ex(
+        let hr = windows.win32.system.com.co_initialize_ex(
             windows_sys.win32.system.com.COINIT_MULTITHREADED,
         )
         assert hr.is_ok() || hr.raw() == -2147417850
@@ -119,14 +118,12 @@ test "co_initialize_ex and co_uninitialize succeed for multithreaded apartment" 
 @tag("ffi")
 test "DXGI factory enumerates adapter 0 with non-empty description" {
     provide { std.Unsafe, windows_sys.Dxgi, windows_sys.ComVtbl } {
-        let factory: windows_sys.win32.graphics.dxgi.IdxgiFactory =
-            windows.win32.graphics.dxgi.create_factory()?
-        let adapter: windows_sys.win32.graphics.dxgi.IdxgiAdapter =
-            windows.win32.graphics.dxgi.enum_adapter(factory, 0)?
-        let desc: str = windows.win32.graphics.dxgi.adapter_description(adapter)?
+        let factory = windows.win32.graphics.dxgi.create_factory()?
+        let adapter = windows.win32.graphics.dxgi.enum_adapter(factory, 0)?
+        let desc = windows.win32.graphics.dxgi.adapter_description(adapter)?
         assert desc.len() > 0
-        let _r1: u32 = windows_sys.com_release(adapter.as_unknown())
-        let _r2: u32 = windows_sys.com_release(factory.as_unknown())
+        let _r1 = windows_sys.com_release(adapter.as_unknown())
+        let _r2 = windows_sys.com_release(factory.as_unknown())
     }
 }
 
@@ -134,9 +131,9 @@ test "DXGI factory enumerates adapter 0 with non-empty description" {
 @tag("ffi")
 test "Win32 FileSystem create, write, size, seek, read, attributes, and delete" {
     provide { windows_sys.Kernel32 } {
-        let pid: u32 = windows_sys.win32.system.threading.get_current_process_id()
-        let path_w: Vec<u16> = windows_core.wide.encode_checked("build\\win32_fs_test_$pid.tmp")?
-        let h: windows_core.Handle = windows_sys.win32.storage.file_system.create_file_w(
+        let pid = windows_sys.win32.system.threading.get_current_process_id()
+        let path_w = windows_core.wide.encode_checked("build\\win32_fs_test_$pid.tmp")?
+        let h = windows_sys.win32.storage.file_system.create_file_w(
             path_w.view_of(),
             windows_sys.win32.storage.file_system.FILE_GENERIC_READ
                 | windows_sys.win32.storage.file_system.FILE_GENERIC_WRITE,
@@ -176,7 +173,7 @@ test "Win32 FileSystem create, write, size, seek, read, attributes, and delete" 
         assert read == 5 && buf[0] == 66 && buf[4] == 100
         assert windows_sys.win32.foundation.close_handle(h) != 0
 
-        let attrs: u32 = windows_sys.win32.storage.file_system.get_file_attributes_w(path_w.view_of())
+        let attrs = windows_sys.win32.storage.file_system.get_file_attributes_w(path_w.view_of())
         assert attrs != 0xFFFFFFFF
         assert windows_sys.win32.storage.file_system.delete_file_w(path_w.view_of()) != 0
     }
@@ -186,12 +183,11 @@ test "Win32 FileSystem create, write, size, seek, read, attributes, and delete" 
 @tag("ffi")
 test "WinSock WSAStartup, htons, TCP socket open/close, and WSACleanup" {
     provide { windows_sys.Ws2_32 } {
-        let wsa: windows_sys.win32.networking.win_sock.WsaData =
-            windows_sys.win32.networking.win_sock.WsaData {}
+        let wsa = windows_sys.win32.networking.win_sock.WsaData {}
         assert windows_sys.win32.networking.win_sock.wsa_startup(0x0202, mut wsa) == 0
         assert windows_sys.win32.networking.win_sock.htons(8080) == 0x901F
 
-        let sock: windows_core.Socket = windows_sys.win32.networking.win_sock.socket(
+        let sock = windows_sys.win32.networking.win_sock.socket(
             windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
             windows_sys.win32.networking.win_sock.SOCK_STREAM.to_i32(),
             windows_sys.win32.networking.win_sock.IPPROTO_TCP,
@@ -206,13 +202,13 @@ test "WinSock WSAStartup, htons, TCP socket open/close, and WSACleanup" {
 @tag("ffi")
 test "GDI stock object, memory DC, and compatible bitmap round-trip" {
     provide { windows_sys.Gdi32 } {
-        let brush: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.get_stock_object(
+        let brush = windows_sys.win32.graphics.gdi.get_stock_object(
             windows_sys.win32.graphics.gdi.WHITE_BRUSH,
         )
         assert !brush.is_null()
-        let dc: windows_core.Hdc = windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
+        let dc = windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
         assert !dc.is_null()
-        let bmp: windows_core.Hbitmap = windows_sys.win32.graphics.gdi.create_compatible_bitmap(dc, 16, 16)
+        let bmp = windows_sys.win32.graphics.gdi.create_compatible_bitmap(dc, 16, 16)
         assert !bmp.is_null()
         assert windows_sys.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(bmp.raw())) != 0
         assert windows_sys.win32.graphics.gdi.delete_dc(dc) != 0
@@ -225,7 +221,7 @@ test "Raw Input device count and INPUT layout" {
     provide { windows_sys.User32 } {
         assert std.mem.size_of<windows_sys.win32.ui.input.keyboard_and_mouse.Input>() == 40
         let count: u32 = 0
-        let rc: u32 = windows_sys.win32.ui.input.get_raw_input_device_list(.None, mut count, 16)
+        let rc = windows_sys.win32.ui.input.get_raw_input_device_list(.None, mut count, 16)
         assert rc == 0
     }
 }
@@ -234,13 +230,13 @@ test "Raw Input device count and INPUT layout" {
 @tag("ffi")
 test "Debug and OpenThread APIs work on current process/thread" {
     provide { windows_sys.Kernel32 } {
-        let _dbg: i32 = windows_sys.win32.system.diagnostics.debug.is_debugger_present()
+        let _dbg = windows_sys.win32.system.diagnostics.debug.is_debugger_present()
         let remote_dbg: i32 = 0
-        let proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
+        let proc = windows_sys.win32.system.threading.get_current_process()
         assert windows_sys.win32.system.diagnostics.debug.check_remote_debugger_present(proc, mut remote_dbg) != 0
 
-        let tid: u32 = windows_sys.win32.system.threading.get_current_thread_id()
-        let th: windows_core.Handle = windows_sys.win32.system.threading.open_thread(
+        let tid = windows_sys.win32.system.threading.get_current_thread_id()
+        let th = windows_sys.win32.system.threading.open_thread(
             windows_sys.win32.system.threading.THREAD_QUERY_INFORMATION,
             0,
             tid,
@@ -254,16 +250,14 @@ test "Debug and OpenThread APIs work on current process/thread" {
 @tag("ffi")
 test "WinSock loopback TCP resolve, bind, listen, connect, accept, send, recv" {
     provide { std.Unsafe, windows_sys.Ws2_32 } {
-        let _wsa: windows_sys.win32.networking.win_sock.WsaData =
-            windows.win32.networking.win_sock.wsa_startup()?
+        let _wsa = windows.win32.networking.win_sock.wsa_startup()?
 
-        let resolved: Vec<windows_sys.win32.networking.win_sock.SockAddrIn> =
-            windows.win32.networking.win_sock.resolve_v4("127.0.0.1", "80")?
+        let resolved = windows.win32.networking.win_sock.resolve_v4("127.0.0.1", "80")?
         assert resolved.len() > 0
         assert resolved[0].sin_addr == windows.win32.networking.win_sock.ipv4_addr(127, 0, 0, 1)
 
-        let listener: windows_core.Socket = windows.win32.networking.win_sock.socket_tcp_v4()?
-        let bind_addr: windows_sys.win32.networking.win_sock.SockAddrIn =
+        let listener = windows.win32.networking.win_sock.socket_tcp_v4()?
+        let bind_addr =
             windows_sys.win32.networking.win_sock.SockAddrIn {
                 sin_family: windows_sys.win32.networking.win_sock.AF_INET,
                 sin_port: 0,
@@ -271,12 +265,11 @@ test "WinSock loopback TCP resolve, bind, listen, connect, accept, send, recv" {
                 sin_zero: [0; 8],
             }
         windows.win32.networking.win_sock.bind_v4(listener, bind_addr)?
-        let bound: windows_sys.win32.networking.win_sock.SockAddrIn =
-            windows.win32.networking.win_sock.local_addr_v4(listener)?
+        let bound = windows.win32.networking.win_sock.local_addr_v4(listener)?
         assert bound.sin_port != 0
         windows.win32.networking.win_sock.listen(listener, 1)?
 
-        let client: windows_core.Socket = windows.win32.networking.win_sock.socket_tcp_v4()?
+        let client = windows.win32.networking.win_sock.socket_tcp_v4()?
         windows.win32.networking.win_sock.connect_v4(client, bound)?
         let (server, _peer) = windows.win32.networking.win_sock.accept_v4(listener)?
 
@@ -303,26 +296,25 @@ test "WinSock loopback TCP resolve, bind, listen, connect, accept, send, recv" {
 @tag("ffi")
 test "GDI safe wrapper fills rect, draws text, bit_blt copies, and reads pixel" {
     provide { windows_sys.Gdi32, windows_sys.User32, windows_sys.Kernel32 } {
-        let src_dc: windows_core.Hdc = windows.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())?
-        let dst_dc: windows_core.Hdc = windows.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())?
-        let src_bmp: windows_core.Hbitmap = windows.win32.graphics.gdi.create_compatible_bitmap(src_dc, 32, 32)?
-        let dst_bmp: windows_core.Hbitmap = windows.win32.graphics.gdi.create_compatible_bitmap(dst_dc, 32, 32)?
+        let src_dc = windows.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())?
+        let dst_dc = windows.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())?
+        let src_bmp = windows.win32.graphics.gdi.create_compatible_bitmap(src_dc, 32, 32)?
+        let dst_bmp = windows.win32.graphics.gdi.create_compatible_bitmap(dst_dc, 32, 32)?
 
-        let old_src: windows_core.Hgdiobj =
+        let old_src =
             windows.win32.graphics.gdi.select_object(src_dc, windows_core.Hgdiobj.from_raw(src_bmp.raw()))?
-        let old_dst: windows_core.Hgdiobj =
+        let old_dst =
             windows.win32.graphics.gdi.select_object(dst_dc, windows_core.Hgdiobj.from_raw(dst_bmp.raw()))?
 
-        let white: u32 = windows.win32.graphics.gdi.rgb(255, 255, 255)
-        let brush: windows_core.Hbrush = windows.win32.graphics.gdi.create_solid_brush(white)?
-        let rc: windows_sys.win32.foundation.Rect =
-            windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 32, bottom: 32 }
+        let white = windows.win32.graphics.gdi.rgb(255, 255, 255)
+        let brush = windows.win32.graphics.gdi.create_solid_brush(white)?
+        let rc = windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 32, bottom: 32 }
         windows.win32.graphics.gdi.fill_rect(src_dc, rc, brush)?
-        let _prev_bk: i32 = windows.win32.graphics.gdi.set_bk_mode(
+        let _prev_bk = windows.win32.graphics.gdi.set_bk_mode(
             src_dc,
             windows_sys.win32.graphics.gdi.TRANSPARENT,
         )?
-        let _prev_fg: u32 = windows.win32.graphics.gdi.set_text_color(
+        let _prev_fg = windows.win32.graphics.gdi.set_text_color(
             src_dc,
             windows.win32.graphics.gdi.rgb(0, 0, 0),
         )?
@@ -338,11 +330,11 @@ test "GDI safe wrapper fills rect, draws text, bit_blt copies, and reads pixel" 
             0,
             windows_sys.win32.graphics.gdi.SRCCOPY,
         )?
-        let px: u32 = windows.win32.graphics.gdi.get_pixel(dst_dc, 30, 30)
+        let px = windows.win32.graphics.gdi.get_pixel(dst_dc, 30, 30)
         assert px != 0xFFFFFFFF
 
-        let _r1: windows_core.Hgdiobj = windows.win32.graphics.gdi.select_object(src_dc, old_src)?
-        let _r2: windows_core.Hgdiobj = windows.win32.graphics.gdi.select_object(dst_dc, old_dst)?
+        let _r1 = windows.win32.graphics.gdi.select_object(src_dc, old_src)?
+        let _r2 = windows.win32.graphics.gdi.select_object(dst_dc, old_dst)?
         windows.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(brush.raw()))?
         windows.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(src_bmp.raw()))?
         windows.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(dst_bmp.raw()))?
@@ -355,9 +347,9 @@ test "GDI safe wrapper fills rect, draws text, bit_blt copies, and reads pixel" 
 @tag("ffi")
 test "Safe FileSystem wrapper create, write, size, seek, read, attributes, list_dir, delete" {
     provide { windows_sys.Kernel32 } {
-        let pid: u32 = windows.win32.system.threading.current_process_id()
+        let pid = windows.win32.system.threading.current_process_id()
         let path: str = "build\\win32_safe_fs_$pid.tmp"
-        let h: windows_core.Handle = windows.win32.storage.file_system.create_file(
+        let h = windows.win32.storage.file_system.create_file(
             path,
             windows_sys.win32.storage.file_system.FILE_GENERIC_READ
                 | windows_sys.win32.storage.file_system.FILE_GENERIC_WRITE,
@@ -374,10 +366,9 @@ test "Safe FileSystem wrapper create, write, size, seek, read, attributes, list_
         assert buf[0] == 65 && buf[3] == 68
         windows.win32.foundation.close_handle(h)?
 
-        let attrs: u32 = windows.win32.storage.file_system.file_attributes(path)?
+        let attrs = windows.win32.storage.file_system.file_attributes(path)?
         assert attrs != 0xFFFFFFFF
-        let entries: Vec<windows.win32.storage.file_system.DirEntry> =
-            windows.win32.storage.file_system.list_dir("build\\win32_safe_fs_$pid.*")?
+        let entries = windows.win32.storage.file_system.list_dir("build\\win32_safe_fs_$pid.*")?
         assert entries.len() == 1
         assert entries[0].size == 4
         windows.win32.storage.file_system.delete_file(path)?
@@ -388,37 +379,36 @@ test "Safe FileSystem wrapper create, write, size, seek, read, attributes, list_
 @tag("ffi")
 test "Safe Memory, Debug, and Console wrappers work on current process" {
     provide { std.Unsafe, windows_sys.Kernel32 } {
-        let _stdout: windows_core.Handle =
+        let _stdout =
             windows.win32.system.console.std_handle(windows_sys.win32.system.console.STD_OUTPUT_HANDLE)?
 
-        let _dbg: bool = windows.win32.system.diagnostics.debug.is_debugger_present()
-        let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
-        let _rdbg: bool = windows.win32.system.diagnostics.debug.check_remote_debugger_present(self_proc)?
+        let _dbg = windows.win32.system.diagnostics.debug.is_debugger_present()
+        let self_proc = windows_sys.win32.system.threading.get_current_process()
+        let _rdbg = windows.win32.system.diagnostics.debug.check_remote_debugger_present(self_proc)?
         windows.win32.system.diagnostics.debug.output_debug_string("win32-blood smoke\n")?
 
-        let mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let mem = windows.win32.system.memory.virtual_alloc(
             .None,
             4096,
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
-        let mbi: windows_sys.win32.system.memory.MemoryBasicInformation =
-            windows.win32.system.memory.virtual_query(std.ffi.Ptr.as_const(mem))?
+        let mbi = windows.win32.system.memory.virtual_query(std.ffi.Ptr.as_const(mem))?
         assert mbi.region_size >= 4096
         mem.write_at(0, 0xDE)
         mem.write_at(1, 0xAD)
         mem.write_at(2, 0xBE)
         mem.write_at(3, 0xEF)
-        let dst_ptr: std.ffi.MutPtr<u8> = mem.byte_add(64)
-        let wrote: u64 = windows.win32.system.diagnostics.debug.write_process_memory(
+        let dst_ptr = mem.byte_add(64)
+        let wrote = windows.win32.system.diagnostics.debug.write_process_memory(
             self_proc,
             dst_ptr.raw(),
             std.ffi.Ptr.as_const(mem),
             4,
         )?
         assert wrote == 4
-        let verify_ptr: std.ffi.MutPtr<u8> = mem.byte_add(128)
-        let read_n: u64 = windows.win32.system.diagnostics.debug.read_process_memory(
+        let verify_ptr = mem.byte_add(128)
+        let read_n = windows.win32.system.diagnostics.debug.read_process_memory(
             self_proc,
             dst_ptr.raw(),
             verify_ptr,
@@ -429,7 +419,7 @@ test "Safe Memory, Debug, and Console wrappers work on current process" {
         assert verify_ptr.read_at(1) == 0xAD
         assert verify_ptr.read_at(2) == 0xBE
         assert verify_ptr.read_at(3) == 0xEF
-        let old_prot: u32 = windows.win32.system.memory.virtual_protect(
+        let old_prot = windows.win32.system.memory.virtual_protect(
             std.ffi.Ptr.as_const(mem),
             4096,
             windows_sys.win32.system.memory.PAGE_READONLY,
@@ -447,18 +437,18 @@ test "Safe Memory, Debug, and Console wrappers work on current process" {
 @tag("ffi")
 test "CreateProcessW runs cmd.exe /c exit 0 and ShellExecuteW rejects missing file" {
     provide { windows_sys.Kernel32, windows_sys.Shell32 } {
-        let handles: windows.win32.system.threading.ProcessHandles =
+        let handles =
             windows.win32.system.threading.create_process(
                 "cmd.exe /c exit 0",
                 windows_sys.win32.system.threading.CREATE_NO_WINDOW,
             )?
         assert handles.process_id > 0
-        let wait_rc: u32 = windows.win32.system.threading.wait_for_single_object(
+        let wait_rc = windows.win32.system.threading.wait_for_single_object(
             handles.process,
             5000,
         )?
         assert wait_rc == 0
-        let exit_code: u32 = windows.win32.system.threading.exit_code_process(handles.process)?
+        let exit_code = windows.win32.system.threading.exit_code_process(handles.process)?
         assert exit_code == 0
         windows.win32.foundation.close_handle(handles.thread)?
         windows.win32.foundation.close_handle(handles.process)?
@@ -485,11 +475,11 @@ test "CreateProcessW runs cmd.exe /c exit 0 and ShellExecuteW rejects missing fi
 @tag("ffi")
 test "Clipboard Unicode text round-trip preserves prior text" {
     provide { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } {
-        let prev: Option<str> = windows.win32.system.data_exchange.get_clipboard_text(windows_core.Hwnd.null())?
+        let prev = windows.win32.system.data_exchange.get_clipboard_text(windows_core.Hwnd.null())?
         let sample: str = "win32-blood clipboard test 123"
         windows.win32.system.data_exchange.set_clipboard_text(windows_core.Hwnd.null(), sample)?
         assert windows.win32.system.data_exchange.has_unicode_text()
-        let got: Option<str> = windows.win32.system.data_exchange.get_clipboard_text(windows_core.Hwnd.null())?
+        let got = windows.win32.system.data_exchange.get_clipboard_text(windows_core.Hwnd.null())?
         assert got is .Some(s) && s == sample
         if prev is .Some(old) {
             windows.win32.system.data_exchange.set_clipboard_text(windows_core.Hwnd.null(), old)?
@@ -501,10 +491,10 @@ test "Clipboard Unicode text round-trip preserves prior text" {
 @tag("ffi")
 test "WIC decodes a generated 2x2 BMP into 32bpp PBGRA pixels" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Ole32, windows_sys.ComVtbl } {
-        let hr: windows_core.Hresult = windows.win32.system.com.co_initialize_ex(
+        let hr = windows.win32.system.com.co_initialize_ex(
             windows_sys.win32.system.com.COINIT_MULTITHREADED,
         )
-        let pid: u32 = windows.win32.system.threading.current_process_id()
+        let pid = windows.win32.system.threading.current_process_id()
         let path: str = "build\\win32_wic_test_$pid.bmp"
         let bmp_bytes: [u8; 70] = [
             0x42, 0x4D, 0x46, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x00,
@@ -514,7 +504,7 @@ test "WIC decodes a generated 2x2 BMP into 32bpp PBGRA pixels" {
             0x00, 0x00, 0xFF,  0x00, 0xFF, 0x00,  0x00, 0x00,
             0xFF, 0x00, 0x00,  0xFF, 0xFF, 0xFF,  0x00, 0x00,
         ]
-        let h: windows_core.Handle = windows.win32.storage.file_system.create_file(
+        let h = windows.win32.storage.file_system.create_file(
             path,
             windows_sys.win32.storage.file_system.FILE_GENERIC_WRITE,
             windows_sys.win32.storage.file_system.FILE_SHARE_READ,
@@ -524,8 +514,8 @@ test "WIC decodes a generated 2x2 BMP into 32bpp PBGRA pixels" {
         assert windows.win32.storage.file_system.write_file(h, bmp_bytes)? == 70
         windows.win32.foundation.close_handle(h)?
 
-        let wic: windows.win32.graphics.imaging.WicFactory = windows.win32.graphics.imaging.WicFactory.create()?
-        let img: windows.win32.graphics.imaging.DecodedImage = wic.decode_file_to_pbgra(path)?
+        let wic = windows.win32.graphics.imaging.WicFactory.create()?
+        let img = wic.decode_file_to_pbgra(path)?
         assert img.width == 2 && img.height == 2
         assert img.pixels.len() == 16
         assert img.pixels[0] == 255 && img.pixels[1] == 0 && img.pixels[2] == 0 && img.pixels[3] == 255
@@ -549,11 +539,11 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
         windows_sys.D3dCompiler,
         windows_sys.ComVtbl,
     } {
-        let pid: u32 = windows.win32.system.threading.current_process_id()
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register("Win32BloodD3d11Test_$pid")?
-        let win: windows_window.Window = windows_window.Window.create_overlapped(cls, "d3d11_test", 128, 128)?
+        let pid = windows.win32.system.threading.current_process_id()
+        let cls = windows_window.WindowClass.register("Win32BloodD3d11Test_$pid")?
+        let win = windows_window.Window.create_overlapped(cls, "d3d11_test", 128, 128)?
 
-        let d3d: windows.win32.graphics.direct3d11.D3d11SwapChainHandles =
+        let d3d =
             windows.win32.graphics.direct3d11.create_device_and_swap_chain(
                 win.hwnd(),
                 128,
@@ -562,21 +552,17 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
                 0,
             )?
 
-        let hlsl_vec: Vec<u8> = std.bytes.of_str("struct VOut { float4 p : SV_POSITION; }; VOut vs_main(float3 pos : POSITION) { VOut o; o.p = float4(pos, 1.0); return o; } float4 ps_main(VOut i) : SV_TARGET { return float4(1.0, 0.2, 0.2, 1.0); }")
-        let hlsl_bytes: [u8] = hlsl_vec.view_of()
-        let vs_blob: windows_sys.win32.graphics.direct3d.Id3dBlob =
-            windows.win32.graphics.direct3d11.compile_hlsl(hlsl_bytes, c"vs_main", c"vs_4_0")?
-        let ps_blob: windows_sys.win32.graphics.direct3d.Id3dBlob =
-            windows.win32.graphics.direct3d11.compile_hlsl(hlsl_bytes, c"ps_main", c"ps_4_0")?
+        let hlsl_vec = std.bytes.of_str("struct VOut { float4 p : SV_POSITION; }; VOut vs_main(float3 pos : POSITION) { VOut o; o.p = float4(pos, 1.0); return o; } float4 ps_main(VOut i) : SV_TARGET { return float4(1.0, 0.2, 0.2, 1.0); }")
+        let hlsl_bytes = hlsl_vec.view_of()
+        let vs_blob = windows.win32.graphics.direct3d11.compile_hlsl(hlsl_bytes, c"vs_main", c"vs_4_0")?
+        let ps_blob = windows.win32.graphics.direct3d11.compile_hlsl(hlsl_bytes, c"ps_main", c"ps_4_0")?
 
         let (vs_ptr, vs_len) = windows.win32.graphics.direct3d11.blob_buffer(vs_blob)?
         let (ps_ptr, ps_len) = windows.win32.graphics.direct3d11.blob_buffer(ps_blob)?
         assert vs_len > 0 && ps_len > 0
 
-        let vs: windows_sys.win32.graphics.direct3d11.Id3d11VertexShader =
-            windows.win32.graphics.direct3d11.create_vertex_shader(d3d.device, vs_ptr, vs_len)?
-        let ps: windows_sys.win32.graphics.direct3d11.Id3d11PixelShader =
-            windows.win32.graphics.direct3d11.create_pixel_shader(d3d.device, ps_ptr, ps_len)?
+        let vs = windows.win32.graphics.direct3d11.create_vertex_shader(d3d.device, vs_ptr, vs_len)?
+        let ps = windows.win32.graphics.direct3d11.create_pixel_shader(d3d.device, ps_ptr, ps_len)?
 
         let elems: [windows_sys.win32.graphics.direct3d11.D3d11InputElementDesc; 1] = [
             windows_sys.win32.graphics.direct3d11.D3d11InputElementDesc {
@@ -589,10 +575,10 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
                 instance_data_step_rate: 0,
             },
         ]
-        let layout: windows_sys.win32.graphics.direct3d11.Id3d11InputLayout =
+        let layout =
             windows.win32.graphics.direct3d11.create_input_layout(d3d.device, elems, vs_ptr, vs_len)?
 
-        let vb_desc: windows_sys.win32.graphics.direct3d11.D3d11BufferDesc =
+        let vb_desc =
             windows_sys.win32.graphics.direct3d11.D3d11BufferDesc {
                 byte_width: 36,
                 usage: windows_sys.win32.graphics.direct3d11.D3D11_USAGE_DYNAMIC,
@@ -601,9 +587,8 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
                 misc_flags: 0,
                 structure_byte_stride: 0,
             }
-        let vb: windows_sys.win32.graphics.direct3d11.Id3d11Buffer =
-            windows.win32.graphics.direct3d11.create_buffer(d3d.device, vb_desc)?
-        let mapped: windows_sys.win32.graphics.direct3d11.D3d11MappedSubresource =
+        let vb = windows.win32.graphics.direct3d11.create_buffer(d3d.device, vb_desc)?
+        let mapped =
             windows.win32.graphics.direct3d11.map_resource(
                 d3d.context,
                 vb.raw(),
@@ -614,12 +599,10 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
         assert mapped.p_data != 0
         windows.win32.graphics.direct3d11.unmap_resource(d3d.context, vb.raw(), 0)
 
-        let back_buf: windows_sys.win32.graphics.direct3d11.Id3d11Texture2d =
-            windows.win32.graphics.direct3d11.swap_chain_back_buffer(d3d.swap_chain, 0)?
-        let rtv: windows_sys.win32.graphics.direct3d11.Id3d11RenderTargetView =
-            windows.win32.graphics.direct3d11.create_render_target_view(d3d.device, back_buf.raw())?
+        let back_buf = windows.win32.graphics.direct3d11.swap_chain_back_buffer(d3d.swap_chain, 0)?
+        let rtv = windows.win32.graphics.direct3d11.create_render_target_view(d3d.device, back_buf.raw())?
 
-        let ds_desc: windows_sys.win32.graphics.direct3d11.D3d11Texture2dDesc =
+        let ds_desc =
             windows_sys.win32.graphics.direct3d11.D3d11Texture2dDesc {
                 width: 128,
                 height: 128,
@@ -632,12 +615,10 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
                 cpu_access_flags: 0,
                 misc_flags: 0,
             }
-        let ds_tex: windows_sys.win32.graphics.direct3d11.Id3d11Texture2d =
-            windows.win32.graphics.direct3d11.create_texture2d(d3d.device, ds_desc)?
-        let dsv: windows_sys.win32.graphics.direct3d11.Id3d11DepthStencilView =
-            windows.win32.graphics.direct3d11.create_depth_stencil_view(d3d.device, ds_tex.raw())?
+        let ds_tex = windows.win32.graphics.direct3d11.create_texture2d(d3d.device, ds_desc)?
+        let dsv = windows.win32.graphics.direct3d11.create_depth_stencil_view(d3d.device, ds_tex.raw())?
 
-        let samp_desc: windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc =
+        let samp_desc =
             windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc {
                 filter: windows_sys.win32.graphics.direct3d11.D3D11_FILTER_MIN_MAG_MIP_LINEAR,
                 address_u: windows_sys.win32.graphics.direct3d11.D3D11_TEXTURE_ADDRESS_CLAMP,
@@ -650,8 +631,7 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
                 min_lod: 0.0,
                 max_lod: 0.0,
             }
-        let samp: windows_sys.win32.graphics.direct3d11.Id3d11SamplerState =
-            windows.win32.graphics.direct3d11.create_sampler_state(d3d.device, samp_desc)?
+        let samp = windows.win32.graphics.direct3d11.create_sampler_state(d3d.device, samp_desc)?
 
         windows.win32.graphics.direct3d11.om_set_render_targets(d3d.context, rtv, dsv.raw())
         windows.win32.graphics.direct3d11.rs_set_viewport(
@@ -679,8 +659,8 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
         windows.win32.graphics.direct3d11.draw(d3d.context, 3, 0)
         windows.win32.graphics.direct3d11.swap_chain_present(d3d.swap_chain, 0, 0)?
 
-        let _r1: u32 = windows_sys.com_release(rtv.as_unknown())
-        let _r2: u32 = windows_sys.com_release(back_buf.as_unknown())
+        let _r1 = windows_sys.com_release(rtv.as_unknown())
+        let _r2 = windows_sys.com_release(back_buf.as_unknown())
         windows.win32.graphics.direct3d11.swap_chain_resize_buffers(
             d3d.swap_chain,
             1,
@@ -690,18 +670,18 @@ test "Direct3D 11 + DXGI SwapChain + D3DCompile HLSL triangle pipeline and Resiz
             0,
         )?
 
-        let _r3: u32 = windows_sys.com_release(samp.as_unknown())
-        let _r4: u32 = windows_sys.com_release(dsv.as_unknown())
-        let _r5: u32 = windows_sys.com_release(ds_tex.as_unknown())
-        let _r6: u32 = windows_sys.com_release(vb.as_unknown())
-        let _r7: u32 = windows_sys.com_release(layout.as_unknown())
-        let _r8: u32 = windows_sys.com_release(ps.as_unknown())
-        let _r9: u32 = windows_sys.com_release(vs.as_unknown())
-        let _r10: u32 = windows_sys.com_release(ps_blob.as_unknown())
-        let _r11: u32 = windows_sys.com_release(vs_blob.as_unknown())
-        let _r12: u32 = windows_sys.com_release(d3d.swap_chain.as_unknown())
-        let _r13: u32 = windows_sys.com_release(d3d.context.as_unknown())
-        let _r14: u32 = windows_sys.com_release(d3d.device.as_unknown())
+        let _r3 = windows_sys.com_release(samp.as_unknown())
+        let _r4 = windows_sys.com_release(dsv.as_unknown())
+        let _r5 = windows_sys.com_release(ds_tex.as_unknown())
+        let _r6 = windows_sys.com_release(vb.as_unknown())
+        let _r7 = windows_sys.com_release(layout.as_unknown())
+        let _r8 = windows_sys.com_release(ps.as_unknown())
+        let _r9 = windows_sys.com_release(vs.as_unknown())
+        let _r10 = windows_sys.com_release(ps_blob.as_unknown())
+        let _r11 = windows_sys.com_release(vs_blob.as_unknown())
+        let _r12 = windows_sys.com_release(d3d.swap_chain.as_unknown())
+        let _r13 = windows_sys.com_release(d3d.context.as_unknown())
+        let _r14 = windows_sys.com_release(d3d.device.as_unknown())
         win.destroy()?
         cls.unregister()?
     }
@@ -718,17 +698,16 @@ test "OpenGL WGL context creation, glGetString, clear, and SwapBuffers" {
         windows_sys.Gdi32,
         windows_sys.OpenGl32,
     } {
-        let pid: u32 = windows.win32.system.threading.current_process_id()
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register("Win32BloodGlTest_$pid")?
-        let win: windows_window.Window = windows_window.Window.create_overlapped(cls, "gl_test", 128, 128)?
-        let dc: windows_core.Hdc = windows.win32.graphics.gdi.get_dc(win.hwnd())?
-        let pfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor =
-            windows.win32.graphics.open_gl.default_rgba_pfd()
-        let _fmt: i32 = windows.win32.graphics.open_gl.choose_and_set_pixel_format(dc, pfd)?
-        let glrc: windows_core.Hglrc = windows.win32.graphics.open_gl.create_context(dc)?
+        let pid = windows.win32.system.threading.current_process_id()
+        let cls = windows_window.WindowClass.register("Win32BloodGlTest_$pid")?
+        let win = windows_window.Window.create_overlapped(cls, "gl_test", 128, 128)?
+        let dc = windows.win32.graphics.gdi.get_dc(win.hwnd())?
+        let pfd = windows.win32.graphics.open_gl.default_rgba_pfd()
+        let _fmt = windows.win32.graphics.open_gl.choose_and_set_pixel_format(dc, pfd)?
+        let glrc = windows.win32.graphics.open_gl.create_context(dc)?
         windows.win32.graphics.open_gl.make_current(dc, glrc)?
 
-        let ver: Option<str> = windows.win32.graphics.open_gl.get_string(
+        let ver = windows.win32.graphics.open_gl.get_string(
             windows_sys.win32.graphics.open_gl.GL_VERSION,
         )
         assert ver is .Some(s) && s.len() > 0
@@ -744,7 +723,7 @@ test "OpenGL WGL context creation, glGetString, clear, and SwapBuffers" {
 
         windows.win32.graphics.open_gl.make_current(dc, windows_core.Hglrc.null())?
         windows.win32.graphics.open_gl.delete_context(glrc)?
-        let _rel: bool = windows.win32.graphics.gdi.release_dc(win.hwnd(), dc)
+        let _rel = windows.win32.graphics.gdi.release_dc(win.hwnd(), dc)
         win.destroy()?
         cls.unregister()?
     }
@@ -754,33 +733,32 @@ test "OpenGL WGL context creation, glGetString, clear, and SwapBuffers" {
 @tag("ffi")
 test "Direct3D 12 device, command queue, allocator, and fence signal" {
     provide { std.Unsafe, windows_sys.D3d12, windows_sys.ComVtbl } {
-        let dev: windows_sys.win32.graphics.direct3d12.Id3d12Device =
+        let dev =
             windows.win32.graphics.direct3d12.create_device(
                 windows_sys.win32.graphics.direct3d.D3D_FEATURE_LEVEL_11_0,
             )?
         assert windows.win32.graphics.direct3d12.get_node_count(dev) >= 1
 
-        let queue: windows_sys.win32.graphics.direct3d12.Id3d12CommandQueue =
+        let queue =
             windows.win32.graphics.direct3d12.create_command_queue(
                 dev,
                 windows_sys.win32.graphics.direct3d12.D3D12_COMMAND_LIST_TYPE_DIRECT,
             )?
-        let alloc: windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator =
+        let alloc =
             windows.win32.graphics.direct3d12.create_command_allocator(
                 dev,
                 windows_sys.win32.graphics.direct3d12.D3D12_COMMAND_LIST_TYPE_DIRECT,
             )?
         windows.win32.graphics.direct3d12.allocator_reset(alloc)?
 
-        let fence: windows_sys.win32.graphics.direct3d12.Id3d12Fence =
-            windows.win32.graphics.direct3d12.create_fence(dev, 0)?
+        let fence = windows.win32.graphics.direct3d12.create_fence(dev, 0)?
         windows.win32.graphics.direct3d12.queue_signal(queue, fence, 1)?
-        let _completed: u64 = windows.win32.graphics.direct3d12.fence_completed_value(fence)
+        let _completed = windows.win32.graphics.direct3d12.fence_completed_value(fence)
 
-        let _r1: u32 = windows_sys.com_release(fence.as_unknown())
-        let _r2: u32 = windows_sys.com_release(alloc.as_unknown())
-        let _r3: u32 = windows_sys.com_release(queue.as_unknown())
-        let _r4: u32 = windows_sys.com_release(dev.as_unknown())
+        let _r1 = windows_sys.com_release(fence.as_unknown())
+        let _r2 = windows_sys.com_release(alloc.as_unknown())
+        let _r3 = windows_sys.com_release(queue.as_unknown())
+        let _r4 = windows_sys.com_release(dev.as_unknown())
     }
 }
 
@@ -794,7 +772,7 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
         ]
         let dev_raw: u64 = 0
         let ctx_raw: u64 = 0
-        let hr: i32 = windows_sys.win32.graphics.direct3d11.d3_d11_create_device(
+        let hr = windows_sys.win32.graphics.direct3d11.d3_d11_create_device(
             0,
             windows_sys.win32.graphics.direct3d.D3D_DRIVER_TYPE_WARP,
             windows_core.Hinstance.null(),
@@ -807,12 +785,10 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
             mut ctx_raw,
         )
         assert hr >= 0 && dev_raw != 0 && ctx_raw != 0
-        let dev: windows_sys.win32.graphics.direct3d11.Id3d11Device =
-            windows_sys.win32.graphics.direct3d11.Id3d11Device.from_raw(dev_raw)
-        let ctx: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext =
-            windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext.from_raw(ctx_raw)
+        let dev = windows_sys.win32.graphics.direct3d11.Id3d11Device.from_raw(dev_raw)
+        let ctx = windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext.from_raw(ctx_raw)
 
-        let ib_mem: i64 = windows_sys.win32.system.memory.global_alloc(
+        let ib_mem = windows_sys.win32.system.memory.global_alloc(
             windows_sys.win32.system.memory.GPTR,
             6,
         )
@@ -825,7 +801,7 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
         ib_ptr.write_at(3, 0)
         ib_ptr.write_at(4, 2)
         ib_ptr.write_at(5, 0)
-        let ib_desc: windows_sys.win32.graphics.direct3d11.D3d11BufferDesc =
+        let ib_desc =
             windows_sys.win32.graphics.direct3d11.D3d11BufferDesc {
                 byte_width: 6,
                 usage: windows_sys.win32.graphics.direct3d11.D3D11_USAGE_DEFAULT,
@@ -834,13 +810,13 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
                 misc_flags: 0,
                 structure_byte_stride: 0,
             }
-        let ib: windows_sys.win32.graphics.direct3d11.Id3d11Buffer =
+        let ib =
             windows.win32.graphics.direct3d11.create_buffer_with_data(dev, ib_desc, ib_mem.to_u64(), 6, 0)?
         windows.win32.graphics.direct3d11.ia_set_index_buffer(
             ctx, ib, windows_sys.win32.graphics.dxgi.common.DXGI_FORMAT_R16_UINT, 0,
         )
 
-        let cb_desc: windows_sys.win32.graphics.direct3d11.D3d11BufferDesc =
+        let cb_desc =
             windows_sys.win32.graphics.direct3d11.D3d11BufferDesc {
                 byte_width: 16,
                 usage: windows_sys.win32.graphics.direct3d11.D3D11_USAGE_DEFAULT,
@@ -849,12 +825,11 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
                 misc_flags: 0,
                 structure_byte_stride: 0,
             }
-        let cb: windows_sys.win32.graphics.direct3d11.Id3d11Buffer =
-            windows.win32.graphics.direct3d11.create_buffer(dev, cb_desc)?
+        let cb = windows.win32.graphics.direct3d11.create_buffer(dev, cb_desc)?
         windows.win32.graphics.direct3d11.vs_set_constant_buffers(ctx, 0, cb)
         windows.win32.graphics.direct3d11.ps_set_constant_buffers(ctx, 0, cb)
 
-        let tex_mem: i64 = windows_sys.win32.system.memory.global_alloc(
+        let tex_mem = windows_sys.win32.system.memory.global_alloc(
             windows_sys.win32.system.memory.GPTR,
             4,
         )
@@ -865,7 +840,7 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
         tex_ptr.write_at(1, 0)
         tex_ptr.write_at(2, 0)
         tex_ptr.write_at(3, 255)
-        let tex_desc: windows_sys.win32.graphics.direct3d11.D3d11Texture2dDesc =
+        let tex_desc =
             windows_sys.win32.graphics.direct3d11.D3d11Texture2dDesc {
                 width: 1,
                 height: 1,
@@ -878,13 +853,12 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
                 cpu_access_flags: 0,
                 misc_flags: 0,
             }
-        let tex: windows_sys.win32.graphics.direct3d11.Id3d11Texture2d =
+        let tex =
             windows.win32.graphics.direct3d11.create_texture2d_with_data(dev, tex_desc, tex_mem.to_u64(), 4)?
-        let srv: windows_sys.win32.graphics.direct3d11.Id3d11ShaderResourceView =
-            windows.win32.graphics.direct3d11.create_shader_resource_view(dev, tex.raw())?
+        let srv = windows.win32.graphics.direct3d11.create_shader_resource_view(dev, tex.raw())?
         windows.win32.graphics.direct3d11.ps_set_shader_resources(ctx, 0, srv)
 
-        let smp_desc: windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc =
+        let smp_desc =
             windows_sys.win32.graphics.direct3d11.D3d11SamplerDesc {
                 filter: windows_sys.win32.graphics.direct3d11.D3D11_FILTER_MIN_MAG_MIP_LINEAR,
                 address_u: windows_sys.win32.graphics.direct3d11.D3D11_TEXTURE_ADDRESS_CLAMP,
@@ -897,17 +871,16 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
                 min_lod: 0.0,
                 max_lod: 0.0,
             }
-        let smp: windows_sys.win32.graphics.direct3d11.Id3d11SamplerState =
-            windows.win32.graphics.direct3d11.create_sampler_state(dev, smp_desc)?
+        let smp = windows.win32.graphics.direct3d11.create_sampler_state(dev, smp_desc)?
         windows.win32.graphics.direct3d11.ps_set_samplers(ctx, 0, smp)
 
-        let _r1: u32 = windows_sys.com_release(smp.as_unknown())
-        let _r2: u32 = windows_sys.com_release(srv.as_unknown())
-        let _r3: u32 = windows_sys.com_release(tex.as_unknown())
-        let _r4: u32 = windows_sys.com_release(cb.as_unknown())
-        let _r5: u32 = windows_sys.com_release(ib.as_unknown())
-        let _r6: u32 = windows_sys.com_release(ctx.as_unknown())
-        let _r7: u32 = windows_sys.com_release(dev.as_unknown())
+        let _r1 = windows_sys.com_release(smp.as_unknown())
+        let _r2 = windows_sys.com_release(srv.as_unknown())
+        let _r3 = windows_sys.com_release(tex.as_unknown())
+        let _r4 = windows_sys.com_release(cb.as_unknown())
+        let _r5 = windows_sys.com_release(ib.as_unknown())
+        let _r6 = windows_sys.com_release(ctx.as_unknown())
+        let _r7 = windows_sys.com_release(dev.as_unknown())
     }
 }
 
@@ -915,15 +888,15 @@ test "Direct3D 11 indexed draw, constant buffer, texture SRV, and sampler" {
 @tag("ffi")
 test "Direct3D 12 command list, descriptor heap sret, and DXGI factory2" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.D3d12, windows_sys.Dxgi, windows_sys.ComVtbl } {
-        let dev: windows_sys.win32.graphics.direct3d12.Id3d12Device =
+        let dev =
             windows.win32.graphics.direct3d12.create_device(
                 windows_sys.win32.graphics.direct3d.D3D_FEATURE_LEVEL_11_0,
             )?
-        let alloc: windows_sys.win32.graphics.direct3d12.Id3d12CommandAllocator =
+        let alloc =
             windows.win32.graphics.direct3d12.create_command_allocator(
                 dev, windows_sys.win32.graphics.direct3d12.D3D12_COMMAND_LIST_TYPE_DIRECT,
             )?
-        let cmd: windows_sys.win32.graphics.direct3d12.Id3d12GraphicsCommandList =
+        let cmd =
             windows.win32.graphics.direct3d12.create_command_list(
                 dev, windows_sys.win32.graphics.direct3d12.D3D12_COMMAND_LIST_TYPE_DIRECT, alloc,
             )?
@@ -931,30 +904,28 @@ test "Direct3D 12 command list, descriptor heap sret, and DXGI factory2" {
         windows.win32.graphics.direct3d12.command_list_reset(cmd, alloc)?
         windows.win32.graphics.direct3d12.command_list_close(cmd)?
 
-        let heap: windows_sys.win32.graphics.direct3d12.Id3d12DescriptorHeap =
+        let heap =
             windows.win32.graphics.direct3d12.create_descriptor_heap(
                 dev,
                 windows_sys.win32.graphics.direct3d12.D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
                 2,
                 windows_sys.win32.graphics.direct3d12.D3D12_DESCRIPTOR_HEAP_FLAG_NONE,
             )?
-        let inc: u32 = windows.win32.graphics.direct3d12.get_descriptor_handle_increment_size(
+        let inc = windows.win32.graphics.direct3d12.get_descriptor_handle_increment_size(
             dev, windows_sys.win32.graphics.direct3d12.D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
         )
         assert inc > 0
-        let cpu_start: windows_sys.win32.graphics.direct3d12.D3d12CpuDescriptorHandle =
-            windows.win32.graphics.direct3d12.heap_cpu_start(heap)
+        let cpu_start = windows.win32.graphics.direct3d12.heap_cpu_start(heap)
         assert cpu_start.ptr != 0
 
-        let factory2: windows_sys.win32.graphics.dxgi.IdxgiFactory2 =
-            windows.win32.graphics.direct3d12.create_dxgi_factory2(0)?
+        let factory2 = windows.win32.graphics.direct3d12.create_dxgi_factory2(0)?
         assert !factory2.is_null()
 
-        let _r1: u32 = windows_sys.com_release(factory2.as_unknown())
-        let _r2: u32 = windows_sys.com_release(heap.as_unknown())
-        let _r3: u32 = windows_sys.com_release(cmd.as_unknown())
-        let _r4: u32 = windows_sys.com_release(alloc.as_unknown())
-        let _r5: u32 = windows_sys.com_release(dev.as_unknown())
+        let _r1 = windows_sys.com_release(factory2.as_unknown())
+        let _r2 = windows_sys.com_release(heap.as_unknown())
+        let _r3 = windows_sys.com_release(cmd.as_unknown())
+        let _r4 = windows_sys.com_release(alloc.as_unknown())
+        let _r5 = windows_sys.com_release(dev.as_unknown())
     }
 }
 
@@ -962,21 +933,19 @@ test "Direct3D 12 command list, descriptor heap sret, and DXGI factory2" {
 @tag("ffi")
 test "DirectComposition creates device, visual, target, and commits" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.User32, windows_sys.DComp, windows_sys.ComVtbl, windows_window.WindowShim } {
-        let cls: windows_window.WindowClass = windows_window.WindowClass.register("Win32BloodDCompTestClass")?
-        let win: windows_window.Window = windows_window.Window.create_overlapped(cls, "dcomp", 64, 64)?
-        let dcomp: windows_sys.win32.graphics.direct_composition.IdCompositionDevice =
-            windows.win32.graphics.direct_composition.create_device(0)?
-        let target: windows_sys.win32.graphics.direct_composition.IdCompositionTarget =
+        let cls = windows_window.WindowClass.register("Win32BloodDCompTestClass")?
+        let win = windows_window.Window.create_overlapped(cls, "dcomp", 64, 64)?
+        let dcomp = windows.win32.graphics.direct_composition.create_device(0)?
+        let target =
             windows.win32.graphics.direct_composition.create_target_for_hwnd(dcomp, win.hwnd(), true)?
-        let visual: windows_sys.win32.graphics.direct_composition.IdCompositionVisual =
-            windows.win32.graphics.direct_composition.create_visual(dcomp)?
+        let visual = windows.win32.graphics.direct_composition.create_visual(dcomp)?
         windows.win32.graphics.direct_composition.visual_set_offset_x(visual, 10.0)?
         windows.win32.graphics.direct_composition.visual_set_offset_y(visual, 20.0)?
         windows.win32.graphics.direct_composition.target_set_root(target, visual)?
         windows.win32.graphics.direct_composition.commit(dcomp)?
-        let _r1: u32 = windows_sys.com_release(visual.as_unknown())
-        let _r2: u32 = windows_sys.com_release(target.as_unknown())
-        let _r3: u32 = windows_sys.com_release(dcomp.as_unknown())
+        let _r1 = windows_sys.com_release(visual.as_unknown())
+        let _r2 = windows_sys.com_release(target.as_unknown())
+        let _r3 = windows_sys.com_release(dcomp.as_unknown())
         win.destroy()?
         cls.unregister()?
     }
@@ -986,18 +955,18 @@ test "DirectComposition creates device, visual, target, and commits" {
 @tag("ffi")
 test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM round-trip" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.BCrypt } {
-        let rnd: Vec<u8> = windows.win32.security.cryptography.random_bytes(32)?
+        let rnd = windows.win32.security.cryptography.random_bytes(32)?
         assert rnd.len() == 32
 
-        let abc_hash: Vec<u8> = windows.win32.security.cryptography.sha256(std.bytes.of_str("abc"))?
+        let abc_hash = windows.win32.security.cryptography.sha256(std.bytes.of_str("abc"))?
         assert abc_hash.len() == 32
         assert abc_hash[0] == 0xBA && abc_hash[1] == 0x78 && abc_hash[2] == 0x16 && abc_hash[3] == 0xBF
         assert abc_hash[28] == 0xF2 && abc_hash[29] == 0x00 && abc_hash[30] == 0x15 && abc_hash[31] == 0xAD
 
-        let h512: Vec<u8> = windows.win32.security.cryptography.sha512(std.bytes.of_str("abc"))?
+        let h512 = windows.win32.security.cryptography.sha512(std.bytes.of_str("abc"))?
         assert h512.len() == 64
 
-        let mac: Vec<u8> = windows.win32.security.cryptography.hmac_sha256(
+        let mac = windows.win32.security.cryptography.hmac_sha256(
             std.bytes.of_str("secret-key"),
             std.bytes.of_str("message"),
         )?
@@ -1005,13 +974,12 @@ test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM rou
 
         let key: [u8; 32] = [1; 32]
         let nonce: [u8; 12] = [2; 12]
-        let aad: [u8] = std.bytes.of_str("win32-blood-aad")
-        let pt: [u8] = std.bytes.of_str("hello gcm world")
-        let enc: windows.win32.security.cryptography.AesGcmCiphertext =
-            windows.win32.security.cryptography.aes_gcm_encrypt(key, nonce, aad, pt)?
+        let aad = std.bytes.of_str("win32-blood-aad")
+        let pt = std.bytes.of_str("hello gcm world")
+        let enc = windows.win32.security.cryptography.aes_gcm_encrypt(key, nonce, aad, pt)?
         assert enc.ciphertext.len() == pt.len() && enc.tag.len() == 16
 
-        let dec: Vec<u8> = windows.win32.security.cryptography.aes_gcm_decrypt(
+        let dec = windows.win32.security.cryptography.aes_gcm_decrypt(
             key, nonce, aad, enc.ciphertext.view_of(), enc.tag.view_of(),
         )?
         assert dec.len() == pt.len()
@@ -1019,10 +987,10 @@ test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM rou
             assert dec[i] == pt[i]
         }
 
-        let bad_tag: Vec<u8> = enc.tag.clone()
+        let bad_tag = enc.tag.clone()
         bad_tag[0] = bad_tag[0] ^ 0xFF
         let rejected: bool = try {
-            let _x: Vec<u8> = windows.win32.security.cryptography.aes_gcm_decrypt(
+            let _x = windows.win32.security.cryptography.aes_gcm_decrypt(
                 key, nonce, aad, enc.ciphertext.view_of(), bad_tag.view_of(),
             )?
             false
@@ -1038,7 +1006,7 @@ test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM rou
 @tag("ffi")
 test "WinHTTP opens session, connection, and HTTPS request handles cleanly" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.WinHttp } {
-        let sess: windows.win32.networking.win_http.WinHttpHandle =
+        let sess =
             windows.win32.networking.win_http.open_session(
                 "win32-blood-test/1.0",
                 windows_sys.win32.networking.win_http.WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
@@ -1046,7 +1014,7 @@ test "WinHTTP opens session, connection, and HTTPS request handles cleanly" {
         defer {
             let _c: bool = try { sess.close()?; true } catch { windows_core.Error { .. } => false }
         }
-        let conn: windows.win32.networking.win_http.WinHttpHandle =
+        let conn =
             windows.win32.networking.win_http.connect(
                 sess,
                 "example.com",
@@ -1055,8 +1023,7 @@ test "WinHTTP opens session, connection, and HTTPS request handles cleanly" {
         defer {
             let _c: bool = try { conn.close()?; true } catch { windows_core.Error { .. } => false }
         }
-        let req: windows.win32.networking.win_http.WinHttpHandle =
-            windows.win32.networking.win_http.open_request(conn, "GET", "/", true)?
+        let req = windows.win32.networking.win_http.open_request(conn, "GET", "/", true)?
         assert !req.is_null()
         req.close()?
     }
@@ -1066,8 +1033,7 @@ test "WinHTTP opens session, connection, and HTTPS request handles cleanly" {
 @tag("ffi")
 test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Ws2_32 } {
-        let wsa: windows_sys.win32.networking.win_sock.WsaData =
-            windows.win32.networking.win_sock.wsa_startup()?
+        let wsa = windows.win32.networking.win_sock.wsa_startup()?
         let _maj: u16 = wsa.w_version
         defer {
             let _cu: bool = try {
@@ -1078,42 +1044,42 @@ test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from"
             }
         }
 
-        let recv_sock: windows_core.Socket = windows_sys.win32.networking.win_sock.socket(
+        let recv_sock = windows_sys.win32.networking.win_sock.socket(
             windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
             windows_sys.win32.networking.win_sock.SOCK_DGRAM.to_i32(),
             windows_sys.win32.networking.win_sock.IPPROTO_UDP,
         )
         assert recv_sock.is_valid()
         defer {
-            let _cl: i32 = windows_sys.win32.networking.win_sock.closesocket(recv_sock)
+            let _cl = windows_sys.win32.networking.win_sock.closesocket(recv_sock)
         }
-        let send_sock: windows_core.Socket = windows_sys.win32.networking.win_sock.socket(
+        let send_sock = windows_sys.win32.networking.win_sock.socket(
             windows_sys.win32.networking.win_sock.AF_INET.to_i32(),
             windows_sys.win32.networking.win_sock.SOCK_DGRAM.to_i32(),
             windows_sys.win32.networking.win_sock.IPPROTO_UDP,
         )
         assert send_sock.is_valid()
         defer {
-            let _cl: i32 = windows_sys.win32.networking.win_sock.closesocket(send_sock)
+            let _cl = windows_sys.win32.networking.win_sock.closesocket(send_sock)
         }
 
         windows.win32.networking.win_sock.set_reuse_addr(recv_sock, true)?
         windows.win32.networking.win_sock.set_nonblocking(recv_sock, true)?
-        let bind_addr: windows_sys.win32.networking.win_sock.SockAddrIn =
+        let bind_addr =
             windows_sys.win32.networking.win_sock.SockAddrIn {
                 sin_family: windows_sys.win32.networking.win_sock.AF_INET,
                 sin_port: windows_sys.win32.networking.win_sock.htons(45679),
                 sin_addr: 0x0100007F,
                 sin_zero: [0; 8],
             }
-        let b_rc: i32 = windows_sys.win32.networking.win_sock.bind(
+        let b_rc = windows_sys.win32.networking.win_sock.bind(
             recv_sock,
             windows.win32.networking.win_sock.sockaddr_in_to_sockaddr(bind_addr),
             16,
         )
         assert b_rc == 0
 
-        let sent: i32 = windows.win32.networking.win_sock.send_to(send_sock, std.bytes.of_str("ping"), bind_addr)?
+        let sent = windows.win32.networking.win_sock.send_to(send_sock, std.bytes.of_str("ping"), bind_addr)?
         assert sent == 4
 
         let pfd: [windows_sys.win32.networking.win_sock.WsaPollFd; 1] = [
@@ -1123,7 +1089,7 @@ test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from"
                 revents: 0,
             },
         ]
-        let ready: i32 = windows.win32.networking.win_sock.poll(mut pfd, 250)?
+        let ready = windows.win32.networking.win_sock.poll(mut pfd, 250)?
         assert ready == 1
 
         let buf: [u8; 16] = [0; 16]
@@ -1136,17 +1102,16 @@ test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from"
 @tag("ffi")
 test "IPC anonymous pipe, named pipe server, FileMapping, and IOCP" {
     provide { std.Unsafe, windows_sys.Kernel32 } {
-        let pipe: windows.win32.system.pipes.AnonymousPipe =
-            windows.win32.system.pipes.create_anonymous_pipe(4096)?
-        let msg: [u8] = std.bytes.of_str("pipe-ok")
-        let written: u32 = windows.win32.storage.file_system.write_file(pipe.write, msg)?
+        let pipe = windows.win32.system.pipes.create_anonymous_pipe(4096)?
+        let msg = std.bytes.of_str("pipe-ok")
+        let written = windows.win32.storage.file_system.write_file(pipe.write, msg)?
         assert written == 7
         let rbuf: [u8; 16] = [0; 16]
-        let read_n: u32 = windows.win32.storage.file_system.read_file(pipe.read, mut rbuf)?
+        let read_n = windows.win32.storage.file_system.read_file(pipe.read, mut rbuf)?
         assert read_n == 7 && rbuf[0] == 112
         pipe.close()
 
-        let np: windows.win32.system.pipes.NamedPipeServer =
+        let np =
             windows.win32.system.pipes.NamedPipeServer.create(
                 "\\\\.\\pipe\\win32-blood-smoke-test",
                 4096,
@@ -1154,22 +1119,20 @@ test "IPC anonymous pipe, named pipe server, FileMapping, and IOCP" {
             )?
         np.close()
 
-        let fm: windows.win32.system.memory.FileMapping =
+        let fm =
             windows.win32.system.memory.FileMapping.create(
                 4096,
                 windows_sys.win32.system.memory.PAGE_READWRITE,
                 .None,
             )?
-        let view: windows.win32.system.memory.MappedView =
-            fm.map_view(windows_sys.win32.system.memory.FILE_MAP_ALL_ACCESS, 0, 4096)?
+        let view = fm.map_view(windows_sys.win32.system.memory.FILE_MAP_ALL_ACCESS, 0, 4096)?
         view.ptr.write_at(0, 0xAB)
         assert view.ptr.read_at(0) == 0xAB
         view.flush(4096)?
         view.unmap()?
         fm.close()
 
-        let iocp: windows.win32.system.io.IoCompletionPort =
-            windows.win32.system.io.IoCompletionPort.create(1)?
+        let iocp = windows.win32.system.io.CompletionPort.create(1)?
         iocp.post(123, 0xCAFE)?
         match iocp.get_queued(500)? {
             .Some(pkt) => assert pkt.bytes == 123 && pkt.key == 0xCAFE,
@@ -1183,49 +1146,45 @@ test "IPC anonymous pipe, named pipe server, FileMapping, and IOCP" {
 @tag("ffi")
 test "Security token, HiDPI, HotKey, RawInput list, and ToolHelp modules/threads" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Advapi32, windows_sys.User32 } {
-        let tok: windows.win32.security.ProcessToken =
+        let tok =
             windows.win32.security.ProcessToken.open_process(
                 windows_sys.win32.system.threading.get_current_process(),
                 windows_sys.win32.security.TOKEN_QUERY,
             )?
         tok.close()?
-        let luid: windows_sys.win32.foundation.Luid =
+        let luid =
             windows.win32.security.lookup_privilege_value(
                 windows_sys.win32.system.system_services.SE_DEBUG_NAME,
             )?
         assert luid.low_part != 0 || luid.high_part != 0
 
         assert windows.win32.ui.hi_dpi.dpi_for_system() >= 96
-        let _raw_devs: Vec<windows_sys.win32.ui.input.RawInputDeviceList> =
-            windows.win32.ui.input.list_raw_input_devices()?
+        let _raw_devs = windows.win32.ui.input.list_raw_input_devices()?
 
-        let pid: u32 = windows_sys.win32.system.threading.get_current_process_id()
-        let mods: Vec<windows.win32.system.diagnostics.tool_help.ModuleInfo> =
-            windows.win32.system.diagnostics.tool_help.list_modules(pid)?
+        let pid = windows_sys.win32.system.threading.get_current_process_id()
+        let mods = windows.win32.system.diagnostics.tool_help.list_modules(pid)?
         assert mods.len() > 0
-        let threads: Vec<windows.win32.system.diagnostics.tool_help.ThreadInfo> =
-            windows.win32.system.diagnostics.tool_help.list_threads(pid)?
+        let threads = windows.win32.system.diagnostics.tool_help.list_threads(pid)?
         assert threads.len() > 0
     }
 }
 
 @target(os: "windows")
 @tag("ffi")
-test "WASAPI AudioDeviceEnumerator, XInput state, and WebView2 runtime discovery" {
+test "WASAPI DeviceEnumerator, XInput state, and WebView2 runtime discovery" {
     provide { std.Unsafe, windows_sys.Ole32, windows_sys.Advapi32, windows_sys.XInput, windows_sys.ComVtbl } {
-        let hr: i32 = windows_sys.win32.system.com.co_initialize_ex(
+        let hr = windows_sys.win32.system.com.co_initialize_ex(
             .None,
             windows_sys.win32.system.com.COINIT_MULTITHREADED,
         )
         let should_uninit: bool = hr >= 0
-        let enumerator: windows.win32.media.audio.AudioDeviceEnumerator =
-            windows.win32.media.audio.AudioDeviceEnumerator.create()?
+        let enumerator = windows.win32.media.audio.DeviceEnumerator.create()?
         let audio_ok: bool = try {
-            let dev: windows.win32.media.audio.AudioDevice = enumerator.default_endpoint(
+            let dev = enumerator.default_endpoint(
                 windows_sys.win32.media.audio.eRender,
                 windows_sys.win32.media.audio.eConsole,
             )?
-            let _state: u32 = dev.state()?
+            let _state = dev.state()?
             dev.close()
             true
         } catch {
@@ -1237,10 +1196,7 @@ test "WASAPI AudioDeviceEnumerator, XInput state, and WebView2 runtime discovery
             windows_sys.win32.system.com.co_uninitialize()
         }
 
-        match windows.win32.ui.input.xbox_controller.get_state(0)? {
-            .Some(_st) => {},
-            .None => {},
-        }
+        let _ = windows.win32.ui.input.xbox_controller.get_state(0)?
     }
 }
 
@@ -1248,14 +1204,13 @@ test "WASAPI AudioDeviceEnumerator, XInput state, and WebView2 runtime discovery
 @tag("ffi")
 test "loaded kernel32 resolves GetCurrentProcessId" {
     provide { windows_sys.Kernel32 } {
-        let lib: windows.win32.system.library_loader.Library =
-            windows.win32.system.library_loader.Library.loaded("kernel32.dll")?
+        let lib = windows.win32.system.library_loader.Library.loaded("kernel32.dll")?
         assert lib.is_loaded()
         assert !lib.is_owned()
-        let sym: u64 = lib.symbol("GetCurrentProcessId")?
+        let sym = lib.symbol("GetCurrentProcessId")?
         assert sym != 0
 
-        let sym2: u64 = windows.win32.system.library_loader.resolve("kernel32.dll", "GetTickCount64")?
+        let sym2 = windows.win32.system.library_loader.resolve("kernel32.dll", "GetTickCount64")?
         assert sym2 != 0
     }
 }
@@ -1264,11 +1219,10 @@ test "loaded kernel32 resolves GetCurrentProcessId" {
 @tag("ffi")
 test "load and close kernel32" {
     provide { windows_sys.Kernel32 } {
-        let lib: windows.win32.system.library_loader.Library =
-            windows.win32.system.library_loader.Library.load("kernel32.dll")?
+        let lib = windows.win32.system.library_loader.Library.load("kernel32.dll")?
         assert lib.is_loaded()
         assert lib.is_owned()
-        let sym: u64 = lib.symbol("GetLastError")?
+        let sym = lib.symbol("GetLastError")?
         assert sym != 0
         windows.win32.system.library_loader.Library.close(move lib)?
     }
@@ -1326,15 +1280,14 @@ test "empty and interior-NUL names are rejected" {
 @tag("ffi")
 test "monitor, DPI, display settings, and cursor info queries succeed" {
     provide { windows_sys.User32, windows_sys.Kernel32, windows_sys.Shcore } {
-        let mon: windows_core.Hmonitor = windows.win32.graphics.gdi.monitor_from_point(
+        let mon = windows.win32.graphics.gdi.monitor_from_point(
             0,
             0,
             windows_sys.win32.graphics.gdi.MONITOR_DEFAULTTOPRIMARY,
         )
         assert !mon.is_null()
 
-        let info: windows_sys.win32.graphics.gdi.MonitorInfo =
-            windows.win32.graphics.gdi.monitor_info(mon)?
+        let info = windows.win32.graphics.gdi.monitor_info(mon)?
         assert info.cb_size == 40
         assert info.rc_monitor.right > info.rc_monitor.left
         assert info.rc_monitor.bottom > info.rc_monitor.top
@@ -1345,10 +1298,9 @@ test "monitor, DPI, display settings, and cursor info queries succeed" {
         )?
         assert dpi_x >= 96 && dpi_y >= 96
 
-        let dm: windows_sys.win32.graphics.gdi.DevModeW =
-            windows_sys.win32.graphics.gdi.DevModeW {}
+        let dm = windows_sys.win32.graphics.gdi.DevModeW {}
         dm.dm_size = std.mem.size_of<windows_sys.win32.graphics.gdi.DevModeW>().to_u16()
-        let dm_ok: i32 = windows_sys.win32.graphics.gdi.enum_display_settings_w(
+        let dm_ok = windows_sys.win32.graphics.gdi.enum_display_settings_w(
             .None,
             windows_sys.win32.graphics.gdi.ENUM_CURRENT_SETTINGS,
             mut dm,
@@ -1356,11 +1308,10 @@ test "monitor, DPI, display settings, and cursor info queries succeed" {
         assert windows_core.is_true(dm_ok)
         assert dm.dm_pels_width > 0 && dm.dm_pels_height > 0 && dm.dm_display_frequency > 0
 
-        let ci: windows_sys.win32.ui.windows_and_messaging.CursorInfo =
-            windows_sys.win32.ui.windows_and_messaging.CursorInfo {}
+        let ci = windows_sys.win32.ui.windows_and_messaging.CursorInfo {}
         ci.cb_size = std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.CursorInfo>().to_u32()
         assert ci.cb_size == 24
-        let ci_ok: i32 = windows_sys.win32.ui.windows_and_messaging.get_cursor_info(mut ci)
+        let ci_ok = windows_sys.win32.ui.windows_and_messaging.get_cursor_info(mut ci)
         assert windows_core.is_true(ci_ok)
     }
 }
@@ -1371,24 +1322,20 @@ test "DWM, shell notification state, power, process memory, image path, local ti
     provide { windows_sys.Dwmapi, windows_sys.User32, windows_sys.Shell32, windows_sys.Kernel32 } {
         let (_color, _opaque) = windows.win32.graphics.dwm.colorization_color()?
 
-        let _shell_hwnd: windows_core.Hwnd =
-            windows_sys.win32.ui.windows_and_messaging.get_shell_window()
+        let _shell_hwnd = windows_sys.win32.ui.windows_and_messaging.get_shell_window()
 
-        let quns: i32 = windows.win32.ui.shell.user_notification_state()?
+        let quns = windows.win32.ui.shell.user_notification_state()?
         assert quns >= 1 && quns <= 7
 
-        let _pwr: windows_sys.win32.system.power.SystemPowerStatus =
-            windows.win32.system.power.system_power_status()?
+        let _pwr = windows.win32.system.power.system_power_status()?
 
-        let self_proc: windows_core.Handle =
-            windows_sys.win32.system.threading.get_current_process()
-        let mem: windows_sys.win32.system.process_status.ProcessMemoryCounters =
-            windows.win32.system.process_status.process_memory_info(self_proc)?
+        let self_proc = windows_sys.win32.system.threading.get_current_process()
+        let mem = windows.win32.system.process_status.process_memory_info(self_proc)?
         assert mem.working_set_size > 0
 
         let buf: Vec<u16> = Vec.filled(512, 0)
         let sz: u32 = 512
-        let path_ok: i32 = windows_sys.win32.system.threading.query_full_process_image_name_w(
+        let path_ok = windows_sys.win32.system.threading.query_full_process_image_name_w(
             self_proc,
             windows_sys.win32.system.threading.PROCESS_NAME_WIN32,
             mut buf.items.slice_mut(0, 512),
@@ -1397,12 +1344,11 @@ test "DWM, shell notification state, power, process memory, image path, local ti
         assert windows_core.is_true(path_ok)
         assert sz > 0
 
-        let st: windows_sys.win32.foundation.SystemTime =
-            windows_sys.win32.foundation.SystemTime {}
+        let st = windows_sys.win32.foundation.SystemTime {}
         windows_sys.win32.system.system_information.get_local_time(mut st)
         assert st.w_year >= 2024
 
-        let heap: windows_core.HeapHandle = windows_sys.win32.system.memory.get_process_heap()
+        let heap = windows_sys.win32.system.memory.get_process_heap()
         assert !heap.is_null()
     }
 }
@@ -1417,73 +1363,65 @@ test "Job objects, SRW locks, popup menus, DPI metrics, disk, recycle bin, IpHlp
         windows_sys.IpHlpApi,
         windows_sys.Advapi32,
     } {
-        let job: windows_core.Handle =
-            windows_sys.win32.system.job_objects.create_job_object_w(.None, .None)
+        let job = windows_sys.win32.system.job_objects.create_job_object_w(.None, .None)
         assert job.is_valid()
         windows.win32.foundation.close_handle(job)?
 
-        let srw: windows_sys.win32.system.threading.RtlSrwLock =
-            windows_sys.win32.system.threading.RtlSrwLock {}
+        let srw = windows_sys.win32.system.threading.RtlSrwLock {}
         windows_sys.win32.system.threading.acquire_srw_lock_exclusive(mut srw)
         windows_sys.win32.system.threading.release_srw_lock_exclusive(mut srw)
         windows_sys.win32.system.threading.acquire_srw_lock_shared(mut srw)
         windows_sys.win32.system.threading.release_srw_lock_shared(mut srw)
 
-        let self_proc: windows_core.Handle =
-            windows_sys.win32.system.threading.get_current_process()
+        let self_proc = windows_sys.win32.system.threading.get_current_process()
         let hcount: u32 = 0
-        let hc_ok: i32 =
-            windows_sys.win32.system.threading.get_process_handle_count(self_proc, mut hcount)
+        let hc_ok = windows_sys.win32.system.threading.get_process_handle_count(self_proc, mut hcount)
         assert windows_core.is_true(hc_ok)
         assert hcount > 0
 
-        let menu: windows_core.Hmenu =
-            windows_sys.win32.ui.windows_and_messaging.create_popup_menu()
+        let menu = windows_sys.win32.ui.windows_and_messaging.create_popup_menu()
         assert !menu.is_null()
-        let item_w: Vec<u16> = windows_core.wide.encode_checked("Item")?
-        let app_ok: i32 = windows_sys.win32.ui.windows_and_messaging.append_menu_w(
+        let item_w = windows_core.wide.encode_checked("Item")?
+        let app_ok = windows_sys.win32.ui.windows_and_messaging.append_menu_w(
             menu,
             windows_sys.win32.ui.windows_and_messaging.MF_STRING,
             1,
             .Some(item_w.view_of()),
         )
         assert windows_core.is_true(app_ok)
-        let dm_ok: i32 = windows_sys.win32.ui.windows_and_messaging.destroy_menu(menu)
+        let dm_ok = windows_sys.win32.ui.windows_and_messaging.destroy_menu(menu)
         assert windows_core.is_true(dm_ok)
 
-        let msg_name: Vec<u16> = windows_core.wide.encode_checked("Win32BloodSmokeMessage")?
-        let msg_id: u32 =
+        let msg_name = windows_core.wide.encode_checked("Win32BloodSmokeMessage")?
+        let msg_id =
             windows_sys.win32.ui.windows_and_messaging.register_window_message_w(msg_name.view_of())
         assert msg_id >= 0xC000
 
-        let cx_dpi: i32 = windows_sys.win32.ui.hi_dpi.get_system_metrics_for_dpi(
+        let cx_dpi = windows_sys.win32.ui.hi_dpi.get_system_metrics_for_dpi(
             windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
             96,
         )
         assert cx_dpi > 0
 
-        let root_w: Vec<u16> = windows_core.wide.encode_checked("C:\\")?
-        let drive_type: u32 =
-            windows_sys.win32.storage.file_system.get_drive_type_w(.Some(root_w.view_of()))
+        let root_w = windows_core.wide.encode_checked("C:\\")?
+        let drive_type = windows_sys.win32.storage.file_system.get_drive_type_w(.Some(root_w.view_of()))
         assert drive_type == 3
 
-        let rb: windows_sys.win32.ui.shell.ShQueryRbInfo =
-            windows_sys.win32.ui.shell.ShQueryRbInfo {}
+        let rb = windows_sys.win32.ui.shell.ShQueryRbInfo {}
         rb.cb_size = std.mem.size_of<windows_sys.win32.ui.shell.ShQueryRbInfo>().to_u32()
         assert rb.cb_size == 24
-        let rb_hr: i32 = windows_sys.win32.ui.shell.sh_query_recycle_bin_w(.None, mut rb)
+        let rb_hr = windows_sys.win32.ui.shell.sh_query_recycle_bin_w(.None, mut rb)
         assert rb_hr >= 0
 
         let if_idx: u32 = 0
-        let _ip_rc: u32 = windows_sys.win32.network_management.ip_helper.get_best_interface(
+        let _ip_rc = windows_sys.win32.network_management.ip_helper.get_best_interface(
             0x0100007F,
             mut if_idx,
         )
 
-        let missing_target: Vec<u16> =
-            windows_core.wide.encode_checked("__win32_blood_nonexistent_cred_12345__")?
+        let missing_target = windows_core.wide.encode_checked("__win32_blood_nonexistent_cred_12345__")?
         let cred_ptr: u64 = 0
-        let cred_ok: i32 = windows_sys.win32.security.credentials.cred_read_w(
+        let cred_ok = windows_sys.win32.security.credentials.cred_read_w(
             missing_target.view_of(),
             windows_sys.win32.security.credentials.CRED_TYPE_GENERIC,
             0,
@@ -1503,7 +1441,7 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
 
         let utf8_in: [u8; 5] = [119, 105, 110, 51, 50]
         let wide_out: Vec<u16> = [0, 0, 0, 0, 0, 0, 0, 0]
-        let wlen: i32 = windows_sys.win32.globalization.multi_byte_to_wide_char(
+        let wlen = windows_sys.win32.globalization.multi_byte_to_wide_char(
             windows_sys.win32.globalization.CP_UTF8,
             windows_sys.win32.globalization.MB_ERR_INVALID_CHARS,
             utf8_in,
@@ -1513,7 +1451,7 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         )
         assert wlen == 5
         assert wide_out[0] == 119 && wide_out[4] == 50
-        let mlen: i32 = windows_sys.win32.globalization.wide_char_to_multi_byte(
+        let mlen = windows_sys.win32.globalization.wide_char_to_multi_byte(
             windows_sys.win32.globalization.CP_UTF8,
             windows_sys.win32.globalization.WC_ERR_INVALID_CHARS,
             wide_out.view_of(),
@@ -1525,9 +1463,8 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         )
         assert mlen == 5
 
-        let rc: windows_sys.win32.foundation.Rect =
-            windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 320, bottom: 240 }
-        let adj_ok: i32 = windows_sys.win32.ui.hi_dpi.adjust_window_rect_ex_for_dpi(
+        let rc = windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 320, bottom: 240 }
+        let adj_ok = windows_sys.win32.ui.hi_dpi.adjust_window_rect_ex_for_dpi(
             mut rc,
             windows_sys.win32.ui.windows_and_messaging.WS_OVERLAPPEDWINDOW,
             0,
@@ -1538,10 +1475,10 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert (rc.right - rc.left) > 320
         assert (rc.bottom - rc.top) > 240
 
-        let _active: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_active_window()
-        let _cap: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_capture()
-        let _foc: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_focus()
-        let tid: u64 = windows_sys.win32.ui.windows_and_messaging.set_timer(
+        let _active = windows_sys.win32.ui.input.keyboard_and_mouse.get_active_window()
+        let _cap = windows_sys.win32.ui.input.keyboard_and_mouse.get_capture()
+        let _foc = windows_sys.win32.ui.input.keyboard_and_mouse.get_focus()
+        let tid = windows_sys.win32.ui.windows_and_messaging.set_timer(
             windows_core.Hwnd.null(),
             0,
             1000,
@@ -1552,27 +1489,24 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
             windows_sys.win32.ui.windows_and_messaging.kill_timer(windows_core.Hwnd.null(), tid),
         )
 
-        let dc: windows_core.Hdc =
-            windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
+        let dc = windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
         assert !dc.is_null()
-        let bmp: windows_core.Hbitmap =
-            windows_sys.win32.graphics.gdi.create_bitmap(16, 16, 1, 1, .None)
+        let bmp = windows_sys.win32.graphics.gdi.create_bitmap(16, 16, 1, 1, .None)
         assert !bmp.is_null()
-        let font: windows_core.Hfont = windows_sys.win32.graphics.gdi.create_font_w(
+        let font = windows_sys.win32.graphics.gdi.create_font_w(
             -14, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, .None,
         )
         assert !font.is_null()
-        let prev_bk: u32 = windows_sys.win32.graphics.gdi.set_bk_color(dc, 0x00102030)
+        let prev_bk = windows_sys.win32.graphics.gdi.set_bk_color(dc, 0x00102030)
         assert prev_bk != 0xFFFFFFFF
-        let prev_br: u32 = windows_sys.win32.graphics.gdi.set_dc_brush_color(dc, 0x00304050)
+        let prev_br = windows_sys.win32.graphics.gdi.set_dc_brush_color(dc, 0x00304050)
         assert prev_br != 0xFFFFFFFF
-        let old_font: windows_core.Hgdiobj = windows_sys.win32.graphics.gdi.select_object(
+        let old_font = windows_sys.win32.graphics.gdi.select_object(
             dc,
             windows_core.Hgdiobj.from_raw(font.raw()),
         )
-        let calc_rc: windows_sys.win32.foundation.Rect =
-            windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 0, bottom: 0 }
-        let dt_h: i32 = windows_sys.win32.graphics.gdi.draw_text_w(
+        let calc_rc = windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 0, bottom: 0 }
+        let dt_h = windows_sys.win32.graphics.gdi.draw_text_w(
             dc,
             wide_out.view_of(),
             wlen,
@@ -1586,7 +1520,7 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert windows_sys.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(bmp.raw())) != 0
         assert windows_sys.win32.graphics.gdi.delete_dc(dc) != 0
 
-        let icc: windows_sys.win32.ui.controls.InitCommonControlsEx =
+        let icc =
             windows_sys.win32.ui.controls.InitCommonControlsEx {
                 dw_size: std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>().to_u32(),
                 dw_icc: windows_sys.win32.ui.controls.ICC_WIN95_CLASSES,
@@ -1594,10 +1528,10 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert icc.dw_size == 8
         assert windows_core.is_true(windows_sys.win32.ui.controls.init_common_controls_ex(mut icc))
 
-        let now_st: windows_sys.win32.foundation.SystemTime = windows.time.DateTime.now().to_system_time()?
+        let now_st = windows.time.DateTime.now().to_system_time()?
         assert now_st.w_year >= 2024
 
-        let dpapi_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let dpapi_mem = windows.win32.system.memory.virtual_alloc(
             .None,
             4096,
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
@@ -1612,14 +1546,13 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         dpapi_mem.write_at(6, 97)
         dpapi_mem.write_at(7, 112)
         dpapi_mem.write_at(8, 105)
-        let in_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
+        let in_blob =
             windows_sys.win32.security.cryptography.CryptoApiBlob {
                 cb_data: 9,
                 pb_data: dpapi_mem.raw(),
             }
-        let enc_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
-            windows_sys.win32.security.cryptography.CryptoApiBlob {}
-        let prot_ok: i32 = windows_sys.win32.security.cryptography.crypt_protect_data(
+        let enc_blob = windows_sys.win32.security.cryptography.CryptoApiBlob {}
+        let prot_ok = windows_sys.win32.security.cryptography.crypt_protect_data(
             mut in_blob,
             .None,
             .None,
@@ -1631,9 +1564,8 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert windows_core.is_true(prot_ok)
         assert enc_blob.cb_data > 9 && enc_blob.pb_data != 0
 
-        let dec_blob: windows_sys.win32.security.cryptography.CryptoApiBlob =
-            windows_sys.win32.security.cryptography.CryptoApiBlob {}
-        let unprot_ok: i32 = windows_sys.win32.security.cryptography.crypt_unprotect_data(
+        let dec_blob = windows_sys.win32.security.cryptography.CryptoApiBlob {}
+        let unprot_ok = windows_sys.win32.security.cryptography.crypt_unprotect_data(
             mut enc_blob,
             .None,
             .None,
@@ -1664,7 +1596,7 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         for _ in 0..512 {
             temp_buf.push(0)
         }
-        let temp_len: u32 = windows_sys.win32.storage.file_system.get_temp_path_w(
+        let temp_len = windows_sys.win32.storage.file_system.get_temp_path_w(
             512,
             mut temp_buf.slice_mut(0, 512),
         )
@@ -1674,7 +1606,7 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         for _ in 0..512 {
             sys_buf.push(0)
         }
-        let sys_len: u32 = windows_sys.win32.system.system_information.get_system_directory_w(
+        let sys_len = windows_sys.win32.system.system_information.get_system_directory_w(
             mut sys_buf.slice_mut(0, 512),
             512,
         )
@@ -1685,30 +1617,29 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             comp_buf.push(0)
         }
         let comp_len: u32 = 64
-        let comp_ok: i32 = windows_sys.win32.system.windows_programming.get_computer_name_w(
+        let comp_ok = windows_sys.win32.system.windows_programming.get_computer_name_w(
             mut comp_buf.slice_mut(0, 64),
             mut comp_len,
         )
         assert windows_core.is_true(comp_ok)
         assert comp_len > 0 && comp_len < 64
 
-        let mem_stat: windows_sys.win32.system.system_information.MemoryStatusEx =
+        let mem_stat =
             windows_sys.win32.system.system_information.MemoryStatusEx {
                 dw_length: std.mem.size_of<windows_sys.win32.system.system_information.MemoryStatusEx>().to_u32(),
             }
         assert mem_stat.dw_length == 64
-        let mem_ok: i32 =
-            windows_sys.win32.system.system_information.global_memory_status_ex(mut mem_stat)
+        let mem_ok = windows_sys.win32.system.system_information.global_memory_status_ex(mut mem_stat)
         assert windows_core.is_true(mem_ok)
         assert mem_stat.ull_total_phys > 0
 
-        let attr_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let attr_mem = windows.win32.system.memory.virtual_alloc(
             .None,
             4096,
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
-        let attr_ok: i32 = windows_sys.win32.storage.file_system.get_file_attributes_ex_w(
+        let attr_ok = windows_sys.win32.storage.file_system.get_file_attributes_ex_w(
             sys_buf.view_of(),
             windows_sys.win32.storage.file_system.GetFileExInfoStandard,
             .Some(attr_mem),
@@ -1722,8 +1653,7 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             windows_sys.win32.system.memory.MEM_RELEASE,
         )?
 
-        let cmd_line: Option<std.ffi.Ptr<u16>> =
-            windows_sys.win32.system.environment.get_command_line_w()
+        let cmd_line = windows_sys.win32.system.environment.get_command_line_w()
         match cmd_line {
             .Some(ptr) => {
                 assert ptr.raw() != 0
@@ -1734,8 +1664,8 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             }
         }
 
-        let store_prov: std.ffi.CStr = std.ffi.CStr.from_str("Memory")?
-        let store: windows_core.Hcertstore = windows_sys.win32.security.cryptography.cert_open_store(
+        let store_prov = std.ffi.CStr.from_str("Memory")?
+        let store = windows_sys.win32.security.cryptography.cert_open_store(
             store_prov,
             windows_sys.win32.security.cryptography.X509_ASN_ENCODING,
             0,
@@ -1743,7 +1673,7 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             .None,
         )
         assert !store.is_null()
-        let close_ok: i32 = windows_sys.win32.security.cryptography.cert_close_store(store, 0)
+        let close_ok = windows_sys.win32.security.cryptography.cert_close_store(store, 0)
         assert windows_core.is_true(close_ok)
     }
 }
@@ -1759,7 +1689,7 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
         windows_sys.ComVtbl,
         std.Unsafe,
     } {
-        let mem: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.system.com.co_task_mem_alloc(64)
+        let mem = windows_sys.win32.system.com.co_task_mem_alloc(64)
         match mem {
             .Some(p) => {
                 p.write_at(0, 0x5A)
@@ -1771,19 +1701,17 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
             }
         }
 
-        let hkl: windows_core.Hkl =
-            windows_sys.win32.ui.input.keyboard_and_mouse.get_keyboard_layout(0)
+        let hkl = windows_sys.win32.ui.input.keyboard_and_mouse.get_keyboard_layout(0)
         assert !hkl.is_null()
 
-        let _top: windows_core.Hwnd =
-            windows_sys.win32.ui.windows_and_messaging.get_top_window(windows_core.Hwnd.null())
+        let _top = windows_sys.win32.ui.windows_and_messaging.get_top_window(windows_core.Hwnd.null())
 
-        let is_admin: i32 = windows_sys.win32.ui.shell.is_user_an_admin()
+        let is_admin = windows_sys.win32.ui.shell.is_user_an_admin()
         assert is_admin == 0 || is_admin == 1
 
         let num_paths: u32 = 0
         let num_modes: u32 = 0
-        let dc_err: i32 = windows_sys.win32.devices.display.get_display_config_buffer_sizes(
+        let dc_err = windows_sys.win32.devices.display.get_display_config_buffer_sizes(
             2,
             mut num_paths,
             mut num_modes,
@@ -1791,12 +1719,12 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
         assert dc_err == 0 || num_paths == 0
 
         let stm: u64 = 0
-        let stm_hr: i32 =
+        let stm_hr =
             windows_sys.win32.system.com.structured_storage.create_stream_on_h_global(0, 1, mut stm)
         assert stm_hr == 0 && stm != 0
-        let _rel: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(stm))
+        let _rel = windows_sys.com_release(windows_core.IUnknown.from_raw(stm))
 
-        let _dwm_hr: i32 = windows_sys.win32.graphics.dwm.dwm_flush()
+        let _dwm_hr = windows_sys.win32.graphics.dwm.dwm_flush()
     }
 }
 
@@ -1805,43 +1733,43 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
 test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
     provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.OleAut32, windows_sys.WinMm, windows_sys.WinRtString, windows_sys.MfPlat } {
         let bstr_src: [u16; 6] = [104, 101, 108, 108, 111, 0]
-        let bstr: u64 = windows_sys.win32.foundation.sys_alloc_string(.Some(bstr_src))
+        let bstr = windows_sys.win32.foundation.sys_alloc_string(.Some(bstr_src))
         assert bstr != 0
         windows_sys.win32.foundation.sys_free_string(bstr)
 
-        let t_begin: u32 = windows_sys.win32.media.time_begin_period(1)
+        let t_begin = windows_sys.win32.media.time_begin_period(1)
         assert t_begin == windows_sys.win32.media.TIMERR_NOERROR
-        let t_end: u32 = windows_sys.win32.media.time_end_period(1)
+        let t_end = windows_sys.win32.media.time_end_period(1)
         assert t_end == windows_sys.win32.media.TIMERR_NOERROR
 
         let hstr_src: [u16; 5] = [104, 101, 108, 108, 111]
-        let hstr: windows_core.Hstring = windows_core.Hstring.null()
-        let hr_hstr_create: i32 = windows_sys.win32.system.win_rt.windows_create_string(
+        let hstr = windows_core.Hstring.null()
+        let hr_hstr_create = windows_sys.win32.system.win_rt.windows_create_string(
             .Some(hstr_src),
             5,
             mut hstr,
         )
         assert hr_hstr_create >= 0
         assert !hstr.is_null()
-        let hr_hstr_del: i32 = windows_sys.win32.system.win_rt.windows_delete_string(hstr)
+        let hr_hstr_del = windows_sys.win32.system.win_rt.windows_delete_string(hstr)
         assert hr_hstr_del >= 0
 
         let mf_ver: u32 = (windows_sys.win32.media.media_foundation.MF_SDK_VERSION << 16)
             | windows_sys.win32.media.media_foundation.MF_API_VERSION
-        let hr_mf_start: i32 = windows_sys.win32.media.media_foundation.mf_startup(
+        let hr_mf_start = windows_sys.win32.media.media_foundation.mf_startup(
             mf_ver,
             windows_sys.win32.media.media_foundation.MFSTARTUP_NOSOCKET,
         )
         assert hr_mf_start >= 0
         let attrs_raw: u64 = 0
-        let hr_attrs: i32 = windows_sys.win32.media.media_foundation.mf_create_attributes(
+        let hr_attrs = windows_sys.win32.media.media_foundation.mf_create_attributes(
             mut attrs_raw,
             2,
         )
         assert hr_attrs >= 0
         assert attrs_raw != 0
-        let _ref_cnt: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(attrs_raw))
-        let hr_mf_stop: i32 = windows_sys.win32.media.media_foundation.mf_shutdown()
+        let _ref_cnt = windows_sys.com_release(windows_core.IUnknown.from_raw(attrs_raw))
+        let hr_mf_stop = windows_sys.win32.media.media_foundation.mf_shutdown()
         assert hr_mf_stop >= 0
     }
 }
@@ -1850,17 +1778,17 @@ test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
 @tag("ffi")
 test "v0.4 new win32 APIs smoke test" {
     provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.Kernel32, windows_sys.User32, windows_sys.Dxgi } {
-        let drives: u32 = windows_sys.win32.storage.file_system.get_logical_drives()
+        let drives = windows_sys.win32.storage.file_system.get_logical_drives()
         assert drives != 0
 
         let wide: [u16; 6] = [104, 101, 108, 108, 111, 0]
-        let wlen: i32 = windows_sys.win32.globalization.lstrlen_w(wide)
+        let wlen = windows_sys.win32.globalization.lstrlen_w(wide)
         assert wlen == 5
 
-        let scan: u32 = windows_sys.win32.ui.input.keyboard_and_mouse.map_virtual_key_w(0x0D, 0)
+        let scan = windows_sys.win32.ui.input.keyboard_and_mouse.map_virtual_key_w(0x0D, 0)
         assert scan != 0
 
-        let timer: windows_core.Handle = windows_sys.win32.system.threading.create_waitable_timer_ex_w(
+        let timer = windows_sys.win32.system.threading.create_waitable_timer_ex_w(
             .None,
             .None,
             0,
@@ -1868,24 +1796,24 @@ test "v0.4 new win32 APIs smoke test" {
         )
         assert !timer.is_null()
         let hflags: u32 = 0
-        let ok_info: i32 = windows_sys.win32.foundation.get_handle_information(timer, mut hflags)
+        let ok_info = windows_sys.win32.foundation.get_handle_information(timer, mut hflags)
         assert ok_info != 0
-        let ok_cancel: i32 = windows_sys.win32.system.threading.cancel_waitable_timer(timer)
+        let ok_cancel = windows_sys.win32.system.threading.cancel_waitable_timer(timer)
         assert ok_cancel != 0
         assert windows_sys.win32.foundation.close_handle(timer) != 0
 
         let factory_raw: u64 = 0
-        let hr_dxgi: i32 = windows_sys.win32.graphics.dxgi.create_dxgi_factory1(
+        let hr_dxgi = windows_sys.win32.graphics.dxgi.create_dxgi_factory1(
             windows_sys.win32.graphics.dxgi.IID_IDXGI_FACTORY,
             mut factory_raw,
         )
         assert hr_dxgi == 0 && factory_raw != 0
-        let _dxgi_ref: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(factory_raw))
+        let _dxgi_ref = windows_sys.com_release(windows_core.IUnknown.from_raw(factory_raw))
     }
 }
 
 test "file_time_to_u64 and ntohs_port pure helpers" {
-    let ft: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {
+    let ft = windows_sys.win32.foundation.FileTime {
         dw_low_date_time: 0x12345678,
         dw_high_date_time: 0x9ABCDEF0,
     }
@@ -1899,79 +1827,70 @@ test "file_time_to_u64 and ntohs_port pure helpers" {
 @tag("ffi")
 test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, cursor, and ntdll APIs" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Advapi32, windows_sys.IpHlpApi, windows_sys.User32, windows_sys.Shell32, windows_sys.Ntdll } {
-        let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
-        let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
-        let self_pid: u32 = windows.win32.system.threading.current_process_id()
+        let self_proc = windows_sys.win32.system.threading.get_current_process()
+        let self_thread = windows_sys.win32.system.threading.get_current_thread()
+        let self_pid = windows.win32.system.threading.current_process_id()
 
-        let st: windows.win32.system.threading.SystemTimes = windows.win32.system.threading.system_times()?
+        let st = windows.win32.system.threading.system_times()?
         assert st.kernel + st.user > 0
-        let prio: u32 = windows.win32.system.threading.priority_class(self_proc)?
+        let prio = windows.win32.system.threading.priority_class(self_proc)?
         assert prio != 0
-        let _io: windows_sys.win32.system.threading.IoCounters =
-            windows.win32.system.threading.process_io_counters(self_proc)?
-        let aff: windows.win32.system.threading.ProcessAffinity =
-            windows.win32.system.threading.process_affinity_mask(self_proc)?
+        let _io = windows.win32.system.threading.process_io_counters(self_proc)?
+        let aff = windows.win32.system.threading.process_affinity_mask(self_proc)?
         assert aff.process_mask != 0 && aff.system_mask != 0
-        let wow: windows.win32.system.threading.Wow64Info =
-            windows.win32.system.threading.is_wow64_process2(self_proc)?
+        let wow = windows.win32.system.threading.is_wow64_process2(self_proc)?
         assert wow.native_machine != 0
-        let tt: windows.win32.system.threading.ThreadTimes =
-            windows.win32.system.threading.thread_times(self_thread)?
+        let tt = windows.win32.system.threading.thread_times(self_thread)?
         assert tt.creation > 0
-        let mem_ex: windows_sys.win32.system.process_status.ProcessMemoryCountersEx =
-            windows.win32.system.process_status.process_memory_info_ex(self_proc)?
+        let mem_ex = windows.win32.system.process_status.process_memory_info_ex(self_proc)?
         assert mem_ex.cb == 80 && mem_ex.working_set_size > 0 && mem_ex.private_usage > 0
 
-        let _tcp4: Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> =
-            windows.win32.network_management.ip_helper.tcp_table_owner_pid_v4(true)?
-        let _udp4: Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> =
-            windows.win32.network_management.ip_helper.udp_table_owner_pid_v4(true)?
-        let _tcp6: Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> =
-            windows.win32.network_management.ip_helper.tcp_table_owner_pid_v6(true)?
-        let _udp6: Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> =
-            windows.win32.network_management.ip_helper.udp_table_owner_pid_v6(true)?
+        let _tcp4 = windows.win32.network_management.ip_helper.tcp_table_owner_pid_v4(true)?
+        let _udp4 = windows.win32.network_management.ip_helper.udp_table_owner_pid_v4(true)?
+        let _tcp6 = windows.win32.network_management.ip_helper.tcp_table_owner_pid_v6(true)?
+        let _udp6 = windows.win32.network_management.ip_helper.udp_table_owner_pid_v6(true)?
 
-        let tok: windows.win32.security.ProcessToken = windows.win32.security.ProcessToken.open_process(
+        let tok = windows.win32.security.ProcessToken.open_process(
             self_proc,
             windows_sys.win32.security.TOKEN_QUERY,
         )?
-        let _elevated: bool = tok.is_elevated()?
-        let acct: windows.win32.security.AccountSidInfo = tok.user_account()?
+        let _elevated = tok.is_elevated()?
+        let acct = tok.user_account()?
         assert acct.name.len() > 0
-        let il: str = tok.integrity_sid_string()?
+        let il = tok.integrity_sid_string()?
         assert il.starts_with("S-1-16-")
         tok.close()?
 
-        let arrow: windows_core.Hcursor = windows.win32.ui.windows_and_messaging.load_standard_cursor(
+        let arrow = windows.win32.ui.windows_and_messaging.load_standard_cursor(
             windows_sys.win32.ui.windows_and_messaging.IDC_ARROW,
         )?
         assert !arrow.is_null()
-        let fi: windows_sys.win32.ui.shell.Shfileinfow = windows.win32.ui.shell.file_info(
+        let fi = windows.win32.ui.shell.file_info(
             "C:\\Windows\\System32\\notepad.exe",
             0,
             windows_sys.win32.ui.shell.SHGFI_ICON | windows_sys.win32.ui.shell.SHGFI_SMALLICON,
         )?
         assert !fi.h_icon.is_null()
         assert windows_sys.win32.ui.windows_and_messaging.destroy_icon(fi.h_icon) != 0
-        let icon_count: u32 = windows.win32.ui.shell.extract_icon_count("C:\\Windows\\System32\\shell32.dll")?
+        let icon_count = windows.win32.ui.shell.extract_icon_count("C:\\Windows\\System32\\shell32.dll")?
         assert icon_count > 0
 
-        let pbi_size: u64 = std.mem.size_of<windows_sys.win32.system.threading.ProcessBasicInformation>()
-        let pbi_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let pbi_size = std.mem.size_of<windows_sys.win32.system.threading.ProcessBasicInformation>()
+        let pbi_buf = windows.win32.system.memory.virtual_alloc(
             .None,
             pbi_size,
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
         defer {
-            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            let _f = windows_sys.win32.system.memory.virtual_free(
                 .Some(pbi_buf),
                 0,
                 windows_sys.win32.system.memory.MEM_RELEASE,
             )
         }
         let pbi_ret: u32 = 0
-        let st_pbi: i32 = windows_sys.win32.system.threading.nt_query_information_process(
+        let st_pbi = windows_sys.win32.system.threading.nt_query_information_process(
             self_proc,
             windows_sys.win32.system.threading.PROCESS_BASIC_INFORMATION,
             .Some(pbi_buf),
@@ -1983,7 +1902,7 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
         assert pbi_pid == self_pid.to_u64()
 
         let sys_ret: u32 = 0
-        let st_sys: i32 = windows_sys.win32.system.windows_programming.nt_query_system_information(
+        let st_sys = windows_sys.win32.system.windows_programming.nt_query_system_information(
             windows_sys.win32.system.windows_programming.SYSTEM_PROCESS_INFORMATION,
             .None,
             0,
@@ -1998,42 +1917,40 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
 @tag("ffi")
 test "Process Hacker Block A and Block B Win32 APIs smoke test" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Advapi32, windows_sys.User32, windows_sys.IpHlpApi, windows_sys.Ntdll, windows_sys.Version, windows_sys.Pdh, windows_sys.WinTrust } {
-        let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
-        let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
+        let self_proc = windows_sys.win32.system.threading.get_current_process()
+        let self_thread = windows_sys.win32.system.threading.get_current_thread()
 
-        let tid: u32 = windows.win32.system.threading.thread_id(self_thread)?
+        let tid = windows.win32.system.threading.thread_id(self_thread)?
         assert tid == windows.win32.system.threading.current_thread_id()
-        let _tprio: i32 = windows.win32.system.threading.thread_priority(self_thread)?
-        let wow64: bool = windows.win32.system.threading.is_wow64_process(self_proc)?
+        let _tprio = windows.win32.system.threading.thread_priority(self_thread)?
+        let wow64 = windows.win32.system.threading.is_wow64_process(self_proc)?
         assert !wow64
-        let _gdi: u32 = windows.win32.system.threading.gui_resources(
+        let _gdi = windows.win32.system.threading.gui_resources(
             self_proc,
             windows_sys.win32.system.threading.GR_GDIOBJECTS,
         )?
 
-        let perf: windows_sys.win32.system.process_status.PerformanceInformation =
-            windows.win32.system.process_status.performance_info()?
+        let perf = windows.win32.system.process_status.performance_info()?
         assert perf.commit_limit > 0 && perf.page_size == 4096 && perf.process_count > 0 && perf.handle_count > 0
 
         let cpu_needed: u32 = 0
-        let cpu_ok: i32 = windows_sys.win32.system.system_information.get_logical_processor_information_ex(
+        let cpu_ok = windows_sys.win32.system.system_information.get_logical_processor_information_ex(
             windows_sys.win32.system.system_information.RelationProcessorCore,
             .None,
             mut cpu_needed,
         )
         assert cpu_ok == 0 && cpu_needed > 0
 
-        let luid: windows_sys.win32.foundation.Luid =
-            windows.win32.security.lookup_privilege_value("SeChangeNotifyPrivilege")?
-        let priv_name: str = windows.win32.security.lookup_privilege_name(luid)?
+        let luid = windows.win32.security.lookup_privilege_value("SeChangeNotifyPrivilege")?
+        let priv_name = windows.win32.security.lookup_privilege_name(luid)?
         assert priv_name == "SeChangeNotifyPrivilege"
 
-        let tok: windows.win32.security.ProcessToken = windows.win32.security.ProcessToken.open_process(
+        let tok = windows.win32.security.ProcessToken.open_process(
             self_proc,
             windows_sys.win32.security.TOKEN_QUERY,
         )?
         let il_needed: u32 = 0
-        let _il_probe: i32 = windows_sys.win32.security.get_token_information(
+        let _il_probe = windows_sys.win32.security.get_token_information(
             tok.handle,
             windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL,
             .None,
@@ -2041,21 +1958,21 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
             mut il_needed,
         )
         assert il_needed >= 8
-        let il_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let il_buf = windows.win32.system.memory.virtual_alloc(
             .None,
             il_needed.to_u64(),
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
         defer {
-            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            let _f = windows_sys.win32.system.memory.virtual_free(
                 .Some(il_buf),
                 0,
                 windows_sys.win32.system.memory.MEM_RELEASE,
             )
         }
         let il_actual: u32 = 0
-        let il_ok: i32 = windows_sys.win32.security.get_token_information(
+        let il_ok = windows_sys.win32.security.get_token_information(
             tok.handle,
             windows_sys.win32.security.TOKEN_INTEGRITY_LEVEL,
             .Some(std.ffi.Ptr.as_const(il_buf)),
@@ -2064,14 +1981,14 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         )
         assert il_ok != 0
         let il_sid: u64 = std.ffi.Ptr.from_raw<u64>(il_buf.raw()).read()
-        let sub_count: u8 = windows.win32.security.sid_sub_authority_count(il_sid)?
+        let sub_count = windows.win32.security.sid_sub_authority_count(il_sid)?
         assert sub_count >= 1
-        let rid: u32 = windows.win32.security.sid_sub_authority(il_sid, sub_count.to_u32() - 1)?
+        let rid = windows.win32.security.sid_sub_authority(il_sid, sub_count.to_u32() - 1)?
         assert rid >= 0x1000
         tok.close()?
 
         let if_table: u64 = 0
-        let if_st: i32 = windows_sys.win32.network_management.ip_helper.get_if_table2(mut if_table)
+        let if_st = windows_sys.win32.network_management.ip_helper.get_if_table2(mut if_table)
         assert if_st == 0 && if_table != 0
         let if_count: u32 = std.ffi.Ptr.from_raw<u32>(if_table).read()
         assert if_count > 0
@@ -2079,20 +1996,20 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
             .Some(std.ffi.Ptr.from_raw<u8>(if_table)),
         )
 
-        let obj_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let obj_buf = windows.win32.system.memory.virtual_alloc(
             .None,
             64,
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
         defer {
-            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            let _f = windows_sys.win32.system.memory.virtual_free(
                 .Some(obj_buf),
                 0,
                 windows_sys.win32.system.memory.MEM_RELEASE,
             )
         }
-        let st_obj: i32 = windows_sys.win32.system.windows_programming.nt_query_object(
+        let st_obj = windows_sys.win32.system.windows_programming.nt_query_object(
             self_proc,
             windows_sys.win32.system.windows_programming.ObjectBasicInformation,
             .Some(obj_buf),
@@ -2102,7 +2019,7 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         assert st_obj == 0
 
         let thr_ret: u32 = 0
-        let st_thr: i32 = windows_sys.win32.system.threading.nt_query_information_thread(
+        let st_thr = windows_sys.win32.system.threading.nt_query_information_thread(
             self_thread,
             windows_sys.win32.system.threading.ThreadIsIoPending,
             .Some(obj_buf),
@@ -2111,20 +2028,20 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         )
         assert st_thr == 0
 
-        let k32_path: Vec<u16> = windows_core.wide.encode("C:\\Windows\\System32\\kernel32.dll")
-        let ver_size: u32 = windows_sys.win32.storage.file_system.get_file_version_info_size_w(
+        let k32_path = windows_core.wide.encode("C:\\Windows\\System32\\kernel32.dll")
+        let ver_size = windows_sys.win32.storage.file_system.get_file_version_info_size_w(
             k32_path.view_of(),
             .None,
         )
         assert ver_size > 0
-        let ver_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
+        let ver_buf = windows.win32.system.memory.virtual_alloc(
             .None,
             ver_size.to_u64(),
             windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
             windows_sys.win32.system.memory.PAGE_READWRITE,
         )?
         defer {
-            let _f: i32 = windows_sys.win32.system.memory.virtual_free(
+            let _f = windows_sys.win32.system.memory.virtual_free(
                 .Some(ver_buf),
                 0,
                 windows_sys.win32.system.memory.MEM_RELEASE,
@@ -2136,7 +2053,7 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
             ver_size,
             .Some(ver_buf),
         ) != 0
-        let root_sub: Vec<u16> = windows_core.wide.encode("\\")
+        let root_sub = windows_core.wide.encode("\\")
         let ffi_ptr: u64 = 0
         let ffi_len: u32 = 0
         assert windows_sys.win32.storage.file_system.ver_query_value_w(
@@ -2153,7 +2070,7 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         assert windows_sys.win32.system.performance.pdh_open_query_w(.None, 0, mut pdh_q) == 0
         assert pdh_q != 0
         let pdh_c: i64 = 0
-        let ctr_path: Vec<u16> = windows_core.wide.encode("\\Processor(_Total)\\% Processor Time")
+        let ctr_path = windows_core.wide.encode("\\Processor(_Total)\\% Processor Time")
         assert windows_sys.win32.system.performance.pdh_add_english_counter_w(
             pdh_q,
             ctr_path.view_of(),

@@ -3,10 +3,10 @@ namespace windows.win32.ui.input
 const INVALID_RAW_INPUT_COUNT: u32 = 0xFFFFFFFF
 
 pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDeviceList> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let elem_size: u64 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>()
-    let elem_size_u32: u32 = elem_size.to_u32()
+    let elem_size = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>()
+    let elem_size_u32 = elem_size.to_u32()
     let count: u32 = 0
-    let probe: u32 = windows_sys.win32.ui.input.get_raw_input_device_list(
+    let probe = windows_sys.win32.ui.input.get_raw_input_device_list(
         .None,
         mut count,
         elem_size_u32,
@@ -17,7 +17,7 @@ pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDevice
     if count == 0 {
         return []
     }
-    let total_bytes: u64 = count.to_u64() * elem_size
+    let total_bytes = count.to_u64() * elem_size
     let buf: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
         .None,
         total_bytes,
@@ -28,13 +28,13 @@ pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDevice
         .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
     }
     defer {
-        let _freed: i32 = windows_sys.win32.system.memory.virtual_free(
+        let _freed = windows_sys.win32.system.memory.virtual_free(
             .Some(buf),
             0,
             windows_sys.win32.system.memory.MEM_RELEASE,
         )
     }
-    let filled: u32 = windows_sys.win32.ui.input.get_raw_input_device_list(
+    let filled = windows_sys.win32.ui.input.get_raw_input_device_list(
         .Some(buf),
         mut count,
         elem_size_u32,
@@ -58,7 +58,7 @@ pub fn register_raw_input_devices(
         return
     }
     let elem_size: u32 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDevice>().to_u32()
-    let ok: i32 = windows_sys.win32.ui.input.register_raw_input_devices(
+    let ok = windows_sys.win32.ui.input.register_raw_input_devices(
         devices,
         devices.len().to_u32(),
         elem_size,

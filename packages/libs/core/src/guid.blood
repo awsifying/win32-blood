@@ -6,19 +6,19 @@ priv fn hex_digit_lower(nibble: u64) -> u8 {
 }
 
 priv fn push_hex_u8(mut out: std.bytes.Bytes, value: u8) {
-    let v: u64 = value.to_u64()
+    let v = value.to_u64()
     out.push_byte(hex_digit_lower(v >> 4))
     out.push_byte(hex_digit_lower(v))
 }
 
 priv fn push_hex_u16(mut out: std.bytes.Bytes, value: u16) {
-    let v: u64 = value.to_u64()
+    let v = value.to_u64()
     push_hex_u8(mut out, (v >> 8).to_u8())
     push_hex_u8(mut out, (v & 0xFF).to_u8())
 }
 
 priv fn push_hex_u32(mut out: std.bytes.Bytes, value: u32) {
-    let v: u64 = value.to_u64()
+    let v = value.to_u64()
     push_hex_u16(mut out, (v >> 16).to_u16())
     push_hex_u16(mut out, (v & 0xFFFF).to_u16())
 }
@@ -41,7 +41,7 @@ pub fn Guid.from_parts(data1: u32, data2: u16, data3: u16, data4: [u8; 8]) -> Gu
 
 impl std.Show for Guid {
     fn show(g: Guid, mut out: str) {
-        let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(36)
+        let buf = std.bytes.Bytes.with_capacity(36)
         push_hex_u32(mut buf, g.data1)
         buf.push_byte(45)
         push_hex_u16(mut buf, g.data2)

@@ -5,8 +5,8 @@ pub fn open_process(
     inherit_handles: bool,
     pid: u32,
 ) -> windows_core.Handle needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let inherit_flag: i32 = windows_core.to_bool_i32(inherit_handles)
-    let handle: windows_core.Handle = windows_sys.win32.system.threading.open_process(access, inherit_flag, pid)
+    let inherit_flag = windows_core.to_bool_i32(inherit_handles)
+    let handle = windows_sys.win32.system.threading.open_process(access, inherit_flag, pid)
     if !handle.is_valid() {
         fail windows.win32.foundation.last_error("OpenProcess")
     }
@@ -36,14 +36,13 @@ pub fn create_process(
     command_line: str,
     creation_flags: u32,
 ) -> ProcessHandles needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
-    let cmd_w: Vec<u16> = windows_core.wide.encode_checked(command_line)?
-    let si: windows_sys.win32.system.threading.StartupInfoW =
+    let cmd_w = windows_core.wide.encode_checked(command_line)?
+    let si =
         windows_sys.win32.system.threading.StartupInfoW {
             cb: std.mem.size_of<windows_sys.win32.system.threading.StartupInfoW>().to_u32(),
         }
-    let pi: windows_sys.win32.system.threading.ProcessInformation =
-        windows_sys.win32.system.threading.ProcessInformation {}
-    let ok: i32 = windows_sys.win32.system.threading.create_process_w(
+    let pi = windows_sys.win32.system.threading.ProcessInformation {}
+    let ok = windows_sys.win32.system.threading.create_process_w(
         .None,
         mut cmd_w.slice_mut(0, cmd_w.len()),
         .None,
@@ -73,7 +72,7 @@ pub fn wait_for_single_object(
     if !handle.is_valid() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "WaitForSingleObject" }
     }
-    let rc: u32 = windows_sys.win32.system.threading.wait_for_single_object(handle, timeout_ms)
+    let rc = windows_sys.win32.system.threading.wait_for_single_object(handle, timeout_ms)
     if rc == 0xFFFFFFFF {
         fail windows.win32.foundation.last_error("WaitForSingleObject")
     }
@@ -107,9 +106,9 @@ pub struct SystemTimes {
 }
 
 pub fn system_times() -> SystemTimes needs { windows_sys.Kernel32 } fails { windows_core.Error } {
-    let idle: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let kernel: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let user: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let idle = windows_sys.win32.foundation.FileTime {}
+    let kernel = windows_sys.win32.foundation.FileTime {}
+    let user = windows_sys.win32.foundation.FileTime {}
     if windows_sys.win32.system.threading.get_system_times(mut idle, mut kernel, mut user) == 0 {
         fail windows.win32.foundation.last_error("GetSystemTimes")
     }
@@ -124,7 +123,7 @@ pub fn priority_class(process: windows_core.Handle) -> u32 needs { windows_sys.K
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetPriorityClass" }
     }
-    let prio: u32 = windows_sys.win32.system.threading.get_priority_class(process)
+    let prio = windows_sys.win32.system.threading.get_priority_class(process)
     if prio == 0 {
         fail windows.win32.foundation.last_error("GetPriorityClass")
     }
@@ -149,8 +148,7 @@ pub fn process_io_counters(
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetProcessIoCounters" }
     }
-    let counters: windows_sys.win32.system.threading.IoCounters =
-        windows_sys.win32.system.threading.IoCounters {}
+    let counters = windows_sys.win32.system.threading.IoCounters {}
     if windows_sys.win32.system.threading.get_process_io_counters(process, mut counters) == 0 {
         fail windows.win32.foundation.last_error("GetProcessIoCounters")
     }
@@ -224,10 +222,10 @@ pub fn thread_times(
     if thread.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadTimes" }
     }
-    let creation: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let exit_t: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let kernel: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
-    let user: windows_sys.win32.foundation.FileTime = windows_sys.win32.foundation.FileTime {}
+    let creation = windows_sys.win32.foundation.FileTime {}
+    let exit_t = windows_sys.win32.foundation.FileTime {}
+    let kernel = windows_sys.win32.foundation.FileTime {}
+    let user = windows_sys.win32.foundation.FileTime {}
     if windows_sys.win32.system.threading.get_thread_times(thread, mut creation, mut exit_t, mut kernel, mut user) == 0 {
         fail windows.win32.foundation.last_error("GetThreadTimes")
     }
@@ -270,7 +268,7 @@ pub fn thread_priority(
     if thread.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadPriority" }
     }
-    let prio: i32 = windows_sys.win32.system.threading.get_thread_priority(thread)
+    let prio = windows_sys.win32.system.threading.get_thread_priority(thread)
     if prio == 2147483647 {
         fail windows.win32.foundation.last_error("GetThreadPriority")
     }
@@ -297,7 +295,7 @@ pub fn set_thread_affinity_mask(
     if thread.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "SetThreadAffinityMask" }
     }
-    let prev: u64 = windows_sys.win32.system.threading.set_thread_affinity_mask(thread, mask)
+    let prev = windows_sys.win32.system.threading.set_thread_affinity_mask(thread, mask)
     if prev == 0 {
         fail windows.win32.foundation.last_error("SetThreadAffinityMask")
     }
@@ -310,7 +308,7 @@ pub fn thread_id(
     if thread.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetThreadId" }
     }
-    let id: u32 = windows_sys.win32.system.threading.get_thread_id(thread)
+    let id = windows_sys.win32.system.threading.get_thread_id(thread)
     if id == 0 {
         fail windows.win32.foundation.last_error("GetThreadId")
     }
@@ -337,9 +335,9 @@ pub fn gui_resources(
     if process.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetGuiResources" }
     }
-    let count: u32 = windows_sys.win32.system.threading.get_gui_resources(process, flags)
+    let count = windows_sys.win32.system.threading.get_gui_resources(process, flags)
     if count == 0 {
-        let err: u32 = windows_sys.win32.foundation.get_last_error()
+        let err = windows_sys.win32.foundation.get_last_error()
         if err != windows_core.ERROR_SUCCESS {
             fail windows_core.Error { code: err, api: "GetGuiResources" }
         }
