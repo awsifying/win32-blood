@@ -109,7 +109,7 @@ Full per-module breakdown lives in [windows_sys](packages/libs/sys/readme.md).
 | [windows](packages/libs/windows/readme.md) | `0` | Safe idiomatic wrappers (`43` modules) for Win32, Registry, Services, Time, OS Version, Direct2D, DirectWrite. |
 | [windows_sys](packages/libs/sys/readme.md) | `0` | Backwards-compatible umbrella of raw `Win32.*` bindings across all `41` DLLs (`40` libs). |
 | [windows_core](packages/libs/core/readme.md) | `0` | Pure Blood handles (`handles_gen.blood`), `BOOL`, `Guid`, `IUnknown`, `Error`/`Hresult`, UTF-16 (`caps: []`). |
-| [windows_window](packages/libs/window/readme.md) | `577` | Opt-in window registration, overlapped/DWM overlay windows, custom/sync `WndProc`, `SetWindowSubclass` trampoline, event queue. |
+| [windows_window](packages/libs/window/readme.md) | `692` | Window registration with [Common Controls v6 by default](packages/libs/window/readme.md#common-controls-v6), overlapped/DWM overlay windows, custom/sync `WndProc`, `SetWindowSubclass` trampoline, event queue. |
 | [windows_pickers](packages/libs/pickers/readme.md) | `91` | Opt-in Open/Save common dialogs (`comdlg32`) and COM `IFileOpenDialog` / `IFileSaveDialog`. |
 | [windows_threading](packages/libs/threading/readme.md) | `25` | Opt-in Win32 `Event`, `Mutex`, and thread pool callbacks. |
 | [windows_com_server](packages/libs/com_server/readme.md) | `186` | Opt-in helpers for Blood-authored `IUnknown` and `IFileDialogEvents` COM objects. |

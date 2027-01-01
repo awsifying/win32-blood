@@ -12,9 +12,30 @@ blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path pack
 blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_window --path packages/libs/window --allow-ffi
 ```
 
+## Common Controls v6
+
+Every `WindowClass.register*` call enables Common Controls v6 by default on the calling UI thread, unless that thread opted out. Use the usual `blood build` command. The executable needs no extra flags or sidecar files.
+
+```blood
+provide { windows_window.WindowShim, windows_sys.Kernel32, windows_sys.User32 } {
+    let cls = windows_window.WindowClass.register_sync("MyApp")?
+    // Create controls here. New buttons use v6.
+    cls.unregister()?
+}
+```
+
+Choose a mode before registering classes or creating controls on each UI thread. Both calls are idempotent and need `windows_window.WindowShim`.
+
+- `windows_window.disable_visual_styles()?` restores the host's default and suppresses automatic activation. A standard Blood executable uses classic controls. An executable with its own v6 manifest keeps v6.
+- `windows_window.enable_visual_styles()?` activates v6 explicitly, including before direct `windows_sys` calls or after opting out.
+
+The activation affects new controls on the thread, including controls created outside this package. Existing controls keep their implementation. This API does not select dark mode or change statically linked imports. Call it outside window callbacks and nested activation contexts. Disable styles before handing a borrowed thread back to its host.
+
+On first activation the native bridge writes a temporary manifest, verifies its contents, creates a process-lifetime activation context and deletes the file. The temporary directory must be writable. Setup failures propagate as `windows_core.Error` from registration or explicit activation.
+
 ## Trust boundary
 
-Requires `allow_ffi: true` for `user32`, `comctl32`, and `kernel32` (`SRWLOCK`) calls via `windows_sys` and its `window_shim.c` native bridge (which registers `WNDCLASSEXW`, buffers incoming messages in a fixed-size ring, and dispatches synchronous `WndProc` / `SetWindowSubclass` callbacks with automatic `WM_NCDESTROY` cleanup).
+Requires `allow_ffi: true` for `user32`, `comctl32`, `kernel32` and `ole32`. [visual_styles.c](src/native/visual_styles.c) uses OLE GUIDs for temporary filenames. The `window_shim.c` bridge registers `WNDCLASSEXW`, buffers incoming messages in a fixed-size ring, and dispatches synchronous `WndProc` / `SetWindowSubclass` callbacks with automatic `WM_NCDESTROY` cleanup.
 
 ## Synchronous `WndProc` & Dark Native Controls Example
 

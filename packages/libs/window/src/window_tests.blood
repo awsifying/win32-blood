@@ -191,3 +191,27 @@ test "sync subclass intercepts WM_KEYDOWN and WM_CTLCOLOREDIT and auto-removes o
         cls.unregister()?
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "visual styles default, opt-out and explicit reactivation affect new buttons" {
+    provide { windows_window.WindowShim, windows_sys.Kernel32, windows_sys.User32 } {
+        let cls = windows_window.WindowClass.register_sync("wb_styles_default")?
+        assert windows_window.WindowShim.test_button_v6() == 1
+        cls.unregister()?
+
+        windows_window.enable_visual_styles()?
+        windows_window.disable_visual_styles()?
+        windows_window.disable_visual_styles()?
+        let classic = windows_window.WindowClass.register("wb_styles_classic")?
+        assert windows_window.WindowShim.test_button_v6() == 0
+        classic.unregister()?
+
+        windows_window.enable_visual_styles()?
+        windows_window.enable_visual_styles()?
+        assert windows_window.WindowShim.test_button_v6() == 1
+        windows_window.disable_visual_styles()?
+        assert windows_window.WindowShim.test_button_v6() == 0
+        windows_window.enable_visual_styles()?
+    }
+}

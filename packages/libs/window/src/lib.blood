@@ -35,6 +35,18 @@ pub enum WindowEvent {
 
 pub shareable extern service WindowShim {
     @target(os: "windows")
+    fn default_visual_styles() -> u32 = "wb_default_visual_styles"
+
+    @target(os: "windows")
+    fn enable_visual_styles() -> u32 = "wb_enable_visual_styles"
+
+    @target(os: "windows")
+    fn disable_visual_styles() -> u32 = "wb_disable_visual_styles"
+
+    @target(os: "windows")
+    fn test_button_v6() -> i32 = "wb_test_button_v6"
+
+    @target(os: "windows")
     fn register_class_ex_w(
         style: u32,
         wnd_proc: u64,
@@ -400,6 +412,22 @@ priv fn last_error(api: str) -> windows_core.Error needs { windows_sys.Kernel32 
     }
 }
 
+/// Activate Common Controls v6 for new controls on the calling UI thread.
+pub fn enable_visual_styles() needs { WindowShim } fails { windows_core.Error } {
+    let code: u32 = WindowShim.enable_visual_styles()
+    if code != 0 {
+        fail windows_core.Error { code, api: "enable_visual_styles" }
+    }
+}
+
+/// Restore the host's styles and suppress automatic activation on this thread.
+pub fn disable_visual_styles() needs { WindowShim } fails { windows_core.Error } {
+    let code: u32 = WindowShim.disable_visual_styles()
+    if code != 0 {
+        fail windows_core.Error { code, api: "disable_visual_styles" }
+    }
+}
+
 /// Registered Win32 window class (`RegisterClassExW`).
 pub struct WindowClass {
     priv class_name: str
@@ -414,6 +442,10 @@ pub fn WindowClass.register_with_proc(
 ) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let h_inst: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(.None)
     let wide_name: Vec<u16> = windows_core.wide.encode_checked(name)?
+    let code: u32 = WindowShim.default_visual_styles()
+    if code != 0 {
+        fail windows_core.Error { code, api: "enable_visual_styles" }
+    }
     let atom: u16 = WindowShim.register_class_ex_w(
         style,
         wnd_proc,

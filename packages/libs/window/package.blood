@@ -9,6 +9,10 @@ Package {
     ]
     ffi: Ffi {
         symbols: [
+            "wb_default_visual_styles",
+            "wb_enable_visual_styles",
+            "wb_disable_visual_styles",
+            "wb_test_button_v6",
             "wb_register_class_ex_w",
             "wb_def_window_proc_w",
             "wb_post_quit_message",
@@ -41,8 +45,8 @@ Package {
             "wb_test_sync_reset",
         ]
         windows: Link {
-            c_sources: ["src/native/window_shim.c"]
-            libs: ["user32", "comctl32", "kernel32"]
+            c_sources: ["src/native/window_shim.c", "src/native/visual_styles.c"]
+            libs: ["user32", "comctl32", "kernel32", "ole32"]
         }
     }
 }
