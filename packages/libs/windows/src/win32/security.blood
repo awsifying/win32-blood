@@ -1,12 +1,10 @@
 namespace windows.win32.security
 
-/// Owns a Win32 process access token handle (`HANDLE`).
 pub struct ProcessToken {
     pub handle: windows_core.Handle
 }
 
-/// Opens the access token associated with `process`.
-/// Accepts pseudo-handles such as `GetCurrentProcess()` (`-1`), so only null handles are rejected.
+/// Only NULL is rejected because GetCurrentProcess returns the pseudo-handle -1.
 pub fn ProcessToken.open_process(
     process: windows_core.Handle,
     desired_access: u32,
@@ -39,7 +37,6 @@ pub fn ProcessToken.close(move t: ProcessToken) needs { windows_sys.Kernel32 } f
     }
 }
 
-/// Looks up the locally unique identifier (`LUID`) for a named privilege on the local system.
 pub fn lookup_privilege_value(
     name: str,
 ) -> windows_sys.win32.foundation.Luid needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
@@ -56,8 +53,7 @@ pub fn lookup_privilege_value(
     luid
 }
 
-/// Enables or disables a single privilege in `token`.
-/// Fails if `AdjustTokenPrivileges` returns `FALSE` or sets a non-zero last error (e.g. `ERROR_NOT_ALL_ASSIGNED`).
+/// AdjustTokenPrivileges can succeed with ERROR_NOT_ALL_ASSIGNED. Any nonzero last error fails the call.
 pub fn adjust_token_privilege(
     token: ProcessToken,
     luid: windows_sys.win32.foundation.Luid,
@@ -93,14 +89,12 @@ pub fn adjust_token_privilege(
 
 const MAX_SID_STR_UNITS: u64 = 1024
 
-/// Account name and domain resolved from a Windows SID via `LookupAccountSidW`.
 pub struct AccountSidInfo {
     pub name: str
     pub domain: str
     pub sid_use: i32
 }
 
-/// Resolves a binary SID pointer to its account name and domain on the local system.
 pub fn lookup_account_sid(
     sid: u64,
 ) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -239,7 +233,6 @@ priv fn query_token_buf(
     (buf, buf_size)
 }
 
-/// Returns whether the process token is elevated (`TokenElevation`).
 pub fn ProcessToken.is_elevated(
     t: ProcessToken,
 ) -> bool needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -258,7 +251,6 @@ pub fn ProcessToken.is_elevated(
     val != 0
 }
 
-/// Resolves the user account (`TokenUser` + `LookupAccountSidW`) for this token.
 pub fn ProcessToken.user_account(
     t: ProcessToken,
 ) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -277,7 +269,7 @@ pub fn ProcessToken.user_account(
     lookup_account_sid(sid_ptr)?
 }
 
-/// Returns the integrity level SID string (e.g. `"S-1-16-8192"`) via `TokenIntegrityLevel` + `ConvertSidToStringSidW`.
+/// The result is a SID string such as S-1-16-8192.
 pub fn ProcessToken.integrity_sid_string(
     t: ProcessToken,
 ) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -315,7 +307,6 @@ pub fn ProcessToken.integrity_sid_string(
     windows_core.wide.decode_lossy(units.view_of())
 }
 
-/// Resolves a privilege `LUID` to its Windows name via `LookupPrivilegeNameW`.
 pub fn lookup_privilege_name(
     luid: windows_sys.win32.foundation.Luid,
 ) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -370,7 +361,6 @@ pub fn lookup_privilege_name(
     windows_core.wide.decode_lossy(units.view_of())
 }
 
-/// Returns the subauthority count of a valid SID (`GetSidSubAuthorityCount`).
 pub fn sid_sub_authority_count(
     sid: u64,
 ) -> u8 needs { std.Unsafe, windows_sys.Advapi32 } fails { windows_core.Error } {
@@ -384,7 +374,6 @@ pub fn sid_sub_authority_count(
     }
 }
 
-/// Returns the subauthority value at `index` for a valid SID (`GetSidSubAuthority`).
 pub fn sid_sub_authority(
     sid: u64,
     index: u32,

@@ -25,7 +25,6 @@ pub fn sleep_ms(ms: u32) needs { windows_sys.Kernel32 } {
     windows_sys.win32.system.threading.sleep(ms)
 }
 
-/// Process and primary thread handles returned by `create_process`.
 pub struct ProcessHandles {
     pub process: windows_core.Handle
     pub thread: windows_core.Handle
@@ -94,12 +93,12 @@ pub fn exit_code_process(
     code
 }
 
-/// Converts a Win32 `FILETIME` (100-ns ticks) to `u64`.
+/// The result counts 100-nanosecond intervals.
 pub fn file_time_to_u64(ft: windows_sys.win32.foundation.FileTime) -> u64 {
     (ft.dw_high_date_time.to_u64() << 32) | ft.dw_low_date_time.to_u64()
 }
 
-/// Aggregate system CPU times from `GetSystemTimes` (100-ns ticks).
+/// All CPU times use 100-nanosecond intervals.
 @derive(Copy, Eq)
 pub struct SystemTimes {
     pub idle: u64
@@ -158,7 +157,6 @@ pub fn process_io_counters(
     counters
 }
 
-/// Process and system processor affinity masks (`GetProcessAffinityMask`).
 @derive(Copy, Eq)
 pub struct ProcessAffinity {
     pub process_mask: u64
@@ -191,7 +189,6 @@ pub fn set_process_affinity_mask(
     }
 }
 
-/// Machine architecture info returned by `IsWow64Process2`.
 @derive(Copy, Eq)
 pub struct Wow64Info {
     pub process_machine: u16
@@ -212,7 +209,7 @@ pub fn is_wow64_process2(
     Wow64Info { process_machine: proc_machine, native_machine }
 }
 
-/// Thread lifetime and CPU times from `GetThreadTimes` (100-ns ticks).
+/// All timestamps and durations use 100-nanosecond intervals.
 @derive(Copy, Eq)
 pub struct ThreadTimes {
     pub creation: u64
@@ -242,7 +239,6 @@ pub fn thread_times(
     }
 }
 
-/// Terminates a thread with `exit_code` (`TerminateThread`).
 pub fn terminate_thread(
     thread: windows_core.Handle,
     exit_code: u32,
@@ -255,7 +251,6 @@ pub fn terminate_thread(
     }
 }
 
-/// Retrieves the termination status of `thread` (`GetExitCodeThread`).
 pub fn exit_code_thread(
     thread: windows_core.Handle,
 ) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -269,7 +264,6 @@ pub fn exit_code_thread(
     code
 }
 
-/// Retrieves the priority value for `thread` (`GetThreadPriority`).
 pub fn thread_priority(
     thread: windows_core.Handle,
 ) -> i32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -283,7 +277,6 @@ pub fn thread_priority(
     prio
 }
 
-/// Sets the priority value for `thread` (`SetThreadPriority`).
 pub fn set_thread_priority(
     thread: windows_core.Handle,
     priority: i32,
@@ -296,7 +289,7 @@ pub fn set_thread_priority(
     }
 }
 
-/// Sets a processor affinity mask for `thread` and returns its previous mask (`SetThreadAffinityMask`).
+/// Returns the previous affinity mask.
 pub fn set_thread_affinity_mask(
     thread: windows_core.Handle,
     mask: u64,
@@ -311,7 +304,6 @@ pub fn set_thread_affinity_mask(
     prev
 }
 
-/// Retrieves the thread identifier for `thread` (`GetThreadId`).
 pub fn thread_id(
     thread: windows_core.Handle,
 ) -> u32 needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -325,7 +317,6 @@ pub fn thread_id(
     id
 }
 
-/// Determines whether `process` is running under WOW64 (`IsWow64Process`).
 pub fn is_wow64_process(
     process: windows_core.Handle,
 ) -> bool needs { windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -339,7 +330,6 @@ pub fn is_wow64_process(
     windows_core.is_true(wow64)
 }
 
-/// Retrieves the count of handles to GUI objects in use by `process` (`GetGuiResources`).
 pub fn gui_resources(
     process: windows_core.Handle,
     flags: u32,

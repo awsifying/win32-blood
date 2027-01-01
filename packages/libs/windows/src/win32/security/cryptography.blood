@@ -41,6 +41,7 @@ priv fn write_bytes(dst: std.ffi.MutPtr<u8>, src: [u8]) needs { std.Unsafe } {
     }
 }
 
+/// The offsets below follow the 88-byte x64 layout of BcryptAuthenticatedCipherModeInfo.
 priv fn write_auth_info(
     dst: std.ffi.MutPtr<u8>,
     cb_size: u32,
@@ -52,7 +53,6 @@ priv fn write_auth_info(
     pb_tag: u64,
     cb_tag: u32,
 ) needs { std.Unsafe } {
-    // Matches @repr(C) layout of BcryptAuthenticatedCipherModeInfo (88 bytes on x64).
     let base: u64 = dst.raw()
     std.ffi.MutPtr.from_raw<u32>(base).write(cb_size)
     std.ffi.MutPtr.from_raw<u32>(base + 4).write(dw_info_version)

@@ -74,7 +74,7 @@ priv fn parse_module_entry(
     }
 }
 
-/// Lists loaded modules for `pid` (pass `0` for the current process).
+/// A zero PID selects the current process.
 pub fn list_modules(
     pid: u32,
 ) -> Vec<ModuleInfo> needs { windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
@@ -118,7 +118,7 @@ pub struct ThreadInfo {
     pub base_priority: i32
 }
 
-/// Lists threads belonging to `pid` (pass `0` to include threads from all processes).
+/// A zero PID includes threads from every process.
 pub fn list_threads(
     pid: u32,
 ) -> Vec<ThreadInfo> needs { windows_sys.Kernel32 } fails { windows_core.Error } {

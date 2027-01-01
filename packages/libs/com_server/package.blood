@@ -1,4 +1,3 @@
-/// Opt-in Blood-authored COM server helpers (`IUnknown` and `IFileDialogEvents` `@c_fn` callbacks).
 Package {
     name: "windows_com_server"
     version: "0.1.0"

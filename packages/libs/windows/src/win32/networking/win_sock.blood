@@ -1,11 +1,10 @@
 namespace windows.win32.networking.win_sock
 
-/// Pure helper constructing a network-byte-order IPv4 `in_addr` (`S_addr`) from octets.
+/// The result uses network byte order.
 pub fn ipv4_addr(a: u8, b: u8, c: u8, d: u8) -> u32 {
     a.to_u32() | (b.to_u32() << 8) | (c.to_u32() << 16) | (d.to_u32() << 24)
 }
 
-/// Converts a `SockAddrIn` (16 bytes) into a generic `SockAddr` (16 bytes).
 pub fn sockaddr_in_to_sockaddr(
     addr: windows_sys.win32.networking.win_sock.SockAddrIn,
 ) -> windows_sys.win32.networking.win_sock.SockAddr {
@@ -21,7 +20,6 @@ pub fn sockaddr_in_to_sockaddr(
     }
 }
 
-/// Converts a generic `SockAddr` (16 bytes) into a `SockAddrIn` (16 bytes).
 pub fn sockaddr_to_sockaddr_in(
     addr: windows_sys.win32.networking.win_sock.SockAddr,
 ) -> windows_sys.win32.networking.win_sock.SockAddrIn {
@@ -235,8 +233,7 @@ pub fn set_nonblocking(
     }
 }
 
-/// Polls a socket descriptor slice. Note: the generated `wsa_poll` binding takes a single
-/// `mut WsaPollFd` rather than a slice, so `fds.len() > 1` is rejected with `ERROR_INVALID_PARAMETER`.
+/// The binding accepts a single descriptor. Longer slices fail with ERROR_INVALID_PARAMETER.
 pub fn poll(
     mut fds: [windows_sys.win32.networking.win_sock.WsaPollFd],
     timeout_ms: i32,

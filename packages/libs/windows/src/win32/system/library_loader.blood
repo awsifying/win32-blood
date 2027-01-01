@@ -37,7 +37,7 @@ pub fn module_file_name(module: windows_core.Hinstance) -> str needs { windows_s
     }
 }
 
-/// Handle to a dynamically loaded or already-mapped Windows module (`.dll`).
+/// load owns a module reference. loaded borrows one and does not keep the module loaded.
 pub struct Library {
     priv handle: windows_core.Hinstance
     priv owned: bool

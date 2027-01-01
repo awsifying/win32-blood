@@ -3,245 +3,214 @@ namespace windows_core
 pub const INVALID_HANDLE_VALUE: u64 = 0xFFFFFFFFFFFFFFFF
 pub const INVALID_SOCKET: u64 = 0xFFFFFFFFFFFFFFFF
 
-/// Opaque Win32 kernel handle (`HANDLE`). Zero represents NULL; `INVALID_HANDLE_VALUE` is `!0`.
+/// Depending on the API, failure can be NULL or INVALID_HANDLE_VALUE (all bits set).
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Handle {
     pub raw: u64
 }
 
-/// Window handle (`HWND`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hwnd {
     pub raw: u64
 }
 
-/// Module/instance handle (`HINSTANCE` / `HMODULE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hinstance {
     pub raw: u64
 }
 
-/// Icon handle (`HICON`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hicon {
     pub raw: u64
 }
 
-/// Cursor handle (`HCURSOR`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hcursor {
     pub raw: u64
 }
 
-/// Brush handle (`HBRUSH`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hbrush {
     pub raw: u64
 }
 
-/// Device context handle (`HDC`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hdc {
     pub raw: u64
 }
 
-/// Menu handle (`HMENU`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hmenu {
     pub raw: u64
 }
 
-/// GDI object handle (`HGDIOBJ`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hgdiobj {
     pub raw: u64
 }
 
-/// Registry key handle (`HKEY`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hkey {
     pub raw: u64
 }
 
-/// Service control manager or service handle (`SC_HANDLE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct ScHandle {
     pub raw: u64
 }
 
-/// Service status handle (`SERVICE_STATUS_HANDLE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct ServiceStatusHandle {
     pub raw: u64
 }
 
-/// Thread pool handle (`PTP_POOL`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct PtpPool {
     pub raw: u64
 }
 
-/// Thread pool work item handle (`PTP_WORK` / `TP_WORK*`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct PtpWork {
     pub raw: u64
 }
 
-/// WinSock socket handle (`SOCKET`). `INVALID_SOCKET` is `!0`.
+/// INVALID_SOCKET has all bits set.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Socket {
     pub raw: u64
 }
 
-/// GDI bitmap handle (`HBITMAP`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hbitmap {
     pub raw: u64
 }
 
-/// File search handle (`FindFirstFileW`). `INVALID_HANDLE_VALUE` is `!0`.
+/// FindFirstFileW signals failure with INVALID_HANDLE_VALUE (all bits set).
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct FindFileHandle {
     pub raw: u64
 }
 
-/// OpenGL rendering context handle (`HGLRC`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hglrc {
     pub raw: u64
 }
 
-/// CNG algorithm provider handle (`BCRYPT_ALG_HANDLE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct BcryptAlgHandle {
     pub raw: u64
 }
 
-/// CNG hash handle (`BCRYPT_HASH_HANDLE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct BcryptHashHandle {
     pub raw: u64
 }
 
-/// CNG key handle (`BCRYPT_KEY_HANDLE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct BcryptKeyHandle {
     pub raw: u64
 }
 
-/// HiDPI awareness context handle (`DPI_AWARENESS_CONTEXT`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct DpiAwarenessContext {
     pub raw: u64
 }
 
-/// Display monitor handle (`HMONITOR`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hmonitor {
     pub raw: u64
 }
 
-/// WinEvent hook handle (`HWINEVENTHOOK`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hwineventhook {
     pub raw: u64
 }
 
-/// Process heap handle (`HeapHandle`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct HeapHandle {
     pub raw: u64
 }
 
-/// Power notification registration handle (`HPOWERNOTIFY`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hpowernotify {
     pub raw: u64
 }
 
-/// GDI font handle (`HFONT`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hfont {
     pub raw: u64
 }
 
-/// GDI region handle (`HRGN`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hrgn {
     pub raw: u64
 }
 
-/// Resource information block handle (`HRSRC`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hrsrc {
     pub raw: u64
 }
 
-/// Certificate store handle (`HCERTSTORE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hcertstore {
     pub raw: u64
 }
 
-/// Certificate chain engine handle (`HCERTCHAINENGINE`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hcertchainengine {
     pub raw: u64
 }
 
-/// Shell drag-and-drop handle (`HDROP`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hdrop {
     pub raw: u64
 }
 
-/// Input Method Editor context handle (`HIMC`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Himc {
     pub raw: u64
 }
 
-/// Keyboard layout handle (`HKL`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hkl {
     pub raw: u64
 }
 
-/// WinRT string handle (`HSTRING`). Zero represents NULL / empty string.
+/// A null HSTRING represents the empty string.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hstring {

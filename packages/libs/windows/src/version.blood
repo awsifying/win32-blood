@@ -1,6 +1,5 @@
 namespace windows.version
 
-/// Decoded Windows OS version (`major.minor.build`, service pack, and `VER_NT_*` product type).
 @derive(Copy, Eq)
 pub struct OsVersion {
     pub major: u32
@@ -10,7 +9,7 @@ pub struct OsVersion {
     pub product_type: u8
 }
 
-/// Queries the real Windows version via `ntdll!RtlGetVersion`.
+/// Uses RtlGetVersion so the reported version does not depend on the application manifest.
 pub fn OsVersion.current() -> OsVersion needs { std.Unsafe, windows_sys.Kernel32, windows_sys.ComVtbl } fails { windows_core.Error } {
     let h_ntdll: windows_core.Hinstance = windows_sys.win32.system.library_loader.get_module_handle_w(
         .Some(windows_core.wide.encode("ntdll.dll").view_of())

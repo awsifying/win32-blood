@@ -1,6 +1,6 @@
 namespace windows.text
 
-/// Owned DirectWrite factory (`IDWriteFactory*`).
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct Factory {
     priv ptr: windows_sys.win32.graphics.direct_write.IdWriteFactory
 }
@@ -59,7 +59,7 @@ pub fn Factory.close(move f: Factory) needs { std.Unsafe, windows_sys.ComVtbl } 
     }
 }
 
-/// Owned DirectWrite text format (`IDWriteTextFormat*`).
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct TextFormat {
     priv ptr: windows_sys.win32.graphics.direct_write.IdWriteTextFormat
 }
@@ -187,7 +187,7 @@ pub fn TextFormat.set_word_wrapping(
     }
 }
 
-/// Owned DirectWrite text layout (`IDWriteTextLayout*`) for text measurement and wrapped drawing.
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct TextLayout {
     priv ptr: windows_sys.win32.graphics.direct_write.IdWriteTextLayout
 }

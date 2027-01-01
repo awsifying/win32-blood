@@ -1,4 +1,3 @@
-/// Pure Blood Win32/COM core types: distinct opaque handles, BOOL/BOOLEAN, Guid, IUnknown, Error/Hresult, and UTF-16 codec.
 Package {
     name: "windows_core"
     version: "0.1.0"

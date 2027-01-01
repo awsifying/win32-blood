@@ -5,7 +5,7 @@ const MAX_IP_TABLE_RETRIES: u64 = 4
 const AF_INET_U32: u32 = 2
 const AF_INET6_U32: u32 = 23
 
-/// Converts a network-byte-order port stored in a Win32 `MIB_*ROW_OWNER_PID` `u32` field to host `u16`.
+/// Only the low 16 bits of the MIB port field hold the network-order port.
 pub fn ntohs_port(raw_port: u32) -> u16 {
     (((raw_port & 0xFF) << 8) | ((raw_port >> 8) & 0xFF)).to_u16()
 }
@@ -122,7 +122,6 @@ priv fn read_ipv6_bytes(addr: u64) -> [u8; 16] needs { std.Unsafe } {
     ]
 }
 
-/// Lists IPv4 TCP endpoints with owning PIDs via `GetExtendedTcpTable`.
 pub fn tcp_table_owner_pid_v4(
     sorted: bool,
 ) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -155,7 +154,6 @@ pub fn tcp_table_owner_pid_v4(
     out
 }
 
-/// Lists IPv4 UDP endpoints with owning PIDs via `GetExtendedUdpTable`.
 pub fn udp_table_owner_pid_v4(
     sorted: bool,
 ) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -185,7 +183,6 @@ pub fn udp_table_owner_pid_v4(
     out
 }
 
-/// Lists IPv6 TCP endpoints with owning PIDs via `GetExtendedTcpTable`.
 pub fn tcp_table_owner_pid_v6(
     sorted: bool,
 ) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -222,7 +219,6 @@ pub fn tcp_table_owner_pid_v6(
     out
 }
 
-/// Lists IPv6 UDP endpoints with owning PIDs via `GetExtendedUdpTable`.
 pub fn udp_table_owner_pid_v6(
     sorted: bool,
 ) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {

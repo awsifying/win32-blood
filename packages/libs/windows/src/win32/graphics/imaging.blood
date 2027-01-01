@@ -1,18 +1,17 @@
 namespace windows.win32.graphics.imaging
 
-/// Decoded RGBA/PBGRA image buffer returned by WIC.
 pub struct DecodedImage {
     pub width: u32
     pub height: u32
     pub pixels: Vec<u8>
 }
 
-/// Owned WIC imaging factory (`IWICImagingFactory*`). Requires COM initialized on the calling thread.
+/// Initialize COM on the calling thread before creating the factory.
 pub struct WicFactory {
     priv ptr: windows_sys.win32.graphics.imaging.IwicImagingFactory
 }
 
-/// Owned WIC format converter (`IWICFormatConverter*`), implementing `IWICBitmapSource`.
+/// The converter also implements IWICBitmapSource.
 pub struct WicConverter {
     priv ptr: windows_sys.win32.graphics.imaging.IwicFormatConverter
 }
@@ -52,7 +51,7 @@ pub fn WicFactory.decode_file_to_converter(
         f.ptr.raw(),
         path_w.view_of(),
         .None,
-        0x80000000, // GENERIC_READ
+        0x80000000,
         windows_sys.win32.graphics.imaging.WICDecodeMetadataCacheOnLoad,
         mut dec_raw,
     )

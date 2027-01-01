@@ -1,6 +1,5 @@
 namespace windows_window
 
-/// Raw Win32 event captured by `wb_events_wnd_proc`.
 @derive(Copy)
 @repr(C)
 pub struct RawWindowEvent {
@@ -178,19 +177,16 @@ pub fn app_wnd_proc_addr() -> u64 needs { WindowShim } {
     WindowShim.app_wnd_proc_addr()
 }
 
-/// Sign-extended low 16 bits (`GET_X_LPARAM` helper).
 pub fn low_i16(v: u64) -> i32 {
     let u: i32 = (v & 0xFFFF).to_i32()
     if u >= 0x8000 { u - 0x10000 } else { u }
 }
 
-/// Sign-extended bits 16..31 (`GET_Y_LPARAM` / `GET_WHEEL_DELTA_WPARAM` helper).
 pub fn high_i16(v: u64) -> i32 {
     let u: i32 = ((v >> 16) & 0xFFFF).to_i32()
     if u >= 0x8000 { u - 0x10000 } else { u }
 }
 
-/// Pure decoder for tracked Win32 window messages.
 pub fn decode_event(msg: u32, wparam: u64, lparam: i64) -> Option<WindowEvent> {
     let lp: u64 = lparam.to_u64()
     if msg == windows_sys.win32.ui.windows_and_messaging.WM_SIZE {
@@ -305,39 +301,32 @@ pub fn dropped_events() -> u32 needs { WindowShim } {
     WindowShim.dropped_window_events()
 }
 
-/// Returns the address of the synchronous `WndProc` trampoline (`wb_sync_wnd_proc`).
 pub fn sync_wnd_proc_addr() -> u64 needs { WindowShim } {
     WindowShim.sync_wnd_proc_addr()
 }
 
-/// Returns the address of the synchronous subclass trampoline (`wb_sync_subclass_proc`).
 pub fn sync_subclass_proc_addr() -> u64 needs { WindowShim } {
     WindowShim.sync_subclass_proc_addr()
 }
 
-/// Forwards a message to the next handler in a `SetWindowSubclass` chain.
 pub fn def_subclass_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim } {
     WindowShim.def_subclass_proc(hwnd, msg, wparam, lparam)
 }
 
-/// Forwards a message to a previous window procedure (`CallWindowProcW`).
 pub fn call_window_proc_w(prev_wnd_proc: u64, hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 needs { WindowShim } {
     WindowShim.call_window_proc_w(prev_wnd_proc, hwnd, msg, wparam, lparam)
 }
 
-/// Number of currently registered per-`HWND` synchronous window handlers.
 pub fn active_sync_window_count() -> u32 needs { WindowShim } {
     WindowShim.active_sync_window_count()
 }
 
-/// Number of currently registered child/window subclass handlers.
 pub fn active_subclass_count() -> u32 needs { WindowShim } {
     WindowShim.active_subclass_count()
 }
 
-/// Installs a synchronous subclass callback (`SetWindowSubclass`) on any `HWND`.
 /// Callback signature: `(hwnd: u64, msg: u32, wparam: u64, lparam: i64, ref_data: u64, mut out_handled: i32) -> i64`.
-/// Automatically removes itself on `WM_NCDESTROY`.
+/// The bridge removes the subclass on WM_NCDESTROY.
 pub fn set_subclass_hwnd(
     hwnd: windows_core.Hwnd,
     subclass_id: u64,
@@ -349,7 +338,6 @@ pub fn set_subclass_hwnd(
     }
 }
 
-/// Removes a synchronous subclass callback installed via `set_subclass_hwnd` or `Window.set_subclass`.
 pub fn remove_subclass_hwnd(hwnd: windows_core.Hwnd, subclass_id: u64) -> bool needs { WindowShim } {
     WindowShim.remove_subclass(hwnd.raw(), subclass_id) != 0
 }
@@ -412,7 +400,7 @@ priv fn last_error(api: str) -> windows_core.Error needs { windows_sys.Kernel32 
     }
 }
 
-/// Activate Common Controls v6 for new controls on the calling UI thread.
+/// Only new controls on the calling thread use Common Controls v6.
 pub fn enable_visual_styles() needs { WindowShim } fails { windows_core.Error } {
     let code: u32 = WindowShim.enable_visual_styles()
     if code != 0 {
@@ -428,7 +416,6 @@ pub fn disable_visual_styles() needs { WindowShim } fails { windows_core.Error }
     }
 }
 
-/// Registered Win32 window class (`RegisterClassExW`).
 pub struct WindowClass {
     priv class_name: str
     priv h_instance: windows_core.Hinstance
@@ -490,7 +477,7 @@ pub fn WindowClass.register_app(
     WindowClass.register_with_proc(name, WindowShim.app_wnd_proc_addr(), style)?
 }
 
-/// Registers a window class whose `WndProc` pushes resize, keyboard, char, mouse, wheel, and close events into the queue.
+/// The window procedure queues input, resize and close events for later dispatch.
 pub fn WindowClass.register_events(
     name: str,
 ) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
@@ -500,7 +487,7 @@ pub fn WindowClass.register_events(
     WindowClass.register_with_proc(name, WindowShim.events_wnd_proc_addr(), style)?
 }
 
-/// Registers a window class whose `WndProc` dispatches every message synchronously to a per-`HWND` callback.
+/// The callback runs synchronously for each message on the target HWND.
 pub fn WindowClass.register_sync(
     name: str,
 ) -> WindowClass needs { WindowShim, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
@@ -521,7 +508,7 @@ pub fn WindowClass.unregister(move c: WindowClass) needs { windows_sys.User32, w
     }
 }
 
-/// Owned Win32 window handle (`CreateWindowExW`).
+/// The caller owns the window and must call destroy.
 pub struct Window {
     priv hwnd: windows_core.Hwnd
 }
@@ -581,7 +568,7 @@ pub fn Window.create_overlapped(
     Window { hwnd }
 }
 
-/// Creates a message-only window bound to a synchronous callback from the very first message.
+/// The callback receives messages before creation returns.
 pub fn Window.create_message_only_sync(
     class: WindowClass,
     title: str,
@@ -611,7 +598,7 @@ pub fn Window.create_message_only_sync(
     Window { hwnd: windows_core.Hwnd.from_raw(raw) }
 }
 
-/// Creates an overlapped window bound to a synchronous callback before `WM_GETMINMAXINFO` / `WM_NCCREATE`.
+/// The callback is bound before WM_GETMINMAXINFO and WM_NCCREATE.
 pub fn Window.create_overlapped_sync(
     class: WindowClass,
     title: str,
@@ -644,7 +631,7 @@ pub fn Window.create_overlapped_sync(
     Window { hwnd: windows_core.Hwnd.from_raw(raw) }
 }
 
-/// Associates or replaces the synchronous `WndProc` callback for this window.
+/// Replaces any handler already bound to this window.
 pub fn Window.set_sync_handler(
     w: Window,
     handler_addr: u64,
@@ -655,12 +642,11 @@ pub fn Window.set_sync_handler(
     }
 }
 
-/// Detaches the synchronous `WndProc` callback for this window.
 pub fn Window.clear_sync_handler(w: Window) needs { WindowShim } {
     WindowShim.clear_window_sync_handler(w.hwnd.raw())
 }
 
-/// Installs a synchronous subclass callback (`SetWindowSubclass`) on this window.
+/// The bridge removes the subclass on WM_NCDESTROY.
 pub fn Window.set_subclass(
     w: Window,
     subclass_id: u64,
@@ -670,7 +656,6 @@ pub fn Window.set_subclass(
     set_subclass_hwnd(w.hwnd, subclass_id, handler_addr, ref_data)?
 }
 
-/// Removes a synchronous subclass callback installed on this window.
 pub fn Window.remove_subclass(w: Window, subclass_id: u64) -> bool needs { WindowShim } {
     remove_subclass_hwnd(w.hwnd, subclass_id)
 }
@@ -751,7 +736,7 @@ pub fn Window.destroy(move w: Window) needs { windows_sys.User32, windows_sys.Ke
     }
 }
 
-/// Creates a topmost, layered, click-through transparent popup overlay window.
+/// The overlay stays on top and lets mouse clicks pass through.
 pub fn Window.create_overlay(
     class: WindowClass,
     title: str,
@@ -841,7 +826,7 @@ pub fn is_dwm_composition_enabled() -> bool needs { windows_sys.Dwmapi } fails {
     windows_core.is_true(enabled)
 }
 
-/// Peeks and removes a single queued message for `hwnd`, translating and dispatching it.
+/// Removes and dispatches the message before returning it.
 pub fn peek_one(hwnd: windows_core.Hwnd) -> Option<windows_sys.win32.ui.windows_and_messaging.Msg> needs { windows_sys.User32 } {
     let msg: windows_sys.win32.ui.windows_and_messaging.Msg =
         windows_sys.win32.ui.windows_and_messaging.Msg {}
@@ -860,7 +845,7 @@ pub fn peek_one(hwnd: windows_core.Hwnd) -> Option<windows_sys.win32.ui.windows_
     .Some(msg)
 }
 
-/// Runs a blocking Win32 `GetMessageW` / `TranslateMessage` / `DispatchMessageW` loop until `WM_QUIT`.
+/// Blocks until WM_QUIT or a message retrieval error.
 pub fn run_message_loop(hwnd: windows_core.Hwnd) -> i32 needs { windows_sys.User32 } {
     let msg: windows_sys.win32.ui.windows_and_messaging.Msg =
         windows_sys.win32.ui.windows_and_messaging.Msg {}

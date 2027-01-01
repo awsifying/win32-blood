@@ -2,7 +2,6 @@ namespace windows.win32.ui.input.xbox_controller
 
 pub const ERROR_DEVICE_NOT_CONNECTED: u32 = 1167
 
-/// Retrieves the current state of the specified XInput controller.
 /// Returns `.None` if the controller is not connected (`ERROR_DEVICE_NOT_CONNECTED`).
 pub fn get_state(
     user_index: u32,
@@ -19,8 +18,6 @@ pub fn get_state(
     fail windows_core.Error { code: status, api: "XInputGetState" }
 }
 
-/// Sends vibration motor speeds to the specified XInput controller.
-/// Returns `true` if `XInputSetState` returned `ERROR_SUCCESS`.
 pub fn set_vibration(
     user_index: u32,
     left_motor: u16,
@@ -35,7 +32,6 @@ pub fn set_vibration(
     status == windows_core.ERROR_SUCCESS
 }
 
-/// Retrieves the capabilities of the specified XInput gamepad controller.
 /// Returns `.None` if the controller is not connected (`ERROR_DEVICE_NOT_CONNECTED`).
 pub fn get_capabilities(
     user_index: u32,

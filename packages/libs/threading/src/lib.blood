@@ -48,21 +48,19 @@ pub fn current_process_id() -> u32 needs { windows_sys.Kernel32 } {
     windows_sys.win32.system.threading.get_current_process_id()
 }
 
-/// Reset behavior for a Win32 `Event`.
 @derive(Copy, Eq)
 pub enum EventResetMode {
     Manual
     Auto
 }
 
-/// Initial signaling state for a Win32 `Event`.
 @derive(Copy, Eq)
 pub enum EventInitialState {
     Signaled
     Nonsignaled
 }
 
-/// Owned Win32 event object (`CreateEventW`).
+/// raw borrows the event handle. Closing the event invalidates that handle.
 pub struct Event {
     priv handle: windows_core.Handle
 }
@@ -131,7 +129,7 @@ pub fn Event.close(move e: Event) needs { windows_sys.Kernel32 } fails { windows
     }
 }
 
-/// Owned Win32 mutex object (`CreateMutexW`).
+/// Closing the handle does not unlock the mutex.
 pub struct Mutex {
     priv handle: windows_core.Handle
 }
@@ -182,7 +180,7 @@ pub fn Mutex.close(move m: Mutex) needs { windows_sys.Kernel32 } fails { windows
     }
 }
 
-/// Owned Windows thread pool (`CreateThreadpool`).
+/// raw borrows the pool pointer until close.
 pub struct Pool {
     priv handle: windows_core.PtpPool
 }
@@ -210,7 +208,7 @@ pub fn Pool.close(move p: Pool) needs { windows_sys.Kernel32 } {
     }
 }
 
-/// Owned Windows thread pool work item (`CreateThreadpoolWork`).
+/// Use wait before freeing callback data. close does not wait for callbacks.
 pub struct Work {
     priv handle: windows_core.PtpWork
 }

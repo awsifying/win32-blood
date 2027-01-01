@@ -1,6 +1,6 @@
 namespace windows.win32.networking.win_http
 
-/// Owned WinHTTP handle (`HINTERNET`) for sessions, connections, and requests.
+/// Release session, connection and request handles individually with WinHttpHandle.close.
 pub struct WinHttpHandle {
     pub raw: u64
 }

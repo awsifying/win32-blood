@@ -26,13 +26,12 @@ pub shareable extern service PickersShim {
     ) -> i32 = "wb_get_save_file_name_w"
 }
 
-/// Label/pattern pair for Windows file dialogs (e.g. `"Text Files"`, `"*.txt"`).
 pub struct FileFilter {
     pub label: str
     pub pattern: str
 }
 
-/// Encodes `FileFilter` entries into Win32 double-NUL-terminated UTF-16LE format.
+/// The UTF-16 filter list ends with two NUL code units.
 pub fn encode_filters(filters: [FileFilter]) -> Vec<u16> fails { std.Malformed } {
     if filters.len() == 0 {
         let out: Vec<u16> = Vec.with_capacity(2)
@@ -147,7 +146,6 @@ pub fn SaveFileDialog.pick(d: SaveFileDialog) -> Option<str> needs { PickersShim
     run_file_dialog(true, d.owner, d.title, d.initial_dir, d.default_ext, d.filters.view_of(), d.flags)?
 }
 
-/// Modern COM `IFileOpenDialog` wrapper (`CLSID_FileOpenDialog` via `CoCreateInstance`).
 pub struct ComFileOpenDialog {
     priv ptr: windows_sys.win32.ui.shell.IFileOpenDialog
 }
@@ -262,7 +260,6 @@ pub fn ComFileOpenDialog.close(move d: ComFileOpenDialog) needs { std.Unsafe, wi
 /// `HRESULT_FROM_WIN32(ERROR_CANCELLED)` (`0x800704C7`).
 pub const HRESULT_ERROR_CANCELLED: i32 = -2147023673
 
-/// Modern COM `IFileSaveDialog` wrapper (`CLSID_FileSaveDialog` via `CoCreateInstance`).
 pub struct ComFileSaveDialog {
     priv ptr: windows_sys.win32.ui.shell.IFileSaveDialog
 }

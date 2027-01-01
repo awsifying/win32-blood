@@ -2,7 +2,7 @@ namespace windows.registry
 
 const MAX_REGISTRY_BYTES: u64 = 67_108_864
 
-/// Handle to a Windows registry key (either predefined or owned).
+/// Only owned keys need closing. Predefined keys are borrowed.
 pub struct Key {
     priv handle: windows_core.Hkey
     priv owned: bool

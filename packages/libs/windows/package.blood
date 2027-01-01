@@ -1,4 +1,3 @@
-/// Idiomatic, validated Win32 API wrappers for Blood.
 Package {
     name: "windows"
     version: "0.1.0"

@@ -1,12 +1,11 @@
 namespace windows.win32.system.com
 
-/// Initializes the COM library on the current thread and returns the raw `Hresult`.
+/// Each successful initialization must be balanced by co_uninitialize on the same thread.
 pub fn co_initialize_ex(coinit: u32) -> windows_core.Hresult needs { windows_sys.Ole32 } {
     let hr: i32 = windows_sys.win32.system.com.co_initialize_ex(.None, coinit)
     windows_core.Hresult.from_raw(hr)
 }
 
-/// Closes the COM library on the current thread.
 pub fn co_uninitialize() needs { windows_sys.Ole32 } {
     windows_sys.win32.system.com.co_uninitialize()
 }

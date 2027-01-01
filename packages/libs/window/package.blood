@@ -1,4 +1,3 @@
-/// Window class registration, window creation, and message dispatch for Windows.
 Package {
     name: "windows_window"
     version: "0.1.0"

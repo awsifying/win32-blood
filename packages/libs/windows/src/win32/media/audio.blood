@@ -1,16 +1,16 @@
 namespace windows.win32.media.audio
 
-/// Owns a WASAPI `IMMDeviceEnumerator` COM interface pointer.
+/// raw borrows the interface pointer without calling AddRef.
 pub struct AudioDeviceEnumerator {
     priv ptr: windows_sys.win32.media.audio.ImmDeviceEnumerator
 }
 
-/// Owns a WASAPI `IMMDevice` COM interface pointer.
+/// raw borrows the interface pointer without calling AddRef.
 pub struct AudioDevice {
     priv ptr: windows_sys.win32.media.audio.ImmDevice
 }
 
-/// Owns a WASAPI `IAudioClient` COM interface pointer.
+/// raw borrows the interface pointer without calling AddRef.
 pub struct AudioClient {
     priv ptr: windows_sys.win32.media.audio.IAudioClient
 }

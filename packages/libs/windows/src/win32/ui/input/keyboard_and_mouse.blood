@@ -5,7 +5,7 @@ pub fn is_key_down(virtual_key: u16) -> bool needs { windows_sys.User32 } {
     state < 0
 }
 
-/// Registers a system-wide hot key for `hwnd`.
+/// The hot key is system-wide.
 pub fn register_hot_key(
     hwnd: windows_core.Hwnd,
     id: i32,
@@ -23,7 +23,7 @@ pub fn register_hot_key(
     }
 }
 
-/// Frees a hot key previously registered by the calling thread.
+/// Unregister on the same thread that registered the hot key.
 pub fn unregister_hot_key(
     hwnd: windows_core.Hwnd,
     id: i32,

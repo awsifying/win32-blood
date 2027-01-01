@@ -1,6 +1,5 @@
 namespace windows.win32.system.io
 
-/// Completion packet dequeued from an I/O completion port.
 @derive(Copy, Eq)
 pub struct IoCompletionPacket {
     pub bytes: u32
@@ -8,7 +7,6 @@ pub struct IoCompletionPacket {
     pub overlapped_raw: u64
 }
 
-/// Owned Windows I/O completion port handle (`IOCP`).
 pub struct IoCompletionPort {
     pub handle: windows_core.Handle
 }

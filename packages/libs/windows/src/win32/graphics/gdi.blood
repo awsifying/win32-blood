@@ -1,6 +1,6 @@
 namespace windows.win32.graphics.gdi
 
-/// Pure helper packing 8-bit RGB channels into a Win32 `COLORREF` (`0x00BBGGRR`).
+/// COLORREF stores red in the low byte (0x00BBGGRR).
 pub fn rgb(r: u8, g: u8, b: u8) -> u32 {
     r.to_u32() | (g.to_u32() << 8) | (b.to_u32() << 16)
 }

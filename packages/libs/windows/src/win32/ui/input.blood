@@ -2,7 +2,6 @@ namespace windows.win32.ui.input
 
 const INVALID_RAW_INPUT_COUNT: u32 = 0xFFFFFFFF
 
-/// Enumerates the raw input devices attached to the system.
 pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDeviceList> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let elem_size: u64 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>()
     let elem_size_u32: u32 = elem_size.to_u32()
@@ -52,7 +51,6 @@ pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDevice
     out
 }
 
-/// Registers one or more raw input devices to receive `WM_INPUT` messages.
 pub fn register_raw_input_devices(
     devices: [windows_sys.win32.ui.input.RawInputDevice],
 ) needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {

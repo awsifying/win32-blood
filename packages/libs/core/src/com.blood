@@ -1,6 +1,5 @@
 namespace windows_core
 
-/// `IID_IUnknown`: `{00000000-0000-0000-C000-000000000046}`.
 pub const IID_IUNKNOWN: Guid = Guid {
     data1: 0x00000000,
     data2: 0x0000,
@@ -8,7 +7,6 @@ pub const IID_IUNKNOWN: Guid = Guid {
     data4: [0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46],
 }
 
-/// Base COM interface pointer (`IUnknown*`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct IUnknown {

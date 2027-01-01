@@ -39,7 +39,6 @@ pub fn process_memory_info_ex(
     info
 }
 
-/// Retrieves system-wide performance information via `K32GetPerformanceInfo`.
 pub fn performance_info(
 ) -> windows_sys.win32.system.process_status.PerformanceInformation needs { windows_sys.Kernel32 } fails { windows_core.Error } {
     let info: windows_sys.win32.system.process_status.PerformanceInformation =

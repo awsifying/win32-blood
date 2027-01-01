@@ -1,6 +1,5 @@
 namespace windows.win32.storage.file_system
 
-/// Metadata entry returned by `list_dir`.
 pub struct DirEntry {
     pub name: str
     pub attributes: u32

@@ -33,18 +33,15 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
     } {
         let show_popup: bool = has_popup_flag(std.os.args())
 
-        // 1. OS version & UTC time
         let ver: windows.version.OsVersion = windows.version.OsVersion.current()?
         let now: windows.time.DateTime = windows.time.DateTime.now()
 
-        // 2. Registry (HKLM) — CPU name
         let cpu_key: windows.registry.Key = windows.registry.local_machine().open(
             "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
         )?
         let cpu: str = cpu_key.get_string("ProcessorNameString")?
         cpu_key.close()?
 
-        // 3. DXGI (COM) — primary GPU adapter
         let dxgi_factory: windows_sys.win32.graphics.dxgi.IdxgiFactory =
             windows.win32.graphics.dxgi.create_factory()?
         let adapter: windows_sys.win32.graphics.dxgi.IdxgiAdapter =
@@ -53,19 +50,16 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
         let _r_adapter: u32 = windows_sys.com_release(adapter.as_unknown())
         let _r_factory: u32 = windows_sys.com_release(dxgi_factory.as_unknown())
 
-        // 4. Direct2D (COM) — desktop DPI
         let d2d: windows.canvas.Factory = windows.canvas.Factory.create_single_threaded()?
         let (dpi_x, dpi_y) = d2d.desktop_dpi()?
         d2d.close()
 
-        // 5. DirectWrite (COM) — system font collection
         let dw: windows.text.Factory = windows.text.Factory.create_shared()?
         let fonts: windows_core.IUnknown = dw.system_font_collection(false)?
         assert !fonts.is_null()
         let _r_fonts: u32 = windows_sys.com_release(fonts)
         dw.close()
 
-        // 6. Windows Service Control Manager — EventLog status
         let scm: windows.services.ServiceManager = windows.services.ServiceManager.connect()?
         let svc: windows.services.Service = scm.open_service(
             "EventLog",
@@ -76,7 +70,6 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
         svc.close()?
         scm.close()?
 
-        // 7. Thread Pool (@c_fn callback)
         windows_threading.tp_counter_reset()
         let work: windows_threading.Work =
             windows_threading.Work.create(windows_threading.tp_work_cb_addr())?
@@ -86,7 +79,6 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
         let tp_hits: i64 = windows_threading.tp_counter_get()
         assert tp_hits == 1
 
-        // 8. Custom WndProc (@c_fn callback) on a message-only window
         let cls: windows_window.WindowClass = windows_window.WindowClass.register_with_proc(
             "Win32BloodDemoClass",
             windows_window.custom_wnd_proc_addr(),
@@ -101,7 +93,6 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, windows_core.Error }
         win.destroy()?
         cls.unregister()?
 
-        // 9. Display & process snapshot
         let width: i32 = windows.win32.ui.windows_and_messaging.system_metrics(
             windows_sys.win32.ui.windows_and_messaging.SM_CXSCREEN,
         )

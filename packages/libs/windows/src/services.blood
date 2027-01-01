@@ -1,6 +1,5 @@
 namespace windows.services
 
-/// Decoded `SERVICE_STATUS_CURRENT_STATE`.
 @derive(Copy, Eq)
 pub enum ServiceState {
     Stopped
@@ -24,7 +23,6 @@ pub fn ServiceState.from_raw(raw: u32) -> ServiceState {
     .Unknown
 }
 
-/// Safe snapshot of Win32 `SERVICE_STATUS`.
 @derive(Copy, Eq)
 pub struct ServiceStatusInfo {
     pub service_type: u32
@@ -73,7 +71,6 @@ priv fn read_c_wide_str(raw_ptr: u64) -> str needs { std.Unsafe } {
     windows_core.wide.decode_lossy(units.view_of())
 }
 
-/// Safe snapshot of `ENUM_SERVICE_STATUS_PROCESSW`.
 pub struct ServiceProcessEntry {
     pub service_name: str
     pub display_name: str
@@ -88,14 +85,12 @@ pub struct ServiceProcessEntry {
     pub service_flags: u32
 }
 
-/// Safe snapshot of `ENUM_SERVICE_STATUSW` returned by `Service.enum_dependents`.
 pub struct DependentServiceInfo {
     pub service_name: str
     pub display_name: str
     pub status: ServiceStatusInfo
 }
 
-/// Safe snapshot of `QUERY_SERVICE_CONFIGW`.
 pub struct ServiceConfigInfo {
     pub service_type: u32
     pub start_type: u32
@@ -108,7 +103,7 @@ pub struct ServiceConfigInfo {
     pub display_name: str
 }
 
-/// Owned handle to the local Service Control Manager (`OpenSCManagerW`).
+/// The manager and each opened service own separate handles.
 pub struct ServiceManager {
     priv handle: windows_core.ScHandle
 }
@@ -129,7 +124,6 @@ pub fn ServiceManager.connect() -> ServiceManager needs { windows_sys.Advapi32, 
     ServiceManager.connect_with_access(windows_sys.win32.system.services.SC_MANAGER_CONNECT)?
 }
 
-/// Enumerates services using `EnumServicesStatusExW` (`SC_ENUM_PROCESS_INFO`).
 pub fn ServiceManager.enum_services(
     scm: ServiceManager,
     service_type: u32,
@@ -248,7 +242,7 @@ pub fn ServiceManager.close(move scm: ServiceManager) needs { windows_sys.Advapi
     }
 }
 
-/// Owned handle to an opened Windows service (`OpenServiceW`).
+/// Closing the manager leaves this service handle open.
 pub struct Service {
     priv handle: windows_core.ScHandle
 }
@@ -389,7 +383,6 @@ pub fn Service.query_description(svc: Service) -> str needs { std.Unsafe, window
     read_c_wide_str(desc_ptr_slot.read())
 }
 
-/// Queries `SERVICE_STATUS_PROCESS` for this service via `QueryServiceStatusEx`.
 pub fn Service.query_status_process(
     svc: Service,
 ) -> windows_sys.win32.system.services.ServiceStatusProcess needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -434,7 +427,6 @@ pub fn Service.query_status_process(
     }
 }
 
-/// Changes only the start type (`SERVICE_AUTO_START`, `SERVICE_DEMAND_START`, `SERVICE_DISABLED`, ...) of a service.
 pub fn Service.change_start_type(
     svc: Service,
     start_type: u32,
@@ -459,7 +451,7 @@ pub fn Service.change_start_type(
     }
 }
 
-/// Marks this service for deletion from the SCM database (`DeleteService`).
+/// Deletion is deferred until the service stops and all open service handles close.
 pub fn Service.delete(svc: Service) needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if svc.handle.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "DeleteService" }
@@ -469,7 +461,6 @@ pub fn Service.delete(svc: Service) needs { windows_sys.Advapi32, windows_sys.Ke
     }
 }
 
-/// Enumerates services that depend on this service (`EnumDependentServicesW`).
 pub fn Service.enum_dependents(
     svc: Service,
     service_state: u32,

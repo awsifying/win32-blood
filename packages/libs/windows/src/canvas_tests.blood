@@ -79,19 +79,16 @@ test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry
         let dw: windows.text.Factory = windows.text.Factory.create_shared()?
 
         let rt: windows.canvas.HwndRenderTarget = d2d.create_hwnd_render_target(win.hwnd(), 160, 120)?
-        // COM sret verification: GetPixelSize and GetSize (8-byte struct returned via RDX hidden ptr)
         let px_sz: windows_sys.win32.graphics.direct2d.common.D2dSizeU = rt.pixel_size()
         assert px_sz.width == 160 && px_sz.height == 120
         let dip_sz: windows_sys.win32.graphics.direct2d.common.D2dSizeF = rt.size()
         assert dip_sz.width > 0.0 && dip_sz.height > 0.0
 
-        // SolidColorBrush::GetColor (16-byte struct returned via RDX hidden ptr)
         let brush: windows.canvas.SolidColorBrush =
             rt.create_solid_color_brush(windows.canvas.rgba(0.25, 0.5, 0.75, 1.0))?
         let got_col: windows_sys.win32.graphics.direct2d.common.D2d1ColorF = brush.color()?
         assert got_col.r == 0.25 && got_col.g == 0.5 && got_col.b == 0.75 && got_col.a == 1.0
 
-        // Gradient stops + linear & radial gradient brushes
         let stops: [windows_sys.win32.graphics.direct2d.D2d1GradientStop; 2] = [
             windows.canvas.gradient_stop(0.0, windows.canvas.rgba(1.0, 0.0, 0.0, 1.0)),
             windows.canvas.gradient_stop(1.0, windows.canvas.rgba(0.0, 0.0, 1.0, 1.0)),
@@ -103,7 +100,6 @@ test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry
         let rad_brush: windows.canvas.RadialGradientBrush =
             rt.create_radial_gradient_brush(50.0, 50.0, 40.0, 40.0, gsc)?
 
-        // PathGeometry + GeometrySink triangle
         let geom: windows.canvas.PathGeometry = d2d.create_path_geometry()?
         let sink: windows.canvas.GeometrySink = geom.open()?
         sink.set_fill_mode(windows_sys.win32.graphics.direct2d.common.D2D1_FILL_MODE_WINDING)
@@ -115,7 +111,6 @@ test "Direct2D full 2D pipeline: COM sret, ellipses, rounded rects, PathGeometry
         assert geom.figure_count()? == 1
         assert geom.segment_count()? == 3
 
-        // 2x2 PBGRA bitmap + layer + text layout
         let pixels: [u8; 16] = [
             255, 0, 0, 255, 0, 255, 0, 255,
             0, 0, 255, 255, 255, 255, 255, 255,

@@ -1,6 +1,6 @@
 namespace windows.canvas
 
-/// Owned Direct2D factory (`ID2D1Factory*`).
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct Factory {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1Factory
 }
@@ -64,22 +64,20 @@ pub fn Factory.close(move f: Factory) needs { std.Unsafe, windows_sys.ComVtbl } 
     }
 }
 
-/// Pure helper constructing a `D2D1_COLOR_F`.
 pub fn rgba(r: f32, g: f32, b: f32, a: f32) -> windows_sys.win32.graphics.direct2d.common.D2d1ColorF {
     windows_sys.win32.graphics.direct2d.common.D2d1ColorF { r, g, b, a }
 }
 
-/// Pure helper constructing a `D2D_RECT_F`.
 pub fn rect(left: f32, top: f32, right: f32, bottom: f32) -> windows_sys.win32.graphics.direct2d.common.D2dRectF {
     windows_sys.win32.graphics.direct2d.common.D2dRectF { left, top, right, bottom }
 }
 
-/// Packs a `D2D_POINT_2F` into the 8-byte integer register representation used by x64 `ID2D1RenderTarget::DrawLine`.
+/// The x64 ABI passes both point coordinates in one 64-bit integer slot.
 pub fn pack_point_2f(x: f32, y: f32) -> u64 {
     std.f32.to_bits(x).to_u64() | (std.f32.to_bits(y).to_u64() << 32)
 }
 
-/// Owned Direct2D solid color brush (`ID2D1SolidColorBrush*`).
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct SolidColorBrush {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1SolidColorBrush
 }
@@ -107,7 +105,7 @@ pub fn SolidColorBrush.close(move b: SolidColorBrush) needs { std.Unsafe, window
     }
 }
 
-/// Owned Direct2D window render target (`ID2D1HwndRenderTarget*`).
+/// raw and as_unknown borrow the same COM reference without calling AddRef.
 pub struct HwndRenderTarget {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1HwndRenderTarget
 }
@@ -413,22 +411,19 @@ pub fn HwndRenderTarget.close(move rt: HwndRenderTarget) needs { std.Unsafe, win
     }
 }
 
-/// Pure helper constructing a `D2D_POINT_2F`.
 pub fn point(x: f32, y: f32) -> windows_sys.win32.graphics.direct2d.common.D2dPoint2f {
     windows_sys.win32.graphics.direct2d.common.D2dPoint2f { x, y }
 }
 
-/// Pure helper constructing a `D2D_SIZE_U`.
 pub fn size_u(width: u32, height: u32) -> windows_sys.win32.graphics.direct2d.common.D2dSizeU {
     windows_sys.win32.graphics.direct2d.common.D2dSizeU { width, height }
 }
 
-/// Packs a `D2D_SIZE_U` into the 8-byte integer register representation used by x64 `ID2D1RenderTarget::CreateBitmap`.
+/// The x64 ABI passes width and height in one 64-bit integer slot.
 pub fn pack_size_u(width: u32, height: u32) -> u64 {
     width.to_u64() | (height.to_u64() << 32)
 }
 
-/// Pure helper constructing a `D2D1_ELLIPSE`.
 pub fn ellipse(cx: f32, cy: f32, rx: f32, ry: f32) -> windows_sys.win32.graphics.direct2d.D2d1Ellipse {
     windows_sys.win32.graphics.direct2d.D2d1Ellipse {
         point: point(cx, cy),
@@ -437,7 +432,6 @@ pub fn ellipse(cx: f32, cy: f32, rx: f32, ry: f32) -> windows_sys.win32.graphics
     }
 }
 
-/// Pure helper constructing a `D2D1_ROUNDED_RECT`.
 pub fn rounded_rect(
     r: windows_sys.win32.graphics.direct2d.common.D2dRectF,
     rx: f32,
@@ -446,28 +440,24 @@ pub fn rounded_rect(
     windows_sys.win32.graphics.direct2d.D2d1RoundedRect { rect: r, radius_x: rx, radius_y: ry }
 }
 
-/// Pure helper constructing an identity `D2D_MATRIX_3X2_F`.
 pub fn identity_matrix() -> windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
     windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
         m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, dx: 0.0, dy: 0.0,
     }
 }
 
-/// Pure helper constructing a translation `D2D_MATRIX_3X2_F`.
 pub fn translation_matrix(tx: f32, ty: f32) -> windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
     windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
         m11: 1.0, m12: 0.0, m21: 0.0, m22: 1.0, dx: tx, dy: ty,
     }
 }
 
-/// Pure helper constructing a scale `D2D_MATRIX_3X2_F`.
 pub fn scale_matrix(sx: f32, sy: f32) -> windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
     windows_sys.win32.graphics.direct2d.common.D2dMatrix3x2f {
         m11: sx, m12: 0.0, m21: 0.0, m22: sy, dx: 0.0, dy: 0.0,
     }
 }
 
-/// Pure helper constructing a `D2D1_GRADIENT_STOP`.
 pub fn gradient_stop(
     position: f32,
     color: windows_sys.win32.graphics.direct2d.common.D2d1ColorF,
@@ -475,7 +465,7 @@ pub fn gradient_stop(
     windows_sys.win32.graphics.direct2d.D2d1GradientStop { position, color }
 }
 
-/// Non-owning base brush pointer (`ID2D1Brush*`) accepted by draw/fill calls.
+/// The brush pointer is borrowed and must not outlive its owner.
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct BrushRef {
@@ -484,7 +474,7 @@ pub struct BrushRef {
 
 pub fn SolidColorBrush.brush(b: SolidColorBrush) -> BrushRef { BrushRef { raw: b.ptr.raw() } }
 
-/// Reads the brush color via MSVC x64 COM sret (`this` in `RCX`, hidden output pointer in `RDX`).
+/// On MSVC x64, COM passes this in RCX and the color output buffer in RDX.
 pub fn SolidColorBrush.color(
     b: SolidColorBrush,
 ) -> windows_sys.win32.graphics.direct2d.common.D2d1ColorF needs { std.Unsafe, windows_sys.ComVtbl } fails { windows_core.Error } {
@@ -501,7 +491,7 @@ pub fn SolidColorBrush.color(
     out
 }
 
-/// Owned Direct2D gradient stop collection (`ID2D1GradientStopCollection*`).
+/// raw borrows the interface pointer without calling AddRef.
 pub struct GradientStopCollection {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1GradientStopCollection
 }
@@ -520,7 +510,7 @@ pub fn GradientStopCollection.close(move c: GradientStopCollection) needs { std.
     }
 }
 
-/// Owned Direct2D linear gradient brush (`ID2D1LinearGradientBrush*`).
+/// Keep the brush alive while using its BrushRef.
 pub struct LinearGradientBrush {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1LinearGradientBrush
 }
@@ -531,7 +521,7 @@ pub fn LinearGradientBrush.close(move b: LinearGradientBrush) needs { std.Unsafe
     }
 }
 
-/// Owned Direct2D radial gradient brush (`ID2D1RadialGradientBrush*`).
+/// Keep the brush alive while using its BrushRef.
 pub struct RadialGradientBrush {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1RadialGradientBrush
 }
@@ -542,12 +532,11 @@ pub fn RadialGradientBrush.close(move b: RadialGradientBrush) needs { std.Unsafe
     }
 }
 
-/// Owned Direct2D path geometry (`ID2D1PathGeometry*`).
 pub struct PathGeometry {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1PathGeometry
 }
 
-/// Owned Direct2D geometry sink (`ID2D1GeometrySink*`).
+/// close releases the COM reference even when finalizing the geometry fails.
 pub struct GeometrySink {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1GeometrySink
 }
@@ -654,7 +643,6 @@ pub fn GeometrySink.close(move s: GeometrySink) needs { std.Unsafe, windows_sys.
     }
 }
 
-/// Owned Direct2D layer (`ID2D1Layer*`).
 pub struct Layer {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1Layer
 }
@@ -664,7 +652,6 @@ pub fn Layer.close(move l: Layer) needs { std.Unsafe, windows_sys.ComVtbl } {
     }
 }
 
-/// Owned Direct2D bitmap (`ID2D1Bitmap*`).
 pub struct Bitmap {
     priv ptr: windows_sys.win32.graphics.direct2d.Id2d1Bitmap
 }
@@ -686,7 +673,7 @@ pub fn Bitmap.close(move bmp: Bitmap) needs { std.Unsafe, windows_sys.ComVtbl } 
     }
 }
 
-/// Reads render target DIP size via MSVC x64 COM sret (`this` in `RCX`, hidden output pointer in `RDX`).
+/// On MSVC x64, COM passes this in RCX and the size output buffer in RDX.
 pub fn HwndRenderTarget.size(
     rt: HwndRenderTarget,
 ) -> windows_sys.win32.graphics.direct2d.common.D2dSizeF needs { std.Unsafe, windows_sys.ComVtbl } {
@@ -700,7 +687,7 @@ pub fn HwndRenderTarget.size(
     out
 }
 
-/// Reads render target pixel size via MSVC x64 COM sret (`this` in `RCX`, hidden output pointer in `RDX`).
+/// On MSVC x64, COM passes this in RCX and the pixel size output buffer in RDX.
 pub fn HwndRenderTarget.pixel_size(
     rt: HwndRenderTarget,
 ) -> windows_sys.win32.graphics.direct2d.common.D2dSizeU needs { std.Unsafe, windows_sys.ComVtbl } {

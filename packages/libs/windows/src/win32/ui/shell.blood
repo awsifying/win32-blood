@@ -39,7 +39,6 @@ pub fn shell_execute(
 
 const MAX_SHELL_ITEM_NAME_UNITS: u64 = 65_536
 
-/// Manages a notification area (system tray) icon via `Shell_NotifyIconW`.
 @derive(Copy, Eq)
 pub struct TrayIcon {
     pub hwnd: windows_core.Hwnd
@@ -129,7 +128,6 @@ pub fn TrayIcon.remove(
     }
 }
 
-/// Retrieves the display name of an `IShellItem` and frees the COM string via `CoTaskMemFree`.
 pub fn shell_item_display_name(
     item: windows_sys.win32.ui.shell.IShellItem,
     sigdn: i32,
@@ -198,8 +196,7 @@ pub fn user_notification_state() -> i32 needs { windows_sys.Shell32 } fails { wi
     state
 }
 
-/// Queries shell file info / icon metadata via `SHGetFileInfoW`.
-/// Caller owns any returned `h_icon` when `SHGFI_ICON` is set and should free it with `DestroyIcon`.
+/// When SHGFI_ICON is set, release the returned h_icon with DestroyIcon.
 pub fn file_info(
     path: str,
     file_attributes: u32,
@@ -221,7 +218,6 @@ pub fn file_info(
     info
 }
 
-/// Returns the total number of icons stored in `path` via `ExtractIconExW(path, -1, NULL, NULL, 0)`.
 pub fn extract_icon_count(
     path: str,
 ) -> u32 needs { windows_sys.Shell32 } fails { std.Malformed } {

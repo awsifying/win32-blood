@@ -1,7 +1,6 @@
 namespace windows_com_server
 
 
-/// `IID_IFileDialogEvents`: `{973510DB-7D7F-452B-8975-74A85828D354}`.
 pub const IID_I_FILE_DIALOG_EVENTS: windows_core.Guid = windows_core.Guid {
     data1: 0x973510DB,
     data2: 0x7D7F,
@@ -9,7 +8,6 @@ pub const IID_I_FILE_DIALOG_EVENTS: windows_core.Guid = windows_core.Guid {
     data4: [0x89, 0x75, 0x74, 0xA8, 0x58, 0x28, 0xD3, 0x54],
 }
 
-/// C-ABI `IUnknown` vtable layout (3 slots, 24 bytes on x64).
 @derive(Copy, Eq)
 @repr(C)
 pub struct IUnknownVtbl {
@@ -18,7 +16,6 @@ pub struct IUnknownVtbl {
     pub release: u64 = 0
 }
 
-/// C-ABI `IFileDialogEvents` vtable layout (10 slots, 80 bytes on x64).
 @derive(Eq)
 @repr(C)
 pub struct FileDialogEventsVtbl {
@@ -34,7 +31,6 @@ pub struct FileDialogEventsVtbl {
     pub on_overwrite: u64 = 0
 }
 
-/// Header layout of a Blood-authored COM object.
 @derive(Copy, Eq)
 @repr(C)
 pub struct ComObjectHeader {
@@ -154,7 +150,7 @@ pub fn wb_fde_on_overwrite(this_ptr: u64, _pfd: u64, _psi: u64, _p_response: u64
     windows_core.E_NOTIMPL
 }
 
-/// Allocates a Blood-authored `IUnknown` COM object with `ref_count == 1`.
+/// The caller owns one reference and must release it.
 pub fn create_com_object(iid: windows_core.Guid, user_data: u64) -> windows_core.IUnknown needs { ComServerShim } fails { windows_core.Error } {
     let raw: u64 = ComServerShim.alloc_unknown(iid, user_data)
     if raw == 0 {
@@ -163,7 +159,7 @@ pub fn create_com_object(iid: windows_core.Guid, user_data: u64) -> windows_core
     windows_core.IUnknown.from_raw(raw)
 }
 
-/// Allocates a Blood-authored `IFileDialogEvents` COM callback object with `ref_count == 1`.
+/// The caller owns one reference and must release it.
 pub fn create_file_dialog_events(user_data: u64) -> windows_core.IUnknown needs { ComServerShim } fails { windows_core.Error } {
     let raw: u64 = ComServerShim.alloc_file_dialog_events(IID_I_FILE_DIALOG_EVENTS, user_data)
     if raw == 0 {

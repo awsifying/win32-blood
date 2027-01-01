@@ -40,7 +40,6 @@ priv fn push_hex_u32_upper(mut out: str, value: u32) {
     out.push(buf.to_str() ?? "00000000")
 }
 
-/// Win32 / COM `HRESULT` wrapper (32-bit signed status code).
 @derive(Copy, Eq, Hash)
 @repr(transparent)
 pub struct Hresult {
@@ -53,7 +52,7 @@ pub fn Hresult.ok() -> Hresult { Hresult { raw: S_OK } }
 pub fn Hresult.is_ok(hr: Hresult) -> bool { hr.raw >= 0 }
 pub fn Hresult.is_err(hr: Hresult) -> bool { hr.raw < 0 }
 
-/// Implements Windows SDK `__HRESULT_FROM_WIN32(x)`.
+/// Zero and codes with the high bit set pass through unchanged. Other codes retain only their low 16 bits.
 pub fn Hresult.from_win32(code: u32) -> Hresult {
     if code == 0 {
         return Hresult { raw: S_OK }

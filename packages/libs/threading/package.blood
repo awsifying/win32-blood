@@ -1,4 +1,3 @@
-/// Safe wrappers over Win32 events, mutexes, and the Windows thread pool.
 Package {
     name: "windows_threading"
     version: "0.1.0"

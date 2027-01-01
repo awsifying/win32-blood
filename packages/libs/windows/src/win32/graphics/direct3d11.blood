@@ -1,6 +1,5 @@
 namespace windows.win32.graphics.direct3d11
 
-/// Handles returned by `create_device_and_swap_chain`.
 pub struct D3d11SwapChainHandles {
     pub device: windows_sys.win32.graphics.direct3d11.Id3d11Device
     pub context: windows_sys.win32.graphics.direct3d11.Id3d11DeviceContext

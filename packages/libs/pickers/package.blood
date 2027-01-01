@@ -1,4 +1,3 @@
-/// Windows Open/Save common file dialogs built on comdlg32.dll.
 Package {
     name: "windows_pickers"
     version: "0.1.0"

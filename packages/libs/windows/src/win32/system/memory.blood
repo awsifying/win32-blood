@@ -116,7 +116,7 @@ pub fn virtual_query_ex(
     info
 }
 
-/// Mapped view of a file mapping object returned by `FileMapping.map_view`.
+/// Call unmap to release the view separately from the mapping handle.
 pub struct MappedView {
     pub ptr: std.ffi.MutPtr<u8>
     pub len: u64
@@ -152,7 +152,7 @@ pub fn MappedView.unmap(
     }
 }
 
-/// Owned file mapping section handle (`CreateFileMappingW` / `OpenFileMappingW`).
+/// Closing the mapping handle leaves existing views mapped.
 pub struct FileMapping {
     pub handle: windows_core.Handle
 }

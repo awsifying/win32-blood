@@ -2,7 +2,7 @@ namespace windows.win32.system.pipes
 
 const ERROR_PIPE_CONNECTED: u32 = 535
 
-/// Owned anonymous pipe pair (`read` and `write` ends).
+/// close releases both ends of the pipe.
 pub struct AnonymousPipe {
     pub read: windows_core.Handle
     pub write: windows_core.Handle
@@ -33,7 +33,6 @@ pub fn AnonymousPipe.close(pipe: AnonymousPipe) needs { windows_sys.Kernel32 } {
     windows.win32.foundation.close_handle_quiet(pipe.write)
 }
 
-/// Owned named pipe server instance handle.
 pub struct NamedPipeServer {
     pub handle: windows_core.Handle
 }

@@ -991,7 +991,6 @@ test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM rou
 
         let abc_hash: Vec<u8> = windows.win32.security.cryptography.sha256(std.bytes.of_str("abc"))?
         assert abc_hash.len() == 32
-        // NIST SHA-256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
         assert abc_hash[0] == 0xBA && abc_hash[1] == 0x78 && abc_hash[2] == 0x16 && abc_hash[3] == 0xBF
         assert abc_hash[28] == 0xF2 && abc_hash[29] == 0x00 && abc_hash[30] == 0x15 && abc_hash[31] == 0xAD
 
@@ -1495,14 +1494,13 @@ test "Job objects, SRW locks, popup menus, DPI metrics, disk, recycle bin, IpHlp
     }
 }
 
+/// ICC_WIN95_CLASSES works without a Common Controls v6 manifest.
 @target(os: "windows")
 @tag("ffi")
 test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
     provide { std.Unsafe, windows_sys.Kernel32, windows_sys.User32, windows_sys.Gdi32, windows_sys.ComCtl32, windows_sys.Crypt32 } {
-        // MulDiv
         assert windows_sys.win32.system.windows_programming.mul_div(100, 144, 96) == 150
 
-        // MultiByteToWideChar / WideCharToMultiByte (UTF-8)
         let utf8_in: [u8; 5] = [119, 105, 110, 51, 50]
         let wide_out: Vec<u16> = [0, 0, 0, 0, 0, 0, 0, 0]
         let wlen: i32 = windows_sys.win32.globalization.multi_byte_to_wide_char(
@@ -1527,7 +1525,6 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         )
         assert mlen == 5
 
-        // AdjustWindowRectExForDpi
         let rc: windows_sys.win32.foundation.Rect =
             windows_sys.win32.foundation.Rect { left: 0, top: 0, right: 320, bottom: 240 }
         let adj_ok: i32 = windows_sys.win32.ui.hi_dpi.adjust_window_rect_ex_for_dpi(
@@ -1541,7 +1538,6 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert (rc.right - rc.left) > 320
         assert (rc.bottom - rc.top) > 240
 
-        // Input query APIs + thread timer create/kill
         let _active: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_active_window()
         let _cap: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_capture()
         let _foc: windows_core.Hwnd = windows_sys.win32.ui.input.keyboard_and_mouse.get_focus()
@@ -1556,7 +1552,6 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
             windows_sys.win32.ui.windows_and_messaging.kill_timer(windows_core.Hwnd.null(), tid),
         )
 
-        // GDI CreateBitmap, CreateFontW, SetBkColor, SetDCBrushColor, DrawTextW (DT_CALCRECT)
         let dc: windows_core.Hdc =
             windows_sys.win32.graphics.gdi.create_compatible_dc(windows_core.Hdc.null())
         assert !dc.is_null()
@@ -1591,8 +1586,6 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert windows_sys.win32.graphics.gdi.delete_object(windows_core.Hgdiobj.from_raw(bmp.raw())) != 0
         assert windows_sys.win32.graphics.gdi.delete_dc(dc) != 0
 
-        // InitCommonControlsEx (ICC_WIN95_CLASSES works without a ComCtl32 v6 manifest;
-        // ICC_STANDARD_CLASSES returns 0 on unmanifested console binaries).
         let icc: windows_sys.win32.ui.controls.InitCommonControlsEx =
             windows_sys.win32.ui.controls.InitCommonControlsEx {
                 dw_size: std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>().to_u32(),
@@ -1601,11 +1594,9 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
         assert icc.dw_size == 8
         assert windows_core.is_true(windows_sys.win32.ui.controls.init_common_controls_ex(mut icc))
 
-        // Verify FileTimeToSystemTime (also takes const 8-byte struct pointer)
         let now_st: windows_sys.win32.foundation.SystemTime = windows.time.DateTime.now().to_system_time()?
         assert now_st.w_year >= 2024
 
-        // DPAPI CryptProtectData / CryptUnprotectData round-trip
         let dpapi_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
             .None,
             4096,
@@ -1669,7 +1660,6 @@ test "v0.2.3 desktop, GDI, globalization, comctl32, and DPAPI smoke test" {
 @tag("ffi")
 test "batch b1 system, filesystem, env, and crypto store smoke test" {
     provide { std.Unsafe, std.mem.Arena, windows_sys.Kernel32, windows_sys.Crypt32 } {
-        // GetTempPathW
         let temp_buf: Vec<u16> = Vec.with_capacity(512)
         for _ in 0..512 {
             temp_buf.push(0)
@@ -1680,7 +1670,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         )
         assert temp_len > 0 && temp_len < 512
 
-        // GetSystemDirectoryW
         let sys_buf: Vec<u16> = Vec.with_capacity(512)
         for _ in 0..512 {
             sys_buf.push(0)
@@ -1691,7 +1680,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         )
         assert sys_len > 0 && sys_len < 512
 
-        // GetComputerNameW
         let comp_buf: Vec<u16> = Vec.with_capacity(64)
         for _ in 0..64 {
             comp_buf.push(0)
@@ -1704,7 +1692,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         assert windows_core.is_true(comp_ok)
         assert comp_len > 0 && comp_len < 64
 
-        // GlobalMemoryStatusEx
         let mem_stat: windows_sys.win32.system.system_information.MemoryStatusEx =
             windows_sys.win32.system.system_information.MemoryStatusEx {
                 dw_length: std.mem.size_of<windows_sys.win32.system.system_information.MemoryStatusEx>().to_u32(),
@@ -1715,7 +1702,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
         assert windows_core.is_true(mem_ok)
         assert mem_stat.ull_total_phys > 0
 
-        // GetFileAttributesExW on system directory
         let attr_mem: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
             .None,
             4096,
@@ -1736,7 +1722,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             windows_sys.win32.system.memory.MEM_RELEASE,
         )?
 
-        // GetCommandLineW
         let cmd_line: Option<std.ffi.Ptr<u16>> =
             windows_sys.win32.system.environment.get_command_line_w()
         match cmd_line {
@@ -1749,7 +1734,6 @@ test "batch b1 system, filesystem, env, and crypto store smoke test" {
             }
         }
 
-        // CertOpenStore (memory store) + CertCloseStore
         let store_prov: std.ffi.CStr = std.ffi.CStr.from_str("Memory")?
         let store: windows_core.Hcertstore = windows_sys.win32.security.cryptography.cert_open_store(
             store_prov,
@@ -1775,7 +1759,6 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
         windows_sys.ComVtbl,
         std.Unsafe,
     } {
-        // CoTaskMemAlloc + CoTaskMemFree
         let mem: Option<std.ffi.MutPtr<u8>> = windows_sys.win32.system.com.co_task_mem_alloc(64)
         match mem {
             .Some(p) => {
@@ -1788,20 +1771,16 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
             }
         }
 
-        // GetKeyboardLayout(0) returns a non-null HKL for the calling thread
         let hkl: windows_core.Hkl =
             windows_sys.win32.ui.input.keyboard_and_mouse.get_keyboard_layout(0)
         assert !hkl.is_null()
 
-        // GetTopWindow(NULL) returns the top-level window handle without crashing
         let _top: windows_core.Hwnd =
             windows_sys.win32.ui.windows_and_messaging.get_top_window(windows_core.Hwnd.null())
 
-        // IsUserAnAdmin returns a BOOL (0 or 1)
         let is_admin: i32 = windows_sys.win32.ui.shell.is_user_an_admin()
         assert is_admin == 0 || is_admin == 1
 
-        // GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS = 2)
         let num_paths: u32 = 0
         let num_modes: u32 = 0
         let dc_err: i32 = windows_sys.win32.devices.display.get_display_config_buffer_sizes(
@@ -1811,14 +1790,12 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
         )
         assert dc_err == 0 || num_paths == 0
 
-        // CreateStreamOnHGlobal(NULL, TRUE, &stm) succeeds with S_OK
         let stm: u64 = 0
         let stm_hr: i32 =
             windows_sys.win32.system.com.structured_storage.create_stream_on_h_global(0, 1, mut stm)
         assert stm_hr == 0 && stm != 0
         let _rel: u32 = windows_sys.com_release(windows_core.IUnknown.from_raw(stm))
 
-        // DwmFlush is exported and callable (may return S_OK or DWM_E_COMPOSITIONDISABLED)
         let _dwm_hr: i32 = windows_sys.win32.graphics.dwm.dwm_flush()
     }
 }
@@ -1827,19 +1804,16 @@ test "desktop, shell, display config, com memory, and stream smoke tests" {
 @tag("ffi")
 test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
     provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.OleAut32, windows_sys.WinMm, windows_sys.WinRtString, windows_sys.MfPlat } {
-        // SysAllocString / SysFreeString
         let bstr_src: [u16; 6] = [104, 101, 108, 108, 111, 0]
         let bstr: u64 = windows_sys.win32.foundation.sys_alloc_string(.Some(bstr_src))
         assert bstr != 0
         windows_sys.win32.foundation.sys_free_string(bstr)
 
-        // timeBeginPeriod / timeEndPeriod
         let t_begin: u32 = windows_sys.win32.media.time_begin_period(1)
         assert t_begin == windows_sys.win32.media.TIMERR_NOERROR
         let t_end: u32 = windows_sys.win32.media.time_end_period(1)
         assert t_end == windows_sys.win32.media.TIMERR_NOERROR
 
-        // WindowsCreateString / WindowsDeleteString
         let hstr_src: [u16; 5] = [104, 101, 108, 108, 111]
         let hstr: windows_core.Hstring = windows_core.Hstring.null()
         let hr_hstr_create: i32 = windows_sys.win32.system.win_rt.windows_create_string(
@@ -1852,7 +1826,6 @@ test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
         let hr_hstr_del: i32 = windows_sys.win32.system.win_rt.windows_delete_string(hstr)
         assert hr_hstr_del >= 0
 
-        // MFStartup / MFCreateAttributes / IUnknown::Release / MFShutdown
         let mf_ver: u32 = (windows_sys.win32.media.media_foundation.MF_SDK_VERSION << 16)
             | windows_sys.win32.media.media_foundation.MF_API_VERSION
         let hr_mf_start: i32 = windows_sys.win32.media.media_foundation.mf_startup(
@@ -1877,21 +1850,16 @@ test "batch B3 oleaut32, winmm, winrt string, and media foundation smoke test" {
 @tag("ffi")
 test "v0.4 new win32 APIs smoke test" {
     provide { std.Unsafe, windows_sys.ComVtbl, windows_sys.Kernel32, windows_sys.User32, windows_sys.Dxgi } {
-        // GetLogicalDrives returns a bitmask with at least one drive present
         let drives: u32 = windows_sys.win32.storage.file_system.get_logical_drives()
         assert drives != 0
 
-        // lstrlenW on UTF-16 "hello\0"
         let wide: [u16; 6] = [104, 101, 108, 108, 111, 0]
         let wlen: i32 = windows_sys.win32.globalization.lstrlen_w(wide)
         assert wlen == 5
 
-        // MapVirtualKeyW: VK_RETURN (0x0D) -> MAPVK_VK_TO_VSC (0) is nonzero
         let scan: u32 = windows_sys.win32.ui.input.keyboard_and_mouse.map_virtual_key_w(0x0D, 0)
         assert scan != 0
 
-        // CreateWaitableTimerExW / GetHandleInformation / CancelWaitableTimer / CloseHandle
-        // TIMER_ALL_ACCESS = 0x001F0003
         let timer: windows_core.Handle = windows_sys.win32.system.threading.create_waitable_timer_ex_w(
             .None,
             .None,
@@ -1906,7 +1874,6 @@ test "v0.4 new win32 APIs smoke test" {
         assert ok_cancel != 0
         assert windows_sys.win32.foundation.close_handle(timer) != 0
 
-        // CreateDXGIFactory1 with IID_IDXGIFactory / Release
         let factory_raw: u64 = 0
         let hr_dxgi: i32 = windows_sys.win32.graphics.dxgi.create_dxgi_factory1(
             windows_sys.win32.graphics.dxgi.IID_IDXGI_FACTORY,
@@ -1936,7 +1903,6 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
         let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
         let self_pid: u32 = windows.win32.system.threading.current_process_id()
 
-        // P1/P2 Threading & ProcessStatus
         let st: windows.win32.system.threading.SystemTimes = windows.win32.system.threading.system_times()?
         assert st.kernel + st.user > 0
         let prio: u32 = windows.win32.system.threading.priority_class(self_proc)?
@@ -1956,7 +1922,6 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
             windows.win32.system.process_status.process_memory_info_ex(self_proc)?
         assert mem_ex.cb == 80 && mem_ex.working_set_size > 0 && mem_ex.private_usage > 0
 
-        // P1 IpHelper TCP/UDP tables
         let _tcp4: Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> =
             windows.win32.network_management.ip_helper.tcp_table_owner_pid_v4(true)?
         let _udp4: Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> =
@@ -1966,7 +1931,6 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
         let _udp6: Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> =
             windows.win32.network_management.ip_helper.udp_table_owner_pid_v6(true)?
 
-        // P2 Security token elevation, user SID lookup, and integrity level
         let tok: windows.win32.security.ProcessToken = windows.win32.security.ProcessToken.open_process(
             self_proc,
             windows_sys.win32.security.TOKEN_QUERY,
@@ -1978,7 +1942,6 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
         assert il.starts_with("S-1-16-")
         tok.close()?
 
-        // P2 Cursor & Shell icons
         let arrow: windows_core.Hcursor = windows.win32.ui.windows_and_messaging.load_standard_cursor(
             windows_sys.win32.ui.windows_and_messaging.IDC_ARROW,
         )?
@@ -1993,7 +1956,6 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
         let icon_count: u32 = windows.win32.ui.shell.extract_icon_count("C:\\Windows\\System32\\shell32.dll")?
         assert icon_count > 0
 
-        // P3 SDK-verified ntdll bindings
         let pbi_size: u64 = std.mem.size_of<windows_sys.win32.system.threading.ProcessBasicInformation>()
         let pbi_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
             .None,
@@ -2027,7 +1989,7 @@ test "Process Hacker P1/P2/P3 threading, memory_ex, ip_helper, security, shell, 
             0,
             mut sys_ret,
         )
-        assert st_sys == -1073741820 // STATUS_INFO_LENGTH_MISMATCH (0xC0000004)
+        assert st_sys == -1073741820
         assert sys_ret > 0
     }
 }
@@ -2039,7 +2001,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         let self_proc: windows_core.Handle = windows_sys.win32.system.threading.get_current_process()
         let self_thread: windows_core.Handle = windows_sys.win32.system.threading.get_current_thread()
 
-        // Threading & GUI resources
         let tid: u32 = windows.win32.system.threading.thread_id(self_thread)?
         assert tid == windows.win32.system.threading.current_thread_id()
         let _tprio: i32 = windows.win32.system.threading.thread_priority(self_thread)?
@@ -2050,12 +2011,10 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
             windows_sys.win32.system.threading.GR_GDIOBJECTS,
         )?
 
-        // K32GetPerformanceInfo
         let perf: windows_sys.win32.system.process_status.PerformanceInformation =
             windows.win32.system.process_status.performance_info()?
         assert perf.commit_limit > 0 && perf.page_size == 4096 && perf.process_count > 0 && perf.handle_count > 0
 
-        // GetLogicalProcessorInformationEx size probe
         let cpu_needed: u32 = 0
         let cpu_ok: i32 = windows_sys.win32.system.system_information.get_logical_processor_information_ex(
             windows_sys.win32.system.system_information.RelationProcessorCore,
@@ -2064,7 +2023,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         )
         assert cpu_ok == 0 && cpu_needed > 0
 
-        // LookupPrivilegeNameW + SID subauthority helpers
         let luid: windows_sys.win32.foundation.Luid =
             windows.win32.security.lookup_privilege_value("SeChangeNotifyPrivilege")?
         let priv_name: str = windows.win32.security.lookup_privilege_name(luid)?
@@ -2112,7 +2070,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         assert rid >= 0x1000
         tok.close()?
 
-        // GetIfTable2 + FreeMibTable
         let if_table: u64 = 0
         let if_st: i32 = windows_sys.win32.network_management.ip_helper.get_if_table2(mut if_table)
         assert if_st == 0 && if_table != 0
@@ -2122,7 +2079,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
             .Some(std.ffi.Ptr.from_raw<u8>(if_table)),
         )
 
-        // ntdll NtQueryObject + NtQueryInformationThread
         let obj_buf: std.ffi.MutPtr<u8> = windows.win32.system.memory.virtual_alloc(
             .None,
             64,
@@ -2155,7 +2111,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         )
         assert st_thr == 0
 
-        // version.dll
         let k32_path: Vec<u16> = windows_core.wide.encode("C:\\Windows\\System32\\kernel32.dll")
         let ver_size: u32 = windows_sys.win32.storage.file_system.get_file_version_info_size_w(
             k32_path.view_of(),
@@ -2194,7 +2149,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         let vs_sig: u32 = std.ffi.Ptr.from_raw<u32>(ffi_ptr).read()
         assert vs_sig == windows_sys.win32.storage.file_system.VS_FFI_SIGNATURE
 
-        // pdh.dll
         let pdh_q: i64 = 0
         assert windows_sys.win32.system.performance.pdh_open_query_w(.None, 0, mut pdh_q) == 0
         assert pdh_q != 0
@@ -2210,7 +2164,6 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
         assert windows_sys.win32.system.performance.pdh_collect_query_data(pdh_q) == 0
         assert windows_sys.win32.system.performance.pdh_close_query(pdh_q) == 0
 
-        // wintrust.dll catalog context
         let h_cat: i64 = 0
         assert windows_sys.win32.security.cryptography.catalog.crypt_cat_admin_acquire_context(
             mut h_cat,
