@@ -20,6 +20,11 @@
 
 </div>
 
+> [!WARNING]
+> **Limited support for `blood pkg` in win32-blood v0.5.0.** Blood 0.0.28 forbids external dependencies from using `std.Unsafe`, even with `--allow-ffi`.
+> The quick start runs, but `blood check` fails and apps that call affected functions won't build.
+> To try the full API, [run the samples from a local checkout](docs/guide.md#run-the-samples).
+
 ## Why win32-blood?
 
 I wanted to build native Windows apps in Blood without writing a C wrapper or declaring the same Win32 functions by hand in every project. Even a small mistake in a struct layout can compile cleanly and crash an app at runtime.

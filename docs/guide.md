@@ -40,6 +40,7 @@ The core types, raw bindings and `windows` wrappers use Blood throughout. The wi
 
 ## Known limitations
 
+- **External dependencies.** With win32-blood v0.5.0 installed via `blood pkg add`, Blood 0.0.28 rejects 207 definitions during `blood check` because they require `std.Unsafe`. The `--allow-ffi` flag permits native calls but cannot grant `std.Unsafe`. Calling an affected function such as `windows_sys.com_vtable_slot` also fails at build time. The samples above use local workspace packages.
 - **Linker warning.** With Windows SDK `10.0.26100.0`, linking `windows_sys` or `windows_sys_media` can produce `skipping imported DllMain symbol` from `xinput.lib`. If the build succeeds, you can run the program. Other domain packages omit XInput.
 - **Blood version.** Use 0.0.28. Versions 0.0.26 and 0.0.27 require an additional `provide { std.Unsafe }` around some COM calls.
 - **Coverage.** WebView2 COM interfaces, WinRT async and collections, WinUI 3 and Vulkan are outside the current bindings.
