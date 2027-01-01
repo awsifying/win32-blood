@@ -7,11 +7,11 @@ Win32 UI, GDI, DWM, COM, and OLE FFI bindings.
 ## Summary
 
 - **Modules**: 15
-- **Functions**: 218
-- **Structs**: 38
+- **Functions**: 243
+- **Structs**: 54
 - **COM interfaces**: 7
 - **Dependencies**: `windows_core`, `windows_sys_core`
-- **Linked import libraries (10)**: `comctl32`, `comdlg32`, `dwmapi`, `gdi32`, `imm32`, `ole32`, `shcore`, `shell32`, `shlwapi`, `user32`
+- **Linked import libraries (11)**: `comctl32`, `comdlg32`, `dwmapi`, `gdi32`, `imm32`, `ole32`, `shcore`, `shell32`, `shlwapi`, `user32`, `uxtheme`
 
 ## Modules
 

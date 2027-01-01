@@ -407,3 +407,11 @@ pub fn ver_query_value_w(
 ) -> i32 needs { windows_sys.Version } {
     windows_sys.Version.ver_query_value_w(p_block, lp_sub_block, mut lplp_buffer, mut pu_len)
 }
+/// Win32 `QueryDosDeviceW` (`KERNEL32.dll`), sets LastError on failure.
+pub fn query_dos_device_w(
+    lp_device_name: Option<[u16]>,
+    mut lp_target_path: [u16],
+    ucch_max: u32,
+) -> u32 needs { windows_sys.Kernel32 } {
+    windows_sys.Kernel32.query_dos_device_w(lp_device_name, mut lp_target_path, ucch_max)
+}

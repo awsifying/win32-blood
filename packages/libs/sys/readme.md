@@ -2,13 +2,13 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **663 functions** across 40 DLLs (39 import libraries), **170 `@repr(C)` structs**, **1017 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **66 official `Win32.*` modules**. For smaller trust boundaries (`3`–`11` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
+Covers **689 functions** across 41 DLLs (40 import libraries), **186 `@repr(C)` structs**, **1197 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **66 official `Win32.*` modules**. For smaller trust boundaries (`3`–`11` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood
@@ -39,7 +39,7 @@ provide { windows_sys.Kernel32 } {
 
 | Module | Path | DLL | Summary |
 | --- | --- | --- | --- |
-| DLL services | [`src/dlls.blood`](src/dlls.blood) | 40 DLLs + `@indirect` | `Kernel32`, `Ntdll`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `Crypt32`, `IpHlpApi`, `WinHttp`, `OpenGl32`, `Ole32`, `OleAut32`, `ComCtl32`, `Comdlg32`, `Shcore`, `Shell32`, `Shlwapi`, `Imm32`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `DbgHelp`, `Pdh`, `PowrProf`, `Avrt`, `Version`, `WinMm`, `WinTrust`, `MmDevApi`, `MfPlat`, `MfReadWrite`, `WinRt`, `WinRtString`, `XInput`, and `ComVtbl` (175 `@indirect` slots). |
+| DLL services | [`src/dlls.blood`](src/dlls.blood) | 41 DLLs + `@indirect` | `Kernel32`, `Ntdll`, `User32`, `Ws2_32`, `Gdi32`, `Advapi32`, `BCrypt`, `Crypt32`, `IpHlpApi`, `WinHttp`, `OpenGl32`, `Ole32`, `OleAut32`, `ComCtl32`, `Comdlg32`, `Shcore`, `Shell32`, `Shlwapi`, `Imm32`, `UxTheme`, `D3d11`, `Dwmapi`, `D2d1`, `DWrite`, `Dxgi`, `D3d12`, `DComp`, `D3dCompiler`, `DbgHelp`, `Pdh`, `PowrProf`, `Avrt`, `Version`, `WinMm`, `WinTrust`, `MmDevApi`, `MfPlat`, `MfReadWrite`, `WinRt`, `WinRtString`, `XInput`, and `ComVtbl` (175 `@indirect` slots). |
 | `Win32.Foundation` | [`src/win32/foundation.blood`](src/win32/foundation.blood) | `KERNEL32.dll` | `Point`, `Rect`, `Size`, `FileTime`, `SystemTime`, `Luid`; `MAX_PATH`, `INVALID_HANDLE_VALUE`, 15 `ERROR_*`/`WAIT_TIMEOUT` constants (17 total); 4 fns (`CloseHandle`, `DuplicateHandle`, `GetLastError`, `SetLastError`). |
 | `Win32.Security` | [`src/win32/security.blood`](src/win32/security.blood) | — | `SecurityAttributes`. |
 | `Win32.Graphics.Direct2D.Common` | [`src/win32/graphics/direct2d/common.blood`](src/win32/graphics/direct2d/common.blood) | — | `D2d1PixelFormat`, `D2dSizeU`, `D2dSizeF`, `D2dPoint2f`, `D2dRectF`, `D2d1ColorF`, `D2dMatrix3x2f`; `ID2D1SimplifiedGeometrySink`; figure/fill/alpha constants. |
@@ -72,7 +72,7 @@ provide { windows_sys.Kernel32 } {
 | `Win32.System.Threading` | [`src/win32/system/threading.blood`](src/win32/system/threading.blood) | `KERNEL32.dll` | `StartupInfoW`, `ProcessInformation`; `PROCESS_*`, `THREAD_*`, and `PROCESS_CREATION_FLAGS` constants; 27 fns (`GetCurrentProcess[Id]`, `GetCurrentThread[Id]`, `OpenProcess`, `CreateProcessW`, `TerminateProcess`, `GetExitCodeProcess`, `WaitForSingleObject`, `Sleep`, `CreateEventW`, `SetEvent`, `ResetEvent`, `CreateMutexW`, `ReleaseMutex`, thread pool APIs, `CreateRemoteThread`, `SuspendThread`, `ResumeThread`, `OpenThread`). |
 | `Win32.System.Time` | [`src/win32/system/time.blood`](src/win32/system/time.blood) | `KERNEL32.dll` | 2 fns (`FileTimeToSystemTime`, `SystemTimeToFileTime`). |
 | `Win32.System.WindowsProgramming` | [`src/win32/system/windows_programming.blood`](src/win32/system/windows_programming.blood) | — | `INFINITE`. |
-| `Win32.UI.Controls` | [`src/win32/ui/controls.blood`](src/win32/ui/controls.blood) | — | `Margins`. |
+| `Win32.UI.Controls` | [`src/win32/ui/controls.blood`](src/win32/ui/controls.blood) | `COMCTL32.dll`, `USER32.dll`, `UXTHEME.dll` | `Margins`, `InitCommonControlsEx`, `Measureitemstruct`, `Drawitemstruct`, `Nmhdr`, `Nmcustomdraw`, `Nmlvcustomdraw`, `Nmlvdispinfow`, `Nmlistview`, `Lvitemw`, `Lvcolumnw`, `Lvhittestinfo`, `Nmheaderw`, `Hditemw`, `Tcitemw`; `WC_*`, `NM_*`, `CDDS_*`, `CDRF_*`, `LVS_*`, `LVM_*`, `LVN_*`, `HDN_*`, `TCS_*`, `TCM_*`, `SB_*`, `ILC_*` constants; `InitCommonControlsEx`, `SetWindowTheme`, `OpenThemeData`, `CloseThemeData`, `DrawThemeBackground`, `SetScrollInfo`, `ShowScrollBar`, `EnableScrollBar`, `ImageList_*`. |
 | `Win32.UI.Controls.Dialogs` | [`src/win32/ui/controls/dialogs.blood`](src/win32/ui/controls/dialogs.blood) | `COMDLG32.dll` | `OpenFileNameW`; 8 `OFN_*` constants; 3 fns (`GetOpenFileNameW`, `GetSaveFileNameW`, `CommDlgExtendedError`). |
 | `Win32.UI.Input` | [`src/win32/ui/input.blood`](src/win32/ui/input.blood) | `USER32.dll` | `RawInputDeviceList`; 3 `RIM_*` constants; `GetRawInputDeviceList`. |
 | `Win32.UI.Input.KeyboardAndMouse` | [`src/win32/ui/input/keyboard_and_mouse.blood`](src/win32/ui/input/keyboard_and_mouse.blood) | `USER32.dll` | `MouseInput`, `KeybdInput`, `HardwareInput`, `Input`; `INPUT_*`/`KEYEVENTF_*`/`MOUSEEVENTF_*`/`MOD_*`/`VK_*` constants; 5 fns (`GetAsyncKeyState`, `GetKeyState`, `RegisterHotKey`, `UnregisterHotKey`, `SendInput`). |

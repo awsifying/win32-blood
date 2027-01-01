@@ -219,6 +219,7 @@ Package {
             "PowerUnregisterSuspendResumeNotification",
             "Process32FirstW",
             "Process32NextW",
+            "QueryDosDeviceW",
             "QueryFullProcessImageNameW",
             "QueryInformationJobObject",
             "QueryPerformanceCounter",

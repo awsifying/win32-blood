@@ -2,6 +2,148 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_sys.win32.ui.controls
 
+/// Win32 constant `WM_MOUSELEAVE`.
+pub const WM_MOUSELEAVE: u32 = 0x2A3
+/// Win32 constant `EM_SETCUEBANNER`.
+pub const EM_SETCUEBANNER: u32 = 0x1501
+/// Win32 constant `EM_SETSEL`.
+pub const EM_SETSEL: u32 = 0xB1
+/// Win32 constant `EM_SETMARGINS`.
+pub const EM_SETMARGINS: u32 = 0xD3
+/// Win32 string constant `WC_LISTVIEWW`.
+pub const WC_LISTVIEWW: str = "SysListView32"
+/// Win32 string constant `WC_HEADERW`.
+pub const WC_HEADERW: str = "SysHeader32"
+/// Win32 string constant `WC_TABCONTROLW`.
+pub const WC_TABCONTROLW: str = "SysTabControl32"
+/// Win32 string constant `STATUSCLASSNAMEW`.
+pub const STATUSCLASSNAMEW: str = "msctls_statusbar32"
+/// Win32 constant `CDRF_DODEFAULT`.
+pub const CDRF_DODEFAULT: u32 = 0
+/// Win32 constant `CDRF_NEWFONT`.
+pub const CDRF_NEWFONT: u32 = 2
+/// Win32 constant `CDRF_SKIPDEFAULT`.
+pub const CDRF_SKIPDEFAULT: u32 = 4
+/// Win32 constant `CDRF_NOTIFYITEMDRAW`.
+pub const CDRF_NOTIFYITEMDRAW: u32 = 0x20
+/// Win32 constant `CDRF_NOTIFYSUBITEMDRAW`.
+pub const CDRF_NOTIFYSUBITEMDRAW: u32 = 0x20
+/// Win32 constant `CDRF_NOTIFYPOSTPAINT`.
+pub const CDRF_NOTIFYPOSTPAINT: u32 = 0x10
+/// Win32 constant `LVS_REPORT`.
+pub const LVS_REPORT: u32 = 1
+/// Win32 constant `LVS_OWNERDATA`.
+pub const LVS_OWNERDATA: u32 = 0x1000
+/// Win32 constant `LVS_SINGLESEL`.
+pub const LVS_SINGLESEL: u32 = 4
+/// Win32 constant `LVS_SHOWSELALWAYS`.
+pub const LVS_SHOWSELALWAYS: u32 = 8
+/// Win32 constant `LVS_NOSORTHEADER`.
+pub const LVS_NOSORTHEADER: u32 = 0x8000
+/// Win32 constant `LVS_NOCOLUMNHEADER`.
+pub const LVS_NOCOLUMNHEADER: u32 = 0x4000
+/// Win32 constant `LVS_SHAREIMAGELISTS`.
+pub const LVS_SHAREIMAGELISTS: u32 = 0x40
+/// Win32 constant `LVS_EX_DOUBLEBUFFER`.
+pub const LVS_EX_DOUBLEBUFFER: u32 = 0x10000
+/// Win32 constant `LVS_EX_FULLROWSELECT`.
+pub const LVS_EX_FULLROWSELECT: u32 = 0x20
+/// Win32 constant `LVS_EX_HEADERDRAGDROP`.
+pub const LVS_EX_HEADERDRAGDROP: u32 = 0x10
+/// Win32 constant `LVS_EX_SUBITEMIMAGES`.
+pub const LVS_EX_SUBITEMIMAGES: u32 = 2
+/// Win32 constant `LVS_EX_INFOTIP`.
+pub const LVS_EX_INFOTIP: u32 = 0x400
+/// Win32 constant `LVM_SETITEMCOUNT`.
+pub const LVM_SETITEMCOUNT: u32 = 0x102F
+/// Win32 constant `LVM_INSERTCOLUMNW`.
+pub const LVM_INSERTCOLUMNW: u32 = 0x1061
+/// Win32 constant `LVM_GETCOLUMNW`.
+pub const LVM_GETCOLUMNW: u32 = 0x105F
+/// Win32 constant `LVM_SETCOLUMNW`.
+pub const LVM_SETCOLUMNW: u32 = 0x1060
+/// Win32 constant `LVM_SETCOLUMNWIDTH`.
+pub const LVM_SETCOLUMNWIDTH: u32 = 0x101E
+/// Win32 constant `LVM_GETCOLUMNWIDTH`.
+pub const LVM_GETCOLUMNWIDTH: u32 = 0x101D
+/// Win32 constant `LVM_SETEXTENDEDLISTVIEWSTYLE`.
+pub const LVM_SETEXTENDEDLISTVIEWSTYLE: u32 = 0x1036
+/// Win32 constant `LVM_SETIMAGELIST`.
+pub const LVM_SETIMAGELIST: u32 = 0x1003
+/// Win32 constant `LVM_GETHEADER`.
+pub const LVM_GETHEADER: u32 = 0x101F
+/// Win32 constant `LVM_GETNEXTITEM`.
+pub const LVM_GETNEXTITEM: u32 = 0x100C
+/// Win32 constant `LVM_SETITEMSTATE`.
+pub const LVM_SETITEMSTATE: u32 = 0x102B
+/// Win32 constant `LVM_GETITEMSTATE`.
+pub const LVM_GETITEMSTATE: u32 = 0x102C
+/// Win32 constant `LVM_ENSUREVISIBLE`.
+pub const LVM_ENSUREVISIBLE: u32 = 0x1013
+/// Win32 constant `LVM_REDRAWITEMS`.
+pub const LVM_REDRAWITEMS: u32 = 0x1015
+/// Win32 constant `LVM_GETSUBITEMRECT`.
+pub const LVM_GETSUBITEMRECT: u32 = 0x1038
+/// Win32 constant `LVM_HITTEST`.
+pub const LVM_HITTEST: u32 = 0x1012
+/// Win32 constant `LVM_SUBITEMHITTEST`.
+pub const LVM_SUBITEMHITTEST: u32 = 0x1039
+/// Win32 constant `LVM_SETBKCOLOR`.
+pub const LVM_SETBKCOLOR: u32 = 0x1001
+/// Win32 constant `LVM_SETTEXTCOLOR`.
+pub const LVM_SETTEXTCOLOR: u32 = 0x1024
+/// Win32 constant `LVM_SETTEXTBKCOLOR`.
+pub const LVM_SETTEXTBKCOLOR: u32 = 0x1026
+/// Win32 constant `LVIF_TEXT`.
+pub const LVIF_TEXT: u32 = 1
+/// Win32 constant `LVIF_IMAGE`.
+pub const LVIF_IMAGE: u32 = 2
+/// Win32 constant `LVIF_STATE`.
+pub const LVIF_STATE: u32 = 8
+/// Win32 constant `LVIF_PARAM`.
+pub const LVIF_PARAM: u32 = 4
+/// Win32 constant `LVSIL_SMALL`.
+pub const LVSIL_SMALL: u32 = 1
+/// Win32 constant `LVIS_SELECTED`.
+pub const LVIS_SELECTED: u32 = 2
+/// Win32 constant `LVIS_FOCUSED`.
+pub const LVIS_FOCUSED: u32 = 1
+/// Win32 constant `LVNI_SELECTED`.
+pub const LVNI_SELECTED: u32 = 2
+/// Win32 constant `LVIR_BOUNDS`.
+pub const LVIR_BOUNDS: u32 = 0
+/// Win32 constant `LVIR_LABEL`.
+pub const LVIR_LABEL: u32 = 2
+/// Win32 constant `LVIR_ICON`.
+pub const LVIR_ICON: u32 = 1
+/// Win32 constant `TCS_OWNERDRAWFIXED`.
+pub const TCS_OWNERDRAWFIXED: u32 = 0x2000
+/// Win32 constant `TCS_FIXEDWIDTH`.
+pub const TCS_FIXEDWIDTH: u32 = 0x400
+/// Win32 constant `TCS_FOCUSNEVER`.
+pub const TCS_FOCUSNEVER: u32 = 0x8000
+/// Win32 constant `TCM_INSERTITEMW`.
+pub const TCM_INSERTITEMW: u32 = 0x133E
+/// Win32 constant `TCM_GETCURSEL`.
+pub const TCM_GETCURSEL: u32 = 0x130B
+/// Win32 constant `TCM_SETCURSEL`.
+pub const TCM_SETCURSEL: u32 = 0x130C
+/// Win32 constant `TCM_SETITEMSIZE`.
+pub const TCM_SETITEMSIZE: u32 = 0x1329
+/// Win32 constant `TCM_ADJUSTRECT`.
+pub const TCM_ADJUSTRECT: u32 = 0x1328
+/// Win32 constant `SBARS_SIZEGRIP`.
+pub const SBARS_SIZEGRIP: u32 = 0x100
+/// Win32 constant `SB_SETPARTS`.
+pub const SB_SETPARTS: u32 = 0x404
+/// Win32 constant `SB_SETTEXTW`.
+pub const SB_SETTEXTW: u32 = 0x40B
+/// Win32 constant `SB_SETBKCOLOR`.
+pub const SB_SETBKCOLOR: u32 = 0x2001
+/// Win32 constant `SBT_OWNERDRAW`.
+pub const SBT_OWNERDRAW: u32 = 0x1000
+/// Win32 constant `SBT_NOBORDERS`.
+pub const SBT_NOBORDERS: u32 = 0x100
 /// Win32 `INITCOMMONCONTROLSEX_ICC` value `ICC_LISTVIEW_CLASSES`.
 pub const ICC_LISTVIEW_CLASSES: u32 = 1
 /// Win32 `INITCOMMONCONTROLSEX_ICC` value `ICC_TREEVIEW_CLASSES`.
@@ -18,6 +160,68 @@ pub const ICC_PROGRESS_CLASS: u32 = 0x20
 pub const ICC_WIN95_CLASSES: u32 = 0xFF
 /// Win32 `INITCOMMONCONTROLSEX_ICC` value `ICC_STANDARD_CLASSES`.
 pub const ICC_STANDARD_CLASSES: u32 = 0x4000
+/// Win32 `DRAWITEMSTRUCT_CTL_TYPE` value `ODT_MENU`.
+pub const ODT_MENU: u32 = 1
+/// Win32 `DRAWITEMSTRUCT_CTL_TYPE` value `ODT_BUTTON`.
+pub const ODT_BUTTON: u32 = 4
+/// Win32 `DRAWITEMSTRUCT_CTL_TYPE` value `ODT_TAB`.
+pub const ODT_TAB: u32 = 0x65
+/// Win32 `DRAWITEMSTRUCT_CTL_TYPE` value `ODT_LISTVIEW`.
+pub const ODT_LISTVIEW: u32 = 0x66
+/// Win32 `IMAGELIST_CREATION_FLAGS` value `ILC_COLOR32`.
+pub const ILC_COLOR32: u32 = 0x20
+/// Win32 `IMAGELIST_CREATION_FLAGS` value `ILC_MASK`.
+pub const ILC_MASK: u32 = 1
+/// Win32 `NMCUSTOMDRAW_DRAW_STAGE` value `CDDS_PREPAINT`.
+pub const CDDS_PREPAINT: u32 = 1
+/// Win32 `NMCUSTOMDRAW_DRAW_STAGE` value `CDDS_ITEMPREPAINT`.
+pub const CDDS_ITEMPREPAINT: u32 = 0x10001
+/// Win32 `NMCUSTOMDRAW_DRAW_STAGE` value `CDDS_SUBITEM`.
+pub const CDDS_SUBITEM: u32 = 0x20000
+/// Win32 `NMCUSTOMDRAW_DRAW_STAGE` value `CDDS_POSTPAINT`.
+pub const CDDS_POSTPAINT: u32 = 2
+/// Win32 `LVCOLUMNW_MASK` value `LVCF_TEXT`.
+pub const LVCF_TEXT: u32 = 4
+/// Win32 `LVCOLUMNW_MASK` value `LVCF_WIDTH`.
+pub const LVCF_WIDTH: u32 = 2
+/// Win32 `LVCOLUMNW_MASK` value `LVCF_FMT`.
+pub const LVCF_FMT: u32 = 1
+/// Win32 `LVCOLUMNW_MASK` value `LVCF_SUBITEM`.
+pub const LVCF_SUBITEM: u32 = 8
+/// Win32 `LVCOLUMNW_FORMAT` value `LVCFMT_LEFT`.
+pub const LVCFMT_LEFT: u32 = 0
+/// Win32 `LVCOLUMNW_FORMAT` value `LVCFMT_RIGHT`.
+pub const LVCFMT_RIGHT: u32 = 1
+/// Win32 `TCITEMHEADERA_MASK` value `TCIF_TEXT`.
+pub const TCIF_TEXT: u32 = 1
+/// Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 2)`.
+pub const NM_CLICK: u32 = 0xFFFFFFFE
+/// Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 3)`.
+pub const NM_DBLCLK: u32 = 0xFFFFFFFD
+/// Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 5)`.
+pub const NM_RCLICK: u32 = 0xFFFFFFFB
+/// Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 12)`.
+pub const NM_CUSTOMDRAW: u32 = 0xFFFFFFF4
+/// Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 1)`.
+pub const LVN_ITEMCHANGED: u32 = 0xFFFFFF9B
+/// Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 8)`.
+pub const LVN_COLUMNCLICK: u32 = 0xFFFFFF94
+/// Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 13)`.
+pub const LVN_ODCACHEHINT: u32 = 0xFFFFFF8F
+/// Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 77)`.
+pub const LVN_GETDISPINFOW: u32 = 0xFFFFFF4F
+/// Win32 SDK `CommCtrl.h` macro `(LVHT_ONITEMICON | LVHT_ONITEMLABEL | LVHT_ONITEMSTATEICON)`.
+pub const LVHT_ONITEM: u32 = 14
+/// Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 21)`.
+pub const HDN_ITEMCHANGEDW: u32 = 0xFFFFFEBF
+/// Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 22)`.
+pub const HDN_ITEMCLICKW: u32 = 0xFFFFFEBE
+/// Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 26)`.
+pub const HDN_BEGINTRACKW: u32 = 0xFFFFFEBA
+/// Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 27)`.
+pub const HDN_ENDTRACKW: u32 = 0xFFFFFEB9
+/// Win32 SDK `CommCtrl.h` macro `(TCN_FIRST - 1)`.
+pub const TCN_SELCHANGE: u32 = 0xFFFFFDD9
 
 @derive(Copy)
 @repr(C)
@@ -35,7 +239,242 @@ pub struct InitCommonControlsEx {
     pub dw_icc: u32 = 0
 }
 
+@derive(Copy)
+@repr(C)
+pub struct Measureitemstruct {
+    pub ctl_type: u32 = 0
+    pub ctl_id: u32 = 0
+    pub item_id: u32 = 0
+    pub item_width: u32 = 0
+    pub item_height: u32 = 0
+    pub item_data: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Drawitemstruct {
+    pub ctl_type: u32 = 0
+    pub ctl_id: u32 = 0
+    pub item_id: u32 = 0
+    pub item_action: u32 = 0
+    pub item_state: u32 = 0
+    pub hwnd_item: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub h_dc: windows_core.Hdc = windows_core.Hdc { raw: 0 }
+    pub rc_item: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub item_data: u64 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Nmhdr {
+    pub hwnd_from: windows_core.Hwnd = windows_core.Hwnd { raw: 0 }
+    pub id_from: u64 = 0
+    pub code: u32 = 0
+}
+
+@repr(C)
+pub struct Nmcustomdraw {
+    pub hdr: Nmhdr = Nmhdr {}
+    pub dw_draw_stage: u32 = 0
+    pub hdc: windows_core.Hdc = windows_core.Hdc { raw: 0 }
+    pub rc: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub dw_item_spec: u64 = 0
+    pub u_item_state: u32 = 0
+    pub l_iteml_param: i64 = 0
+}
+
+@repr(C)
+pub struct Nmlvcustomdraw {
+    pub nmcd: Nmcustomdraw = Nmcustomdraw {}
+    pub clr_text: u32 = 0
+    pub clr_text_bk: u32 = 0
+    pub i_sub_item: i32 = 0
+    pub dw_item_type: u32 = 0
+    pub clr_face: u32 = 0
+    pub i_icon_effect: i32 = 0
+    pub i_icon_phase: i32 = 0
+    pub i_part_id: i32 = 0
+    pub i_state_id: i32 = 0
+    pub rc_text: windows_sys.win32.foundation.Rect = windows_sys.win32.foundation.Rect {}
+    pub u_align: u32 = 0
+}
+
+@repr(C)
+pub struct Nmlvdispinfow {
+    pub hdr: Nmhdr = Nmhdr {}
+    pub item: Lvitemw = Lvitemw {}
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Nmlistview {
+    pub hdr: Nmhdr = Nmhdr {}
+    pub i_item: i32 = 0
+    pub i_sub_item: i32 = 0
+    pub u_new_state: u32 = 0
+    pub u_old_state: u32 = 0
+    pub u_changed: u32 = 0
+    pub pt_action: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub l_param: i64 = 0
+}
+
+@repr(C)
+pub struct Lvitemw {
+    pub mask: u32 = 0
+    pub i_item: i32 = 0
+    pub i_sub_item: i32 = 0
+    pub state: u32 = 0
+    pub state_mask: u32 = 0
+    pub psz_text: u64 = 0
+    pub cch_text_max: i32 = 0
+    pub i_image: i32 = 0
+    pub l_param: i64 = 0
+    pub i_indent: i32 = 0
+    pub i_group_id: i32 = 0
+    pub c_columns: u32 = 0
+    pub pu_columns: u64 = 0
+    pub pi_col_fmt: u64 = 0
+    pub i_group: i32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Lvcolumnw {
+    pub mask: u32 = 0
+    pub fmt: u32 = 0
+    pub cx: i32 = 0
+    pub psz_text: u64 = 0
+    pub cch_text_max: i32 = 0
+    pub i_sub_item: i32 = 0
+    pub i_image: i32 = 0
+    pub i_order: i32 = 0
+    pub cx_min: i32 = 0
+    pub cx_default: i32 = 0
+    pub cx_ideal: i32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Lvhittestinfo {
+    pub pt: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub flags: u32 = 0
+    pub i_item: i32 = 0
+    pub i_sub_item: i32 = 0
+    pub i_group: i32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Nmheaderw {
+    pub hdr: Nmhdr = Nmhdr {}
+    pub i_item: i32 = 0
+    pub i_button: u32 = 0
+    pub pitem: u64 = 0
+}
+
+@repr(C)
+pub struct Hditemw {
+    pub mask: u32 = 0
+    pub cxy: i32 = 0
+    pub psz_text: u64 = 0
+    pub hbm: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
+    pub cch_text_max: i32 = 0
+    pub fmt: i32 = 0
+    pub l_param: i64 = 0
+    pub i_image: i32 = 0
+    pub i_order: i32 = 0
+    pub r#type: u32 = 0
+    pub pv_filter: u64 = 0
+    pub state: u32 = 0
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Tcitemw {
+    pub mask: u32 = 0
+    pub dw_state: u32 = 0
+    pub dw_state_mask: u32 = 0
+    pub psz_text: u64 = 0
+    pub cch_text_max: i32 = 0
+    pub i_image: i32 = 0
+    pub l_param: i64 = 0
+}
+
 /// Win32 `InitCommonControlsEx` (`COMCTL32.dll`).
 pub fn init_common_controls_ex(mut picce: InitCommonControlsEx) -> i32 needs { windows_sys.ComCtl32 } {
     windows_sys.ComCtl32.init_common_controls_ex(mut picce)
+}
+/// Win32 `SetWindowTheme` (`UXTHEME.dll`).
+pub fn set_window_theme(
+    hwnd: windows_core.Hwnd,
+    psz_sub_app_name: Option<[u16]>,
+    psz_sub_id_list: Option<[u16]>,
+) -> i32 needs { windows_sys.UxTheme } {
+    windows_sys.UxTheme.set_window_theme(hwnd, psz_sub_app_name, psz_sub_id_list)
+}
+/// Win32 `OpenThemeData` (`UXTHEME.dll`).
+pub fn open_theme_data(hwnd: windows_core.Hwnd, psz_class_list: [u16]) -> i64 needs { windows_sys.UxTheme } {
+    windows_sys.UxTheme.open_theme_data(hwnd, psz_class_list)
+}
+/// Win32 `CloseThemeData` (`UXTHEME.dll`).
+pub fn close_theme_data(h_theme: i64) -> i32 needs { windows_sys.UxTheme } {
+    windows_sys.UxTheme.close_theme_data(h_theme)
+}
+/// Win32 `DrawThemeBackground` (`UXTHEME.dll`).
+pub fn draw_theme_background(
+    h_theme: i64,
+    hdc: windows_core.Hdc,
+    i_part_id: i32,
+    i_state_id: i32,
+    mut p_rect: windows_sys.win32.foundation.Rect,
+    p_clip_rect: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Rect>>,
+) -> i32 needs { windows_sys.UxTheme } {
+    windows_sys.UxTheme.draw_theme_background(h_theme, hdc, i_part_id, i_state_id, mut p_rect, p_clip_rect)
+}
+/// Win32 `SetScrollInfo` (`USER32.dll`).
+pub fn set_scroll_info(
+    hwnd: windows_core.Hwnd,
+    n_bar: u32,
+    mut lpsi: windows_sys.win32.ui.windows_and_messaging.Scrollinfo,
+    redraw: i32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_scroll_info(hwnd, n_bar, mut lpsi, redraw)
+}
+/// Win32 `ShowScrollBar` (`USER32.dll`), sets LastError on failure.
+pub fn show_scroll_bar(
+    h_wnd: windows_core.Hwnd,
+    w_bar: u32,
+    b_show: i32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.show_scroll_bar(h_wnd, w_bar, b_show)
+}
+/// Win32 `EnableScrollBar` (`USER32.dll`), sets LastError on failure.
+pub fn enable_scroll_bar(
+    h_wnd: windows_core.Hwnd,
+    w_s_bflags: u32,
+    w_arrows: u32,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.enable_scroll_bar(h_wnd, w_s_bflags, w_arrows)
+}
+/// Win32 `ImageList_Create` (`COMCTL32.dll`).
+pub fn image_list_create(
+    cx: i32,
+    cy: i32,
+    flags: u32,
+    c_initial: i32,
+    c_grow: i32,
+) -> windows_core.Himagelist needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.image_list_create(cx, cy, flags, c_initial, c_grow)
+}
+/// Win32 `ImageList_Destroy` (`COMCTL32.dll`).
+pub fn image_list_destroy(himl: windows_core.Himagelist) -> i32 needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.image_list_destroy(himl)
+}
+/// Win32 `ImageList_ReplaceIcon` (`COMCTL32.dll`).
+pub fn image_list_replace_icon(
+    himl: windows_core.Himagelist,
+    i: i32,
+    hicon: windows_core.Hicon,
+) -> i32 needs { windows_sys.ComCtl32 } {
+    windows_sys.ComCtl32.image_list_replace_icon(himl, i, hicon)
 }

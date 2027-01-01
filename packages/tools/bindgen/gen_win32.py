@@ -257,6 +257,7 @@ DLL_SERVICE_NAME_OVERRIDES: dict[str, str] = {
     "api-ms-win-core-winrt-string-l1-1-0.dll": "WinRtString",
     "dbghelp.dll": "DbgHelp",
     "WINTRUST.dll": "WinTrust",
+    "UXTHEME.dll": "UxTheme",
 }
 
 # Only DLLs whose Windows SDK import library name is not `dll.removesuffix(".dll").lower()`.
@@ -1208,6 +1209,13 @@ def collect_constants(
             bval, cval = format_const_value(by_name[name], bt)
             bname = CONST_BLOOD_NAME_OVERRIDES.get(name, name)
             out.append(ConstSpec(name, bt, bval, cval, f"Win32 `{enum_name}` value `{name}`.", bname))
+    for sc in module_cfg.get("sdk_constants", []):
+        c_name = sc["name"]
+        bt = sc["type"]
+        val_raw = int(sc["value"], 0) if isinstance(sc["value"], str) else int(sc["value"])
+        bval, cval = format_const_value(val_raw, bt)
+        doc = sc.get("doc", f"Win32 SDK constant `{c_name}`.")
+        out.append(ConstSpec(c_name, bt, bval, cval, doc))
     return out
 
 
@@ -2047,6 +2055,7 @@ def render_abi_check_c(
         "#include <stdint.h>",
         "#include <stdio.h>",
         "#include <string.h>",
+        "#include <wchar.h>",
         "#include <winsock2.h>",
         "#include <ws2tcpip.h>",
         "#include <windows.h>",
@@ -2354,6 +2363,32 @@ def render_abi_check_c(
         "typedef BOOL(WINAPI *PFN_CryptCATCatalogInfoFromContext)(HCATINFO, CATALOG_INFO *, DWORD);",
         "typedef BOOL(WINAPI *PFN_CryptCATAdminReleaseCatalogContext)(HCATADMIN, HCATINFO, DWORD);",
         "typedef BOOL(WINAPI *PFN_CryptCATAdminReleaseContext)(HCATADMIN, DWORD);",
+        "typedef LRESULT(WINAPI *PFN_CallWindowProcW)(WNDPROC, HWND, UINT, WPARAM, LPARAM);",
+        "typedef HRESULT(STDAPICALLTYPE *PFN_SetWindowTheme)(HWND, LPCWSTR, LPCWSTR);",
+        "typedef HTHEME(STDAPICALLTYPE *PFN_OpenThemeData)(HWND, LPCWSTR);",
+        "typedef HRESULT(STDAPICALLTYPE *PFN_CloseThemeData)(HTHEME);",
+        "typedef HRESULT(STDAPICALLTYPE *PFN_DrawThemeBackground)(HTHEME, HDC, int, int, LPCRECT, LPCRECT);",
+        "typedef int(WINAPI *PFN_SetScrollInfo)(HWND, int, LPCSCROLLINFO, BOOL);",
+        "typedef BOOL(WINAPI *PFN_GetScrollInfo)(HWND, int, LPSCROLLINFO);",
+        "typedef BOOL(WINAPI *PFN_ShowScrollBar)(HWND, int, BOOL);",
+        "typedef BOOL(WINAPI *PFN_EnableScrollBar)(HWND, UINT, UINT);",
+        "typedef BOOL(WINAPI *PFN_InsertMenuItemW)(HMENU, UINT, BOOL, LPCMENUITEMINFOW);",
+        "typedef BOOL(WINAPI *PFN_SetMenuItemInfoW)(HMENU, UINT, BOOL, LPCMENUITEMINFOW);",
+        "typedef BOOL(WINAPI *PFN_GetMenuItemInfoW)(HMENU, UINT, BOOL, LPMENUITEMINFOW);",
+        "typedef int(WINAPI *PFN_FrameRect)(HDC, const RECT *, HBRUSH);",
+        "typedef HPEN(WINAPI *PFN_CreatePen)(int, int, COLORREF);",
+        "typedef BOOL(WINAPI *PFN_MoveToEx)(HDC, int, int, LPPOINT);",
+        "typedef BOOL(WINAPI *PFN_LineTo)(HDC, int, int);",
+        "typedef BOOL(WINAPI *PFN_RoundRect)(HDC, int, int, int, int, int, int);",
+        "typedef BOOL(WINAPI *PFN_ExtTextOutW)(HDC, int, int, UINT, const RECT *, LPCWSTR, UINT, const INT *);",
+        "typedef HIMAGELIST(WINAPI *PFN_ImageList_Create)(int, int, UINT, int, int);",
+        "typedef BOOL(WINAPI *PFN_ImageList_Destroy)(HIMAGELIST);",
+        "typedef int(WINAPI *PFN_ImageList_ReplaceIcon)(HIMAGELIST, int, HICON);",
+        "typedef HANDLE(WINAPI *PFN_AddFontMemResourceEx)(PVOID, DWORD, PVOID, DWORD *);",
+        "typedef BOOL(WINAPI *PFN_RemoveFontMemResourceEx)(HANDLE);",
+        "typedef int(WINAPI *PFN_AddFontResourceExW)(LPCWSTR, DWORD, PVOID);",
+        "typedef BOOL(WINAPI *PFN_RemoveFontResourceExW)(LPCWSTR, DWORD, PVOID);",
+        "typedef DWORD(WINAPI *PFN_QueryDosDeviceW)(LPCWSTR, LPWSTR, DWORD);",
         "",
         "int main(void) {",
         "    volatile PFN_CloseHandle p1 = &CloseHandle;",
@@ -2474,8 +2509,37 @@ def render_abi_check_c(
         "    volatile PFN_CryptCATCatalogInfoFromContext p116 = &CryptCATCatalogInfoFromContext;",
         "    volatile PFN_CryptCATAdminReleaseCatalogContext p117 = &CryptCATAdminReleaseCatalogContext;",
         "    volatile PFN_CryptCATAdminReleaseContext p118 = &CryptCATAdminReleaseContext;",
-        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51 || !p52 || !p53 || !p54 || !p55 || !p56 || !p57 || !p58 || !p59 || !p60 || !p61 || !p62 || !p63 || !p64 || !p65 || !p66 || !p67 || !p68 || !p69 || !p70 || !p71 || !p72 || !p73 || !p74 || !p75 || !p76 || !p77 || !p78 || !p79 || !p80 || !p81 || !p82 || !p83 || !p84 || !p85 || !p86 || !p87 || !p88 || !p89 || !p90 || !p91 || !p92 || !p93 || !p94 || !p95 || !p96 || !p97 || !p98 || !p99 || !p100 || !p101 || !p102 || !p103 || !p104 || !p105 || !p106 || !p107 || !p108 || !p109 || !p110 || !p111 || !p112 || !p113 || !p114 || !p115 || !p116 || !p117 || !p118) {",
+        "    volatile PFN_CallWindowProcW p119 = &CallWindowProcW;",
+        "    volatile PFN_SetWindowTheme p120 = &SetWindowTheme;",
+        "    volatile PFN_OpenThemeData p121 = &OpenThemeData;",
+        "    volatile PFN_CloseThemeData p122 = &CloseThemeData;",
+        "    volatile PFN_DrawThemeBackground p123 = &DrawThemeBackground;",
+        "    volatile PFN_SetScrollInfo p124 = &SetScrollInfo;",
+        "    volatile PFN_GetScrollInfo p125 = &GetScrollInfo;",
+        "    volatile PFN_ShowScrollBar p126 = &ShowScrollBar;",
+        "    volatile PFN_EnableScrollBar p127 = &EnableScrollBar;",
+        "    volatile PFN_InsertMenuItemW p128 = &InsertMenuItemW;",
+        "    volatile PFN_SetMenuItemInfoW p129 = &SetMenuItemInfoW;",
+        "    volatile PFN_GetMenuItemInfoW p130 = &GetMenuItemInfoW;",
+        "    volatile PFN_FrameRect p131 = &FrameRect;",
+        "    volatile PFN_CreatePen p132 = &CreatePen;",
+        "    volatile PFN_MoveToEx p133 = &MoveToEx;",
+        "    volatile PFN_LineTo p134 = &LineTo;",
+        "    volatile PFN_RoundRect p135 = &RoundRect;",
+        "    volatile PFN_ExtTextOutW p136 = &ExtTextOutW;",
+        "    volatile PFN_ImageList_Create p137 = &ImageList_Create;",
+        "    volatile PFN_ImageList_Destroy p138 = &ImageList_Destroy;",
+        "    volatile PFN_ImageList_ReplaceIcon p139 = &ImageList_ReplaceIcon;",
+        "    volatile PFN_AddFontMemResourceEx p140 = &AddFontMemResourceEx;",
+        "    volatile PFN_RemoveFontMemResourceEx p141 = &RemoveFontMemResourceEx;",
+        "    volatile PFN_AddFontResourceExW p142 = &AddFontResourceExW;",
+        "    volatile PFN_RemoveFontResourceExW p143 = &RemoveFontResourceExW;",
+        "    volatile PFN_QueryDosDeviceW p144 = &QueryDosDeviceW;",
+        "    if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6 || !p7 || !p8 || !p9 || !p10 || !p11 || !p12 || !p13 || !p14 || !p15 || !p16 || !p17 || !p18 || !p19 || !p20 || !p21 || !p22 || !p23 || !p24 || !p25 || !p26 || !p27 || !p28 || !p29 || !p30 || !p31 || !p32 || !p33 || !p34 || !p35 || !p36 || !p37 || !p38 || !p39 || !p40 || !p41 || !p42 || !p43 || !p44 || !p45 || !p46 || !p47 || !p48 || !p49 || !p50 || !p51 || !p52 || !p53 || !p54 || !p55 || !p56 || !p57 || !p58 || !p59 || !p60 || !p61 || !p62 || !p63 || !p64 || !p65 || !p66 || !p67 || !p68 || !p69 || !p70 || !p71 || !p72 || !p73 || !p74 || !p75 || !p76 || !p77 || !p78 || !p79 || !p80 || !p81 || !p82 || !p83 || !p84 || !p85 || !p86 || !p87 || !p88 || !p89 || !p90 || !p91 || !p92 || !p93 || !p94 || !p95 || !p96 || !p97 || !p98 || !p99 || !p100 || !p101 || !p102 || !p103 || !p104 || !p105 || !p106 || !p107 || !p108 || !p109 || !p110 || !p111 || !p112 || !p113 || !p114 || !p115 || !p116 || !p117 || !p118 || !p119 || !p120 || !p121 || !p122 || !p123 || !p124 || !p125 || !p126 || !p127 || !p128 || !p129 || !p130 || !p131 || !p132 || !p133 || !p134 || !p135 || !p136 || !p137 || !p138 || !p139 || !p140 || !p141 || !p142 || !p143 || !p144) {",
         "        return 1;",
+        "    }",
+        "    if (wcscmp(WC_LISTVIEWW, L\"SysListView32\") != 0 || wcscmp(WC_HEADERW, L\"SysHeader32\") != 0 || wcscmp(WC_TABCONTROLW, L\"SysTabControl32\") != 0 || wcscmp(STATUSCLASSNAMEW, L\"msctls_statusbar32\") != 0) {",
+        "        return 6;",
         "    }",
         "    if ((uintptr_t)IDC_ARROW != 32512U || (uintptr_t)IDC_HAND != 32649U || (uintptr_t)IDC_SIZEWE != 32644U || (uintptr_t)IDC_SIZENS != 32645U) {",
         "        return 5;",
@@ -2513,7 +2577,7 @@ def render_abi_check_c(
             lines.append(f"    if (memcmp(&c_{cls.c_name}, &CLSID_FileSaveDialog, sizeof(GUID)) != 0) {{ return 3; }}")
             guid_checks += 1
     lines.extend([
-        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 118 DLL exports against Windows SDK\\n");',
+        f'    printf("ok: verified {len(structs)} structs, {len(consts)} constants, {vtbl_checks} COM vtbl slots, {guid_checks} GUIDs, and 144 DLL exports against Windows SDK\\n");',
         "    return 0;",
         "}",
         "",

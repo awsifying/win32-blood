@@ -38,6 +38,8 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hglrc>() == 8
     assert std.mem.size_of<windows_core.Hicon>() == 8
     assert std.mem.align_of<windows_core.Hicon>() == 8
+    assert std.mem.size_of<windows_core.Himagelist>() == 8
+    assert std.mem.align_of<windows_core.Himagelist>() == 8
     assert std.mem.size_of<windows_core.Himc>() == 8
     assert std.mem.align_of<windows_core.Himc>() == 8
     assert std.mem.size_of<windows_core.Hinstance>() == 8
@@ -50,6 +52,8 @@ test "core interop type layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_core.Hmenu>() == 8
     assert std.mem.size_of<windows_core.Hmonitor>() == 8
     assert std.mem.align_of<windows_core.Hmonitor>() == 8
+    assert std.mem.size_of<windows_core.Hpen>() == 8
+    assert std.mem.align_of<windows_core.Hpen>() == 8
     assert std.mem.size_of<windows_core.Hpowernotify>() == 8
     assert std.mem.align_of<windows_core.Hpowernotify>() == 8
     assert std.mem.size_of<windows_core.Hrgn>() == 8
@@ -356,6 +360,32 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.controls.Margins>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.controls.InitCommonControlsEx>() == 8
     assert std.mem.align_of<windows_sys.win32.ui.controls.InitCommonControlsEx>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Measureitemstruct>() == 32
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Measureitemstruct>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Drawitemstruct>() == 64
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Drawitemstruct>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmhdr>() == 24
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmhdr>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmcustomdraw>() == 80
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmcustomdraw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmlvcustomdraw>() == 136
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmlvcustomdraw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmlvdispinfow>() == 112
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmlvdispinfow>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmlistview>() == 64
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmlistview>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Lvitemw>() == 88
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Lvitemw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Lvcolumnw>() == 56
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Lvcolumnw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Lvhittestinfo>() == 24
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Lvhittestinfo>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Nmheaderw>() == 40
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Nmheaderw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Hditemw>() == 72
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Hditemw>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.controls.Tcitemw>() == 40
+    assert std.mem.align_of<windows_sys.win32.ui.controls.Tcitemw>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.controls.dialogs.OpenFileNameW>() == 152
     assert std.mem.align_of<windows_sys.win32.ui.controls.dialogs.OpenFileNameW>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>() == 16
@@ -412,6 +442,12 @@ test "generated struct layouts match x64 Windows ABI" {
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.NcCalcSizeParams>() == 8
     assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Iconinfo>() == 32
     assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Iconinfo>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Scrollinfo>() == 28
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Scrollinfo>() == 4
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Menuiteminfow>() == 80
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Menuiteminfow>() == 8
+    assert std.mem.size_of<windows_sys.win32.ui.windows_and_messaging.Minmaxinfo>() == 40
+    assert std.mem.align_of<windows_sys.win32.ui.windows_and_messaging.Minmaxinfo>() == 4
     assert std.mem.size_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 20
     assert std.mem.align_of<windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader>() == 4
     assert std.mem.size_of<windows_sys.win32.ui.input.ime.CandidateForm>() == 32

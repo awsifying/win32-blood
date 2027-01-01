@@ -484,6 +484,22 @@ pub shareable extern service ComCtl32 {
     @target(os: "windows")
     fn init_common_controls_ex(mut picce: windows_sys.win32.ui.controls.InitCommonControlsEx) -> i32 = "InitCommonControlsEx"
     @target(os: "windows")
+    fn image_list_create(
+        cx: i32,
+        cy: i32,
+        flags: u32,
+        c_initial: i32,
+        c_grow: i32,
+    ) -> windows_core.Himagelist = "ImageList_Create"
+    @target(os: "windows")
+    fn image_list_destroy(himl: windows_core.Himagelist) -> i32 = "ImageList_Destroy"
+    @target(os: "windows")
+    fn image_list_replace_icon(
+        himl: windows_core.Himagelist,
+        i: i32,
+        hicon: windows_core.Hicon,
+    ) -> i32 = "ImageList_ReplaceIcon"
+    @target(os: "windows")
     fn def_subclass_proc(
         h_wnd: windows_core.Hwnd,
         u_msg: u32,
@@ -844,6 +860,67 @@ pub shareable extern service Gdi32 {
         color_use: u32,
     ) -> i32 = "SetDIBitsToDevice"
     @target(os: "windows")
+    fn create_pen(
+        i_style: u32,
+        c_width: i32,
+        color: u32,
+    ) -> windows_core.Hpen = "CreatePen"
+    @target(os: "windows")
+    fn move_to_ex(
+        hdc: windows_core.Hdc,
+        x: i32,
+        y: i32,
+        lppt: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+    ) -> i32 = "MoveToEx"
+    @target(os: "windows")
+    fn line_to(
+        hdc: windows_core.Hdc,
+        x: i32,
+        y: i32,
+    ) -> i32 = "LineTo"
+    @target(os: "windows")
+    fn round_rect(
+        hdc: windows_core.Hdc,
+        left: i32,
+        top: i32,
+        right: i32,
+        bottom: i32,
+        width: i32,
+        height: i32,
+    ) -> i32 = "RoundRect"
+    @target(os: "windows")
+    fn ext_text_out_w(
+        hdc: windows_core.Hdc,
+        x: i32,
+        y: i32,
+        options: u32,
+        lprect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+        @ptr lp_string: Option<[u16]>,
+        c: u32,
+        @ptr lp_dx: Option<[i32]>,
+    ) -> i32 = "ExtTextOutW"
+    @target(os: "windows")
+    fn add_font_mem_resource_ex(
+        p_file_view: Option<std.ffi.Ptr<u8>>,
+        cj_size: u32,
+        pv_resrved: Option<std.ffi.MutPtr<u8>>,
+        p_num_fonts: std.ffi.Ptr<u32>,
+    ) -> windows_core.Handle = "AddFontMemResourceEx"
+    @target(os: "windows")
+    fn remove_font_mem_resource_ex(h: windows_core.Handle) -> i32 = "RemoveFontMemResourceEx"
+    @target(os: "windows")
+    fn add_font_resource_ex_w(
+        @ptr name: [u16],
+        fl: u32,
+        res: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "AddFontResourceExW"
+    @target(os: "windows")
+    fn remove_font_resource_ex_w(
+        @ptr name: [u16],
+        fl: u32,
+        pdv: Option<std.ffi.MutPtr<u8>>,
+    ) -> i32 = "RemoveFontResourceExW"
+    @target(os: "windows")
     fn choose_pixel_format(hdc: windows_core.Hdc, ppfd: windows_sys.win32.graphics.open_gl.PixelFormatDescriptor) -> i32 = "ChoosePixelFormat"
     @target(os: "windows")
     fn set_pixel_format(
@@ -1158,6 +1235,12 @@ pub shareable extern service Kernel32 {
     ) -> i32 = "SetFileTime"
     @target(os: "windows")
     fn get_logical_drives() -> u32 = "GetLogicalDrives"
+    @target(os: "windows")
+    fn query_dos_device_w(
+        @ptr lp_device_name: Option<[u16]>,
+        @ptr mut lp_target_path: [u16],
+        ucch_max: u32,
+    ) -> u32 = "QueryDosDeviceW"
     @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
@@ -2226,6 +2309,12 @@ pub shareable extern service User32 {
     @target(os: "windows")
     fn validate_rect(h_wnd: windows_core.Hwnd, lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>) -> i32 = "ValidateRect"
     @target(os: "windows")
+    fn frame_rect(
+        h_dc: windows_core.Hdc,
+        lprc: windows_sys.win32.foundation.Rect,
+        hbr: windows_core.Hbrush,
+    ) -> i32 = "FrameRect"
+    @target(os: "windows")
     fn open_clipboard(h_wnd_new_owner: windows_core.Hwnd) -> i32 = "OpenClipboard"
     @target(os: "windows")
     fn close_clipboard() -> i32 = "CloseClipboard"
@@ -2259,6 +2348,25 @@ pub shareable extern service User32 {
     ) -> windows_core.Hwineventhook = "SetWinEventHook"
     @target(os: "windows")
     fn unhook_win_event(h_win_event_hook: windows_core.Hwineventhook) -> i32 = "UnhookWinEvent"
+    @target(os: "windows")
+    fn set_scroll_info(
+        hwnd: windows_core.Hwnd,
+        n_bar: u32,
+        mut lpsi: windows_sys.win32.ui.windows_and_messaging.Scrollinfo,
+        redraw: i32,
+    ) -> i32 = "SetScrollInfo"
+    @target(os: "windows")
+    fn show_scroll_bar(
+        h_wnd: windows_core.Hwnd,
+        w_bar: u32,
+        b_show: i32,
+    ) -> i32 = "ShowScrollBar"
+    @target(os: "windows")
+    fn enable_scroll_bar(
+        h_wnd: windows_core.Hwnd,
+        w_s_bflags: u32,
+        w_arrows: u32,
+    ) -> i32 = "EnableScrollBar"
     @target(os: "windows")
     fn set_process_dpi_awareness_context(value: windows_core.DpiAwarenessContext) -> i32 = "SetProcessDpiAwarenessContext"
     @target(os: "windows")
@@ -2705,6 +2813,41 @@ pub shareable extern service User32 {
         dw_flags: u32,
     ) -> u32 = "MsgWaitForMultipleObjectsEx"
     @target(os: "windows")
+    fn call_window_proc_w(
+        lp_prev_wnd_func: u64,
+        h_wnd: windows_core.Hwnd,
+        msg: u32,
+        w_param: u64,
+        l_param: i64,
+    ) -> i64 = "CallWindowProcW"
+    @target(os: "windows")
+    fn get_scroll_info(
+        hwnd: windows_core.Hwnd,
+        n_bar: u32,
+        mut lpsi: windows_sys.win32.ui.windows_and_messaging.Scrollinfo,
+    ) -> i32 = "GetScrollInfo"
+    @target(os: "windows")
+    fn insert_menu_item_w(
+        hmenu: windows_core.Hmenu,
+        item: u32,
+        f_by_position: i32,
+        mut lpmi: windows_sys.win32.ui.windows_and_messaging.Menuiteminfow,
+    ) -> i32 = "InsertMenuItemW"
+    @target(os: "windows")
+    fn set_menu_item_info_w(
+        hmenu: windows_core.Hmenu,
+        item: u32,
+        f_by_positon: i32,
+        mut lpmii: windows_sys.win32.ui.windows_and_messaging.Menuiteminfow,
+    ) -> i32 = "SetMenuItemInfoW"
+    @target(os: "windows")
+    fn get_menu_item_info_w(
+        hmenu: windows_core.Hmenu,
+        item: u32,
+        f_by_position: i32,
+        mut lpmii: windows_sys.win32.ui.windows_and_messaging.Menuiteminfow,
+    ) -> i32 = "GetMenuItemInfoW"
+    @target(os: "windows")
     fn load_cursor_id_w(h_instance: windows_core.Hinstance, lp_cursor_id: u64) -> windows_core.Hcursor = "LoadCursorW"
     @target(os: "windows")
     fn display_config_get_device_info(mut request_packet: windows_sys.win32.devices.display.DisplayConfigDeviceInfoHeader) -> i32 = "DisplayConfigGetDeviceInfo"
@@ -2735,6 +2878,28 @@ pub shareable extern service User32 {
     fn get_pointer_touch_info(pointer_id: u32, touch_info: Option<std.ffi.MutPtr<u8>>) -> i32 = "GetPointerTouchInfo"
     @target(os: "windows")
     fn get_pointer_type(pointer_id: u32, mut pointer_type: i32) -> i32 = "GetPointerType"
+}
+
+pub shareable extern service UxTheme {
+    @target(os: "windows")
+    fn set_window_theme(
+        hwnd: windows_core.Hwnd,
+        @ptr psz_sub_app_name: Option<[u16]>,
+        @ptr psz_sub_id_list: Option<[u16]>,
+    ) -> i32 = "SetWindowTheme"
+    @target(os: "windows")
+    fn open_theme_data(hwnd: windows_core.Hwnd, @ptr psz_class_list: [u16]) -> i64 = "OpenThemeData"
+    @target(os: "windows")
+    fn close_theme_data(h_theme: i64) -> i32 = "CloseThemeData"
+    @target(os: "windows")
+    fn draw_theme_background(
+        h_theme: i64,
+        hdc: windows_core.Hdc,
+        i_part_id: i32,
+        i_state_id: i32,
+        mut p_rect: windows_sys.win32.foundation.Rect,
+        p_clip_rect: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Rect>>,
+    ) -> i32 = "DrawThemeBackground"
 }
 
 pub shareable extern service Version {

@@ -7,7 +7,7 @@ Core Win32 FFI bindings (Foundation, Globalization, FileSystem, Security, System
 ## Summary
 
 - **Modules**: 27
-- **Functions**: 303
+- **Functions**: 304
 - **Structs**: 59
 - **COM interfaces**: 0
 - **Dependencies**: `windows_core`

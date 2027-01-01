@@ -22,10 +22,27 @@ Package {
             "wb_pop_window_event",
             "wb_clear_window_events",
             "wb_dropped_window_events",
+            "wb_def_subclass_proc",
+            "wb_call_window_proc_w",
+            "wb_sync_wnd_proc",
+            "wb_sync_wnd_proc_addr",
+            "wb_sync_subclass_proc_addr",
+            "wb_create_window_ex_w_sync",
+            "wb_set_window_sync_handler",
+            "wb_clear_window_sync_handler",
+            "wb_set_subclass",
+            "wb_remove_subclass",
+            "wb_active_sync_window_count",
+            "wb_active_subclass_count",
+            "wb_test_sync_handler",
+            "wb_test_sync_handler_addr",
+            "wb_test_sync_record",
+            "wb_test_sync_seen_mask",
+            "wb_test_sync_reset",
         ]
         windows: Link {
             c_sources: ["src/native/window_shim.c"]
-            libs: ["user32"]
+            libs: ["user32", "comctl32", "kernel32"]
         }
     }
 }

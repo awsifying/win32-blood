@@ -7,7 +7,7 @@ Contains zero `extern` declarations and requires no `allow_ffi` flag. For live C
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.2 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
 ```
 
 ```blood
@@ -44,7 +44,7 @@ assert "$g" == "12345678-1234-5678-9abc-def011223344"
 | [`src/hresult.blood`](src/hresult.blood) | `Hresult`, `S_*` / `E_*` constants, `succeeded`, `failed`, `hresult_name`. |
 | [`src/wide.blood`](src/wide.blood) | `wide.*` UTF-8/UTF-16LE codec helpers (`encode`, `encode_checked`, `decode_nul`, `decode_nul_lossy`). |
 | [`src/wide_string.blood`](src/wide_string.blood) | Owned NUL-terminated UTF-16LE `WideString`. |
-| [`src/handle.blood`](src/handle.blood) | `INVALID_HANDLE_VALUE`, `INVALID_SOCKET`, and 35 distinct `@repr(transparent)` handles (`Handle`, `Hwnd`, `Hinstance`, `Hicon`, `Hcursor`, `Hbrush`, `Hdc`, `Hmenu`, `Hgdiobj`, `Hkey`, `ScHandle`, `ServiceStatusHandle`, `PtpPool`, `PtpWork`, `Socket`, `Hbitmap`, `FindFileHandle`, `Hglrc`, `BcryptAlgHandle`, `BcryptHashHandle`, `BcryptKeyHandle`, `DpiAwarenessContext`, `Hmonitor`, `Hwineventhook`, `HeapHandle`, `Hpowernotify`, `Hfont`, `Hrgn`, `Hrsrc`, `Hcertstore`, `Hcertchainengine`, `Hdrop`, `Himc`, `Hkl`, `Hstring`). |
+| [`src/handle.blood`](src/handle.blood) | `INVALID_HANDLE_VALUE`, `INVALID_SOCKET`, and 35 distinct `@repr(transparent)` handles (`Handle`, `Hwnd`, `Hinstance`, `Hicon`, `Hcursor`, `Hbrush`, `Hdc`, `Hmenu`, `Hgdiobj`, `Hkey`, `ScHandle`, `ServiceStatusHandle`, `PtpPool`, `PtpWork`, `Socket`, `Hbitmap`, `FindFileHandle`, `Hglrc`, `BcryptAlgHandle`, `BcryptHashHandle`, `BcryptKeyHandle`, `DpiAwarenessContext`, `Hmonitor`, `Hwineventhook`, `HeapHandle`, `Hpowernotify`, `Hfont`, `Hrgn`, `Hrsrc`, `Hcertstore`, `Hcertchainengine`, `Hdrop`, `Himc`, `Hkl`, `Hstring`), plus generated `src/handles_gen.blood` (`Himagelist`, `Hpen`, `Hwaveout`). |
 | [`src/bool.blood`](src/bool.blood) | `BOOL` (`i32`) helpers (`FALSE`, `TRUE`, `is_true`, `to_bool_i32`) and 1-byte `Boolean`. |
 | [`src/guid.blood`](src/guid.blood) | `@repr(C)` `Guid` (`zero`, `from_parts`, `std.Show`). |
 | [`src/com.blood`](src/com.blood) | `IID_IUNKNOWN` and `IUnknown` (`null`, `from_raw`, `raw`, `is_null`). |

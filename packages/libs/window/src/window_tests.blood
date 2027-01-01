@@ -122,3 +122,72 @@ test "events WndProc queues WM_SIZE, WM_CHAR, mouse, wheel, and WM_CLOSE" {
         windows_window.clear_events()
     }
 }
+
+@target(os: "windows")
+@tag("ffi")
+test "sync WndProc returns LRESULT for WM_CTLCOLOREDIT, WM_NOTIFY, WM_GETMINMAXINFO and cleans up on WM_NCDESTROY" {
+    provide { windows_window.WindowShim, windows_sys.Kernel32, windows_sys.User32 } {
+        windows_window.test_sync_reset()
+        let pid: u32 = windows_sys.win32.system.threading.get_current_process_id()
+        let cls: windows_window.WindowClass = windows_window.WindowClass.register_sync("win32_blood_sync_wnd_$pid")?
+        let wnd: windows_window.Window = windows_window.Window.create_overlapped_sync(
+            cls,
+            "sync",
+            320,
+            240,
+            windows_window.test_sync_handler_addr(),
+            0x42,
+        )?
+        assert windows_window.active_sync_window_count() >= 1
+        // WM_GETMINMAXINFO fires synchronously during CreateWindowExW on overlapped windows.
+        assert (windows_window.test_sync_seen_mask() & 1) != 0
+
+        let ctl_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_CTLCOLOREDIT, 0, 0)
+        assert ctl_res == 0x142
+        let notify_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_NOTIFY, 1, 0)
+        assert notify_res == windows_sys.win32.ui.controls.CDRF_NOTIFYITEMDRAW.to_i64()
+        let mm_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_GETMINMAXINFO, 0, 0)
+        assert mm_res == 0
+        // Unhandled custom message falls through to DefWindowProcW (returns 0).
+        let def_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_USER + 99, 0, 0)
+        assert def_res == 0
+
+        let mask: u32 = windows_window.test_sync_seen_mask()
+        assert (mask & (1 | 2 | 4)) == (1 | 2 | 4)
+
+        wnd.destroy()?
+        assert (windows_window.test_sync_seen_mask() & 16) != 0
+        assert windows_window.active_sync_window_count() == 0
+        cls.unregister()?
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "sync subclass intercepts WM_KEYDOWN and WM_CTLCOLOREDIT and auto-removes on WM_NCDESTROY" {
+    provide { windows_window.WindowShim, windows_sys.Kernel32, windows_sys.User32 } {
+        windows_window.test_sync_reset()
+        let pid: u32 = windows_sys.win32.system.threading.get_current_process_id()
+        let cls: windows_window.WindowClass = windows_window.WindowClass.register("win32_blood_sub_wnd_$pid")?
+        let wnd: windows_window.Window = windows_window.Window.create_message_only(cls, "sub")?
+        wnd.set_subclass(7, windows_window.test_sync_handler_addr(), 0x20)?
+        assert windows_window.active_subclass_count() == 1
+
+        let kd_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_KEYDOWN, 0x0D, 0)
+        assert kd_res == 0x2D
+        let ctl_res: i64 = wnd.send_message(windows_sys.win32.ui.windows_and_messaging.WM_CTLCOLOREDIT, 0, 0)
+        assert ctl_res == 0x120
+        assert windows_window.remove_subclass_hwnd(wnd.hwnd(), 7)
+        assert !windows_window.remove_subclass_hwnd(wnd.hwnd(), 7)
+        assert windows_window.active_subclass_count() == 0
+
+        // Re-install and confirm WM_NCDESTROY automatically removes the subclass slot.
+        windows_window.test_sync_reset()
+        wnd.set_subclass(8, windows_window.test_sync_handler_addr(), 0x30)?
+        assert windows_window.active_subclass_count() == 1
+        wnd.destroy()?
+        assert (windows_window.test_sync_seen_mask() & 16) != 0
+        assert windows_window.active_subclass_count() == 0
+        cls.unregister()?
+    }
+}

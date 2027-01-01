@@ -100,6 +100,12 @@ pub const DT_PATH_ELLIPSIS: u32 = 0x4000
 pub const DT_EDITCONTROL: u32 = 0x2000
 /// Win32 `DRAW_TEXT_FORMAT` value `DT_HIDEPREFIX`.
 pub const DT_HIDEPREFIX: u32 = 0x100000
+/// Win32 `ETO_OPTIONS` value `ETO_OPAQUE`.
+pub const ETO_OPAQUE: u32 = 2
+/// Win32 `ETO_OPTIONS` value `ETO_CLIPPED`.
+pub const ETO_CLIPPED: u32 = 4
+/// Win32 `FONT_RESOURCE_CHARACTERISTICS` value `FR_PRIVATE`.
+pub const FR_PRIVATE: u32 = 0x10
 
 /// `#pragma pack(2)`: sizeof = 14, align = 2.
 @derive(Copy)
@@ -507,4 +513,91 @@ pub fn set_di_bits_to_device(
 /// Win32 `ValidateRect` (`USER32.dll`).
 pub fn validate_rect(h_wnd: windows_core.Hwnd, lp_rect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>) -> i32 needs { windows_sys.User32 } {
     windows_sys.User32.validate_rect(h_wnd, lp_rect)
+}
+/// Win32 `FrameRect` (`USER32.dll`).
+pub fn frame_rect(
+    h_dc: windows_core.Hdc,
+    lprc: windows_sys.win32.foundation.Rect,
+    hbr: windows_core.Hbrush,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.frame_rect(h_dc, lprc, hbr)
+}
+/// Win32 `CreatePen` (`GDI32.dll`).
+pub fn create_pen(
+    i_style: u32,
+    c_width: i32,
+    color: u32,
+) -> windows_core.Hpen needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.create_pen(i_style, c_width, color)
+}
+/// Win32 `MoveToEx` (`GDI32.dll`).
+pub fn move_to_ex(
+    hdc: windows_core.Hdc,
+    x: i32,
+    y: i32,
+    lppt: Option<std.ffi.MutPtr<windows_sys.win32.foundation.Point>>,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.move_to_ex(hdc, x, y, lppt)
+}
+/// Win32 `LineTo` (`GDI32.dll`).
+pub fn line_to(
+    hdc: windows_core.Hdc,
+    x: i32,
+    y: i32,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.line_to(hdc, x, y)
+}
+/// Win32 `RoundRect` (`GDI32.dll`).
+pub fn round_rect(
+    hdc: windows_core.Hdc,
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+    width: i32,
+    height: i32,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.round_rect(hdc, left, top, right, bottom, width, height)
+}
+/// Win32 `ExtTextOutW` (`GDI32.dll`).
+pub fn ext_text_out_w(
+    hdc: windows_core.Hdc,
+    x: i32,
+    y: i32,
+    options: u32,
+    lprect: Option<std.ffi.Ptr<windows_sys.win32.foundation.Rect>>,
+    lp_string: Option<[u16]>,
+    c: u32,
+    lp_dx: Option<[i32]>,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.ext_text_out_w(hdc, x, y, options, lprect, lp_string, c, lp_dx)
+}
+/// Win32 `AddFontMemResourceEx` (`GDI32.dll`).
+pub fn add_font_mem_resource_ex(
+    p_file_view: Option<std.ffi.Ptr<u8>>,
+    cj_size: u32,
+    pv_resrved: Option<std.ffi.MutPtr<u8>>,
+    p_num_fonts: std.ffi.Ptr<u32>,
+) -> windows_core.Handle needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.add_font_mem_resource_ex(p_file_view, cj_size, pv_resrved, p_num_fonts)
+}
+/// Win32 `RemoveFontMemResourceEx` (`GDI32.dll`).
+pub fn remove_font_mem_resource_ex(h: windows_core.Handle) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.remove_font_mem_resource_ex(h)
+}
+/// Win32 `AddFontResourceExW` (`GDI32.dll`).
+pub fn add_font_resource_ex_w(
+    name: [u16],
+    fl: u32,
+    res: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.add_font_resource_ex_w(name, fl, res)
+}
+/// Win32 `RemoveFontResourceExW` (`GDI32.dll`).
+pub fn remove_font_resource_ex_w(
+    name: [u16],
+    fl: u32,
+    pdv: Option<std.ffi.MutPtr<u8>>,
+) -> i32 needs { windows_sys.Gdi32 } {
+    windows_sys.Gdi32.remove_font_resource_ex_w(name, fl, pdv)
 }

@@ -2,6 +2,28 @@
 // Source: marlersoft/win32json@071df4995290b72320010ecfc2fca51946b5c6b4 (win32metadata 31.0.4-preview, X64)
 namespace windows_core
 
+/// Opaque Win32 handle (`HIMAGELIST`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Himagelist {
+    pub raw: u64
+}
+pub fn Himagelist.null() -> Himagelist { Himagelist { raw: 0 } }
+pub fn Himagelist.from_raw(raw: u64) -> Himagelist { Himagelist { raw } }
+pub fn Himagelist.raw(h: Himagelist) -> u64 { h.raw }
+pub fn Himagelist.is_null(h: Himagelist) -> bool { h.raw == 0 }
+
+/// Opaque Win32 handle (`HPEN`). Zero represents NULL.
+@derive(Copy, Eq, Hash)
+@repr(transparent)
+pub struct Hpen {
+    pub raw: u64
+}
+pub fn Hpen.null() -> Hpen { Hpen { raw: 0 } }
+pub fn Hpen.from_raw(raw: u64) -> Hpen { Hpen { raw } }
+pub fn Hpen.raw(h: Hpen) -> u64 { h.raw }
+pub fn Hpen.is_null(h: Hpen) -> bool { h.raw == 0 }
+
 /// Opaque Win32 handle (`HWAVEOUT`). Zero represents NULL.
 @derive(Copy, Eq, Hash)
 @repr(transparent)

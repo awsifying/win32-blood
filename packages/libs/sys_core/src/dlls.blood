@@ -549,6 +549,12 @@ pub shareable extern service Kernel32 {
     @target(os: "windows")
     fn get_logical_drives() -> u32 = "GetLogicalDrives"
     @target(os: "windows")
+    fn query_dos_device_w(
+        @ptr lp_device_name: Option<[u16]>,
+        @ptr mut lp_target_path: [u16],
+        ucch_max: u32,
+    ) -> u32 = "QueryDosDeviceW"
+    @target(os: "windows")
     fn alloc_console() -> i32 = "AllocConsole"
     @target(os: "windows")
     fn free_console() -> i32 = "FreeConsole"

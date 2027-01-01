@@ -120,6 +120,98 @@ pub const IDC_HAND: u64 = 0x7F89
 pub const IDC_SIZEWE: u64 = 0x7F84
 /// Win32 constant `IDC_SIZENS`.
 pub const IDC_SIZENS: u64 = 0x7F85
+/// Win32 constant `WM_NOTIFY`.
+pub const WM_NOTIFY: u32 = 0x4E
+/// Win32 constant `WM_CTLCOLOREDIT`.
+pub const WM_CTLCOLOREDIT: u32 = 0x133
+/// Win32 constant `WM_CTLCOLORSTATIC`.
+pub const WM_CTLCOLORSTATIC: u32 = 0x138
+/// Win32 constant `WM_CTLCOLORLISTBOX`.
+pub const WM_CTLCOLORLISTBOX: u32 = 0x134
+/// Win32 constant `WM_CTLCOLORSCROLLBAR`.
+pub const WM_CTLCOLORSCROLLBAR: u32 = 0x137
+/// Win32 constant `WM_DRAWITEM`.
+pub const WM_DRAWITEM: u32 = 0x2B
+/// Win32 constant `WM_MEASUREITEM`.
+pub const WM_MEASUREITEM: u32 = 0x2C
+/// Win32 constant `WM_VSCROLL`.
+pub const WM_VSCROLL: u32 = 0x115
+/// Win32 constant `WM_HSCROLL`.
+pub const WM_HSCROLL: u32 = 0x114
+/// Win32 constant `WM_ERASEBKGND`.
+pub const WM_ERASEBKGND: u32 = 0x14
+/// Win32 constant `WM_SETCURSOR`.
+pub const WM_SETCURSOR: u32 = 0x20
+/// Win32 constant `WM_GETMINMAXINFO`.
+pub const WM_GETMINMAXINFO: u32 = 0x24
+/// Win32 constant `WM_DPICHANGED`.
+pub const WM_DPICHANGED: u32 = 0x2E0
+/// Win32 constant `WM_CONTEXTMENU`.
+pub const WM_CONTEXTMENU: u32 = 0x7B
+/// Win32 constant `WM_INITMENUPOPUP`.
+pub const WM_INITMENUPOPUP: u32 = 0x117
+/// Win32 constant `WM_CAPTURECHANGED`.
+pub const WM_CAPTURECHANGED: u32 = 0x215
+/// Win32 constant `WM_SETFONT`.
+pub const WM_SETFONT: u32 = 0x30
+/// Win32 constant `WM_GETFONT`.
+pub const WM_GETFONT: u32 = 0x31
+/// Win32 constant `WM_KILLFOCUS`.
+pub const WM_KILLFOCUS: u32 = 8
+/// Win32 constant `WM_SETFOCUS`.
+pub const WM_SETFOCUS: u32 = 7
+/// Win32 constant `ES_LEFT`.
+pub const ES_LEFT: i32 = 0
+/// Win32 constant `ES_AUTOHSCROLL`.
+pub const ES_AUTOHSCROLL: i32 = 0x80
+/// Win32 constant `ES_READONLY`.
+pub const ES_READONLY: i32 = 0x800
+/// Win32 constant `EN_CHANGE`.
+pub const EN_CHANGE: u32 = 0x300
+/// Win32 constant `EN_SETFOCUS`.
+pub const EN_SETFOCUS: u32 = 0x100
+/// Win32 constant `EN_KILLFOCUS`.
+pub const EN_KILLFOCUS: u32 = 0x200
+/// Win32 constant `EC_LEFTMARGIN`.
+pub const EC_LEFTMARGIN: u32 = 1
+/// Win32 constant `EC_RIGHTMARGIN`.
+pub const EC_RIGHTMARGIN: u32 = 2
+/// Win32 constant `BS_PUSHBUTTON`.
+pub const BS_PUSHBUTTON: i32 = 0
+/// Win32 constant `BS_OWNERDRAW`.
+pub const BS_OWNERDRAW: i32 = 11
+/// Win32 constant `BN_CLICKED`.
+pub const BN_CLICKED: u32 = 0
+/// Win32 constant `SB_LINEUP`.
+pub const SB_LINEUP: u32 = 0
+/// Win32 constant `SB_LINEDOWN`.
+pub const SB_LINEDOWN: u32 = 1
+/// Win32 constant `SB_PAGEUP`.
+pub const SB_PAGEUP: u32 = 2
+/// Win32 constant `SB_PAGEDOWN`.
+pub const SB_PAGEDOWN: u32 = 3
+/// Win32 constant `SB_THUMBTRACK`.
+pub const SB_THUMBTRACK: u32 = 5
+/// Win32 constant `SB_THUMBPOSITION`.
+pub const SB_THUMBPOSITION: u32 = 4
+/// Win32 constant `SB_ENDSCROLL`.
+pub const SB_ENDSCROLL: u32 = 8
+/// Win32 constant `SB_TOP`.
+pub const SB_TOP: u32 = 6
+/// Win32 constant `SB_BOTTOM`.
+pub const SB_BOTTOM: u32 = 7
+/// Win32 constant `ODS_SELECTED`.
+pub const ODS_SELECTED: u32 = 1
+/// Win32 constant `ODS_GRAYED`.
+pub const ODS_GRAYED: u32 = 2
+/// Win32 constant `ODS_DISABLED`.
+pub const ODS_DISABLED: u32 = 4
+/// Win32 constant `ODS_CHECKED`.
+pub const ODS_CHECKED: u32 = 8
+/// Win32 constant `ODS_FOCUS`.
+pub const ODS_FOCUS: u32 = 0x10
+/// Win32 constant `ODS_HOTLIGHT`.
+pub const ODS_HOTLIGHT: u32 = 0x40
 /// Win32 `MESSAGEBOX_STYLE` value `MB_OK`.
 pub const MB_OK: u32 = 0
 /// Win32 `MESSAGEBOX_STYLE` value `MB_OKCANCEL`.
@@ -222,6 +314,16 @@ pub const WS_MINIMIZEBOX: u32 = 0x20000
 pub const WS_MAXIMIZEBOX: u32 = 0x10000
 /// Win32 `WINDOW_STYLE` value `WS_OVERLAPPEDWINDOW`.
 pub const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000
+/// Win32 `WINDOW_STYLE` value `WS_TABSTOP`.
+pub const WS_TABSTOP: u32 = 0x10000
+/// Win32 `WINDOW_STYLE` value `WS_CLIPCHILDREN`.
+pub const WS_CLIPCHILDREN: u32 = 0x2000000
+/// Win32 `WINDOW_STYLE` value `WS_CLIPSIBLINGS`.
+pub const WS_CLIPSIBLINGS: u32 = 0x4000000
+/// Win32 `WINDOW_STYLE` value `WS_VSCROLL`.
+pub const WS_VSCROLL: u32 = 0x200000
+/// Win32 `WINDOW_STYLE` value `WS_HSCROLL`.
+pub const WS_HSCROLL: u32 = 0x100000
 /// Win32 `WINDOW_EX_STYLE` value `WS_EX_TOPMOST`.
 pub const WS_EX_TOPMOST: u32 = 8
 /// Win32 `WINDOW_EX_STYLE` value `WS_EX_TOOLWINDOW`.
@@ -334,6 +436,8 @@ pub const MF_POPUP: u32 = 0x10
 pub const MF_SEPARATOR: u32 = 0x800
 /// Win32 `MENU_ITEM_FLAGS` value `MF_STRING`.
 pub const MF_STRING: u32 = 0
+/// Win32 `MENU_ITEM_FLAGS` value `MF_OWNERDRAW`.
+pub const MF_OWNERDRAW: u32 = 0x100
 /// Win32 `TRACK_POPUP_MENU_FLAGS` value `TPM_LEFTBUTTON`.
 pub const TPM_LEFTBUTTON: u32 = 0
 /// Win32 `TRACK_POPUP_MENU_FLAGS` value `TPM_RIGHTBUTTON`.
@@ -410,6 +514,52 @@ pub const SPI_GETCLIENTAREAANIMATION: u32 = 0x1042
 pub const GCLP_HICONSM: i32 = -34
 /// Win32 `GET_CLASS_LONG_INDEX` value `GCLP_HICON`.
 pub const GCLP_HICON: i32 = -14
+/// Win32 `SCROLLBAR_CONSTANTS` value `SB_HORZ`.
+pub const SB_HORZ: u32 = 0
+/// Win32 `SCROLLBAR_CONSTANTS` value `SB_VERT`.
+pub const SB_VERT: u32 = 1
+/// Win32 `SCROLLBAR_CONSTANTS` value `SB_CTL`.
+pub const SB_CTL: u32 = 2
+/// Win32 `SCROLLINFO_MASK` value `SIF_RANGE`.
+pub const SIF_RANGE: u32 = 1
+/// Win32 `SCROLLINFO_MASK` value `SIF_PAGE`.
+pub const SIF_PAGE: u32 = 2
+/// Win32 `SCROLLINFO_MASK` value `SIF_POS`.
+pub const SIF_POS: u32 = 4
+/// Win32 `SCROLLINFO_MASK` value `SIF_TRACKPOS`.
+pub const SIF_TRACKPOS: u32 = 0x10
+/// Win32 `SCROLLINFO_MASK` value `SIF_ALL`.
+pub const SIF_ALL: u32 = 0x17
+/// Win32 `MENU_ITEM_TYPE` value `MFT_STRING`.
+pub const MFT_STRING: u32 = 0
+/// Win32 `MENU_ITEM_TYPE` value `MFT_SEPARATOR`.
+pub const MFT_SEPARATOR: u32 = 0x800
+/// Win32 `MENU_ITEM_TYPE` value `MFT_OWNERDRAW`.
+pub const MFT_OWNERDRAW: u32 = 0x100
+/// Win32 `MENU_ITEM_STATE` value `MFS_CHECKED`.
+pub const MFS_CHECKED: u32 = 8
+/// Win32 `MENU_ITEM_STATE` value `MFS_UNCHECKED`.
+pub const MFS_UNCHECKED: u32 = 0
+/// Win32 `MENU_ITEM_STATE` value `MFS_DISABLED`.
+pub const MFS_DISABLED: u32 = 3
+/// Win32 `MENU_ITEM_STATE` value `MFS_ENABLED`.
+pub const MFS_ENABLED: u32 = 0
+/// Win32 `MENU_ITEM_STATE` value `MFS_HILITE`.
+pub const MFS_HILITE: u32 = 0x80
+/// Win32 `MENU_ITEM_MASK` value `MIIM_ID`.
+pub const MIIM_ID: u32 = 2
+/// Win32 `MENU_ITEM_MASK` value `MIIM_TYPE`.
+pub const MIIM_TYPE: u32 = 0x10
+/// Win32 `MENU_ITEM_MASK` value `MIIM_STATE`.
+pub const MIIM_STATE: u32 = 1
+/// Win32 `MENU_ITEM_MASK` value `MIIM_SUBMENU`.
+pub const MIIM_SUBMENU: u32 = 4
+/// Win32 `MENU_ITEM_MASK` value `MIIM_DATA`.
+pub const MIIM_DATA: u32 = 0x20
+/// Win32 `MENU_ITEM_MASK` value `MIIM_FTYPE`.
+pub const MIIM_FTYPE: u32 = 0x100
+/// Win32 `MENU_ITEM_MASK` value `MIIM_STRING`.
+pub const MIIM_STRING: u32 = 0x40
 
 @derive(Copy)
 @repr(C)
@@ -494,6 +644,44 @@ pub struct Iconinfo {
     pub y_hotspot: u32 = 0
     pub hbm_mask: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
     pub hbm_color: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Scrollinfo {
+    pub cb_size: u32 = 0
+    pub f_mask: u32 = 0
+    pub n_min: i32 = 0
+    pub n_max: i32 = 0
+    pub n_page: u32 = 0
+    pub n_pos: i32 = 0
+    pub n_track_pos: i32 = 0
+}
+
+@repr(C)
+pub struct Menuiteminfow {
+    pub cb_size: u32 = 0
+    pub f_mask: u32 = 0
+    pub f_type: u32 = 0
+    pub f_state: u32 = 0
+    pub w_id: u32 = 0
+    pub h_sub_menu: windows_core.Hmenu = windows_core.Hmenu { raw: 0 }
+    pub hbmp_checked: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
+    pub hbmp_unchecked: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
+    pub dw_item_data: u64 = 0
+    pub dw_type_data: u64 = 0
+    pub cch: u32 = 0
+    pub hbmp_item: windows_core.Hbitmap = windows_core.Hbitmap { raw: 0 }
+}
+
+@derive(Copy)
+@repr(C)
+pub struct Minmaxinfo {
+    pub pt_reserved: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub pt_max_size: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub pt_max_position: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub pt_min_track_size: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
+    pub pt_max_track_size: windows_sys.win32.foundation.Point = windows_sys.win32.foundation.Point {}
 }
 
 /// Win32 `MessageBoxW` (`USER32.dll`), sets LastError on failure.
@@ -1027,6 +1215,51 @@ pub fn msg_wait_for_multiple_objects_ex(
     dw_flags: u32,
 ) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.msg_wait_for_multiple_objects_ex(n_count, p_handles, dw_milliseconds, dw_wake_mask, dw_flags)
+}
+/// Win32 `CallWindowProcW` (`USER32.dll`).
+pub fn call_window_proc_w(
+    lp_prev_wnd_func: u64,
+    h_wnd: windows_core.Hwnd,
+    msg: u32,
+    w_param: u64,
+    l_param: i64,
+) -> i64 needs { windows_sys.User32 } {
+    windows_sys.User32.call_window_proc_w(lp_prev_wnd_func, h_wnd, msg, w_param, l_param)
+}
+/// Win32 `GetScrollInfo` (`USER32.dll`), sets LastError on failure.
+pub fn get_scroll_info(
+    hwnd: windows_core.Hwnd,
+    n_bar: u32,
+    mut lpsi: Scrollinfo,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_scroll_info(hwnd, n_bar, mut lpsi)
+}
+/// Win32 `InsertMenuItemW` (`USER32.dll`), sets LastError on failure.
+pub fn insert_menu_item_w(
+    hmenu: windows_core.Hmenu,
+    item: u32,
+    f_by_position: i32,
+    mut lpmi: Menuiteminfow,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.insert_menu_item_w(hmenu, item, f_by_position, mut lpmi)
+}
+/// Win32 `SetMenuItemInfoW` (`USER32.dll`), sets LastError on failure.
+pub fn set_menu_item_info_w(
+    hmenu: windows_core.Hmenu,
+    item: u32,
+    f_by_positon: i32,
+    mut lpmii: Menuiteminfow,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.set_menu_item_info_w(hmenu, item, f_by_positon, mut lpmii)
+}
+/// Win32 `GetMenuItemInfoW` (`USER32.dll`), sets LastError on failure.
+pub fn get_menu_item_info_w(
+    hmenu: windows_core.Hmenu,
+    item: u32,
+    f_by_position: i32,
+    mut lpmii: Menuiteminfow,
+) -> i32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_menu_item_info_w(hmenu, item, f_by_position, mut lpmii)
 }
 /// Win32 `LoadCursorW` (`USER32.dll`) typed for integer cursor resource IDs (`IDC_*`).
 pub fn load_cursor_id_w(h_instance: windows_core.Hinstance, lp_cursor_id: u64) -> windows_core.Hcursor needs { windows_sys.User32 } {

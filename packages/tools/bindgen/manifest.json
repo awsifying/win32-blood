@@ -886,6 +886,13 @@
           "DT_PATH_ELLIPSIS",
           "DT_EDITCONTROL",
           "DT_HIDEPREFIX"
+        ],
+        "ETO_OPTIONS": [
+          "ETO_OPAQUE",
+          "ETO_CLIPPED"
+        ],
+        "FONT_RESOURCE_CHARACTERISTICS": [
+          "FR_PRIVATE"
         ]
       },
       "functions": [
@@ -930,7 +937,17 @@
         "UpdateWindow",
         "MonitorFromRect",
         "SetDIBitsToDevice",
-        "ValidateRect"
+        "ValidateRect",
+        "FrameRect",
+        "CreatePen",
+        "MoveToEx",
+        "LineTo",
+        "RoundRect",
+        "ExtTextOutW",
+        "AddFontMemResourceEx",
+        "RemoveFontMemResourceEx",
+        "AddFontResourceExW",
+        "RemoveFontResourceExW"
       ],
       "constants": [
         "AC_SRC_OVER",
@@ -1566,7 +1583,8 @@
         "GetLogicalDrives",
         "GetFileVersionInfoSizeW",
         "GetFileVersionInfoW",
-        "VerQueryValueW"
+        "VerQueryValueW",
+        "QueryDosDeviceW"
       ],
       "constants": [
         "VS_FFI_SIGNATURE"
@@ -2410,7 +2428,20 @@
       "api": "UI.Controls.json",
       "structs": [
         "MARGINS",
-        "INITCOMMONCONTROLSEX"
+        "INITCOMMONCONTROLSEX",
+        "MEASUREITEMSTRUCT",
+        "DRAWITEMSTRUCT",
+        "NMHDR",
+        "NMCUSTOMDRAW",
+        "NMLVCUSTOMDRAW",
+        "NMLVDISPINFOW",
+        "NMLISTVIEW",
+        "LVITEMW",
+        "LVCOLUMNW",
+        "LVHITTESTINFO",
+        "NMHEADERW",
+        "HDITEMW",
+        "TCITEMW"
       ],
       "enum_values": {
         "INITCOMMONCONTROLSEX_ICC": [
@@ -2422,10 +2453,211 @@
           "ICC_PROGRESS_CLASS",
           "ICC_WIN95_CLASSES",
           "ICC_STANDARD_CLASSES"
+        ],
+        "DRAWITEMSTRUCT_CTL_TYPE": [
+          "ODT_MENU",
+          "ODT_BUTTON",
+          "ODT_TAB",
+          "ODT_LISTVIEW"
+        ],
+        "IMAGELIST_CREATION_FLAGS": [
+          "ILC_COLOR32",
+          "ILC_MASK"
+        ],
+        "NMCUSTOMDRAW_DRAW_STAGE": [
+          "CDDS_PREPAINT",
+          "CDDS_ITEMPREPAINT",
+          "CDDS_SUBITEM",
+          "CDDS_POSTPAINT"
+        ],
+        "LVCOLUMNW_MASK": [
+          "LVCF_TEXT",
+          "LVCF_WIDTH",
+          "LVCF_FMT",
+          "LVCF_SUBITEM"
+        ],
+        "LVCOLUMNW_FORMAT": [
+          "LVCFMT_LEFT",
+          "LVCFMT_RIGHT"
+        ],
+        "TCITEMHEADERA_MASK": [
+          "TCIF_TEXT"
         ]
       },
       "functions": [
-        "InitCommonControlsEx"
+        "InitCommonControlsEx",
+        "SetWindowTheme",
+        "OpenThemeData",
+        "CloseThemeData",
+        "DrawThemeBackground",
+        "SetScrollInfo",
+        "ShowScrollBar",
+        "EnableScrollBar",
+        "ImageList_Create",
+        "ImageList_Destroy",
+        "ImageList_ReplaceIcon"
+      ],
+      "constants": [
+        "WM_MOUSELEAVE",
+        "EM_SETCUEBANNER",
+        "EM_SETSEL",
+        "EM_SETMARGINS",
+        "WC_LISTVIEWW",
+        "WC_HEADERW",
+        "WC_TABCONTROLW",
+        "STATUSCLASSNAMEW",
+        "CDRF_DODEFAULT",
+        "CDRF_NEWFONT",
+        "CDRF_SKIPDEFAULT",
+        "CDRF_NOTIFYITEMDRAW",
+        "CDRF_NOTIFYSUBITEMDRAW",
+        "CDRF_NOTIFYPOSTPAINT",
+        "LVS_REPORT",
+        "LVS_OWNERDATA",
+        "LVS_SINGLESEL",
+        "LVS_SHOWSELALWAYS",
+        "LVS_NOSORTHEADER",
+        "LVS_NOCOLUMNHEADER",
+        "LVS_SHAREIMAGELISTS",
+        "LVS_EX_DOUBLEBUFFER",
+        "LVS_EX_FULLROWSELECT",
+        "LVS_EX_HEADERDRAGDROP",
+        "LVS_EX_SUBITEMIMAGES",
+        "LVS_EX_INFOTIP",
+        "LVM_SETITEMCOUNT",
+        "LVM_INSERTCOLUMNW",
+        "LVM_GETCOLUMNW",
+        "LVM_SETCOLUMNW",
+        "LVM_SETCOLUMNWIDTH",
+        "LVM_GETCOLUMNWIDTH",
+        "LVM_SETEXTENDEDLISTVIEWSTYLE",
+        "LVM_SETIMAGELIST",
+        "LVM_GETHEADER",
+        "LVM_GETNEXTITEM",
+        "LVM_SETITEMSTATE",
+        "LVM_GETITEMSTATE",
+        "LVM_ENSUREVISIBLE",
+        "LVM_REDRAWITEMS",
+        "LVM_GETSUBITEMRECT",
+        "LVM_HITTEST",
+        "LVM_SUBITEMHITTEST",
+        "LVM_SETBKCOLOR",
+        "LVM_SETTEXTCOLOR",
+        "LVM_SETTEXTBKCOLOR",
+        "LVIF_TEXT",
+        "LVIF_IMAGE",
+        "LVIF_STATE",
+        "LVIF_PARAM",
+        "LVSIL_SMALL",
+        "LVIS_SELECTED",
+        "LVIS_FOCUSED",
+        "LVNI_SELECTED",
+        "LVIR_BOUNDS",
+        "LVIR_LABEL",
+        "LVIR_ICON",
+        "TCS_OWNERDRAWFIXED",
+        "TCS_FIXEDWIDTH",
+        "TCS_FOCUSNEVER",
+        "TCM_INSERTITEMW",
+        "TCM_GETCURSEL",
+        "TCM_SETCURSEL",
+        "TCM_SETITEMSIZE",
+        "TCM_ADJUSTRECT",
+        "SBARS_SIZEGRIP",
+        "SB_SETPARTS",
+        "SB_SETTEXTW",
+        "SB_SETBKCOLOR",
+        "SBT_OWNERDRAW",
+        "SBT_NOBORDERS"
+      ],
+      "c_headers": [
+        "uxtheme.h"
+      ],
+      "sdk_constants": [
+        {
+          "name": "NM_CLICK",
+          "type": "u32",
+          "value": "0xFFFFFFFE",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 2)`."
+        },
+        {
+          "name": "NM_DBLCLK",
+          "type": "u32",
+          "value": "0xFFFFFFFD",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 3)`."
+        },
+        {
+          "name": "NM_RCLICK",
+          "type": "u32",
+          "value": "0xFFFFFFFB",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 5)`."
+        },
+        {
+          "name": "NM_CUSTOMDRAW",
+          "type": "u32",
+          "value": "0xFFFFFFF4",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(NM_FIRST - 12)`."
+        },
+        {
+          "name": "LVN_ITEMCHANGED",
+          "type": "u32",
+          "value": "0xFFFFFF9B",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 1)`."
+        },
+        {
+          "name": "LVN_COLUMNCLICK",
+          "type": "u32",
+          "value": "0xFFFFFF94",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 8)`."
+        },
+        {
+          "name": "LVN_ODCACHEHINT",
+          "type": "u32",
+          "value": "0xFFFFFF8F",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 13)`."
+        },
+        {
+          "name": "LVN_GETDISPINFOW",
+          "type": "u32",
+          "value": "0xFFFFFF4F",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(LVN_FIRST - 77)`."
+        },
+        {
+          "name": "LVHT_ONITEM",
+          "type": "u32",
+          "value": "0xE",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(LVHT_ONITEMICON | LVHT_ONITEMLABEL | LVHT_ONITEMSTATEICON)`."
+        },
+        {
+          "name": "HDN_ITEMCHANGEDW",
+          "type": "u32",
+          "value": "0xFFFFFEBF",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 21)`."
+        },
+        {
+          "name": "HDN_ITEMCLICKW",
+          "type": "u32",
+          "value": "0xFFFFFEBE",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 22)`."
+        },
+        {
+          "name": "HDN_BEGINTRACKW",
+          "type": "u32",
+          "value": "0xFFFFFEBA",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 26)`."
+        },
+        {
+          "name": "HDN_ENDTRACKW",
+          "type": "u32",
+          "value": "0xFFFFFEB9",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(HDN_FIRST - 27)`."
+        },
+        {
+          "name": "TCN_SELCHANGE",
+          "type": "u32",
+          "value": "0xFFFFFDD9",
+          "doc": "Win32 SDK `CommCtrl.h` macro `(TCN_FIRST - 1)`."
+        }
       ]
     },
     "Win32.UI.Controls.Dialogs": {
@@ -2755,7 +2987,10 @@
         "TPMPARAMS",
         "WNDCLASSW",
         "NCCALCSIZE_PARAMS",
-        "ICONINFO"
+        "ICONINFO",
+        "SCROLLINFO",
+        "MENUITEMINFOW",
+        "MINMAXINFO"
       ],
       "constants": [
         "HWND_MESSAGE",
@@ -2816,7 +3051,53 @@
         "IDC_ARROW",
         "IDC_HAND",
         "IDC_SIZEWE",
-        "IDC_SIZENS"
+        "IDC_SIZENS",
+        "WM_NOTIFY",
+        "WM_CTLCOLOREDIT",
+        "WM_CTLCOLORSTATIC",
+        "WM_CTLCOLORLISTBOX",
+        "WM_CTLCOLORSCROLLBAR",
+        "WM_DRAWITEM",
+        "WM_MEASUREITEM",
+        "WM_VSCROLL",
+        "WM_HSCROLL",
+        "WM_ERASEBKGND",
+        "WM_SETCURSOR",
+        "WM_GETMINMAXINFO",
+        "WM_DPICHANGED",
+        "WM_CONTEXTMENU",
+        "WM_INITMENUPOPUP",
+        "WM_CAPTURECHANGED",
+        "WM_SETFONT",
+        "WM_GETFONT",
+        "WM_KILLFOCUS",
+        "WM_SETFOCUS",
+        "ES_LEFT",
+        "ES_AUTOHSCROLL",
+        "ES_READONLY",
+        "EN_CHANGE",
+        "EN_SETFOCUS",
+        "EN_KILLFOCUS",
+        "EC_LEFTMARGIN",
+        "EC_RIGHTMARGIN",
+        "BS_PUSHBUTTON",
+        "BS_OWNERDRAW",
+        "BN_CLICKED",
+        "SB_LINEUP",
+        "SB_LINEDOWN",
+        "SB_PAGEUP",
+        "SB_PAGEDOWN",
+        "SB_THUMBTRACK",
+        "SB_THUMBPOSITION",
+        "SB_ENDSCROLL",
+        "SB_TOP",
+        "SB_BOTTOM",
+        "ODS_SELECTED",
+        "ODS_GRAYED",
+        "ODS_DISABLED",
+        "ODS_CHECKED",
+        "ODS_FOCUS",
+        "ODS_HOTLIGHT"
       ],
       "enum_values": {
         "MESSAGEBOX_STYLE": [
@@ -2882,7 +3163,12 @@
           "WS_THICKFRAME",
           "WS_MINIMIZEBOX",
           "WS_MAXIMIZEBOX",
-          "WS_OVERLAPPEDWINDOW"
+          "WS_OVERLAPPEDWINDOW",
+          "WS_TABSTOP",
+          "WS_CLIPCHILDREN",
+          "WS_CLIPSIBLINGS",
+          "WS_VSCROLL",
+          "WS_HSCROLL"
         ],
         "WINDOW_EX_STYLE": [
           "WS_EX_TOPMOST",
@@ -2960,7 +3246,8 @@
           "MF_GRAYED",
           "MF_POPUP",
           "MF_SEPARATOR",
-          "MF_STRING"
+          "MF_STRING",
+          "MF_OWNERDRAW"
         ],
         "TRACK_POPUP_MENU_FLAGS": [
           "TPM_LEFTBUTTON",
@@ -3015,6 +3302,39 @@
         "GET_CLASS_LONG_INDEX": [
           "GCLP_HICONSM",
           "GCLP_HICON"
+        ],
+        "SCROLLBAR_CONSTANTS": [
+          "SB_HORZ",
+          "SB_VERT",
+          "SB_CTL"
+        ],
+        "SCROLLINFO_MASK": [
+          "SIF_RANGE",
+          "SIF_PAGE",
+          "SIF_POS",
+          "SIF_TRACKPOS",
+          "SIF_ALL"
+        ],
+        "MENU_ITEM_TYPE": [
+          "MFT_STRING",
+          "MFT_SEPARATOR",
+          "MFT_OWNERDRAW"
+        ],
+        "MENU_ITEM_STATE": [
+          "MFS_CHECKED",
+          "MFS_UNCHECKED",
+          "MFS_DISABLED",
+          "MFS_ENABLED",
+          "MFS_HILITE"
+        ],
+        "MENU_ITEM_MASK": [
+          "MIIM_ID",
+          "MIIM_TYPE",
+          "MIIM_STATE",
+          "MIIM_SUBMENU",
+          "MIIM_DATA",
+          "MIIM_FTYPE",
+          "MIIM_STRING"
         ]
       },
       "functions": [
@@ -3104,7 +3424,12 @@
         "TrackPopupMenu",
         "WaitMessage",
         "CreateIconIndirect",
-        "MsgWaitForMultipleObjectsEx"
+        "MsgWaitForMultipleObjectsEx",
+        "CallWindowProcW",
+        "GetScrollInfo",
+        "InsertMenuItemW",
+        "SetMenuItemInfoW",
+        "GetMenuItemInfoW"
       ]
     },
     "Win32.Devices.Display": {
