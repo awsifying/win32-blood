@@ -1,0 +1,9 @@
+Package {
+    name: "win32_blood"
+    version: "0.5.0"
+    caps: []
+    deps: [
+        Dep { name: "windows_sys", allow_ffi: true },
+        Dep { name: "windows", allow_ffi: true }
+    ]
+}
