@@ -36,8 +36,8 @@ Blood ships `pkg/objc` and `pkg/jni`, but has no Windows SDK layer yet. `win32-b
 ## Quick Start
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood

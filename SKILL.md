@@ -39,24 +39,24 @@ When adding `win32-blood` as an external git dependency via `blood pkg add`, Blo
 Safe wrappers (`windows` + `windows_core`):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 Raw bindings (umbrella `windows_sys`):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 Opt-in callback/native-shim packages (add only the ones you need):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_window --path packages/libs/window --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_pickers --path packages/libs/pickers --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_threading --path packages/libs/threading --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_com_server --path packages/libs/com_server --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_window --path packages/libs/window --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_pickers --path packages/libs/pickers --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_threading --path packages/libs/threading --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_com_server --path packages/libs/com_server --allow-ffi
 ```
 
 Declare dependencies in `package.blood` (`windows_core` never needs `allow_ffi`):

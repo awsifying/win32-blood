@@ -2,11 +2,11 @@
 
 Idiomatic, validated safe wrappers over [`windows_sys`](../sys/readme.md), mirroring the official `Win32.*` namespace hierarchy. Never contains raw `extern` declarations.
 
-## Migrating from v0.4.3 to the working tree
+## Migrating from v0.4.3 to v0.5.0
 
-The install commands below pin v0.4.3, which uses the old names. When upgrading, replace these type names in annotations, constructors, and static calls. Namespaces stay the same.
+Replace these type names in annotations, constructors, and static calls. Namespaces stay the same.
 
-| Namespace | v0.4.3 | Working tree |
+| Namespace | v0.4.3 | v0.5.0 |
 |---|---|---|
 | `windows.text` | `TextFormat`, `TextLayout` | `Format`, `Layout` |
 | `windows.time` | `TimeSpan` | `Span` |
@@ -16,9 +16,9 @@ The install commands below pin v0.4.3, which uses the old names. When upgrading,
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood

@@ -7,8 +7,8 @@ Covers **689 functions** across 41 DLLs (40 import libraries), **186 `@repr(C)` 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood

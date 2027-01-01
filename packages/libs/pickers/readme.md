@@ -7,9 +7,9 @@ Uses a zero-dependency C shim ([`pickers_shim.c`](src/native/pickers_shim.c)) to
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.4.3 --name windows_pickers --path packages/libs/pickers --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_pickers --path packages/libs/pickers --allow-ffi
 ```
 
 ## Trust boundary
