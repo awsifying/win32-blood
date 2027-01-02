@@ -89,6 +89,10 @@ Start with [`windows`](packages/libs/windows/readme.md) for application code. Us
 
 For smaller builds, [choose a raw binding package](docs/guide.md#domain-packages) for graphics, networking, audio or another Windows subsystem.
 
+## Projects using win32-blood
+
+[Auro-Blood](https://github.com/pdl-clay/auro-blood) uses [`windows_core`, `windows_sys_core` and `windows_sys_crypto`](https://github.com/pdl-clay/auro-blood/blob/3b9452aeeaea3a487c04208baa2973b17d91d76a/packages/auro-desktop-windows/package.blood) to manage startup entries in the Windows registry and access Windows Credential Manager.
+
 ## Documentation
 
 - [Browse APIs, run the samples and troubleshoot builds](docs/guide.md)
