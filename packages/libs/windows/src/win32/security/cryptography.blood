@@ -141,7 +141,7 @@ priv fn hash_with_algorithm(
     key: [u8],
     data: [u8],
     alg_flags: u32,
-) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+) -> Vec<u8> needs { windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let alg_w = windows_core.wide.encode_checked(alg_name)?
     let alg = windows_core.BcryptAlgHandle.null()
     let st_open = windows_sys.win32.security.cryptography.b_crypt_open_algorithm_provider(
@@ -261,7 +261,7 @@ pub fn random_bytes(count: u64) -> Vec<u8> needs { windows_sys.BCrypt } fails { 
     buf
 }
 
-pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+pub fn sha256(data: [u8]) -> Vec<u8> needs { windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let empty: Vec<u8> = []
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
@@ -271,7 +271,7 @@ pub fn sha256(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, win
     )?
 }
 
-pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+pub fn sha512(data: [u8]) -> Vec<u8> needs { windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     let empty: Vec<u8> = []
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA512_ALGORITHM,
@@ -281,7 +281,7 @@ pub fn sha512(data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, win
     )?
 }
 
-pub fn hmac_sha256(key: [u8], data: [u8]) -> Vec<u8> needs { std.Unsafe, windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
+pub fn hmac_sha256(key: [u8], data: [u8]) -> Vec<u8> needs { windows_sys.BCrypt, windows_sys.Kernel32 } fails { windows_core.Error, std.Malformed } {
     hash_with_algorithm(
         windows_sys.win32.security.cryptography.BCRYPT_SHA256_ALGORITHM,
         key,

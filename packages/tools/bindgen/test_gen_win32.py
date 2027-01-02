@@ -15,6 +15,46 @@ import verify_sdk_abi
 
 
 class TestNamingAndLayout(unittest.TestCase):
+    def test_typed_buffers_preserve_raw_imports(self) -> None:
+        manifest = gen_win32.load_manifest()
+        types, apis = gen_win32.load_global_index(manifest)
+        expected = {
+            "DwmGetWindowAttribute": ["mut pv_attribute: u32"],
+            "DwmSetWindowAttribute": ["mut pv_attribute: u32"],
+            "QueryServiceStatusEx": ["mut lp_buffer: windows_sys.win32.system.services.ServiceStatusProcess"],
+            "GetRawInputDeviceList": ["@ptr mut p_raw_input_device_list: [windows_sys.win32.ui.input.RawInputDeviceList]"],
+            "GetTokenInformation": ["mut token_information: windows_sys.win32.security.TokenElevation"],
+            "LookupPrivilegeNameW": ["@ptr mut lp_name: [u16]"],
+            "LookupAccountSidW": ["@ptr mut name: [u16]", "@ptr mut referenced_domain_name: [u16]"],
+            "GetExtendedTcpTable": ["@ptr mut p_tcp_table: [u8]"],
+            "GetExtendedUdpTable": ["@ptr mut p_udp_table: [u8]"],
+            "recvfrom": ["mut from: windows_sys.win32.networking.win_sock.SockAddr", "mut fromlen: i32"],
+        }
+        for cfg in manifest["modules"].values():
+            if not cfg.get("typed_buffers"):
+                continue
+            api = apis[cfg["api"]]
+            _, _, _, functions, _, _ = gen_win32.render_namespace_module(
+                cfg, api, types, "0" * 40, "test", "X64"
+            )
+            for name, buffer in cfg["typed_buffers"].items():
+                with self.subTest(name=name):
+                    raw, typed = [fn for fn in functions if fn.c_name == name]
+                    self.assertEqual(raw.method_name, gen_win32.to_snake_case(name))
+                    self.assertEqual(typed.dll_import, raw.dll_import)
+                    self.assertEqual(typed.ret_type, raw.ret_type)
+                    self.assertEqual(typed.method_name, raw.method_name + "_" + buffer["suffix"])
+                    self.assertEqual(len(raw.params), len(typed.params))
+                    changed = []
+                    for param, before, after in zip(api["functions"][name]["Params"], raw.params, typed.params):
+                        if param["Name"] in buffer["params"]:
+                            self.assertIn("Option<std.ffi.", before.raw_decl)
+                            changed.append(after.raw_decl)
+                        else:
+                            self.assertEqual(before, after)
+                    self.assertEqual(changed, expected.pop(name))
+        self.assertEqual(expected, {})
+
     def test_to_snake_case_handles_acronyms_and_suffixes(self) -> None:
         self.assertEqual(gen_win32.to_snake_case("GetLastError"), "get_last_error")
         self.assertEqual(gen_win32.to_snake_case("dwProcessId"), "dw_process_id")

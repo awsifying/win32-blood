@@ -45,62 +45,37 @@ pub fn colorization_color() -> (u32, bool) needs { windows_sys.Dwmapi } fails { 
 pub fn get_window_attribute_u32(
     hwnd: windows_core.Hwnd,
     attribute: i32,
-) -> u32 needs { std.Unsafe, windows_sys.Dwmapi, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> u32 needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "DwmGetWindowAttribute" }
     }
-    let buf = windows_sys.win32.system.memory.virtual_alloc(
-        .None,
-        4,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    ) ?? fail windows.win32.foundation.last_error("VirtualAlloc")
-    defer {
-        let _ok = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let hr = windows_sys.win32.graphics.dwm.dwm_get_window_attribute(
+    let data: u32 = 0
+    let hr = windows_sys.win32.graphics.dwm.dwm_get_window_attribute_u32(
         hwnd,
         attribute,
-        .Some(buf),
-        4,
+        mut data,
+        std.mem.size_of<u32>().to_u32(),
     )
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "DwmGetWindowAttribute" }
     }
-    std.ffi.Ptr.from_raw<u32>(buf.raw()).read()
+    data
 }
 
 pub fn set_window_attribute_u32(
     hwnd: windows_core.Hwnd,
     attribute: i32,
     value: u32,
-) needs { std.Unsafe, windows_sys.Dwmapi, windows_sys.Kernel32 } fails { windows_core.Error } {
+) needs { windows_sys.Dwmapi } fails { windows_core.Error } {
     if hwnd.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "DwmSetWindowAttribute" }
     }
-    let buf = windows_sys.win32.system.memory.virtual_alloc(
-        .None,
-        4,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    ) ?? fail windows.win32.foundation.last_error("VirtualAlloc")
-    defer {
-        let _ok = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    std.ffi.MutPtr.from_raw<u32>(buf.raw()).write(value)
-    let hr = windows_sys.win32.graphics.dwm.dwm_set_window_attribute(
+    let data = value
+    let hr = windows_sys.win32.graphics.dwm.dwm_set_window_attribute_u32(
         hwnd,
         attribute,
-        .Some(std.ffi.Ptr.as_const(buf)),
-        4,
+        mut data,
+        std.mem.size_of<u32>().to_u32(),
     )
     if hr < 0 {
         fail windows_core.Error { code: hr.to_u32(), api: "DwmSetWindowAttribute" }

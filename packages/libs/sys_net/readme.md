@@ -7,7 +7,7 @@ Win32 Networking and NetworkManagement FFI bindings.
 ## Summary
 
 - **Modules**: 3
-- **Functions**: 52
+- **Functions**: 55
 - **Structs**: 17
 - **COM interfaces**: 0
 - **Dependencies**: `windows_core`

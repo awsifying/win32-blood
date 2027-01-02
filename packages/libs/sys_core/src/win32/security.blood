@@ -224,3 +224,34 @@ pub fn get_sid_sub_authority(p_sid: u64, n_sub_authority: u32) -> u64 needs { wi
 pub fn get_sid_sub_authority_count(p_sid: u64) -> Option<std.ffi.Ptr<u8>> needs { windows_sys_core.Advapi32 } {
     windows_sys_core.Advapi32.get_sid_sub_authority_count(p_sid)
 }
+/// Win32 `GetTokenInformation` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn get_token_information_elevation(
+    token_handle: windows_core.Handle,
+    token_information_class: i32,
+    mut token_information: TokenElevation,
+    token_information_length: u32,
+    mut return_length: u32,
+) -> i32 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.get_token_information_elevation(token_handle, token_information_class, mut token_information, token_information_length, mut return_length)
+}
+/// Win32 `LookupAccountSidW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn lookup_account_sid_w_into(
+    lp_system_name: Option<[u16]>,
+    sid: u64,
+    mut name: [u16],
+    mut cch_name: u32,
+    mut referenced_domain_name: [u16],
+    mut cch_referenced_domain_name: u32,
+    mut pe_use: i32,
+) -> i32 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.lookup_account_sid_w_into(lp_system_name, sid, mut name, mut cch_name, mut referenced_domain_name, mut cch_referenced_domain_name, mut pe_use)
+}
+/// Win32 `LookupPrivilegeNameW` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn lookup_privilege_name_w_into(
+    lp_system_name: Option<[u16]>,
+    mut lp_luid: windows_sys_core.win32.foundation.Luid,
+    mut lp_name: [u16],
+    mut cch_name: u32,
+) -> i32 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.lookup_privilege_name_w_into(lp_system_name, mut lp_luid, mut lp_name, mut cch_name)
+}

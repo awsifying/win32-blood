@@ -2,9 +2,8 @@ namespace windows.win32.ui.input
 
 const INVALID_RAW_INPUT_COUNT: u32 = 0xFFFFFFFF
 
-pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDeviceList> needs { std.Unsafe, windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let elem_size = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>()
-    let elem_size_u32 = elem_size.to_u32()
+pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDeviceList> needs { windows_sys.User32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    let elem_size_u32 = std.mem.size_of<windows_sys.win32.ui.input.RawInputDeviceList>().to_u32()
     let count: u32 = 0
     let probe = windows_sys.win32.ui.input.get_raw_input_device_list(
         .None,
@@ -17,38 +16,18 @@ pub fn list_raw_input_devices() -> Vec<windows_sys.win32.ui.input.RawInputDevice
     if count == 0 {
         return []
     }
-    let total_bytes = count.to_u64() * elem_size
-    let buf: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
-        .None,
-        total_bytes,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    ) {
-        .Some(p) => p,
-        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
-    }
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let filled = windows_sys.win32.ui.input.get_raw_input_device_list(
-        .Some(buf),
+    let capacity = count.to_u64()
+    let devices = Vec.filled(capacity, windows_sys.win32.ui.input.RawInputDeviceList {})
+    let filled = windows_sys.win32.ui.input.get_raw_input_device_list_into(
+        mut devices.slice_mut(0, capacity),
         mut count,
         elem_size_u32,
     )
     if filled == INVALID_RAW_INPUT_COUNT {
         fail windows.win32.foundation.last_error("GetRawInputDeviceList")
     }
-    let typed: std.ffi.Ptr<windows_sys.win32.ui.input.RawInputDeviceList> =
-        std.ffi.Ptr.from_raw<windows_sys.win32.ui.input.RawInputDeviceList>(buf.raw())
-    let out: Vec<windows_sys.win32.ui.input.RawInputDeviceList> = Vec.with_capacity(filled.to_u64())
-    for i in 0..filled.to_u64() {
-        out.push(typed.read_at(i))
-    }
-    out
+    devices.truncate(filled.to_u64())
+    devices
 }
 
 pub fn register_raw_input_devices(

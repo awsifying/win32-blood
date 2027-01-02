@@ -64,3 +64,11 @@ pub fn get_raw_input_data(
 ) -> u32 needs { windows_sys.User32 } {
     windows_sys.User32.get_raw_input_data(h_raw_input, ui_command, p_data, mut pcb_size, cb_size_header)
 }
+/// Win32 `GetRawInputDeviceList` (`USER32.dll`), sets LastError on failure.
+pub fn get_raw_input_device_list_into(
+    mut p_raw_input_device_list: [RawInputDeviceList],
+    mut pui_num_devices: u32,
+    cb_size: u32,
+) -> u32 needs { windows_sys.User32 } {
+    windows_sys.User32.get_raw_input_device_list_into(mut p_raw_input_device_list, mut pui_num_devices, cb_size)
+}

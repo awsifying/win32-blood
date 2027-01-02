@@ -244,3 +244,25 @@ pub fn set_per_tcp6_connection_e_stats(
 ) -> u32 needs { windows_sys_net.IpHlpApi } {
     windows_sys_net.IpHlpApi.set_per_tcp6_connection_e_stats(mut row, estats_type, rw, rw_version, rw_size, offset)
 }
+/// Win32 `GetExtendedTcpTable` (`IPHLPAPI.dll`).
+pub fn get_extended_tcp_table_into(
+    mut p_tcp_table: [u8],
+    mut pdw_size: u32,
+    b_order: i32,
+    ul_af: u32,
+    table_class: i32,
+    reserved: u32,
+) -> u32 needs { windows_sys_net.IpHlpApi } {
+    windows_sys_net.IpHlpApi.get_extended_tcp_table_into(mut p_tcp_table, mut pdw_size, b_order, ul_af, table_class, reserved)
+}
+/// Win32 `GetExtendedUdpTable` (`IPHLPAPI.dll`).
+pub fn get_extended_udp_table_into(
+    mut p_udp_table: [u8],
+    mut pdw_size: u32,
+    b_order: i32,
+    ul_af: u32,
+    table_class: i32,
+    reserved: u32,
+) -> u32 needs { windows_sys_net.IpHlpApi } {
+    windows_sys_net.IpHlpApi.get_extended_udp_table_into(mut p_udp_table, mut pdw_size, b_order, ul_af, table_class, reserved)
+}

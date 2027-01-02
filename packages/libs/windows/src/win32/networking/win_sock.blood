@@ -269,45 +269,24 @@ pub fn send_to(
 pub fn recv_from(
     s: windows_core.Socket,
     mut buf: [u8],
-) -> (i32, windows_sys.win32.networking.win_sock.SockAddr) needs { std.Unsafe, windows_sys.Ws2_32, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> (i32, windows_sys.win32.networking.win_sock.SockAddr) needs { windows_sys.Ws2_32 } fails { windows_core.Error } {
     if !s.is_valid() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "recvfrom" }
     }
-    let sa_size = std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>()
-    let scratch: std.ffi.MutPtr<u8> = match windows_sys.win32.system.memory.virtual_alloc(
-        .None,
-        sa_size + 4,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    ) {
-        .Some(p) => p,
-        .None => fail windows.win32.foundation.last_error("VirtualAlloc"),
-    }
-    defer {
-        let _ = windows_sys.win32.system.memory.virtual_free(
-            .Some(scratch),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let from_ptr: std.ffi.MutPtr<windows_sys.win32.networking.win_sock.SockAddr> =
-        std.ffi.MutPtr.from_raw<windows_sys.win32.networking.win_sock.SockAddr>(scratch.raw())
-    let len_ptr: std.ffi.MutPtr<i32> =
-        std.ffi.MutPtr.from_raw<i32>(scratch.byte_add(sa_size).raw())
-    len_ptr.write(sa_size.to_i32())
-
-    let n = windows_sys.win32.networking.win_sock.recvfrom(
+    let sender = windows_sys.win32.networking.win_sock.SockAddr {}
+    let sender_len = std.mem.size_of<windows_sys.win32.networking.win_sock.SockAddr>().to_i32()
+    let n = windows_sys.win32.networking.win_sock.recvfrom_into(
         s,
         mut buf,
         buf.len().to_i32(),
         0,
-        .Some(from_ptr),
-        .Some(len_ptr),
+        mut sender,
+        mut sender_len,
     )
     if n < 0 {
         fail wsa_error("recvfrom")
     }
-    (n, from_ptr.read())
+    (n, sender)
 }
 
 pub fn set_reuse_addr(

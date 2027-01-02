@@ -2,6 +2,74 @@ namespace windows.smoke_tests
 
 @target(os: "windows")
 @tag("ffi")
+test "Raw Input returns a typed device list without pointer access" {
+    provide { windows_sys.User32, windows_sys.Kernel32 } {
+        let devices = windows.win32.ui.input.list_raw_input_devices()?
+        for i in 0..devices.len() {
+            assert devices[i].dw_type <= windows_sys.win32.ui.input.RIM_TYPEHID
+        }
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DWM reads attributes on a private hidden window" {
+    provide { windows_sys.User32, windows_sys.Dwmapi } {
+        let class_name = windows_core.wide.encode("STATIC")
+        let hwnd = windows_sys.win32.ui.windows_and_messaging.create_window_ex_w(
+            0, .Some(class_name.view_of()), .None, 0, 0, 0, 32, 32,
+            windows_core.Hwnd.null(), windows_core.Hmenu.null(), windows_core.Hinstance.null(), .None,
+        )
+        assert !hwnd.is_null()
+        defer {
+            let _ok = windows_sys.win32.ui.windows_and_messaging.destroy_window(hwnd)
+        }
+        let cloaked = windows.win32.graphics.dwm.get_window_attribute_u32(
+            hwnd, windows_sys.win32.graphics.dwm.DWMWA_CLOAKED,
+        )?
+        assert cloaked == 0
+        let dark = windows_sys.win32.graphics.dwm.DWMWA_USE_IMMERSIVE_DARK_MODE
+        let current: Option<u32> = try {
+            .Some(windows.win32.graphics.dwm.get_window_attribute_u32(hwnd, dark)?)
+        } catch {
+            windows_core.Error { code, .. } => {
+                assert code == windows_core.E_INVALIDARG.to_u32()
+                .None
+            }
+        }
+        if current is .Some(value) {
+            let next: u32 = if value == 0 { 1 } else { 0 }
+            windows.win32.graphics.dwm.set_window_attribute_u32(hwnd, dark, next)?
+            assert windows.win32.graphics.dwm.get_window_attribute_u32(hwnd, dark)? == next
+        }
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "DWM u32 attributes reject null windows without pointer access" {
+    provide { windows_sys.Dwmapi } {
+        let hwnd = windows_core.Hwnd.null()
+        let attr = windows_sys.win32.graphics.dwm.DWMWA_USE_IMMERSIVE_DARK_MODE
+        let get_failed: bool = try {
+            let _value = windows.win32.graphics.dwm.get_window_attribute_u32(hwnd, attr)?
+            false
+        } catch {
+            windows_core.Error { code, .. } => code == windows_core.ERROR_INVALID_HANDLE
+        }
+        assert get_failed
+        let set_failed: bool = try {
+            windows.win32.graphics.dwm.set_window_attribute_u32(hwnd, attr, 1)?
+            false
+        } catch {
+            windows_core.Error { code, .. } => code == windows_core.ERROR_INVALID_HANDLE
+        }
+        assert set_failed
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
 test "process id, thread id, and tick count are non-zero" {
     provide { windows_sys.Kernel32 } {
         let pid = windows.win32.system.threading.current_process_id()
@@ -953,8 +1021,8 @@ test "DirectComposition creates device, visual, target, and commits" {
 
 @target(os: "windows")
 @tag("ffi")
-test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM round-trip" {
-    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.BCrypt } {
+test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256" {
+    provide { windows_sys.Kernel32, windows_sys.BCrypt } {
         let rnd = windows.win32.security.cryptography.random_bytes(32)?
         assert rnd.len() == 32
 
@@ -972,6 +1040,13 @@ test "BCrypt CNG RNG, SHA-256 NIST vector, SHA-512, HMAC-SHA256, and AES-GCM rou
         )?
         assert mac.len() == 32
 
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "BCrypt AES-GCM round-trip and tag rejection" {
+    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.BCrypt } {
         let key: [u8; 32] = [1; 32]
         let nonce: [u8; 12] = [2; 12]
         let aad = std.bytes.of_str("win32-blood-aad")
@@ -1032,7 +1107,7 @@ test "WinHTTP opens session, connection, and HTTPS request handles cleanly" {
 @target(os: "windows")
 @tag("ffi")
 test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from" {
-    provide { std.Unsafe, windows_sys.Kernel32, windows_sys.Ws2_32 } {
+    provide { windows_sys.Kernel32, windows_sys.Ws2_32, windows_sys.IpHlpApi } {
         let wsa = windows.win32.networking.win_sock.wsa_startup()?
         let _maj: u16 = wsa.w_version
         defer {
@@ -1093,7 +1168,21 @@ test "WinSock nonblocking, reuse_addr, poll, and UDP loopback send_to/recv_from"
         assert ready == 1
 
         let buf: [u8; 16] = [0; 16]
-        let (got, _from) = windows.win32.networking.win_sock.recv_from(recv_sock, mut buf)?
+        let (got, sender) = windows.win32.networking.win_sock.recv_from(recv_sock, mut buf)?
+        assert sender.sa_family == bind_addr.sin_family
+        let peer = windows.win32.networking.win_sock.sockaddr_to_sockaddr_in(sender)
+        assert peer.sin_addr == bind_addr.sin_addr && peer.sin_port != 0
+        let pid = windows.win32.system.threading.current_process_id()
+        let rows = windows.win32.network_management.ip_helper.udp_table_owner_pid_v4(false)?
+        let found = false
+        for i in 0..rows.len() {
+            if rows[i].dw_owning_pid == pid && rows[i].dw_local_addr == bind_addr.sin_addr
+                && windows.win32.network_management.ip_helper.ntohs_port(rows[i].dw_local_port) == 45679 {
+                found = true
+                break
+            }
+        }
+        assert found
         assert got == 4 && buf[0] == 112 && buf[1] == 105 && buf[2] == 110 && buf[3] == 103
     }
 }
@@ -2095,3 +2184,27 @@ test "Process Hacker Block A and Block B Win32 APIs smoke test" {
     }
 }
 
+
+@target(os: "windows")
+@tag("ffi")
+test "IP Helper reads sorted owner tables without raw memory access" {
+    provide { windows_sys.IpHlpApi } {
+        let _tcp4 = windows.win32.network_management.ip_helper.tcp_table_owner_pid_v4(true)?
+        let _udp4 = windows.win32.network_management.ip_helper.udp_table_owner_pid_v4(true)?
+        let _tcp6 = windows.win32.network_management.ip_helper.tcp_table_owner_pid_v6(true)?
+        let _udp6 = windows.win32.network_management.ip_helper.udp_table_owner_pid_v6(true)?
+    }
+}
+
+@target(os: "windows")
+@tag("ffi")
+test "Token elevation and privilege names use typed output buffers" {
+    provide { windows_sys.Advapi32, windows_sys.Kernel32 } {
+        let proc = windows_sys.win32.system.threading.get_current_process()
+        let tok = windows.win32.security.ProcessToken.open_process(proc, windows_sys.win32.security.TOKEN_QUERY)?
+        let _elevated = tok.is_elevated()?
+        tok.close()?
+        let luid = windows.win32.security.lookup_privilege_value("SeChangeNotifyPrivilege")?
+        assert windows.win32.security.lookup_privilege_name(luid)? == "SeChangeNotifyPrivilege"
+    }
+}

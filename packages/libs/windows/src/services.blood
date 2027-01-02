@@ -383,46 +383,23 @@ pub fn Service.query_description(svc: Service) -> str needs { std.Unsafe, window
 
 pub fn Service.query_status_process(
     svc: Service,
-) -> windows_sys.win32.system.services.ServiceStatusProcess needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> windows_sys.win32.system.services.ServiceStatusProcess needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if svc.handle.is_null() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "QueryServiceStatusEx" }
     }
     let buf_size = std.mem.size_of<windows_sys.win32.system.services.ServiceStatusProcess>()
-    let buf = windows.win32.system.memory.virtual_alloc(
-        .None,
-        buf_size,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    )?
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
+    let status = windows_sys.win32.system.services.ServiceStatusProcess {}
     let needed: u32 = 0
-    if windows_sys.win32.system.services.query_service_status_ex(
+    if windows_sys.win32.system.services.query_service_status_ex_process(
         svc.handle,
         windows_sys.win32.system.services.SC_STATUS_PROCESS_INFO,
-        .Some(buf),
+        mut status,
         buf_size.to_u32(),
         mut needed,
     ) == 0 {
         fail last_error("QueryServiceStatusEx")
     }
-    let p: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(buf.raw())
-    windows_sys.win32.system.services.ServiceStatusProcess {
-        dw_service_type: p.read_at(0),
-        dw_current_state: p.read_at(1),
-        dw_controls_accepted: p.read_at(2),
-        dw_win32_exit_code: p.read_at(3),
-        dw_service_specific_exit_code: p.read_at(4),
-        dw_check_point: p.read_at(5),
-        dw_wait_hint: p.read_at(6),
-        dw_process_id: p.read_at(7),
-        dw_service_flags: p.read_at(8),
-    }
+    status
 }
 
 pub fn Service.change_start_type(

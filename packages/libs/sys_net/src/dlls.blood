@@ -83,6 +83,24 @@ pub shareable extern service IpHlpApi {
         rw_size: u32,
         offset: u32,
     ) -> u32 = "SetPerTcp6ConnectionEStats"
+    @target(os: "windows")
+    fn get_extended_tcp_table_into(
+        @ptr mut p_tcp_table: [u8],
+        mut pdw_size: u32,
+        b_order: i32,
+        ul_af: u32,
+        table_class: i32,
+        reserved: u32,
+    ) -> u32 = "GetExtendedTcpTable"
+    @target(os: "windows")
+    fn get_extended_udp_table_into(
+        @ptr mut p_udp_table: [u8],
+        mut pdw_size: u32,
+        b_order: i32,
+        ul_af: u32,
+        table_class: i32,
+        reserved: u32,
+    ) -> u32 = "GetExtendedUdpTable"
 }
 
 pub shareable extern service WinHttp {
@@ -313,4 +331,13 @@ pub shareable extern service Ws2_32 {
     ) -> i32 = "getpeername"
     @target(os: "windows")
     fn shutdown(s: windows_core.Socket, how: i32) -> i32 = "shutdown"
+    @target(os: "windows")
+    fn recvfrom_into(
+        s: windows_core.Socket,
+        @ptr mut buf: [u8],
+        len: i32,
+        flags: i32,
+        mut from: windows_sys_net.win32.networking.win_sock.SockAddr,
+        mut fromlen: i32,
+    ) -> i32 = "recvfrom"
 }

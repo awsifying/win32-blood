@@ -327,3 +327,14 @@ pub fn getpeername(
 pub fn shutdown(s: windows_core.Socket, how: i32) -> i32 needs { windows_sys_net.Ws2_32 } {
     windows_sys_net.Ws2_32.shutdown(s, how)
 }
+/// Win32 `recvfrom` (`WS2_32.dll`).
+pub fn recvfrom_into(
+    s: windows_core.Socket,
+    mut buf: [u8],
+    len: i32,
+    flags: i32,
+    mut from: SockAddr,
+    mut fromlen: i32,
+) -> i32 needs { windows_sys_net.Ws2_32 } {
+    windows_sys_net.Ws2_32.recvfrom_into(s, mut buf, len, flags, mut from, mut fromlen)
+}

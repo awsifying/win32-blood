@@ -1841,6 +1841,32 @@ def render_dlls_blood(
     return "\n".join(lines)
 
 
+def typed_buffer_param(param: dict[str, Any], target: str, ns: str) -> ParamSpec:
+    name = to_snake_case(param["Name"])
+    typ = param["Type"]
+    array = target.startswith("[") and target.endswith("]")
+    if array:
+        target = target[1:-1]
+    kind = typ["Kind"]
+    native = typ.get("Child", {}).get("Name")
+    if kind not in ("LPArray", "PointerTo") or (kind == "LPArray" and not array):
+        raise ValueError(f"Expected a buffer pointer for {name}")
+    if native not in ("Void", "Byte") and native != {"u16": "Char", "i32": "Int32"}.get(target, target):
+        raise ValueError(f"Cannot project {native} as {target} for {name}")
+    if array and "Out" not in param["Attrs"]:
+        raise ValueError(f"Expected an output buffer for {name}")
+    if target in ("i32", "u32", "u16", "u8"):
+        local = qualified = target
+    else:
+        if STRUCT_NAMESPACES[target] != ns:
+            raise ValueError(f"Expected {target} in {ns}")
+        local = STRUCT_NAMES[target]
+        qualified = f"{ns}.{local}"
+    if array:
+        return ParamSpec(name, f"@ptr mut {name}: [{qualified}]", f"mut {name}: [{local}]", f"mut {name}")
+    return ParamSpec(name, f"mut {name}: {qualified}", f"mut {name}: {local}", f"mut {name}")
+
+
 def render_namespace_module(
     module_cfg: dict[str, Any],
     api_index: dict[str, Any],
@@ -1902,7 +1928,11 @@ def render_namespace_module(
         lines.append("")
 
     fn_specs_for_dll: list[FunctionSpec] = []
-    for fn_name in module_cfg.get("functions", []):
+    functions = module_cfg.get("functions", [])
+    typed_buffers = module_cfg.get("typed_buffers", {})
+    if not typed_buffers.keys() <= set(functions):
+        raise ValueError(f"Typed buffers require a matching raw function in {ns}")
+    for fn_name, buffer in [(name, None) for name in functions] + list(typed_buffers.items()):
         fn_def = api_index["functions"][fn_name]
         dll_import = fn_def["DllImport"]
         service_name = resolve_dll_service_name(dll_import)
@@ -1910,6 +1940,13 @@ def render_namespace_module(
         ret = resolve_return_type(fn_def["ReturnType"], global_types)
         dll_params = [resolve_param(p, global_types, None, fn_name) for p in fn_def["Params"]]
         mod_params = [resolve_param(p, global_types, ns, fn_name) for p in fn_def["Params"]]
+        if buffer:
+            names = [p["Name"] for p in fn_def["Params"]]
+            for param_name, target in buffer["params"].items():
+                index = names.index(param_name)
+                typed = typed_buffer_param(fn_def["Params"][index], target, ns)
+                dll_params[index] = mod_params[index] = typed
+            method_name += "_" + buffer["suffix"]
         fn_specs_for_dll.append(
             FunctionSpec(fn_name, method_name, dll_import, service_name, ns, dll_params, ret)
         )

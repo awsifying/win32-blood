@@ -297,3 +297,13 @@ pub fn query_service_status_ex(
 ) -> i32 needs { windows_sys_core.Advapi32 } {
     windows_sys_core.Advapi32.query_service_status_ex(h_service, info_level, lp_buffer, cb_buf_size, mut pcb_bytes_needed)
 }
+/// Win32 `QueryServiceStatusEx` (`ADVAPI32.dll`), sets LastError on failure.
+pub fn query_service_status_ex_process(
+    h_service: windows_core.ScHandle,
+    info_level: i32,
+    mut lp_buffer: ServiceStatusProcess,
+    cb_buf_size: u32,
+    mut pcb_bytes_needed: u32,
+) -> i32 needs { windows_sys_core.Advapi32 } {
+    windows_sys_core.Advapi32.query_service_status_ex_process(h_service, info_level, mut lp_buffer, cb_buf_size, mut pcb_bytes_needed)
+}

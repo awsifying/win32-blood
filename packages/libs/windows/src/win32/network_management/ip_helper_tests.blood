@@ -1,0 +1,32 @@
+namespace windows.win32.network_management.ip_helper
+
+test "IP table row counts cannot exceed the available bytes" {
+    let empty: [u8; 4] = [0; 4]
+    assert row_count(empty, 4, "probe")? == 0
+    let row: [u8; 8] = [1, 0, 0, 0, 1, 2, 3, 4]
+    assert row_count(row, 4, "probe")? == 1
+    let truncated: bool = try {
+        let _count = row_count(row, 5, "probe")?
+        false
+    } catch {
+        windows_core.Error { code, .. } => code == windows_core.ERROR_INSUFFICIENT_BUFFER
+    }
+    assert truncated
+    let short: [u8; 3] = [0; 3]
+    let missing_header: bool = try {
+        let _count = row_count(short, 4, "probe")?
+        false
+    } catch {
+        windows_core.Error { code, .. } => code == windows_core.ERROR_INSUFFICIENT_BUFFER
+    }
+    assert missing_header
+}
+
+test "IPv6 address extraction respects the byte offset" {
+    let row: [u8; 20] = [0; 20]
+    row[0] = 9
+    row[4] = 1
+    row[19] = 2
+    let addr = read_ipv6_bytes(row, 4)
+    assert addr[0] == 1 && addr[15] == 2
+}

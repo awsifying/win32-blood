@@ -685,6 +685,10 @@
       "namespace": "windows_sys.win32.graphics.dwm",
       "output": "packages/libs/sys/src/win32/graphics/dwm.blood",
       "api": "Graphics.Dwm.json",
+      "typed_buffers": {
+        "DwmGetWindowAttribute": {"params": {"pvAttribute": "u32"}, "suffix": "u32"},
+        "DwmSetWindowAttribute": {"params": {"pvAttribute": "u32"}, "suffix": "u32"}
+      },
       "functions": [
         "DwmExtendFrameIntoClientArea",
         "DwmIsCompositionEnabled",
@@ -1117,6 +1121,10 @@
       "namespace": "windows_sys.win32.network_management.ip_helper",
       "output": "packages/libs/sys/src/win32/network_management/ip_helper.blood",
       "api": "NetworkManagement.IpHelper.json",
+      "typed_buffers": {
+        "GetExtendedTcpTable": {"params": {"pTcpTable": "[u8]"}, "suffix": "into"},
+        "GetExtendedUdpTable": {"params": {"pUdpTable": "[u8]"}, "suffix": "into"}
+      },
       "structs": [
         "MIB_TCPROW_OWNER_PID",
         "MIB_TCPTABLE_OWNER_PID",
@@ -1218,6 +1226,9 @@
       "namespace": "windows_sys.win32.networking.win_sock",
       "output": "packages/libs/sys/src/win32/networking/win_sock.blood",
       "api": "Networking.WinSock.json",
+      "typed_buffers": {
+        "recvfrom": {"params": {"from": "SOCKADDR", "fromlen": "i32"}, "suffix": "into"}
+      },
       "structs": [
         "WSAData",
         "SOCKADDR",
@@ -1291,6 +1302,11 @@
       "namespace": "windows_sys.win32.security",
       "output": "packages/libs/sys/src/win32/security.blood",
       "api": "Security.json",
+      "typed_buffers": {
+        "GetTokenInformation": {"params": {"TokenInformation": "TOKEN_ELEVATION"}, "suffix": "elevation"},
+        "LookupAccountSidW": {"params": {"Name": "[u16]", "ReferencedDomainName": "[u16]"}, "suffix": "into"},
+        "LookupPrivilegeNameW": {"params": {"lpName": "[u16]"}, "suffix": "into"}
+      },
       "structs": [
         "SECURITY_ATTRIBUTES",
         "LUID_AND_ATTRIBUTES",
@@ -2068,6 +2084,9 @@
       "namespace": "windows_sys.win32.system.services",
       "output": "packages/libs/sys/src/win32/system/services.blood",
       "api": "System.Services.json",
+      "typed_buffers": {
+        "QueryServiceStatusEx": {"params": {"lpBuffer": "SERVICE_STATUS_PROCESS"}, "suffix": "process"}
+      },
       "structs": [
         "SERVICE_STATUS",
         "SERVICE_TABLE_ENTRYW",
@@ -2713,6 +2732,9 @@
       "namespace": "windows_sys.win32.ui.input",
       "output": "packages/libs/sys/src/win32/ui/input.blood",
       "api": "UI.Input.json",
+      "typed_buffers": {
+        "GetRawInputDeviceList": {"params": {"pRawInputDeviceList": "[RAWINPUTDEVICELIST]"}, "suffix": "into"}
+      },
       "structs": [
         "RAWINPUTDEVICELIST",
         "RAWINPUTDEVICE",

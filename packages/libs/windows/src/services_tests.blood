@@ -18,6 +18,9 @@ test "query live EventLog service status from local SCM" {
         )?
         let status = svc.query_status()?
         assert status.state == .Running
+        let process = svc.query_status_process()?
+        assert process.dw_current_state == windows_sys.win32.system.services.SERVICE_RUNNING
+        assert process.dw_process_id != 0
         svc.close()?
         scm.close()?
     }

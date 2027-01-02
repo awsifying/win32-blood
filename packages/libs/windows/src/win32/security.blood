@@ -95,6 +95,7 @@ pub struct AccountSidInfo {
     pub sid_use: i32
 }
 
+/// The caller must keep the SID at this address valid for both Win32 calls.
 pub fn lookup_account_sid(
     sid: u64,
 ) -> AccountSidInfo needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
@@ -119,67 +120,26 @@ pub fn lookup_account_sid(
     }
     let name_cap: u64 = if name_len > 0 { name_len.to_u64() } else { 1 }
     let dom_cap: u64 = if dom_len > 0 { dom_len.to_u64() } else { 1 }
-    let name_buf = windows.win32.system.memory.virtual_alloc(
-        .None,
-        name_cap * 2,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    )?
-    defer {
-        let _f = windows_sys.win32.system.memory.virtual_free(
-            .Some(name_buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let dom_buf = windows.win32.system.memory.virtual_alloc(
-        .None,
-        dom_cap * 2,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    )?
-    defer {
-        let _f = windows_sys.win32.system.memory.virtual_free(
-            .Some(dom_buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(name_buf.raw())
-    let dom_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(dom_buf.raw())
-    let ok = windows_sys.win32.security.lookup_account_sid_w(
+    let name_buf: Vec<u16> = Vec.filled(name_cap, 0)
+    let dom_buf: Vec<u16> = Vec.filled(dom_cap, 0)
+    let ok = windows_sys.win32.security.lookup_account_sid_w_into(
         .None,
         sid,
-        .Some(name_ptr),
+        mut name_buf.slice_mut(0, name_cap),
         mut name_len,
-        .Some(dom_ptr),
+        mut dom_buf.slice_mut(0, dom_cap),
         mut dom_len,
         mut sid_use,
     )
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("LookupAccountSidW")
     }
-    let name_units: Vec<u16> = Vec.with_capacity(name_len.to_u64())
-    let np: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(name_buf.raw())
-    for i in 0..name_len.to_u64() {
-        let ch = np.read_at(i)
-        if ch == 0 {
-            break
-        }
-        name_units.push(ch)
-    }
-    let dom_units: Vec<u16> = Vec.with_capacity(dom_len.to_u64())
-    let dp: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(dom_buf.raw())
-    for i in 0..dom_len.to_u64() {
-        let ch = dp.read_at(i)
-        if ch == 0 {
-            break
-        }
-        dom_units.push(ch)
+    if name_len.to_u64() > name_cap || dom_len.to_u64() > dom_cap {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "LookupAccountSidW" }
     }
     AccountSidInfo {
-        name: windows_core.wide.decode_lossy(name_units.view_of()),
-        domain: windows_core.wide.decode_lossy(dom_units.view_of()),
+        name: windows_core.wide.decode_nul_lossy(name_buf.view_of()[..name_len.to_u64()]),
+        domain: windows_core.wide.decode_nul_lossy(dom_buf.view_of()[..dom_len.to_u64()]),
         sid_use,
     }
 }
@@ -187,7 +147,7 @@ pub fn lookup_account_sid(
 priv fn query_token_buf(
     token: ProcessToken,
     info_class: i32,
-) -> (std.ffi.MutPtr<u8>, u64) needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> (std.ffi.MutPtr<u8>, u64) needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     if !token.handle.is_valid() {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetTokenInformation" }
     }
@@ -235,20 +195,27 @@ priv fn query_token_buf(
 
 pub fn ProcessToken.is_elevated(
     t: ProcessToken,
-) -> bool needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let (buf, buf_size) = query_token_buf(t, windows_sys.win32.security.TOKEN_ELEVATION)?
-    defer {
-        let _f = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
+) -> bool needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+    if !t.handle.is_valid() {
+        fail windows_core.Error { code: windows_core.ERROR_INVALID_HANDLE, api: "GetTokenInformation" }
     }
-    if buf_size < 4 {
+    let elevation = windows_sys.win32.security.TokenElevation {}
+    let size = std.mem.size_of<windows_sys.win32.security.TokenElevation>().to_u32()
+    let actual: u32 = 0
+    let ok = windows_sys.win32.security.get_token_information_elevation(
+        t.handle,
+        windows_sys.win32.security.TOKEN_ELEVATION,
+        mut elevation,
+        size,
+        mut actual,
+    )
+    if !windows_core.is_true(ok) {
+        fail windows.win32.foundation.last_error("GetTokenInformation")
+    }
+    if actual != size {
         fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetTokenInformation" }
     }
-    let val: u32 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read()
-    val != 0
+    elevation.token_is_elevated != 0
 }
 
 pub fn ProcessToken.user_account(
@@ -309,7 +276,7 @@ pub fn ProcessToken.integrity_sid_string(
 
 pub fn lookup_privilege_name(
     luid: windows_sys.win32.foundation.Luid,
-) -> str needs { std.Unsafe, windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> str needs { windows_sys.Advapi32, windows_sys.Kernel32 } fails { windows_core.Error } {
     let luid_arg: windows_sys.win32.foundation.Luid = luid
     let cch: u32 = 0
     let _probe = windows_sys.win32.security.lookup_privilege_name_w(
@@ -326,39 +293,20 @@ pub fn lookup_privilege_name(
     if cap > 1024 {
         fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "LookupPrivilegeNameW" }
     }
-    let buf = windows.win32.system.memory.virtual_alloc(
-        .None,
-        cap * 2,
-        windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-        windows_sys.win32.system.memory.PAGE_READWRITE,
-    )?
-    defer {
-        let _f = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let name_ptr: std.ffi.MutPtr<u16> = std.ffi.MutPtr.from_raw<u16>(buf.raw())
-    let ok = windows_sys.win32.security.lookup_privilege_name_w(
+    let buf: Vec<u16> = Vec.filled(cap, 0)
+    let ok = windows_sys.win32.security.lookup_privilege_name_w_into(
         .None,
         mut luid_arg,
-        .Some(name_ptr),
+        mut buf.slice_mut(0, cap),
         mut cch,
     )
     if !windows_core.is_true(ok) {
         fail windows.win32.foundation.last_error("LookupPrivilegeNameW")
     }
-    let units: Vec<u16> = Vec.with_capacity(cch.to_u64())
-    let p: std.ffi.Ptr<u16> = std.ffi.Ptr.from_raw<u16>(buf.raw())
-    for i in 0..cch.to_u64() {
-        let ch = p.read_at(i)
-        if ch == 0 {
-            break
-        }
-        units.push(ch)
+    if cch.to_u64() > cap {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "LookupPrivilegeNameW" }
     }
-    windows_core.wide.decode_lossy(units.view_of())
+    windows_core.wide.decode_nul_lossy(buf.view_of()[..cch.to_u64()])
 }
 
 pub fn sid_sub_authority_count(

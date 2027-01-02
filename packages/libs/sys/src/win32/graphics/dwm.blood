@@ -57,3 +57,21 @@ pub fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend
 pub fn dwm_flush() -> i32 needs { windows_sys.Dwmapi } {
     windows_sys.Dwmapi.dwm_flush()
 }
+/// Win32 `DwmGetWindowAttribute` (`dwmapi.dll`).
+pub fn dwm_get_window_attribute_u32(
+    hwnd: windows_core.Hwnd,
+    dw_attribute: i32,
+    mut pv_attribute: u32,
+    cb_attribute: u32,
+) -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_get_window_attribute_u32(hwnd, dw_attribute, mut pv_attribute, cb_attribute)
+}
+/// Win32 `DwmSetWindowAttribute` (`dwmapi.dll`).
+pub fn dwm_set_window_attribute_u32(
+    hwnd: windows_core.Hwnd,
+    dw_attribute: i32,
+    mut pv_attribute: u32,
+    cb_attribute: u32,
+) -> i32 needs { windows_sys.Dwmapi } {
+    windows_sys.Dwmapi.dwm_set_window_attribute_u32(hwnd, dw_attribute, mut pv_attribute, cb_attribute)
+}

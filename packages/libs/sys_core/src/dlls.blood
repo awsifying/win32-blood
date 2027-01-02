@@ -88,6 +88,31 @@ pub shareable extern service Advapi32 {
     @target(os: "windows")
     fn get_sid_sub_authority_count(p_sid: u64) -> Option<std.ffi.Ptr<u8>> = "GetSidSubAuthorityCount"
     @target(os: "windows")
+    fn get_token_information_elevation(
+        token_handle: windows_core.Handle,
+        token_information_class: i32,
+        mut token_information: windows_sys_core.win32.security.TokenElevation,
+        token_information_length: u32,
+        mut return_length: u32,
+    ) -> i32 = "GetTokenInformation"
+    @target(os: "windows")
+    fn lookup_account_sid_w_into(
+        @ptr lp_system_name: Option<[u16]>,
+        sid: u64,
+        @ptr mut name: [u16],
+        mut cch_name: u32,
+        @ptr mut referenced_domain_name: [u16],
+        mut cch_referenced_domain_name: u32,
+        mut pe_use: i32,
+    ) -> i32 = "LookupAccountSidW"
+    @target(os: "windows")
+    fn lookup_privilege_name_w_into(
+        @ptr lp_system_name: Option<[u16]>,
+        mut lp_luid: windows_sys_core.win32.foundation.Luid,
+        @ptr mut lp_name: [u16],
+        mut cch_name: u32,
+    ) -> i32 = "LookupPrivilegeNameW"
+    @target(os: "windows")
     fn convert_sid_to_string_sid_w(sid: u64, mut string_sid: u64) -> i32 = "ConvertSidToStringSidW"
     @target(os: "windows")
     fn convert_string_security_descriptor_to_security_descriptor_w(
@@ -308,6 +333,14 @@ pub shareable extern service Advapi32 {
         h_service: windows_core.ScHandle,
         info_level: i32,
         lp_buffer: Option<std.ffi.MutPtr<u8>>,
+        cb_buf_size: u32,
+        mut pcb_bytes_needed: u32,
+    ) -> i32 = "QueryServiceStatusEx"
+    @target(os: "windows")
+    fn query_service_status_ex_process(
+        h_service: windows_core.ScHandle,
+        info_level: i32,
+        mut lp_buffer: windows_sys_core.win32.system.services.ServiceStatusProcess,
         cb_buf_size: u32,
         mut pcb_bytes_needed: u32,
     ) -> i32 = "QueryServiceStatusEx"

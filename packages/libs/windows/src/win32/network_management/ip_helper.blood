@@ -13,7 +13,7 @@ pub fn ntohs_port(raw_port: u32) -> u16 {
 priv fn fetch_tcp_table(
     family: u32,
     sorted: bool,
-) -> (std.ffi.MutPtr<u8>, u64) needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> Vec<u8> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
     let order = windows_core.to_bool_i32(sorted)
     let size: u32 = 0
     for _attempt in 0..MAX_IP_TABLE_RETRIES {
@@ -32,14 +32,9 @@ priv fn fetch_tcp_table(
         if buf_size < 4 || buf_size > MAX_IP_TABLE_BYTES {
             fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetExtendedTcpTable" }
         }
-        let buf = windows.win32.system.memory.virtual_alloc(
-            .None,
-            buf_size,
-            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-            windows_sys.win32.system.memory.PAGE_READWRITE,
-        )?
-        let rc = windows_sys.win32.network_management.ip_helper.get_extended_tcp_table(
-            .Some(buf),
+        let buf: Vec<u8> = Vec.filled(buf_size, 0)
+        let rc = windows_sys.win32.network_management.ip_helper.get_extended_tcp_table_into(
+            mut buf.slice_mut(0, buf_size),
             mut size,
             order,
             family,
@@ -47,13 +42,12 @@ priv fn fetch_tcp_table(
             0,
         )
         if rc == windows_core.ERROR_SUCCESS {
-            return (buf, buf_size)
+            if size.to_u64() > buf_size {
+                fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedTcpTable" }
+            }
+            buf.truncate(size.to_u64())
+            return buf
         }
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
         if rc != windows_core.ERROR_INSUFFICIENT_BUFFER {
             fail windows_core.Error { code: rc, api: "GetExtendedTcpTable" }
         }
@@ -64,7 +58,7 @@ priv fn fetch_tcp_table(
 priv fn fetch_udp_table(
     family: u32,
     sorted: bool,
-) -> (std.ffi.MutPtr<u8>, u64) needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
+) -> Vec<u8> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
     let order = windows_core.to_bool_i32(sorted)
     let size: u32 = 0
     for _attempt in 0..MAX_IP_TABLE_RETRIES {
@@ -83,14 +77,9 @@ priv fn fetch_udp_table(
         if buf_size < 4 || buf_size > MAX_IP_TABLE_BYTES {
             fail windows_core.Error { code: windows_core.ERROR_INVALID_PARAMETER, api: "GetExtendedUdpTable" }
         }
-        let buf = windows.win32.system.memory.virtual_alloc(
-            .None,
-            buf_size,
-            windows_sys.win32.system.memory.MEM_COMMIT | windows_sys.win32.system.memory.MEM_RESERVE,
-            windows_sys.win32.system.memory.PAGE_READWRITE,
-        )?
-        let rc = windows_sys.win32.network_management.ip_helper.get_extended_udp_table(
-            .Some(buf),
+        let buf: Vec<u8> = Vec.filled(buf_size, 0)
+        let rc = windows_sys.win32.network_management.ip_helper.get_extended_udp_table_into(
+            mut buf.slice_mut(0, buf_size),
             mut size,
             order,
             family,
@@ -98,13 +87,12 @@ priv fn fetch_udp_table(
             0,
         )
         if rc == windows_core.ERROR_SUCCESS {
-            return (buf, buf_size)
+            if size.to_u64() > buf_size {
+                fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedUdpTable" }
+            }
+            buf.truncate(size.to_u64())
+            return buf
         }
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
         if rc != windows_core.ERROR_INSUFFICIENT_BUFFER {
             fail windows_core.Error { code: rc, api: "GetExtendedUdpTable" }
         }
@@ -112,43 +100,40 @@ priv fn fetch_udp_table(
     fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedUdpTable" }
 }
 
-priv fn read_ipv6_bytes(addr: u64) -> [u8; 16] needs { std.Unsafe } {
-    let p: std.ffi.Ptr<u8> = std.ffi.Ptr.from_raw<u8>(addr)
-    [
-        p.read_at(0), p.read_at(1), p.read_at(2), p.read_at(3),
-        p.read_at(4), p.read_at(5), p.read_at(6), p.read_at(7),
-        p.read_at(8), p.read_at(9), p.read_at(10), p.read_at(11),
-        p.read_at(12), p.read_at(13), p.read_at(14), p.read_at(15),
-    ]
+priv fn row_count(buf: [u8], row_size: u64, move api: str) -> u64 fails { windows_core.Error } {
+    if buf.len() < 4 || row_size == 0 {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api }
+    }
+    let count = std.bytes.load_u32_le(buf, 0).to_u64()
+    if count > (buf.len() - 4) / row_size {
+        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api }
+    }
+    count
+}
+
+priv fn read_ipv6_bytes(row: [u8], offset: u64) -> [u8; 16] {
+    let addr: [u8; 16] = [0; 16]
+    let _copied = std.slice.copy_bytes(mut addr, row[offset..offset + 16])
+    addr
 }
 
 pub fn tcp_table_owner_pid_v4(
     sorted: bool,
-) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let (buf, buf_size) = fetch_tcp_table(AF_INET_U32, sorted)?
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let count: u64 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read().to_u64()
+) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
+    let buf = fetch_tcp_table(AF_INET_U32, sorted)?
     let row_size = std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid>()
-    if count > (buf_size - 4) / row_size {
-        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedTcpTable" }
-    }
+    let count = row_count(buf.view_of(), row_size, "GetExtendedTcpTable")?
     let out: Vec<windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid> = Vec.with_capacity(count)
-    let base = buf.raw() + 4
     for i in 0..count {
-        let p: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(base + i * row_size)
+        let start = 4 + i * row_size
+        let row = buf.view_of()[start..start + row_size]
         out.push(windows_sys.win32.network_management.ip_helper.MibTcprowOwnerPid {
-            dw_state: p.read_at(0),
-            dw_local_addr: p.read_at(1),
-            dw_local_port: p.read_at(2),
-            dw_remote_addr: p.read_at(3),
-            dw_remote_port: p.read_at(4),
-            dw_owning_pid: p.read_at(5),
+            dw_state: std.bytes.load_u32_le(row, 0),
+            dw_local_addr: std.bytes.load_u32_le(row, 4),
+            dw_local_port: std.bytes.load_u32_le(row, 8),
+            dw_remote_addr: std.bytes.load_u32_le(row, 12),
+            dw_remote_port: std.bytes.load_u32_le(row, 16),
+            dw_owning_pid: std.bytes.load_u32_le(row, 20),
         })
     }
     out
@@ -156,28 +141,18 @@ pub fn tcp_table_owner_pid_v4(
 
 pub fn udp_table_owner_pid_v4(
     sorted: bool,
-) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let (buf, buf_size) = fetch_udp_table(AF_INET_U32, sorted)?
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let count: u64 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read().to_u64()
+) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
+    let buf = fetch_udp_table(AF_INET_U32, sorted)?
     let row_size = std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid>()
-    if count > (buf_size - 4) / row_size {
-        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedUdpTable" }
-    }
+    let count = row_count(buf.view_of(), row_size, "GetExtendedUdpTable")?
     let out: Vec<windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid> = Vec.with_capacity(count)
-    let base = buf.raw() + 4
     for i in 0..count {
-        let p: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(base + i * row_size)
+        let start = 4 + i * row_size
+        let row = buf.view_of()[start..start + row_size]
         out.push(windows_sys.win32.network_management.ip_helper.MibUdprowOwnerPid {
-            dw_local_addr: p.read_at(0),
-            dw_local_port: p.read_at(1),
-            dw_owning_pid: p.read_at(2),
+            dw_local_addr: std.bytes.load_u32_le(row, 0),
+            dw_local_port: std.bytes.load_u32_le(row, 4),
+            dw_owning_pid: std.bytes.load_u32_le(row, 8),
         })
     }
     out
@@ -185,35 +160,23 @@ pub fn udp_table_owner_pid_v4(
 
 pub fn tcp_table_owner_pid_v6(
     sorted: bool,
-) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let (buf, buf_size) = fetch_tcp_table(AF_INET6_U32, sorted)?
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let count: u64 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read().to_u64()
+) -> Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
+    let buf = fetch_tcp_table(AF_INET6_U32, sorted)?
     let row_size = std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid>()
-    if count > (buf_size - 4) / row_size {
-        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedTcpTable" }
-    }
+    let count = row_count(buf.view_of(), row_size, "GetExtendedTcpTable")?
     let out: Vec<windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid> = Vec.with_capacity(count)
-    let base = buf.raw() + 4
     for i in 0..count {
-        let row_addr: u64 = base + i * row_size
-        let p_local_u32: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(row_addr + 16)
-        let p_remote_u32: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(row_addr + 40)
+        let start = 4 + i * row_size
+        let row = buf.view_of()[start..start + row_size]
         out.push(windows_sys.win32.network_management.ip_helper.MibTcp6rowOwnerPid {
-            uc_local_addr: read_ipv6_bytes(row_addr),
-            dw_local_scope_id: p_local_u32.read_at(0),
-            dw_local_port: p_local_u32.read_at(1),
-            uc_remote_addr: read_ipv6_bytes(row_addr + 24),
-            dw_remote_scope_id: p_remote_u32.read_at(0),
-            dw_remote_port: p_remote_u32.read_at(1),
-            dw_state: p_remote_u32.read_at(2),
-            dw_owning_pid: p_remote_u32.read_at(3),
+            uc_local_addr: read_ipv6_bytes(row, 0),
+            dw_local_scope_id: std.bytes.load_u32_le(row, 16),
+            dw_local_port: std.bytes.load_u32_le(row, 20),
+            uc_remote_addr: read_ipv6_bytes(row, 24),
+            dw_remote_scope_id: std.bytes.load_u32_le(row, 40),
+            dw_remote_port: std.bytes.load_u32_le(row, 44),
+            dw_state: std.bytes.load_u32_le(row, 48),
+            dw_owning_pid: std.bytes.load_u32_le(row, 52),
         })
     }
     out
@@ -221,30 +184,19 @@ pub fn tcp_table_owner_pid_v6(
 
 pub fn udp_table_owner_pid_v6(
     sorted: bool,
-) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> needs { std.Unsafe, windows_sys.IpHlpApi, windows_sys.Kernel32 } fails { windows_core.Error } {
-    let (buf, buf_size) = fetch_udp_table(AF_INET6_U32, sorted)?
-    defer {
-        let _freed = windows_sys.win32.system.memory.virtual_free(
-            .Some(buf),
-            0,
-            windows_sys.win32.system.memory.MEM_RELEASE,
-        )
-    }
-    let count: u64 = std.ffi.Ptr.from_raw<u32>(buf.raw()).read().to_u64()
+) -> Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> needs { windows_sys.IpHlpApi } fails { windows_core.Error } {
+    let buf = fetch_udp_table(AF_INET6_U32, sorted)?
     let row_size = std.mem.size_of<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid>()
-    if count > (buf_size - 4) / row_size {
-        fail windows_core.Error { code: windows_core.ERROR_INSUFFICIENT_BUFFER, api: "GetExtendedUdpTable" }
-    }
+    let count = row_count(buf.view_of(), row_size, "GetExtendedUdpTable")?
     let out: Vec<windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid> = Vec.with_capacity(count)
-    let base = buf.raw() + 4
     for i in 0..count {
-        let row_addr: u64 = base + i * row_size
-        let p_u32: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw<u32>(row_addr + 16)
+        let start = 4 + i * row_size
+        let row = buf.view_of()[start..start + row_size]
         out.push(windows_sys.win32.network_management.ip_helper.MibUdp6rowOwnerPid {
-            uc_local_addr: read_ipv6_bytes(row_addr),
-            dw_local_scope_id: p_u32.read_at(0),
-            dw_local_port: p_u32.read_at(1),
-            dw_owning_pid: p_u32.read_at(2),
+            uc_local_addr: read_ipv6_bytes(row, 0),
+            dw_local_scope_id: std.bytes.load_u32_le(row, 16),
+            dw_local_port: std.bytes.load_u32_le(row, 20),
+            dw_owning_pid: std.bytes.load_u32_le(row, 24),
         })
     }
     out

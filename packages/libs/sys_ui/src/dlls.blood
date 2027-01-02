@@ -75,6 +75,20 @@ pub shareable extern service Dwmapi {
     fn dwm_get_colorization_color(mut pcr_colorization: u32, mut pf_opaque_blend: i32) -> i32 = "DwmGetColorizationColor"
     @target(os: "windows")
     fn dwm_flush() -> i32 = "DwmFlush"
+    @target(os: "windows")
+    fn dwm_get_window_attribute_u32(
+        hwnd: windows_core.Hwnd,
+        dw_attribute: i32,
+        mut pv_attribute: u32,
+        cb_attribute: u32,
+    ) -> i32 = "DwmGetWindowAttribute"
+    @target(os: "windows")
+    fn dwm_set_window_attribute_u32(
+        hwnd: windows_core.Hwnd,
+        dw_attribute: i32,
+        mut pv_attribute: u32,
+        cb_attribute: u32,
+    ) -> i32 = "DwmSetWindowAttribute"
 }
 
 pub shareable extern service Gdi32 {
@@ -583,6 +597,12 @@ pub shareable extern service User32 {
         mut pcb_size: u32,
         cb_size_header: u32,
     ) -> u32 = "GetRawInputData"
+    @target(os: "windows")
+    fn get_raw_input_device_list_into(
+        @ptr mut p_raw_input_device_list: [windows_sys_ui.win32.ui.input.RawInputDeviceList],
+        mut pui_num_devices: u32,
+        cb_size: u32,
+    ) -> u32 = "GetRawInputDeviceList"
     @target(os: "windows")
     fn get_async_key_state(v_key: i32) -> i16 = "GetAsyncKeyState"
     @target(os: "windows")
