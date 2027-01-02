@@ -21,7 +21,7 @@
 </div>
 
 > [!WARNING]
-> **Limited support for `blood pkg` in win32-blood v0.5.0.** Blood 0.0.30 forbids external dependencies from using `std.Unsafe`, even with `--allow-ffi`.
+> **Limited support for `blood pkg` in win32-blood v0.5.1.** Blood 0.0.30 forbids external dependencies from using `std.Unsafe`, even with `--allow-ffi`.
 > The quick start runs, but `blood check` fails and apps that call affected functions won't build.
 > To try the full API, [run the samples from a local checkout](docs/guide.md#run-the-samples).
 
@@ -46,8 +46,8 @@ Create a console app and add the bindings. Install `windows_sys` first so Blood 
 ```powershell
 blood new desktop
 cd desktop
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 Replace the contents of `main.blood` with this program.

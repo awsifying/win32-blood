@@ -16,9 +16,9 @@ Replace these type names in annotations, constructors, and static calls. Namespa
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 ```blood

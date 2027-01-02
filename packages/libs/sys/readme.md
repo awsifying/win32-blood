@@ -2,13 +2,13 @@
 
 Raw, 1:1 Win32 API FFI bindings for Blood, **100% auto-generated** from [`vendor/win32json`](../../../vendor/win32json/) via [`bindgen`](../../tools/bindgen/readme.md). Do not hand-edit files in `src/`.
 
-Covers **689 functions** across 41 DLLs (40 import libraries), **186 `@repr(C)` structs**, **1197 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **66 official `Win32.*` modules**. For smaller trust boundaries (`3`–`11` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
+Covers **699 functions** across 41 DLLs (40 import libraries), **186 `@repr(C)` structs**, **1197 constants**, **64 COM interfaces** (`175` methods / `ComVtbl` `@indirect` slots), and **3 COM classes** across **66 official `Win32.*` modules**. For smaller trust boundaries (`3`–`11` libs each), see the generated domain sub-packages: `windows_sys_core`, `windows_sys_crypto`, `windows_sys_net`, `windows_sys_ui`, `windows_sys_gfx`, and `windows_sys_media`.
 
 ## Setup
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 ```blood

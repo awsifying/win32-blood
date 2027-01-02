@@ -13,7 +13,7 @@ SDK-verified Windows API and COM bindings for Blood `0.0.30` (`x86_64`, Windows 
 | --- | --- | :---: | --- |
 | `windows_core` | Pure Win32/COM value types (`Error`, `Hresult`, `WideString`, `wide.*`, 38 `@repr(transparent)` handles, `Guid`, `BOOL`, `IUnknown`). | `0` | `caps: []`, no `allow_ffi` |
 | `windows` | Default choice for app code. Safe, validated wrappers (43 modules) over `windows_sys` with `windows_core.Error` and UTF-8 `str` APIs. | `0` | `allow_ffi: true` (transitive) |
-| `windows_sys` | Umbrella raw 1:1 `Win32.*` bindings (66 modules, 689 functions across 41 DLLs / 40 import libs, 186 `@repr(C)` structs, 1197 constants, 64 COM interfaces, `ComVtbl`). | `0` | `allow_ffi: true` |
+| `windows_sys` | Umbrella raw 1:1 `Win32.*` bindings (66 modules, 699 functions across 41 DLLs / 40 import libs, 186 `@repr(C)` structs, 1197 constants, 64 COM interfaces, `ComVtbl`). | `0` | `allow_ffi: true` |
 | `windows_sys_core` | Lightweight raw domain sub-package for core OS, handles, registry, threading, memory, pipes, IOCP, and file system. | `0` | `allow_ffi: true` |
 | `windows_sys_ui` | Lightweight raw domain sub-package for windowing, DPI, shell, dialogs, input, IME, pointer, accessibility, and display config. | `0` | `allow_ffi: true` |
 | `windows_sys_gfx` | Lightweight raw domain sub-package for Direct3D 11/12, DXGI, Direct2D, DirectWrite, DirectComposition, WIC, GDI, DWM, and OpenGL. | `0` | `allow_ffi: true` |
@@ -32,31 +32,31 @@ SDK-verified Windows API and COM bindings for Blood `0.0.30` (`x86_64`, Windows 
 When adding `win32-blood` as an external git dependency via `blood pkg add`, Blood `0.0.30` applies stricter `service_wiring` and `std.Unsafe` checks:
 
 - `windows_window` `@c_fn` callbacks (`wb_custom_wnd_proc`, `wb_app_wnd_proc`, `wb_events_wnd_proc`, `wb_test_sync_handler`) route `DefWindowProcW`, `DefSubclassProc`, `CallWindowProcW`, and `PostQuitMessage` through `WindowShim` (same-package `extern service`) to satisfy `service_wiring`.
-- Blood `0.0.30` currently forbids `std.Unsafe` (`Ptr`/`MutPtr`/`ComVtbl`) inside external git dependencies. If your app uses `windows.canvas`, `windows.text`, `windows.win32.graphics.dwm`, `windows_sys.ComVtbl`, or `std.Unsafe`-backed wrappers (`services.enum_services`, `ip_helper.*_table_owner_pid_*`, `security.lookup_account_sid`), connect `win32-blood` as local workspace members (for example via `git submodule add` and adding `packages/libs/*` to your workspace `members`) until Blood adds an `allow_unsafe` dependency flag.
+- Blood `0.0.30` currently forbids `std.Unsafe` (`Ptr`/`MutPtr`/`ComVtbl`) inside external git dependencies. If your app uses `windows.canvas`, `windows.text`, `windows_sys.ComVtbl`, or `std.Unsafe`-backed wrappers (`services.enum_services`, `security.lookup_account_sid`), connect `win32-blood` as local workspace members (for example via `git submodule add` and adding `packages/libs/*` to your workspace `members`) until Blood adds an `allow_unsafe` dependency flag.
 
 ## Install (`blood pkg add`)
 
-Safe wrappers (`windows` + `windows_core`):
+Safe wrappers (`windows` + `windows_sys`):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows --path packages/libs/windows --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows --path packages/libs/windows --allow-ffi
 ```
 
 Raw bindings (umbrella `windows_sys`):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_core --path packages/libs/core
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_sys --path packages/libs/sys --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_core --path packages/libs/core
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_sys --path packages/libs/sys --allow-ffi
 ```
 
 Opt-in callback/native-shim packages (add only the ones you need):
 
 ```sh
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_window --path packages/libs/window --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_pickers --path packages/libs/pickers --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_threading --path packages/libs/threading --allow-ffi
-blood pkg add github:awsifying/win32-blood@v0.5.0 --name windows_com_server --path packages/libs/com_server --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_window --path packages/libs/window --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_pickers --path packages/libs/pickers --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_threading --path packages/libs/threading --allow-ffi
+blood pkg add github:awsifying/win32-blood@v0.5.1 --name windows_com_server --path packages/libs/com_server --allow-ffi
 ```
 
 Declare dependencies in `package.blood` (`windows_core` never needs `allow_ffi`):
