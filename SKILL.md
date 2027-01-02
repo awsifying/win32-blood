@@ -5,7 +5,7 @@ description: Use win32-blood to call Win32 APIs, COM interfaces, Direct3D/Direct
 
 # win32-blood Consumer Guide
 
-SDK-verified Windows API and COM bindings for Blood `0.0.28` (`x86_64`, Windows 10/11). All raw bindings are generated from `vendor/win32json` and `_Static_assert`-checked against Windows SDK `windows.h` with MSVC x64.
+SDK-verified Windows API and COM bindings for Blood `0.0.30` (`x86_64`, Windows 10/11). All raw bindings are generated from `vendor/win32json` and `_Static_assert`-checked against Windows SDK `windows.h` with MSVC x64.
 
 ## Choosing the Right Package
 
@@ -27,12 +27,12 @@ SDK-verified Windows API and COM bindings for Blood `0.0.28` (`x86_64`, Windows 
 
 > **Note:** On the `v0.3.0` tag, only the umbrella `windows_sys` is published; the six `windows_sys_*` domain sub-packages split out the same bindings so you link fewer import libs when you do not need every DLL.
 
-### Blood `0.0.28` External Dependency Note (`blood pkg add` vs Local Workspace)
+### Blood `0.0.30` External Dependency Note (`blood pkg add` vs Local Workspace)
 
-When adding `win32-blood` as an external git dependency via `blood pkg add`, Blood `0.0.28` applies stricter `service_wiring` and `std.Unsafe` checks:
+When adding `win32-blood` as an external git dependency via `blood pkg add`, Blood `0.0.30` applies stricter `service_wiring` and `std.Unsafe` checks:
 
 - `windows_window` `@c_fn` callbacks (`wb_custom_wnd_proc`, `wb_app_wnd_proc`, `wb_events_wnd_proc`, `wb_test_sync_handler`) route `DefWindowProcW`, `DefSubclassProc`, `CallWindowProcW`, and `PostQuitMessage` through `WindowShim` (same-package `extern service`) to satisfy `service_wiring`.
-- Blood `0.0.28` currently forbids `std.Unsafe` (`Ptr`/`MutPtr`/`ComVtbl`) inside external git dependencies. If your app uses `windows.canvas`, `windows.text`, `windows.win32.graphics.dwm`, `windows_sys.ComVtbl`, or `std.Unsafe`-backed wrappers (`services.enum_services`, `ip_helper.*_table_owner_pid_*`, `security.lookup_account_sid`), connect `win32-blood` as local workspace members (for example via `git submodule add` and adding `packages/libs/*` to your workspace `members`) until Blood adds an `allow_unsafe` dependency flag.
+- Blood `0.0.30` currently forbids `std.Unsafe` (`Ptr`/`MutPtr`/`ComVtbl`) inside external git dependencies. If your app uses `windows.canvas`, `windows.text`, `windows.win32.graphics.dwm`, `windows_sys.ComVtbl`, or `std.Unsafe`-backed wrappers (`services.enum_services`, `ip_helper.*_table_owner_pid_*`, `security.lookup_account_sid`), connect `win32-blood` as local workspace members (for example via `git submodule add` and adding `packages/libs/*` to your workspace `members`) until Blood adds an `allow_unsafe` dependency flag.
 
 ## Install (`blood pkg add`)
 
@@ -93,7 +93,7 @@ blood map 'windows_sys.win32.security.cryptography.*' --sig
    - `INVALID_SOCKET` (`0xFFFFFFFFFFFFFFFF`) — WinSock `socket()` / `accept()`.
    - `HRESULT` (`i32`) — COM, D3D, Direct2D, DirectWrite, DXGI; failure is `hr < 0` (`windows_core.failed(hr)`).
    - Win32 error codes (`u32`) — `Reg*` functions return the error code directly (`status != windows_core.ERROR_SUCCESS`) rather than setting `GetLastError()`.
-3. **`ComVtbl` needs `provide { std.Unsafe, windows_sys.ComVtbl }`:** In Blood `0.0.28`, any function calling `windows_sys.ComVtbl` indirect slots (including `windows.canvas`, `windows.text`, `windows.version.OsVersion.current`, `compile_hlsl`, and `com_release`) requires both `std.Unsafe` and `windows_sys.ComVtbl` in the enclosing `provide` block.
+3. **`ComVtbl` needs `provide { std.Unsafe, windows_sys.ComVtbl }`:** In Blood `0.0.30`, any function calling `windows_sys.ComVtbl` indirect slots (including `windows.canvas`, `windows.text`, `windows.version.OsVersion.current`, `compile_hlsl`, and `com_release`) requires both `std.Unsafe` and `windows_sys.ComVtbl` in the enclosing `provide` block.
 4. **Keep slice buffers alive across FFI (`defer keep(v)`):** When taking a raw pointer or slice view from a `Vec` passed to a Win32/COM call, keep the owning `Vec` alive until the call returns (or finishes reading asynchronously) with `defer keep(v)` so it cannot be dropped or reallocated early.
 
 ## Examples

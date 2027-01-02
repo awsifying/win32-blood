@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security and ABI-safety fixes target the `master` branch and the latest `v0.4.x` release (`Blood 0.0.28`, Windows x64).
+Security and ABI-safety fixes target the `master` branch (`Blood 0.0.30`, Windows x64) and the latest `v0.4.x` release (`Blood 0.0.28`, Windows x64).
 
 ## What to Report
 

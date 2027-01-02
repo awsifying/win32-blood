@@ -6,7 +6,7 @@
 
 <p>
   <a href=".github/workflows/ci.yml"><img src="https://github.com/awsifying/win32-blood/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Blood-0.0.28-D91E36?style=flat" alt="Blood 0.0.28">
+  <img src="https://img.shields.io/badge/Blood-0.0.30-D91E36?style=flat" alt="Blood 0.0.30">
   <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat" alt="Windows x64">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-555555?style=flat" alt="MIT License"></a>
 </p>
@@ -21,7 +21,7 @@
 </div>
 
 > [!WARNING]
-> **Limited support for `blood pkg` in win32-blood v0.5.0.** Blood 0.0.28 forbids external dependencies from using `std.Unsafe`, even with `--allow-ffi`.
+> **Limited support for `blood pkg` in win32-blood v0.5.0.** Blood 0.0.30 forbids external dependencies from using `std.Unsafe`, even with `--allow-ffi`.
 > The quick start runs, but `blood check` fails and apps that call affected functions won't build.
 > To try the full API, [run the samples from a local checkout](docs/guide.md#run-the-samples).
 
@@ -39,7 +39,7 @@ I built `win32-blood` so we can share that work across projects. The raw binding
 
 ## Quick start
 
-On **Windows x64**, install [Blood](https://blood-lang.org) **0.0.28** and [LLVM](https://releases.llvm.org/). Make sure `clang.exe` and `lld-link.exe` are on your PATH.
+On **Windows x64**, install [Blood](https://blood-lang.org) **0.0.30** and [LLVM](https://releases.llvm.org/). Make sure `clang.exe` and `lld-link.exe` are on your PATH.
 
 Create a console app and add the bindings. Install `windows_sys` first so Blood can grant access to native libraries.
 

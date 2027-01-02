@@ -23,13 +23,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Setup Blood (0.0.28)
+      - name: Setup Blood (0.0.30)
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP "install-blood.ps1"
           Invoke-WebRequest -Uri "https://blood-lang.org/install.ps1" -OutFile $installer
           $installRoot = Join-Path $env:LOCALAPPDATA "Programs\Blood"
-          & $installer -Version 0.0.28 -ExpectedSha256 096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b -InstallRoot $installRoot -NoPathUpdate
+          & $installer -Version 0.0.30 -ExpectedSha256 cd2afe5aeeb4a63d72cf7800b27bb349a99b069ddbae7592852778dbf9fddbec -InstallRoot $installRoot -NoPathUpdate
           $bloodBin = Join-Path $installRoot "bin"
           Add-Content -Path $env:GITHUB_PATH -Value $bloodBin
           & (Join-Path $bloodBin "blood.exe") --version
