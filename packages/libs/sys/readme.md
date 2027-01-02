@@ -98,5 +98,5 @@ provide { windows_sys.Kernel32 } {
 ## Notes
 
 - Raw imports use an explicit `ffi.symbols` allowlist in [`package.blood`](package.blood) (no wildcards).
-- Pointer fields inside `@repr(C)` out-param structs use `u64` (8 bytes, align 8 on x64) so Blood `0.0.28` allows passing them as `mut` into `extern service` calls.
+- Pointer fields inside `@repr(C)` out-param structs use `u64` (8 bytes, align 8 on x64) so Blood `0.0.30` allows passing them as `mut` into `extern service` calls.
 - Structs larger than 64 bytes omit `@derive(Copy)` to avoid accidental implicit copies.
